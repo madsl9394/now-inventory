@@ -1,0 +1,3570 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="NOW控制台">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>NOW // 实体店音乐数码与影像控制台 · NIGHT CITY OS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --void: #0B0A10;
+    --chassis: #14111A;
+    --elevated: #1C1726;
+    --elevated-hover: #241E30;
+    --border: #2E2538;
+    --border-soft: rgba(46, 37, 56, 0.65);
+    --ink: #F2F4F8;
+    --muted: #8E869E;
+    --crimson: #FF3B4E;
+    --crimson-dim: rgba(255, 59, 78, 0.13);
+    --cyan: #00F0FF;
+    --cyan-dim: rgba(0, 240, 255, 0.12);
+    --yellow: #FCEE0A;
+    --yellow-dim: rgba(252, 238, 10, 0.14);
+    --green: #2AF598;
+    --green-dim: rgba(42, 245, 152, 0.12);
+    --amber: #FFB800;
+    --amber-dim: rgba(255, 184, 0, 0.13);
+    --purple: #C084FC;
+    --purple-dim: rgba(192, 132, 252, 0.14);
+    --font-display: "Chakra Petch", -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+    --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", sans-serif;
+    --font-mono: "JetBrains Mono", "SF Mono", Menlo, Monaco, Consolas, monospace;
+    --chamfer: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+    --chamfer-in: polygon(0 0, calc(100% - 9.4px) 0, 100% 9.4px, 100% 100%, 9.4px 100%, 0 calc(100% - 9.4px));
+    --chamfer-sm: polygon(0 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%);
+    --chamfer-sm-in: polygon(0 0, 100% 0, 100% calc(100% - 6.4px), calc(100% - 6.4px) 100%, 0 100%);
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background-color: var(--void);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.5;
+    min-height: 100dvh;
+    overscroll-behavior: none;
+    background-image:
+      linear-gradient(rgba(46, 37, 56, 0.22) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(46, 37, 56, 0.22) 1px, transparent 1px),
+      radial-gradient(circle at 12% 0%, rgba(255, 59, 78, 0.08), transparent 36%),
+      radial-gradient(circle at 92% 6%, rgba(0, 240, 255, 0.06), transparent 34%);
+    background-size: 24px 24px, 24px 24px, 100% 100%, 100% 100%;
+  }
+  ::selection { background: var(--cyan); color: var(--void); }
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--void); }
+  ::-webkit-scrollbar-thumb { background: var(--border); }
+  ::-webkit-scrollbar-thumb:hover { background: var(--crimson); }
+
+  /* ===== TOP HUD HEADER ===== */
+  .hud-header {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(20, 17, 26, 0.94);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.65);
+  }
+  .topbar {
+    max-width: 1520px; margin: 0 auto;
+    padding: 11px 18px 9px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .brand-emblem {
+    width: 36px; height: 36px; flex-shrink: 0;
+    position: relative; isolation: isolate;
+    background: var(--crimson);
+    clip-path: var(--chamfer-sm);
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-mono); font-size: 13px; font-weight: 700; color: var(--crimson);
+    letter-spacing: -0.5px;
+  }
+  .brand-emblem::before {
+    content: ""; position: absolute; inset: 1px; z-index: -1;
+    background: var(--elevated);
+    clip-path: var(--chamfer-sm-in);
+    pointer-events: none;
+  }
+  .brand-emblem::after {
+    content: ""; position: absolute; top: 3px; right: 3px;
+    width: 5px; height: 5px; background: var(--cyan);
+  }
+  .brand-text { min-width: 0; }
+  .brand-title-row { display: flex; align-items: center; gap: 8px; }
+  .live-dot {
+    width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0;
+    background: var(--green);
+    box-shadow: 0 0 8px var(--green);
+    animation: hudPulse 2s infinite;
+  }
+  @keyframes hudPulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
+  .brand h1 {
+    margin: 0; font-family: var(--font-display); font-size: 16px; font-weight: 700;
+    letter-spacing: 0.8px; text-transform: uppercase; color: var(--ink);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .brand-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 2px; }
+  .brand-ver {
+    font-family: var(--font-mono); font-size: 10.5px; color: var(--muted);
+    letter-spacing: 1.2px; text-transform: uppercase;
+  }
+  .sync-badge {
+    font-family: var(--font-mono); font-size: 10.5px; padding: 1px 7px;
+    border: 1px solid rgba(42, 245, 152, 0.35);
+    background: var(--green-dim); color: var(--green);
+  }
+  .top-actions { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+
+  /* ===== CP2077 BUTTONS (CONTINUOUS CLOSED CHAMFER BORDER) ===== */
+  .btn {
+    --b-border: #3a3047;
+    --b-bg: #1C1726;
+    appearance: none; -webkit-appearance: none;
+    position: relative; isolation: isolate;
+    border: none;
+    background: var(--b-border);
+    color: var(--ink);
+    padding: 7px 13px;
+    font-family: var(--font-mono); font-size: 12px; font-weight: 600;
+    letter-spacing: 0.4px;
+    cursor: pointer; transition: background 0.14s ease, color 0.14s ease, transform 0.1s ease;
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    clip-path: var(--chamfer-sm);
+    min-height: 34px;
+  }
+  .btn::before {
+    content: ""; position: absolute; inset: 1px; z-index: -1;
+    background: var(--b-bg);
+    clip-path: var(--chamfer-sm-in);
+    transition: background 0.14s ease;
+    pointer-events: none;
+  }
+  .btn:hover { --b-border: var(--cyan); --b-bg: #13252f; color: var(--cyan); }
+  .btn:active { transform: translateY(1px); }
+  .btn-cyan { --b-border: #128a97; --b-bg: #161822; color: var(--cyan); }
+  .btn-cyan:hover { --b-border: var(--cyan); --b-bg: var(--cyan); color: var(--void); }
+  .btn-primary {
+    --b-border: var(--yellow); --b-bg: var(--yellow);
+    color: var(--void);
+    font-weight: 700; letter-spacing: 0.8px;
+  }
+  .btn-primary:hover { --b-border: #fff34d; --b-bg: #fff34d; color: var(--void); }
+  .btn-danger {
+    --b-border: #a82a38; --b-bg: #29131c;
+    color: var(--crimson);
+  }
+  .btn-danger:hover { --b-border: var(--crimson); --b-bg: var(--crimson); color: var(--void); }
+  .btn-sm { padding: 4px 10px; font-size: 11px; min-height: 28px; }
+
+  /* ===== TOP HUD NAV TABS ===== */
+  .nav-tabs-wrap {
+    border-top: 1px solid var(--border-soft);
+    background: rgba(11, 10, 16, 0.55);
+  }
+  .nav-tabs {
+    max-width: 1520px; margin: 0 auto;
+    display: flex; gap: 4px; padding: 0 18px;
+    overflow-x: auto; -webkit-overflow-scrolling: touch;
+  }
+  .nav-tabs::-webkit-scrollbar { display: none; }
+  .tab-btn {
+    flex: 0 0 auto; border: none; border-bottom: 2px solid transparent;
+    background: transparent; color: var(--muted);
+    padding: 10px 14px; font-family: var(--font-mono); font-size: 12.5px; font-weight: 600;
+    letter-spacing: 0.4px; cursor: pointer; white-space: nowrap;
+    transition: all 0.14s ease; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .tab-btn:hover { color: var(--ink); background: rgba(28, 23, 38, 0.7); }
+  .tab-btn .cnt {
+    font-family: var(--font-mono); font-size: 11px; color: var(--cyan); opacity: 0.9;
+  }
+  .tab-btn .cnt::before { content: "["; }
+  .tab-btn .cnt::after { content: "]"; }
+  .tab-btn.active {
+    color: var(--crimson);
+    border-bottom-color: var(--crimson);
+    background: var(--crimson-dim);
+  }
+  .tab-btn.active .cnt { color: var(--crimson); }
+
+  /* ===== APP SHELL: SIDEBAR + MAIN ===== */
+  .shell {
+    max-width: 1520px; margin: 0 auto;
+    display: flex; min-height: calc(100dvh - 104px);
+  }
+  .hud-sidebar {
+    display: none;
+    width: 230px; flex-shrink: 0;
+    background: rgba(20, 17, 26, 0.78);
+    border-right: 1px solid var(--border);
+    padding: 16px 14px;
+    flex-direction: column; justify-content: space-between;
+  }
+  @media (min-width: 1100px) { .hud-sidebar { display: flex; } }
+  .side-metric-box {
+    background: var(--elevated);
+    border: 1px solid var(--border);
+    border-left: 2px solid var(--cyan);
+    padding: 10px 11px; margin-bottom: 18px;
+  }
+  .side-metric-k { font-family: var(--font-mono); font-size: 10px; color: var(--muted); letter-spacing: 1px; }
+  .side-metric-row {
+    display: flex; justify-content: space-between; align-items: center;
+    font-family: var(--font-mono); font-size: 12px; margin-top: 4px;
+  }
+  .side-bar { height: 3px; background: var(--void); margin-top: 7px; overflow: hidden; }
+  .side-bar > i { display: block; height: 100%; width: 84%; background: var(--cyan); }
+  .side-nav { display: flex; flex-direction: column; gap: 4px; }
+  .side-btn {
+    border: none; border-right: 2px solid transparent;
+    background: transparent; color: var(--muted);
+    padding: 9px 10px; text-align: left;
+    font-family: var(--font-mono); font-size: 12px; font-weight: 500;
+    letter-spacing: 0.4px; cursor: pointer; transition: all 0.14s;
+  }
+  .side-btn:hover { color: var(--ink); background: rgba(28, 23, 38, 0.55); }
+  .side-btn.active {
+    color: var(--ink); background: var(--elevated); border-right-color: var(--cyan);
+  }
+  .side-foot {
+    border-top: 1px solid var(--border); padding-top: 10px;
+    font-family: var(--font-mono); font-size: 10px; color: var(--muted);
+  }
+  .side-foot-row { display: flex; justify-content: space-between; margin-bottom: 4px; }
+
+  .container { flex: 1; min-width: 0; padding: 18px; }
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* ===== TELEMETRY STATUS BANNER (CLOSED CHAMFER BORDER) ===== */
+  .telemetry-banner {
+    position: relative; isolation: isolate;
+    background: var(--border);
+    clip-path: var(--chamfer);
+    padding: 12px 17px;
+    margin-bottom: 16px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .telemetry-banner::before {
+    content: ""; position: absolute; inset: 1px; z-index: -1;
+    background:
+      linear-gradient(var(--cyan), var(--cyan)) 0 0 / 92px 2px no-repeat,
+      linear-gradient(var(--crimson), var(--crimson)) 100% 100% / 92px 2px no-repeat,
+      var(--chassis);
+    clip-path: var(--chamfer-in);
+    pointer-events: none;
+  }
+  .tele-left {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px;
+    font-family: var(--font-mono); font-size: 11.5px; color: var(--muted);
+  }
+  .tele-sep { color: var(--border); }
+  .tele-right { display: flex; align-items: center; gap: 14px; }
+  .freq-bus { display: flex; align-items: flex-end; gap: 3px; height: 22px; }
+  .freq-bus i { display: block; width: 3px; background: var(--cyan); }
+  .freq-bus i:nth-child(1) { height: 10px; opacity: 0.65; animation: eq1 1.1s infinite ease-in-out; }
+  .freq-bus i:nth-child(2) { height: 18px; animation: eq2 0.9s infinite ease-in-out; }
+  .freq-bus i:nth-child(3) { height: 8px; opacity: 0.5; }
+  .freq-bus i:nth-child(4) { height: 20px; background: var(--green); animation: eq1 0.8s infinite ease-in-out; }
+  .freq-bus i:nth-child(5) { height: 14px; background: var(--green); opacity: 0.8; }
+  .freq-bus i:nth-child(6) { height: 22px; background: var(--yellow); animation: eq2 1.2s infinite ease-in-out; }
+  .freq-bus i:nth-child(7) { height: 11px; background: var(--crimson); animation: eq1 0.7s infinite ease-in-out; }
+  .freq-bus i:nth-child(8) { height: 16px; background: var(--crimson); }
+  @keyframes eq1 { 0%,100% { transform: scaleY(0.55); } 50% { transform: scaleY(1); } }
+  @keyframes eq2 { 0%,100% { transform: scaleY(1); } 50% { transform: scaleY(0.45); } }
+  .hud-clock {
+    position: relative; isolation: isolate;
+    font-family: var(--font-mono); font-size: 12px; font-weight: 700;
+    color: var(--ink); letter-spacing: 1px;
+    background: var(--border);
+    padding: 5px 11px; clip-path: var(--chamfer-sm);
+  }
+  .hud-clock::before {
+    content: ""; position: absolute; inset: 1px; z-index: -1;
+    background: var(--elevated);
+    clip-path: var(--chamfer-sm-in);
+    pointer-events: none;
+  }
+
+  /* ===== KPI MODULES (8 CLOSED CHAMFERED CARDS) ===== */
+  .kpi-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 13px; margin-bottom: 18px;
+  }
+  @media (max-width: 1200px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 520px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); gap: 9px; } }
+  .kpi-card {
+    --k-frame: var(--border);
+    --k-fill: var(--chassis);
+    position: relative; isolation: isolate;
+    background: var(--k-frame);
+    clip-path: var(--chamfer);
+    padding: 15px 16px 13px;
+    cursor: pointer; transition: background 0.15s, transform 0.15s;
+  }
+  .kpi-card::before {
+    content: ""; position: absolute; inset: 1px; z-index: -1;
+    background:
+      linear-gradient(var(--k-accent, var(--crimson)), var(--k-accent, var(--crimson))) 0 0 / 3px 34px no-repeat,
+      var(--k-fill);
+    clip-path: var(--chamfer-in);
+    transition: background 0.15s;
+    pointer-events: none;
+  }
+  .kpi-card:hover { transform: translateY(-2px); --k-frame: var(--k-accent, var(--crimson)); --k-fill: var(--elevated); }
+  .kpi-card.k-crimson { --k-accent: var(--crimson); }
+  .kpi-card.k-green { --k-accent: var(--green); }
+  .kpi-card.k-cyan { --k-accent: var(--cyan); }
+  .kpi-card.k-amber { --k-accent: var(--amber); }
+  .kpi-card.k-yellow { --k-accent: var(--yellow); }
+  .kpi-card.k-muted { --k-accent: var(--muted); }
+  .kpi-top {
+    display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 8px;
+  }
+  .kpi-idx {
+    font-family: var(--font-mono); font-size: 10.5px; font-weight: 700;
+    color: var(--k-accent, var(--crimson)); letter-spacing: 1px;
+  }
+  .kpi-pill {
+    font-family: var(--font-mono); font-size: 10px; padding: 1px 6px;
+    border: 1px solid color-mix(in srgb, var(--k-accent, var(--crimson)) 38%, transparent);
+    background: color-mix(in srgb, var(--k-accent, var(--crimson)) 11%, transparent);
+    color: var(--k-accent, var(--crimson));
+    white-space: nowrap;
+  }
+  .kpi-label { font-size: 13px; color: var(--muted); font-weight: 600; }
+  .kpi-val {
+    font-family: var(--font-mono); font-size: 30px; font-weight: 700; line-height: 1.15;
+    color: var(--k-accent, var(--ink)); margin: 6px 0 8px; letter-spacing: -0.5px;
+  }
+  .kpi-card.k-crimson .kpi-val { color: var(--ink); }
+  .kpi-foot {
+    border-top: 1px solid var(--border-soft); padding-top: 7px;
+    display: flex; justify-content: space-between; align-items: center; gap: 6px;
+    font-family: var(--font-mono); font-size: 11px; color: var(--muted);
+  }
+
+  /* ===== ANALYTICS PANELS (3-COLUMN CLOSED CHAMFER HUD) ===== */
+  .dash-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  @media (max-width: 1024px) { .dash-grid { grid-template-columns: 1fr; } }
+  .panel {
+    position: relative; isolation: isolate;
+    background: var(--border);
+    clip-path: var(--chamfer);
+    padding: 17px;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .panel::before {
+    content: ""; position: absolute; inset: 1px; z-index: -1;
+    background:
+      linear-gradient(var(--p-accent, var(--cyan)), var(--p-accent, var(--cyan))) 0 0 / 38px 2px no-repeat,
+      var(--chassis);
+    clip-path: var(--chamfer-in);
+    pointer-events: none;
+  }
+  .panel.p-cyan { --p-accent: var(--cyan); }
+  .panel.p-yellow { --p-accent: var(--yellow); }
+  .panel.p-crimson { --p-accent: var(--crimson); }
+  .panel-head {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    padding-bottom: 10px; margin-bottom: 14px; border-bottom: 1px solid var(--border);
+  }
+  .panel-title {
+    margin: 0; font-family: var(--font-display); font-size: 14.5px; font-weight: 700;
+    color: var(--ink); letter-spacing: 0.4px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .panel-title i { display: inline-block; width: 4px; height: 14px; background: var(--p-accent, var(--cyan)); }
+  .panel-tag {
+    font-family: var(--font-mono); font-size: 10.5px; padding: 2px 6px;
+    color: var(--p-accent, var(--cyan));
+    background: color-mix(in srgb, var(--p-accent, var(--cyan)) 12%, transparent);
+    white-space: nowrap;
+  }
+  .bar-row { margin-bottom: 11px; cursor: pointer; }
+  .bar-row:hover .bar-name { color: var(--cyan); }
+  .bar-meta {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    font-size: 12.5px; margin-bottom: 5px;
+  }
+  .bar-name { font-weight: 500; display: flex; align-items: center; gap: 6px; }
+  .bar-idx { font-family: var(--font-mono); font-size: 10.5px; color: var(--muted); }
+  .bar-num { font-family: var(--font-mono); font-size: 11.5px; font-weight: 700; color: var(--cyan); }
+  .bar-track {
+    height: 7px; background: var(--void); border: 1px solid rgba(46, 37, 56, 0.7); overflow: hidden;
+  }
+  .bar-fill { height: 100%; background: var(--cyan); transition: width 0.25s ease; }
+  .bar-fill.c-yellow { background: var(--yellow); }
+  .bar-fill.c-green { background: var(--green); }
+  .bar-fill.c-amber { background: var(--amber); }
+  .bar-fill.c-crimson { background: var(--crimson); }
+  .bar-fill.c-muted { background: var(--muted); }
+  .panel-foot {
+    margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    font-family: var(--font-mono); font-size: 10.5px; color: var(--muted);
+  }
+  .alert-box {
+    position: relative; isolation: isolate;
+    margin-top: 14px; padding: 11px 13px;
+    background: #8a2330;
+    clip-path: var(--chamfer-sm);
+  }
+  .alert-box::before {
+    content: ""; position: absolute; inset: 1px; z-index: -1;
+    background:
+      linear-gradient(var(--crimson), var(--crimson)) 0 0 / 3px 100% no-repeat,
+      #25121a;
+    clip-path: var(--chamfer-sm-in);
+    pointer-events: none;
+  }
+  .alert-title { font-family: var(--font-mono); font-size: 11px; font-weight: 700; color: var(--crimson); }
+  .alert-body { font-size: 12px; color: var(--ink); opacity: 0.92; margin-top: 3px; }
+
+  /* ===== FOOTER HOTKEY BAR ===== */
+  .hotkey-bar {
+    position: relative; isolation: isolate;
+    margin-top: 16px; padding: 10px 15px;
+    background: var(--border);
+    clip-path: var(--chamfer-sm);
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+    font-family: var(--font-mono); font-size: 11px; color: var(--muted);
+  }
+  .hotkey-bar::before {
+    content: ""; position: absolute; inset: 1px; z-index: -1;
+    background: var(--chassis);
+    clip-path: var(--chamfer-sm-in);
+    pointer-events: none;
+  }
+  .hotkey-actions { display: flex; flex-wrap: wrap; gap: 14px; }
+  .hk { cursor: pointer; transition: color 0.14s; }
+  .hk:hover { color: var(--cyan); }
+  .hk-yellow { color: var(--yellow); font-weight: 700; }
+
+  /* ===== FILTERS & INPUTS ===== */
+  .filters {
+    position: relative; isolation: isolate;
+    background: var(--border);
+    clip-path: var(--chamfer-sm);
+    padding: 13px; margin-bottom: 14px;
+    display: grid; grid-template-columns: 2fr repeat(4, 1fr) auto; gap: 8px; align-items: center;
+  }
+  .filters::before {
+    content: ""; position: absolute; inset: 1px; z-index: -1;
+    background: var(--chassis);
+    clip-path: var(--chamfer-sm-in);
+    pointer-events: none;
+  }
+  @media (max-width: 900px) {
+    .filters { grid-template-columns: 1fr 1fr; }
+    .filters .search-wrap { grid-column: 1 / -1; }
+  }
+  input, select, textarea {
+    width: 100%; background: var(--void); border: 1px solid var(--border); color: var(--ink);
+    padding: 8px 10px; border-radius: 2px; font-size: 13px; font-family: inherit; outline: none;
+    transition: border-color 0.14s;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--cyan); }
+  .result-meta {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 11px; font-family: var(--font-mono); font-size: 12px; color: var(--muted);
+    flex-wrap: wrap; gap: 8px;
+  }
+
+  /* ===== VIEW TOGGLE & TACTICAL TABLE ===== */
+  .view-toggle {
+    display: inline-flex; background: var(--void); border: 1px solid var(--border); padding: 2px; gap: 2px;
+  }
+  .vt-btn {
+    border: none; background: transparent; color: var(--muted);
+    padding: 5px 11px; font-family: var(--font-mono); font-size: 11.5px; font-weight: 600;
+    cursor: pointer; transition: all 0.14s;
+  }
+  .vt-btn.active { background: var(--crimson-dim); color: var(--crimson); }
+  .table-wrap {
+    width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch;
+    background: var(--chassis); border: 1px solid var(--border);
+  }
+  .data-table { width: 100%; border-collapse: collapse; font-size: 13px; text-align: left; min-width: 880px; }
+  .data-table thead th {
+    position: sticky; top: 0; z-index: 5;
+    background: #100D16; color: var(--muted);
+    font-family: var(--font-mono); font-size: 11px; font-weight: 600; letter-spacing: 0.5px;
+    padding: 10px 12px; border-bottom: 1px solid var(--crimson); white-space: nowrap;
+  }
+  .data-table tbody tr {
+    border-bottom: 1px solid rgba(46, 37, 56, 0.55);
+    transition: background 0.12s; cursor: pointer;
+  }
+  .data-table tbody tr:nth-child(even) { background: rgba(255, 255, 255, 0.015); }
+  .data-table tbody tr:hover { background: rgba(0, 240, 255, 0.07); }
+  .data-table td { padding: 9px 12px; vertical-align: middle; white-space: nowrap; }
+  .data-table td.col-model { white-space: normal; min-width: 190px; max-width: 260px; }
+  .data-table td.col-note {
+    white-space: nowrap; max-width: 280px; overflow: hidden; text-overflow: ellipsis;
+    color: var(--muted); font-size: 12px;
+  }
+  .t-model-main { font-weight: 600; color: var(--ink); }
+  .t-model-sub { font-size: 11.5px; color: var(--muted); margin-top: 1px; }
+  .t-sku { font-family: var(--font-mono); font-size: 11.5px; color: var(--cyan); font-weight: 600; }
+  .dot-pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; }
+  .dot-pill i { width: 6px; height: 6px; display: inline-block; }
+  .dot-green i { background: var(--green); }
+  .dot-cyan i { background: var(--cyan); }
+  .dot-amber i { background: var(--amber); }
+  .dot-magenta i { background: var(--crimson); }
+  .dot-muted i { background: var(--muted); }
+
+  /* ===== CARDS (CLOSED CHAMFER BORDER) ===== */
+  .inv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(315px, 1fr)); gap: 13px; }
+  .item-card {
+    --c-frame: var(--border);
+    --c-fill: var(--chassis);
+    position: relative; isolation: isolate;
+    background: var(--c-frame);
+    clip-path: var(--chamfer);
+    padding: 15px; cursor: pointer; transition: background 0.14s;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .item-card::before {
+    content: ""; position: absolute; inset: 1px; z-index: -1;
+    background: var(--c-fill);
+    clip-path: var(--chamfer-in);
+    transition: background 0.14s;
+    pointer-events: none;
+  }
+  .item-card:hover { --c-frame: var(--cyan); --c-fill: var(--elevated); }
+  .item-card.wish-focused { --c-frame: var(--yellow); --c-fill: #1b190f; }
+  .item-card.wish-focused:hover { --c-frame: var(--yellow); --c-fill: #242114; }
+  .wish-focused-row td { background: rgba(252, 238, 10, 0.06) !important; }
+  .wish-maybe-row td { opacity: 0.52; transition: opacity 0.15s; }
+  .wish-maybe-row:hover td { opacity: 0.96; }
+  .item-card.wish-maybe { opacity: 0.54; transition: opacity 0.15s, background 0.14s; }
+  .item-card.wish-maybe:hover { opacity: 0.96; }
+  .wish-focus-btn { display: inline-flex; align-items: center; gap: 4px; }
+  .wish-focus-btn.active { border-color: var(--yellow) !important; color: var(--yellow) !important; background: var(--yellow-dim) !important; font-weight: 700; }
+  .item-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .sku-tag { font-family: var(--font-mono); font-size: 11px; color: var(--cyan); letter-spacing: 0.4px; }
+  .item-title { font-size: 15px; font-weight: 700; margin: 2px 0 0; line-height: 1.3; }
+  .item-sub { font-size: 12px; color: var(--muted); }
+  .badges { display: flex; flex-wrap: wrap; gap: 5px; }
+  .badge {
+    font-family: var(--font-mono); font-size: 10.5px; font-weight: 600;
+    padding: 2px 7px; border: 1px solid var(--border);
+    background: var(--void); color: var(--muted);
+  }
+  .b-green { background: var(--green-dim); color: var(--green); border-color: rgba(42, 245, 152, 0.38); }
+  .b-cyan { background: var(--cyan-dim); color: var(--cyan); border-color: rgba(0, 240, 255, 0.38); }
+  .b-amber { background: var(--amber-dim); color: var(--amber); border-color: rgba(255, 184, 0, 0.38); }
+  .b-magenta { background: var(--crimson-dim); color: var(--crimson); border-color: rgba(255, 59, 78, 0.42); }
+  .b-purple { background: var(--yellow-dim); color: var(--yellow); border-color: rgba(252, 238, 10, 0.38); }
+  .item-note {
+    font-size: 12px; color: #cbc4d8; background: rgba(11, 10, 16, 0.65);
+    padding: 8px 10px; border-left: 2px solid var(--crimson);
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .item-foot {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    font-family: var(--font-mono); font-size: 11px; color: var(--muted);
+    margin-top: auto; padding-top: 7px; border-top: 1px solid var(--border-soft);
+  }
+
+  .ticket-card {
+    --t-bar: var(--crimson);
+    position: relative; isolation: isolate;
+    background: var(--border);
+    clip-path: var(--chamfer-sm);
+    padding: 15px 15px 15px 17px; margin-bottom: 10px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .ticket-card::before {
+    content: ""; position: absolute; inset: 1px; z-index: -1;
+    background:
+      linear-gradient(var(--t-bar), var(--t-bar)) 0 0 / 3px 100% no-repeat,
+      var(--chassis);
+    clip-path: var(--chamfer-sm-in);
+    pointer-events: none;
+  }
+  .ticket-card.p1 { --t-bar: var(--amber); }
+  .ticket-card.p2 { --t-bar: var(--cyan); }
+  .ticket-card.done { opacity: 0.5; --t-bar: var(--green); }
+  .ticket-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+  /* ===== JP PACKAGE MANAGEMENT & TRACKING MODULE (CLOSED CHAMFER HUD) ===== */
+  .jp-kpi-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; margin-bottom: 16px; }
+  @media (max-width: 1280px) { .jp-kpi-grid { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 640px) { .jp-kpi-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; } }
+  .jp-kpi-card {
+    --k-frame: var(--border); --k-fill: var(--chassis); --k-accent: var(--cyan);
+    position: relative; isolation: isolate;
+    background: var(--k-frame); clip-path: var(--chamfer-sm);
+    padding: 11px 13px 10px; cursor: pointer; transition: background 0.14s, transform 0.14s;
+  }
+  .jp-kpi-card::before {
+    content: ""; position: absolute; inset: 1px; z-index: -1;
+    background: linear-gradient(var(--k-accent), var(--k-accent)) 0 0 / 3px 26px no-repeat, var(--k-fill);
+    clip-path: var(--chamfer-sm-in); pointer-events: none;
+  }
+  .jp-kpi-card:hover { transform: translateY(-1px); --k-frame: var(--k-accent); --k-fill: var(--elevated); }
+  .jp-kpi-card.k-crimson { --k-accent: var(--crimson); }
+  .jp-kpi-card.k-amber { --k-accent: var(--amber); }
+  .jp-kpi-card.k-yellow { --k-accent: var(--yellow); }
+  .jp-kpi-card.k-green { --k-accent: var(--green); }
+  .jp-kpi-card.k-cyan { --k-accent: var(--cyan); }
+  .jp-kpi-card.k-purple { --k-accent: var(--purple); }
+  .jp-kpi-val { font-family: var(--font-mono); font-size: 24px; font-weight: 700; color: var(--k-accent); line-height: 1.15; margin: 4px 0; }
+  .jp-kpi-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .jp-kpi-sub { font-family: var(--font-mono); font-size: 10.5px; color: var(--muted); }
+
+  .jp-subnav-bar {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+    margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border);
+  }
+  .jp-subtabs { display: flex; flex-wrap: wrap; gap: 8px; }
+  .jp-subtab {
+    --b-border: var(--border); --b-bg: var(--chassis); --b-bar: var(--muted);
+    position: relative; isolation: isolate; border: none;
+    background: var(--b-border); color: var(--muted);
+    padding: 8px 14px 8px 16px; font-family: var(--font-mono); font-size: 12px; font-weight: 600;
+    letter-spacing: 0.4px;
+    cursor: pointer; clip-path: var(--chamfer-sm); transition: all 0.14s;
+    display: inline-flex; align-items: center; gap: 8px;
+  }
+  .jp-subtab::before {
+    content: ""; position: absolute; inset: 1px; z-index: -1;
+    background: linear-gradient(var(--b-bar), var(--b-bar)) 0 0 / 3px 100% no-repeat, var(--b-bg);
+    clip-path: var(--chamfer-sm-in); pointer-events: none;
+  }
+  .jp-subtab:hover { --b-border: var(--cyan); --b-bar: var(--cyan); --b-bg: #13212a; color: var(--cyan); }
+  .jp-subtab.active { --b-border: var(--crimson); --b-bar: var(--crimson); --b-bg: #26121b; color: var(--ink); }
+  .jp-subtab .hud-code { font-size: 10px; color: var(--muted); letter-spacing: 0.8px; }
+  .jp-subtab.active .hud-code { color: var(--crimson); }
+  .jp-subtab .cnt { color: var(--cyan); font-size: 11px; padding: 0 4px; background: rgba(0,240,255,0.08); border: 1px solid rgba(0,240,255,0.25); }
+  .jp-subtab.active .cnt { color: var(--yellow); background: rgba(252,238,10,0.12); border-color: rgba(252,238,10,0.35); }
+  .hud-ico { width: 14px; height: 14px; flex-shrink: 0; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: square; stroke-linejoin: miter; vertical-align: -2px; }
+
+  .jp-split { display: grid; grid-template-columns: minmax(0, 1fr) 365px; gap: 14px; align-items: start; }
+  @media (max-width: 1180px) { .jp-split { grid-template-columns: 1fr; } }
+
+  .jp-workbench {
+    position: sticky; top: 112px; isolation: isolate;
+    background: var(--yellow); clip-path: var(--chamfer);
+    padding: 15px; display: flex; flex-direction: column; gap: 11px;
+  }
+  .jp-workbench::before {
+    content: ""; position: absolute; inset: 1px; z-index: -1;
+    background: linear-gradient(var(--yellow), var(--yellow)) 0 0 / 56px 2px no-repeat, var(--chassis);
+    clip-path: var(--chamfer-in); pointer-events: none;
+  }
+  .jp-wb-title {
+    font-family: var(--font-display); font-size: 14.5px; font-weight: 700; color: var(--yellow);
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    padding-bottom: 8px; border-bottom: 1px solid var(--border);
+  }
+  .jp-wb-stat-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .jp-wb-stat { background: var(--void); border: 1px solid var(--border); padding: 8px 10px; }
+  .jp-wb-stat-k { font-family: var(--font-mono); font-size: 10px; color: var(--muted); }
+  .jp-wb-stat-v { font-family: var(--font-mono); font-size: 16px; font-weight: 700; color: var(--cyan); margin-top: 2px; }
+  .jp-wb-list {
+    max-height: 190px; overflow-y: auto; display: flex; flex-direction: column; gap: 5px;
+    background: rgba(11, 10, 16, 0.7); border: 1px solid var(--border-soft); padding: 7px;
+  }
+  .jp-wb-item {
+    display: flex; justify-content: space-between; align-items: center; gap: 6px;
+    font-size: 12px; padding: 4px 6px; background: var(--elevated); border-left: 2px solid var(--cyan);
+  }
+  .jp-wb-warn { background: rgba(255, 59, 78, 0.14); border: 1px solid rgba(255, 59, 78, 0.45); padding: 8px 10px; font-size: 11.5px; color: #ff8e99; line-height: 1.45; }
+  .jp-wb-info { background: rgba(255, 184, 0, 0.11); border: 1px solid rgba(255, 184, 0, 0.4); padding: 8px 10px; font-size: 11.5px; color: #ffd466; line-height: 1.45; }
+  .jp-rec-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .jp-rec-chip {
+    border: 1px solid var(--border); background: var(--void); color: var(--ink);
+    padding: 5px 8px; font-family: var(--font-mono); font-size: 11px; cursor: pointer;
+    transition: all 0.13s; display: inline-flex; align-items: center; gap: 5px;
+  }
+  .jp-rec-chip:hover { border-color: var(--cyan); }
+  .jp-rec-chip.selected { border-color: var(--yellow); background: var(--yellow-dim); color: var(--yellow); font-weight: 700; }
+  .jp-rec-chip.r-low { border-left: 3px solid var(--green); }
+  .jp-rec-chip.r-mid { border-left: 3px solid var(--amber); }
+  .jp-rec-chip.r-high { border-left: 3px solid var(--crimson); opacity: 0.85; }
+
+  .jp-wh-card {
+    --c-frame: var(--border); --c-fill: var(--chassis);
+    position: relative; isolation: isolate;
+    background: var(--c-frame); clip-path: var(--chamfer-sm);
+    padding: 12px 14px; margin-bottom: 9px; transition: background 0.13s;
+    display: flex; gap: 11px; align-items: flex-start;
+  }
+  .jp-wh-card::before {
+    content: ""; position: absolute; inset: 1px; z-index: -1;
+    background: var(--c-fill); clip-path: var(--chamfer-sm-in); pointer-events: none;
+  }
+  .jp-wh-card:hover { --c-frame: var(--cyan); --c-fill: var(--elevated); }
+  .jp-wh-card.checked { --c-frame: var(--yellow); --c-fill: #1f1b28; }
+  .jp-wh-card.urgent { --c-frame: #a82a38; }
+  .jp-wh-cb { width: 18px; height: 18px; margin-top: 2px; flex-shrink: 0; accent-color: var(--yellow); cursor: pointer; }
+  .jp-wh-body { flex: 1; min-width: 0; }
+  .jp-wh-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; flex-wrap: wrap; }
+  .jp-wh-name { font-size: 14px; font-weight: 700; color: var(--ink); }
+  .jp-exp-wrap { display: flex; align-items: center; gap: 8px; margin-top: 7px; flex-wrap: wrap; }
+  .jp-exp-track { flex: 1; min-width: 110px; max-width: 220px; height: 6px; background: var(--void); border: 1px solid var(--border); overflow: hidden; }
+  .jp-exp-fill { height: 100%; transition: width 0.25s; }
+
+  .jp-parcel-card {
+    --c-frame: var(--border); --c-fill: var(--chassis); --p-bar: var(--cyan);
+    position: relative; isolation: isolate;
+    background: var(--c-frame); clip-path: var(--chamfer);
+    padding: 14px 16px; margin-bottom: 11px;
+  }
+  .jp-parcel-card::before {
+    content: ""; position: absolute; inset: 1px; z-index: -1;
+    background: linear-gradient(var(--p-bar), var(--p-bar)) 0 0 / 3px 100% no-repeat, var(--c-fill);
+    clip-path: var(--chamfer-in); pointer-events: none;
+  }
+  .jp-parcel-card.route-ems { --c-frame: rgba(42, 245, 152, 0.65); --p-bar: var(--green); }
+  .jp-parcel-card.route-air { --c-frame: rgba(0, 240, 255, 0.65); --p-bar: var(--cyan); }
+  .jp-parcel-card.route-hk { --c-frame: rgba(184, 107, 255, 0.65); --p-bar: #B86BFF; }
+  .jp-parcel-card.route-sea { --c-frame: rgba(74, 144, 226, 0.72); --p-bar: #4A90E2; }
+  .jp-parcel-card.needs-act { --c-frame: var(--amber); --p-bar: var(--amber); --c-fill: #1c170f; }
+  .jp-parcel-card.is-customs-act { --c-frame: var(--amber); --p-bar: var(--amber); --c-fill: #1c170f; }
+  .jp-parcel-card.is-abnormal { --c-frame: var(--crimson); --p-bar: var(--crimson); --c-fill: #1c1219; }
+  .jp-parcel-card.is-done { opacity: 0.72; --p-bar: var(--green); }
+  .b-sea { color: #6EB5FF !important; border-color: rgba(74, 144, 226, 0.55) !important; background: rgba(74, 144, 226, 0.14) !important; }
+  .jp-timeline-wrap {
+    margin-top: 10px; background: rgba(11, 10, 16, 0.65); border: 1px solid var(--border-soft);
+    padding: 9px 12px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  }
+  .jp-tl-block { flex: 1; min-width: 240px; }
+  .jp-tl-block.is-local { flex: 0.78; min-width: 210px; }
+  .jp-local-done-pill {
+    display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px;
+    background: rgba(42, 245, 152, 0.08); border: 1px solid rgba(42, 245, 152, 0.35);
+    color: var(--green); font-family: var(--font-mono); font-size: 11px; cursor: pointer;
+    white-space: nowrap; transition: border-color 0.14s, background 0.14s;
+  }
+  .jp-local-done-pill:hover { border-color: var(--cyan); color: var(--cyan); background: rgba(0, 240, 255, 0.08); }
+  .jp-stage-label { font-family: var(--font-mono); font-size: 10px; color: var(--muted); margin-bottom: 7px; display: flex; justify-content: space-between; gap: 8px; }
+  .jp-tl-nodes { display: flex; align-items: flex-start; position: relative; }
+  .jp-tl-node {
+    flex: 1; display: flex; flex-direction: column; align-items: center; position: relative;
+    cursor: pointer; user-select: none; padding: 0 2px;
+  }
+  .jp-tl-node::before, .jp-tl-node::after {
+    content: ""; position: absolute; top: 5px; height: 2px; width: 50%; z-index: 0;
+    background: var(--border);
+  }
+  .jp-tl-node::before { left: 0; }
+  .jp-tl-node::after { right: 0; }
+  .jp-tl-node:first-child::before, .jp-tl-node:last-child::after { display: none; }
+  .jp-tl-node.passed::before, .jp-tl-node.passed::after { background: rgba(42, 245, 152, 0.55); }
+  .jp-tl-node.current::before, .jp-tl-node.warn::before, .jp-tl-node.warn-amber::before { background: rgba(42, 245, 152, 0.55); }
+  .jp-tl-dot {
+    width: 11px; height: 11px; border-radius: 50%; position: relative; z-index: 1;
+    background: var(--void); border: 2px solid var(--border); transition: transform 0.14s, border-color 0.14s;
+  }
+  .jp-tl-node:hover .jp-tl-dot { transform: scale(1.28); border-color: var(--cyan); }
+  .jp-tl-node.passed .jp-tl-dot { background: var(--green); border-color: var(--green); }
+  .jp-tl-node.current .jp-tl-dot { background: var(--cyan); border-color: var(--ink); box-shadow: 0 0 8px rgba(0, 240, 255, 0.75); }
+  .jp-tl-node.warn-amber .jp-tl-dot { background: var(--amber); border-color: var(--ink); box-shadow: 0 0 8px rgba(255, 184, 0, 0.8); }
+  .jp-tl-node.warn .jp-tl-dot { background: var(--crimson); border-color: var(--ink); box-shadow: 0 0 8px rgba(255, 59, 78, 0.8); }
+  .jp-tl-lbl {
+    margin-top: 5px; font-family: var(--font-mono); font-size: 10px; color: var(--muted);
+    text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
+  }
+  .jp-tl-node:hover .jp-tl-lbl { color: var(--ink); }
+  .jp-tl-node.passed .jp-tl-lbl { color: rgba(42, 245, 152, 0.85); }
+  .jp-tl-node.current .jp-tl-lbl { color: var(--cyan); font-weight: 700; }
+  .jp-tl-node.warn-amber .jp-tl-lbl { color: var(--amber); font-weight: 700; }
+  .jp-tl-node.warn .jp-tl-lbl { color: var(--crimson); font-weight: 700; }
+
+  .jp-rec-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 13px; }
+  .jp-rec-card {
+    --r-accent: var(--green);
+    position: relative; isolation: isolate;
+    background: var(--border); clip-path: var(--chamfer);
+    padding: 15px; display: flex; flex-direction: column; gap: 9px;
+  }
+  .jp-rec-card::before {
+    content: ""; position: absolute; inset: 1px; z-index: -1;
+    background: linear-gradient(var(--r-accent), var(--r-accent)) 0 0 / 54px 2px no-repeat, var(--chassis);
+    clip-path: var(--chamfer-in); pointer-events: none;
+  }
+  .jp-rec-card.risk-low { --r-accent: var(--green); }
+  .jp-rec-card.risk-mid { --r-accent: var(--amber); }
+  .jp-rec-card.risk-high { --r-accent: var(--crimson); }
+  .jp-rec-meta-grid {
+    display: grid; grid-template-columns: repeat(5, 1fr);
+    background: var(--void); border: 1px solid var(--border-soft);
+  }
+  .jp-rec-mini {
+    padding: 5px 4px; display: flex; align-items: center; justify-content: center; gap: 4px;
+    border-right: 1px solid var(--border-soft);
+  }
+  .jp-rec-mini:last-child { border-right: none; }
+  .jp-rec-mini b { font-family: var(--font-mono); font-size: 13px; color: var(--ink); line-height: 1; }
+  .jp-rec-mini span { font-family: var(--font-mono); font-size: 10.5px; color: var(--muted); white-space: nowrap; }
+  .jp-rec-rule { font-size: 12px; line-height: 1.5; background: rgba(11, 10, 16, 0.65); padding: 8px 10px; border-left: 2px solid var(--r-accent); }
+  .jp-rec-pkg { font-size: 11.5px; background: var(--void); border: 1px solid var(--border-soft); padding: 6px 8px; cursor: pointer; transition: border-color 0.13s, background 0.13s; }
+  .jp-rec-pkg.route-ems { border-color: rgba(42, 245, 152, 0.65); }
+  .jp-rec-pkg.route-air { border-color: rgba(0, 240, 255, 0.65); }
+  .jp-rec-pkg.route-hk { border-color: rgba(184, 107, 255, 0.65); }
+  .jp-rec-pkg.route-sea { border-color: rgba(74, 144, 226, 0.72); }
+  .jp-rec-pkg.route-pending { border-color: var(--border-soft); }
+  .jp-rec-pkg.needs-act { border-color: var(--amber); background: rgba(255, 184, 0, 0.08); }
+  .jp-rec-pkg.is-customs-act { border-color: var(--amber); background: rgba(255, 184, 0, 0.09); }
+  .jp-rec-pkg.is-abnormal { border-color: var(--crimson); background: rgba(255, 59, 78, 0.09); }
+  .jp-rec-pkg:hover { border-color: var(--cyan); background: #13212a; }
+  .jp-rec-pkg:hover .jp-rec-edit-hint { color: var(--cyan); opacity: 1; }
+  .jp-rec-edit-hint { font-family: var(--font-mono); font-size: 10px; color: var(--muted); opacity: 0.7; transition: all 0.13s; }
+  .jp-pill-filter { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 11px; }
+  .jp-chip-btn {
+    border: 1px solid var(--border); background: var(--chassis); color: var(--muted);
+    padding: 5px 10px; font-family: var(--font-mono); font-size: 11px; cursor: pointer; transition: all 0.13s;
+  }
+  .jp-chip-btn:hover { border-color: var(--cyan); color: var(--cyan); }
+  .jp-chip-btn.active { border-color: var(--yellow); background: var(--yellow-dim); color: var(--yellow); font-weight: 700; }
+
+  /* ===== MODAL & TOAST ===== */
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 100;
+    background: rgba(5, 4, 9, 0.84);
+    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+    display: none; align-items: center; justify-content: center; padding: 14px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: var(--chassis);
+    border: 1px solid var(--crimson);
+    border-radius: 2px;
+    width: 100%; max-width: 650px; max-height: 90dvh; overflow-y: auto;
+    padding: 18px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+  }
+  .modal-header {
+    display: flex; justify-content: space-between; align-items: center;
+    padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid var(--border);
+  }
+  .modal-header h2 {
+    margin: 0; font-family: var(--font-display); font-size: 16px; color: var(--yellow); letter-spacing: 0.6px;
+  }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
+  .form-group { display: flex; flex-direction: column; gap: 4px; }
+  .form-group.full { grid-column: 1 / -1; }
+  .form-group label { font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
+  .modal-footer {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border); flex-wrap: wrap;
+  }
+  .toast {
+    position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%);
+    isolation: isolate;
+    background: var(--yellow); color: var(--yellow);
+    padding: 10px 19px; clip-path: var(--chamfer-sm);
+    font-family: var(--font-mono); font-size: 12.5px; font-weight: 700;
+    z-index: 200; display: none;
+  }
+  .toast::before {
+    content: ""; position: absolute; inset: 1px; z-index: -1;
+    background: var(--elevated);
+    clip-path: var(--chamfer-sm-in);
+    pointer-events: none;
+  }
+  .toast.show { display: block; }
+</style>
+</head>
+<body>
+
+<header class="hud-header">
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-emblem">NW</div>
+      <div class="brand-text">
+        <div class="brand-title-row">
+          <span class="live-dot"></span>
+          <h1>NOW // 实体店音乐数码与影像控制台</h1>
+        </div>
+        <div class="brand-meta">
+          <span class="brand-ver">V4.0 · NIGHT CITY INVENTORY OS</span>
+          <span id="syncBadge" class="sync-badge">● 本地自动保存已就绪</span>
+        </div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="btn" id="btnCloudSync" onclick="openCloudSyncModal()" title="Mac & iPhone 跨设备私有云同步 (GitHub Gist)">配置云同步</button>
+      <button class="btn" id="btnMonitorBridge" onclick="openMonitorBridgeModal()" title="与 Chrome 上新插件 (Web Monitor Lite) 双向联动">上新联动</button>
+      <button class="btn btn-cyan" onclick="exportCSV()">导出 CSV</button>
+      <button class="btn btn-cyan" onclick="exportJSON()">导出 JSON</button>
+      <button class="btn" onclick="document.getElementById('importFile').click()">导入 JSON</button>
+      <button class="btn btn-primary" onclick="openAddModal()">＋ 新增设备</button>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(event)">
+    </div>
+  </div>
+  <div class="nav-tabs-wrap">
+    <nav class="nav-tabs" id="navTabs">
+      <button class="tab-btn active" data-tab="dashboard"><svg class="hud-ico" viewBox="0 0 16 16"><rect x="2" y="2" width="5" height="5"/><rect x="9" y="2" width="5" height="3"/><rect x="9" y="7" width="5" height="7"/><rect x="2" y="9" width="5" height="5"/></svg>总览仪表盘</button>
+      <button class="tab-btn" data-tab="inventory"><svg class="hud-ico" viewBox="0 0 16 16"><rect x="2" y="2.5" width="12" height="3.5"/><rect x="2" y="7" width="12" height="3.5"/><path d="M2 12.5h12M4.5 4.2h1M4.5 8.7h1"/></svg>全量库存 <span class="cnt" id="cntInv">0</span></button>
+      <button class="tab-btn" data-tab="tickets"><svg class="hud-ico" viewBox="0 0 16 16"><path d="M10.5 2.5a3 3 0 00-3.8 3.8L2.5 10.5 5.5 13.5l4.2-4.2a3 3 0 003.8-3.8l-1.8 1.8-1.5-1.5 1.8-1.8z"/></svg>维修与工单 <span class="cnt" id="cntTick">0</span></button>
+      <button class="tab-btn" data-tab="systems"><svg class="hud-ico" viewBox="0 0 16 16"><path d="M2.5 10V6M5.2 12V4M8 13.5V2.5M10.8 11V5M13.5 9.5v-3"/></svg>声学与影像方案 <span class="cnt" id="cntSys">0</span></button>
+      <button class="tab-btn" data-tab="jppackages"><svg class="hud-ico" viewBox="0 0 16 16"><path d="M2 5l6-3 6 3v6l-6 3-6-3V5z"/><path d="M2 5l6 3 6-3M8 8v6"/></svg>日本包裹追踪 <span class="cnt" id="cntJp">0</span></button>
+      <button class="tab-btn" data-tab="wishlist"><svg class="hud-ico" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5"/><path d="M8 1.5v2.5M8 12v2.5M1.5 8H4M12 8h2.5"/></svg>待购心愿单 <span class="cnt" id="cntWish">0</span></button>
+    </nav>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="hud-sidebar">
+    <div>
+      <div class="side-metric-box">
+        <div class="side-metric-k">SYSTEM METRICS</div>
+        <div class="side-metric-row">
+          <span>MEM SYNC</span>
+          <span style="color:var(--green)">ONLINE</span>
+        </div>
+        <div class="side-bar"><i id="sideStockBar"></i></div>
+      </div>
+      <nav class="side-nav" id="sideNav">
+        <button class="side-btn active" data-tab="dashboard" style="display:flex;align-items:center;gap:8px;"><svg class="hud-ico" viewBox="0 0 16 16"><rect x="2" y="2" width="5" height="5"/><rect x="9" y="2" width="5" height="3"/><rect x="9" y="7" width="5" height="7"/><rect x="2" y="9" width="5" height="5"/></svg>TELEMETRY // 总览</button>
+        <button class="side-btn" data-tab="inventory" style="display:flex;align-items:center;gap:8px;"><svg class="hud-ico" viewBox="0 0 16 16"><rect x="2" y="2.5" width="12" height="3.5"/><rect x="2" y="7" width="12" height="3.5"/><path d="M2 12.5h12M4.5 4.2h1M4.5 8.7h1"/></svg>HARDWARE // 库存</button>
+        <button class="side-btn" data-tab="tickets" style="display:flex;align-items:center;gap:8px;"><svg class="hud-ico" viewBox="0 0 16 16"><path d="M10.5 2.5a3 3 0 00-3.8 3.8L2.5 10.5 5.5 13.5l4.2-4.2a3 3 0 003.8-3.8l-1.8 1.8-1.5-1.5 1.8-1.8z"/></svg>DIAGNOSTICS // 维修</button>
+        <button class="side-btn" data-tab="systems" style="display:flex;align-items:center;gap:8px;"><svg class="hud-ico" viewBox="0 0 16 16"><path d="M2.5 10V6M5.2 12V4M8 13.5V2.5M10.8 11V5M13.5 9.5v-3"/></svg>AV CONFIG // 方案</button>
+        <button class="side-btn" data-tab="jppackages" style="display:flex;align-items:center;gap:8px;"><svg class="hud-ico" viewBox="0 0 16 16"><path d="M2 5l6-3 6 3v6l-6 3-6-3V5z"/><path d="M2 5l6 3 6-3M8 8v6"/></svg>JP LOGISTICS // 日本包裹</button>
+        <button class="side-btn" data-tab="wishlist" style="display:flex;align-items:center;gap:8px;"><svg class="hud-ico" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5"/><path d="M8 1.5v2.5M8 12v2.5M1.5 8H4M12 8h2.5"/></svg>PROCUREMENT // 心愿</button>
+      </nav>
+    </div>
+    <div class="side-foot">
+      <div class="side-foot-row"><span>CORE CHASSIS</span><span style="color:var(--cyan)">SEC-09</span></div>
+      <div style="opacity:0.55">NC_NET_NODE_NOW // VERIFIED</div>
+    </div>
+  </aside>
+
+  <main class="container">
+    <!-- TELEMETRY BANNER -->
+    <div class="telemetry-banner">
+      <div class="tele-left">
+        <span style="color:var(--green);font-weight:700">● SYS.STATUS // OPERATIONAL</span>
+        <span class="tele-sep">|</span>
+        <span>NODE: <strong style="color:var(--ink)">LOCAL-STORAGE</strong> <span style="color:var(--green)">[SECURE]</span></span>
+        <span class="tele-sep">|</span>
+        <span>GROSS ASSETS: <strong id="teleUnits" style="color:var(--yellow)">0 UNITS</strong></span>
+        <span class="tele-sep">|</span>
+        <span>UPDATED: <strong id="teleDate" style="color:var(--cyan)">--</strong></span>
+      </div>
+      <div class="tele-right">
+        <div class="freq-bus" title="Audio Spectrum Bus">
+          <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+        </div>
+        <div class="hud-clock" id="hudClock">00:00:00.0</div>
+      </div>
+    </div>
+
+    <!-- VIEW 1: DASHBOARD -->
+    <section id="view-dashboard" class="view active">
+      <div class="kpi-grid" id="kpiGrid"></div>
+      <div class="dash-grid">
+        <div class="panel p-cyan">
+          <div>
+            <div class="panel-head">
+              <h3 class="panel-title"><i></i>SEC.01 // 按专业品类分布</h3>
+              <span class="panel-tag" id="tagCatCnt">[CATEGORIES]</span>
+            </div>
+            <div id="chartCat"></div>
+          </div>
+          <div class="panel-foot">
+            <span id="footCatSum">TOTAL INDEXED: 0</span>
+            <span style="color:var(--cyan)">点击直达筛选 →</span>
+          </div>
+        </div>
+        <div class="panel p-yellow">
+          <div>
+            <div class="panel-head">
+              <h3 class="panel-title"><i></i>SEC.02 // 按实体店策略分布</h3>
+              <span class="panel-tag">[STRATEGIES]</span>
+            </div>
+            <div id="chartStrat"></div>
+          </div>
+          <div class="panel-foot">
+            <span>STORE ALLOCATION</span>
+            <span style="color:var(--yellow)">点击直达筛选 →</span>
+          </div>
+        </div>
+        <div class="panel p-crimson">
+          <div>
+            <div class="panel-head">
+              <h3 class="panel-title"><i></i>SEC.03 // 按成色与维护状态</h3>
+              <span class="panel-tag">[TRIAGE MATRIX]</span>
+            </div>
+            <div id="chartCond"></div>
+          </div>
+          <div class="alert-box" id="triageAlert"></div>
+        </div>
+      </div>
+
+      <div class="hotkey-bar">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span style="width:7px;height:7px;background:var(--green);display:inline-block;"></span>
+          <span>NODE: <strong style="color:var(--ink)">NIGHT-CITY-NOW-AV-01</strong></span>
+          <span>•</span>
+          <span>BUFFER SYNC: <strong style="color:var(--cyan)">100% PERSISTENT</strong></span>
+        </div>
+        <div class="hotkey-actions">
+          <span class="hk" onclick="switchTab('tickets')">[F1] 呼出工单诊断</span>
+          <span class="hk" onclick="openAddModal()">[F2] 快速录入设备</span>
+          <span class="hk" onclick="switchTab('jppackages')">[F3] 日本包裹追踪</span>
+          <span class="hk hk-yellow" onclick="exportJSON()">[CTRL+S] 即时导出快照</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: INVENTORY -->
+    <section id="view-inventory" class="view">
+      <div class="filters" style="grid-template-columns: 1.8fr repeat(5, 1fr) auto;">
+        <div class="search-wrap">
+          <input type="search" id="fSearch" placeholder="搜索 SKU、品牌、型号、库位、备注、快递单号..." oninput="renderInventory()">
+        </div>
+        <select id="fCat" onchange="renderInventory()"><option value="">全部品类</option></select>
+        <select id="fBrand" onchange="renderInventory()"><option value="">全部品牌</option></select>
+        <select id="fStatus" onchange="renderInventory()"><option value="">全部库存状态</option></select>
+        <select id="fCond" onchange="renderInventory()"><option value="">全部成色状态</option></select>
+        <select id="fStrat" onchange="renderInventory()"><option value="">全部门店策略</option></select>
+        <button class="btn" onclick="resetFilters()">重置</button>
+      </div>
+      <div class="result-meta">
+        <div id="invSummary">共 0 条</div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <span>点击任意行或卡片即可编辑</span>
+          <div class="view-toggle">
+            <button class="vt-btn" id="invModeList" onclick="setInvView('list')">☰ 列表视图</button>
+            <button class="vt-btn" id="invModeCard" onclick="setInvView('card')">▦ 卡片视图</button>
+          </div>
+        </div>
+      </div>
+      <div id="invContainer"></div>
+    </section>
+
+    <!-- VIEW 3: TICKETS -->
+    <section id="view-tickets" class="view">
+      <div class="result-meta">
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-sm" onclick="filterTickets('')">全部</button>
+          <button class="btn btn-sm btn-danger" onclick="filterTickets('P0-高优')">P0 高优</button>
+          <button class="btn btn-sm" style="--b-border:var(--amber);color:var(--amber)" onclick="filterTickets('P1-中优')">P1 中优</button>
+          <button class="btn btn-sm btn-cyan" onclick="filterTickets('P2-常规')">P2 常规</button>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="addTicketPrompt()">＋ 新增工单</button>
+      </div>
+      <div id="ticketList"></div>
+    </section>
+
+    <!-- VIEW 4: SYSTEMS -->
+    <section id="view-systems" class="view">
+      <div class="inv-grid" id="sysGrid"></div>
+    </section>
+
+    <!-- VIEW 5: WISHLIST -->
+    <section id="view-wishlist" class="view">
+      <div class="filters" style="grid-template-columns: 2fr 1fr auto auto;">
+        <div class="search-wrap">
+          <input type="search" id="wSearch" placeholder="搜索心愿单型号、品牌、备注..." oninput="renderWishlist()">
+        </div>
+        <select id="wCat" onchange="renderWishlist()"><option value="">全部品类</option></select>
+        <button class="btn wish-focus-btn" id="wFocusBtn" onclick="toggleWishFocusFilter()"><svg class="hud-ico" style="width:12px;height:12px;" viewBox="0 0 16 16"><path d="M8 1.5l2 4.2 4.6.6-3.3 3.2.8 4.6L8 11.9l-4.1 2.2.8-4.6L1.4 6.3l4.6-.6z"/></svg>重点关注 (0)</button>
+        <button class="btn btn-primary" onclick="addWishPrompt()">＋ 添加心愿</button>
+      </div>
+      <div class="result-meta">
+        <div id="wishSummary">共 0 项心愿目标</div>
+        <div class="view-toggle">
+          <button class="vt-btn" id="wishModeList" onclick="setWishView('list')">☰ 列表视图</button>
+          <button class="vt-btn" id="wishModeCard" onclick="setWishView('card')">▦ 卡片视图</button>
+        </div>
+      </div>
+      <div id="wishContainer"></div>
+    </section>
+    <!-- VIEW 6: JP PACKAGES MANAGEMENT & TRACKING -->
+    <section id="view-jppackages" class="view">
+      <div class="jp-kpi-grid" id="jpKpiGrid"></div>
+
+      <div class="jp-subnav-bar">
+        <div class="jp-subtabs">
+          <button class="jp-subtab active" data-jptab="warehouse" onclick="switchJpSubTab('warehouse')"><svg class="hud-ico" viewBox="0 0 16 16"><path d="M2 5l6-3 6 3v6l-6 3-6-3V5z"/><path d="M2 5l6 3 6-3M8 8v6"/></svg><span class="hud-code">WH-01 //</span>日本仓待发 & 智能合箱 <span class="cnt" id="cntJpWh">0</span></button>
+          <button class="jp-subtab" data-jptab="transit" onclick="switchJpSubTab('transit')"><svg class="hud-ico" viewBox="0 0 16 16"><path d="M1 11h11l3-4h-4V4H3v7M4 13.5a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM12 13.5a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/></svg><span class="hud-code">TRK-02 //</span>国际追踪 & 双段进度 <span class="cnt" id="cntJpTr">0</span></button>
+          <button class="jp-subtab" data-jptab="receivers" onclick="switchJpSubTab('receivers')"><svg class="hud-ico" viewBox="0 0 16 16"><path d="M8 1.5L2.5 4v4c0 3.4 2.3 5.8 5.5 6.8 3.2-1 5.5-3.4 5.5-6.8V4L8 1.5z"/><path d="M8 5v3.5M8 11h.01"/></svg><span class="hud-code">SEC-03 //</span>收货人风控与调度矩阵 <span class="cnt" id="cntJpRc">7</span></button>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:7px;">
+          <button class="btn btn-sm btn-cyan" onclick="exportJpCSV()">导出包裹 CSV</button>
+          <button class="btn btn-sm" onclick="openJpParcelModal(-1)">＋ 新增国际包裹</button>
+          <button class="btn btn-sm btn-primary" onclick="openJpWhModal(-1)">＋ 新增日本仓单品</button>
+        </div>
+      </div>
+
+      <div id="jp-sub-warehouse">
+        <div class="filters" style="grid-template-columns: 2fr 1fr 1fr 1fr auto;">
+          <div class="search-wrap">
+            <input type="search" id="jpWhSearch" placeholder="搜索日淘/乐淘单品名称、品类、电池/加固备注、拟分配收货人..." oninput="renderJpWarehouse()">
+          </div>
+          <select id="jpWhPlat" onchange="renderJpWarehouse()">
+            <option value="">全部平台 (日淘+乐淘)</option>
+            <option value="日淘任意门">日淘任意门</option>
+            <option value="乐淘一番">乐淘一番</option>
+          </select>
+          <select id="jpWhStatus" onchange="renderJpWarehouse()">
+            <option value="active">在仓待发 (未安排/预留/审核)</option>
+            <option value="未安排">仅未安排</option>
+            <option value="预留">仅预留</option>
+            <option value="平台审核">仅平台审核</option>
+            <option value="all">全部含已合箱发出</option>
+          </select>
+          <select id="jpWhSort" onchange="renderJpWarehouse()">
+            <option value="days_desc">排序：存仓天数 (快到期优先)</option>
+            <option value="weight_desc">排序：重量从重到轻</option>
+            <option value="platform">排序：按平台分组</option>
+          </select>
+          <button class="btn" onclick="resetJpWhFilters()">重置</button>
+        </div>
+        <div class="jp-pill-filter" id="jpWhQuickPills">
+          <button class="jp-chip-btn active" data-qf="" onclick="setJpWhQuickFilter('')">全部在仓</button>
+          <button class="jp-chip-btn" data-qf="urgent" onclick="setJpWhQuickFilter('urgent')"><svg class="hud-ico" style="color:var(--crimson)" viewBox="0 0 16 16"><path d="M8 2L1.5 13.5h13L8 2zM8 6.5v3.5M8 11.8h.01"/></svg> 临期/急需发货 (≥50天 / 剩≤40天)</button>
+          <button class="jp-chip-btn" data-qf="battery" onclick="setJpWhQuickFilter('battery')"><svg class="hud-ico" style="color:var(--amber)" viewBox="0 0 16 16"><rect x="2" y="4.5" width="10.5" height="7"/><path d="M12.5 6.5h1.5v3h-1.5M6 6.5v3M8.5 6.5v3"/></svg> 含电池特殊申报</button>
+          <button class="jp-chip-btn" data-qf="heavy" onclick="setJpWhQuickFilter('heavy')"><svg class="hud-ico" style="color:var(--cyan)" viewBox="0 0 16 16"><path d="M4 6h8l1.5 7.5h-11L4 6z"/><path d="M6 6V4.5a2 2 0 014 0V6"/></svg> 重物 (≥4kg)</button>
+          <button class="jp-chip-btn" data-qf="box" onclick="setJpWhQuickFilter('box')"><svg class="hud-ico" style="color:var(--green)" viewBox="0 0 16 16"><path d="M2 5l6-3 6 3v6l-6 3-6-3V5z"/><path d="M2 5l6 3 6-3M8 8v6"/></svg> BOX 原箱</button>
+        </div>
+        <div class="jp-split">
+          <div>
+            <div class="result-meta">
+              <div id="jpWhSummary">共 0 件在仓单品</div>
+              <button class="btn btn-sm" onclick="clearJpSelection()">清空勾选</button>
+            </div>
+            <div id="jpWhList"></div>
+          </div>
+          <aside class="jp-workbench" id="jpWorkbench"></aside>
+        </div>
+      </div>
+
+      <div id="jp-sub-transit" style="display:none">
+        <div class="filters" style="grid-template-columns: 1.6fr repeat(4, 1fr) auto;">
+          <div class="search-wrap">
+            <input type="search" id="jpTrSearch" placeholder="搜索快递单号、包裹物品名称、最新物流节点、备注..." oninput="renderJpTransit()">
+          </div>
+          <select id="jpTrStatus" onchange="renderJpTransit()">
+            <option value="active">当前进行中 (在途/审核/预留)</option>
+            <option value="customs">[!] 仅海关申报 (待补充申报 / 待缴税)</option>
+            <option value="action">[!] 仅需人工代办 (海关/待付/审核)</option>
+            <option value="异常">[!] 仅异常包裹</option>
+            <option value="运输中">仅运输中</option>
+            <option value="DONE">仅历史已签收 (DONE)</option>
+            <option value="all">全部包裹 (含历史归档)</option>
+          </select>
+          <select id="jpTrWho" onchange="renderJpTransit()">
+            <option value="">全部收货人</option>
+            <option value="Fa">Fa</option><option value="Mo">Mo</option>
+            <option value="gaga">gaga</option><option value="XY">XY</option>
+            <option value="L">L</option><option value="ga-mo">ga-mo</option>
+            <option value="ga-fa">ga-fa</option>
+          </select>
+          <select id="jpTrPlat" onchange="renderJpTransit()">
+            <option value="">全部平台</option>
+            <option value="日淘任意门">日淘任意门</option>
+            <option value="乐淘一番">乐淘一番</option>
+            <option value="日本代购">日本代购/其他</option>
+          </select>
+          <select id="jpTrSort" onchange="renderJpTransit()">
+            <option value="priority">排序：代办优先 + 久在途</option>
+            <option value="days_desc">排序：运输天数由长到短</option>
+            <option value="days_asc">排序：运输天数由短到长</option>
+            <option value="who">排序：按收货人分组</option>
+            <option value="route">排序：按快递线路分组</option>
+          </select>
+          <button class="btn" onclick="resetJpTrFilters()">重置</button>
+        </div>
+        <div class="result-meta">
+          <div id="jpTrSummary">共 0 个国际包裹</div>
+          <div style="color:var(--muted)">点击单号一键复制查单 · 点击「更新进度 / 编辑」快速粘贴最新物流轨迹</div>
+        </div>
+        <div id="jpTrList"></div>
+      </div>
+
+      <div id="jp-sub-receivers" style="display:none">
+        <div class="result-meta">
+          <div>7 位收货人 / 清关通道实时负载与海关风控红线矩阵（自动关联实时在途与日本仓预分配）</div>
+        </div>
+        <div class="jp-rec-grid" id="jpRecGrid"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- EDIT / ADD MODAL -->
+<div class="modal-backdrop" id="editModal" onclick="if(event.target===this) closeModal()">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="modalTitle">编辑设备</h2>
+      <button class="btn btn-sm" onclick="closeModal()">✕</button>
+    </div>
+    <div class="form-grid">
+      <div class="form-group"><label>SKU 编号</label><input id="mSku"></div>
+      <div class="form-group"><label>仓库/门店库位 (如 A1-03 / 电视柜旁)</label><input id="mLoc" placeholder="例如：A区-2层 / 录音区"></div>
+      <div class="form-group"><label>一级品类</label><select id="mCat"></select></div>
+      <div class="form-group"><label>二级形态</label><input id="mSub"></div>
+      <div class="form-group"><label>品牌</label><input id="mBrand"></div>
+      <div class="form-group"><label>标准型号</label><input id="mModel"></div>
+      <div class="form-group"><label>颜色 / 版本 / 包装</label><input id="mVariant"></div>
+      <div class="form-group" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div><label>数量</label><input type="number" id="mQty" min="1" value="1"></div>
+        <div><label>单位</label><input id="mUnit" value="台"></div>
+      </div>
+      <div class="form-group"><label>库存状态</label>
+        <select id="mInvStatus"><option>在库</option><option>国际在途</option><option>日本仓待发</option><option>外发维修中</option><option>已售出</option></select>
+      </div>
+      <div class="form-group"><label>成色与功能状态</label>
+        <select id="mCond"><option>正常/可用</option><option>待打理/保养</option><option>需维修/故障</option><option>缺件/缺电源</option><option>腐蚀/瑕疵</option><option>摆件/配件机</option><option>未测/待确认</option></select>
+      </div>
+      <div class="form-group"><label>实体店去向 / 策略</label>
+        <select id="mStrat"><option>镇店/收藏展示</option><option>录音区/试听主力</option><option>修复后上架</option><option>待售/回血</option><option>自留把玩</option><option>耗材/配件自用</option><option>待定</option></select>
+      </div>
+      <div class="form-group"><label>原箱 (BOX)</label>
+        <select id="mBox"><option>是</option><option>否</option><option>待确认</option></select>
+      </div>
+      <div class="form-group full"><label>风格 / 定位标签</label><input id="mTags"></div>
+      <div class="form-group full"><label>重量 / 物流备注</label><input id="mLog"></div>
+      <div class="form-group full"><label>详细备注与维修 / 声学 / 配件记录</label><textarea id="mNotes" rows="3"></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-danger" id="btnDelete" onclick="deleteCurrentItem()">删除此条目</button>
+      <div style="display:flex;gap:8px;">
+        <button class="btn" onclick="closeModal()">取消</button>
+        <button class="btn btn-primary" onclick="saveCurrentItem()">保存修改</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- JP WAREHOUSE ITEM MODAL -->
+<div class="modal-backdrop" id="jpWhModal" onclick="if(event.target===this) closeJpWhModal()">
+  <div class="modal">
+    <div class="modal-header"><h2 id="jpWhModalTitle">编辑日本仓单品</h2><button class="btn btn-sm" onclick="closeJpWhModal()">✕</button></div>
+    <div class="form-grid">
+      <div class="form-group"><label>代购平台</label><select id="jwPlat"><option value="日淘任意门">日淘任意门</option><option value="乐淘一番">乐淘一番</option></select></div>
+      <div class="form-group"><label>物品类型</label><input id="jwCat" placeholder="如 CCD相机 / Hi-8录放机 / ED Beta录像带"></div>
+      <div class="form-group full"><label>物品名称</label><input id="jwName" placeholder="如 Sony GV-D200"></div>
+      <div class="form-group"><label>重量 (克 g)</label><input type="number" id="jwWeightG" min="0" placeholder="如 1603"></div>
+      <div class="form-group"><label>重量标注</label><input id="jwWeightLbl" placeholder="如 1603g / 9.4kg重物"></div>
+      <div class="form-group"><label>已存仓天数</label><input type="number" id="jwDays" min="0" placeholder="如 45"></div>
+      <div class="form-group"><label>免费仓储上限 (天)</label><input type="number" id="jwLimit" min="15" value="90"></div>
+      <div class="form-group"><label>平台日本本地进度</label><select id="jwLocalStage"><option>已入日本仓</option><option>待合箱申请</option><option>合箱打包中</option><option>仓库加固中</option><option>平台审核中</option><option>待付国际运费</option><option>预留暂存</option><option>已移交国际承运</option></select></div>
+      <div class="form-group"><label>安排状态</label><select id="jwStatus"><option>未安排</option><option>预留</option><option>平台审核</option><option>已合箱发出</option></select></div>
+      <div class="form-group"><label>拟分配收货人</label><select id="jwWho"><option value="">待分配</option><option>XY</option><option>ga-fa</option><option>ga-mo</option><option>L</option><option>Fa</option><option>Mo</option><option>gaga</option></select></div>
+      <div class="form-group"><label>原箱 (BOX) / 加固</label><div style="display:flex;gap:12px;align-items:center;padding-top:6px;"><label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" id="jwBox" style="width:auto"> BOX原箱</label><label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" id="jwReinforce" style="width:auto"> 需气泡柱加固</label></div></div>
+      <div class="form-group full"><label>电池 / 禁运合规规则</label><input id="jwBattery" placeholder="如：外置电池需勾选内置 / 多电池需安装1块丢弃其余"></div>
+      <div class="form-group full"><label>备注</label><textarea id="jwNotes" rows="3"></textarea></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-danger" id="btnDelJw" onclick="deleteJpWhItem()">删除单品</button><div style="display:flex;gap:8px;"><button class="btn" onclick="closeJpWhModal()">取消</button><button class="btn btn-primary" onclick="saveJpWhItem()">保存</button></div></div>
+  </div>
+</div>
+
+<!-- JP INTERNATIONAL PARCEL MODAL -->
+<div class="modal-backdrop" id="jpParcelModal" onclick="if(event.target===this) closeJpParcelModal()">
+  <div class="modal">
+    <div class="modal-header"><h2 id="jpParcelModalTitle">更新 / 编辑国际包裹</h2><button class="btn btn-sm" onclick="closeJpParcelModal()">✕</button></div>
+    <div class="form-grid">
+      <div class="form-group"><label>收货人 / 通道</label><select id="jpWho"><option>XY</option><option>ga-fa</option><option>ga-mo</option><option>L</option><option>Fa</option><option>Mo</option><option>gaga</option><option>未分配</option></select></div>
+      <div class="form-group"><label>来源平台</label><select id="jpPlat"><option>日淘任意门</option><option>乐淘一番</option><option>日本代购</option></select></div>
+      <div class="form-group"><label>快递单号</label><input id="jpTrack" placeholder="如 CN000000000JP / EN000000000JP"></div>
+      <div class="form-group"><label>物流线路</label><select id="jpRoute"><option>日本邮政海运/SAL</option><option>EMS特快</option><option>竹蜻蜓/含税专线</option><option>国际航空小包</option><option>香港自提</option><option>待选线路</option></select></div>
+      <div class="form-group"><label>品类</label><input id="jpCat" placeholder="如 磁带播放器 / 录像带合单"></div>
+      <div class="form-group"><label>重量标注</label><input id="jpWeight" placeholder="如 重物 / 6.7kg"></div>
+      <div class="form-group full"><label>包裹物品明细</label><textarea id="jpName" rows="2"></textarea></div>
+      <div class="form-group"><label>平台日本本地进度</label><select id="jpLocalStg"><option>已完成出库</option><option>待付国际运费</option><option>平台审核中</option><option>拣货打包中</option><option>仓库加固中</option><option>预留暂存</option></select></div>
+      <div class="form-group"><label>国际运输进度</label><select id="jpIntlStg"><option>待发出</option><option>离开日本出口互换局</option><option>抵达中国互换局</option><option>海关申报：待补充申报</option><option>海关申报：等待用户缴税</option><option>已放行/派送中</option><option>已签收 DONE</option></select></div>
+      <div class="form-group"><label>已运输天数</label><input type="number" id="jpDays" min="0" placeholder="如 14"></div>
+      <div class="form-group"><label>包裹总状态</label><select id="jpStatus"><option>运输中</option><option>平台审核</option><option>待付款</option><option>异常</option><option>预留</option><option>DONE</option></select></div>
+      <div class="form-group full"><label>最新物流轨迹原文（粘贴 17TRACK / 邮政最新节点）</label><textarea id="jpProg" rows="2" placeholder="如 2026-11-28 14:22 深圳市 51810349, 待收件人向海关提交申报材料"></textarea></div>
+      <div class="form-group full"><label>备注（含申报品名 / 放行日期 / 注意事项）</label><textarea id="jpNotes" rows="2"></textarea></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-danger" id="btnDelJp" onclick="deleteJpParcel()">删除包裹</button><div style="display:flex;gap:8px;"><button class="btn" onclick="closeJpParcelModal()">取消</button><button class="btn btn-primary" onclick="saveJpParcel()">保存更新</button></div></div>
+  </div>
+</div>
+
+<!-- JP RECEIVER RISK EDIT MODAL -->
+<div class="modal-backdrop" id="jpRecModal" onclick="if(event.target===this) closeJpRecModal()">
+  <div class="modal">
+    <div class="modal-header"><h2 id="jpRecModalTitle">编辑收货人风控策略</h2><button class="btn btn-sm" onclick="closeJpRecModal()">✕</button></div>
+    <div class="form-grid">
+      <div class="form-group"><label>收货人 / 通道</label><input id="jrWho" readonly></div>
+      <div class="form-group"><label>海关风控等级</label><select id="jrRisk"><option>低风险</option><option>相对低风险</option><option>中风险</option><option>高风险</option></select></div>
+      <div class="form-group full"><label>推荐承接品类</label><input id="jrRec"></div>
+      <div class="form-group full"><label>海关红线 / 禁忌</label><textarea id="jrRed" rows="2"></textarea></div>
+      <div class="form-group full"><label>调度方案</label><textarea id="jrPlan" rows="2"></textarea></div>
+      <div class="form-group full"><label>风控依据与冷却期备注</label><textarea id="jrBasis" rows="2"></textarea></div>
+    </div>
+    <div class="modal-footer"><div></div><div style="display:flex;gap:8px;"><button class="btn" onclick="closeJpRecModal()">取消</button><button class="btn btn-primary" onclick="saveJpRec()">保存风控策略</button></div></div>
+  </div>
+</div>
+
+<!-- MONITOR BRIDGE MODAL -->
+<div class="modal-backdrop" id="monitorBridgeModal" onclick="if(event.target===this) closeMonitorBridgeModal()">
+  <div class="modal" style="max-width:860px;width:95%;">
+    <div class="modal-header"><h2>RADAR_LINK // 上新插件双向联动控制台</h2><button class="btn btn-sm" onclick="closeMonitorBridgeModal()">✕</button></div>
+    <div id="monitorBridgeBody" style="padding:4px 0;"></div>
+    <div class="modal-footer"><span style="font-size:11.5px;color:var(--muted);">数据与 Chrome 插件 Web Monitor Lite 互通</span><button class="btn" onclick="closeMonitorBridgeModal()">关闭</button></div>
+  </div>
+</div>
+
+<!-- CLOUD SYNC MODAL -->
+<div class="modal-backdrop" id="cloudSyncModal" onclick="if(event.target===this) closeCloudSyncModal()">
+  <div class="modal" style="max-width:620px;width:95%;">
+    <div class="modal-header"><h2>CLOUD_SYNC // Mac & iPhone 私有云同步</h2><button class="btn btn-sm" onclick="closeCloudSyncModal()">✕</button></div>
+    <div class="form-grid">
+      <div class="form-group full"><label>GitHub Token（可复用 Web Monitor Lite 同一个 ghp_... Token）</label><input type="password" id="csToken" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx"></div>
+      <div class="form-group full"><label>Gist ID（首次留空，点「立即上传」将自动创建私有云库）</label><input id="csGistId" placeholder="留空则自动生成"></div>
+      <div class="form-group"><label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="csAutoPush" style="width:auto;">本地修改后自动上传云端</label></div>
+      <div class="form-group"><label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="csAutoPull" style="width:auto;">打开页面自动拉取云端最新</label></div>
+      <div class="form-group full" id="csStatusLine" style="font-family:var(--font-mono);font-size:11px;color:var(--muted);background:var(--void);border:1px solid var(--border-soft);padding:8px 10px;"></div>
+    </div>
+    <div class="modal-footer" style="flex-wrap:wrap;gap:8px;">
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button class="btn btn-sm" onclick="copyCloudShareCode()" title="复制加密口令发给 iPhone，免手打 Token">复制 iPhone 同步口令</button>
+        <button class="btn btn-sm" onclick="importCloudShareCode()" title="在 iPhone 端粘贴口令一键配置并拉取">粘贴口令导入</button>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button class="btn btn-cyan" onclick="cloudPullNow(true)">⬇ 立即拉取 (Pull)</button>
+        <button class="btn btn-primary" onclick="cloudPushNow(true)">⬆ 立即上传 (Push)</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+window.EMBEDDED_JP_DATA = {"jp_warehouse": [], "jp_receivers": [], "jp_parcels": []};
+</script>
+<script>
+/* ==========================================================================
+   JP PACKAGE MANAGEMENT & TRACKING MODULE
+   ========================================================================== */
+let jpActiveSubTab = "warehouse";
+let jpWhQuickFilter = "";
+let jpSelectedWhIds = new Set();
+let jpWbReceiver = "";
+let editingJpWhIdx = -1;
+let editingJpParcelIdx = -1;
+let editingJpRecIdx = -1;
+
+function switchJpSubTab(sub) {
+  jpActiveSubTab = sub;
+  document.querySelectorAll(".jp-subtab").forEach(b => b.classList.toggle("active", b.dataset.jptab === sub));
+  ["warehouse", "transit", "receivers"].forEach(k => {
+    const el = document.getElementById("jp-sub-" + k);
+    if (el) el.style.display = (k === sub) ? "block" : "none";
+  });
+  renderJpModule();
+}
+
+function setJpWhQuickFilter(qf) {
+  jpWhQuickFilter = qf;
+  document.querySelectorAll("#jpWhQuickPills .jp-chip-btn").forEach(b => b.classList.toggle("active", b.dataset.qf === qf));
+  renderJpWarehouse();
+}
+
+function resetJpWhFilters() {
+  document.getElementById("jpWhSearch").value = "";
+  document.getElementById("jpWhPlat").value = "";
+  document.getElementById("jpWhStatus").value = "active";
+  document.getElementById("jpWhSort").value = "days_desc";
+  setJpWhQuickFilter("");
+}
+
+function resetJpTrFilters() {
+  document.getElementById("jpTrSearch").value = "";
+  document.getElementById("jpTrStatus").value = "active";
+  document.getElementById("jpTrWho").value = "";
+  document.getElementById("jpTrPlat").value = "";
+  const sortEl = document.getElementById("jpTrSort");
+  if (sortEl) sortEl.value = "priority";
+  renderJpTransit();
+}
+
+function formatWeight(g, fallback) {
+  if (!g || g <= 0) return fallback || "待称重";
+  return g >= 1000 ? (g / 1000).toFixed(2).replace(/\.00$/, "") + " kg" : g + " g";
+}
+
+function getExpiryMeta(days, limit) {
+  const lim = Number(limit) || 90;
+  if (days == null || days === "") return { pct: 12, color: "var(--muted)", label: "未录天数", urgent: false, remain: null };
+  const d = Number(days);
+  const remain = lim - d;
+  const pct = Math.min(100, Math.max(6, Math.round((d / lim) * 100)));
+  if (remain <= 15) return { pct, color: "var(--crimson)", label: remain <= 0 ? `已满${d}天 · 立即发货` : `存${d}天 · 剩${remain}天`, urgent: true, remain };
+  if (remain <= 30) return { pct, color: "var(--amber)", label: `存${d}天 · 剩${remain}天`, urgent: true, remain };
+  if (remain <= 40) return { pct, color: "var(--yellow)", label: `存${d}天 · 剩${remain}天`, urgent: true, remain };
+  return { pct, color: "var(--green)", label: `存${d}天 · 剩${remain}天`, urgent: false, remain };
+}
+
+function isCustomsStage(stg) {
+  return stg === "海关申报：待补充申报" || stg === "海关申报：等待用户缴税" || stg === "海关查验/待申报";
+}
+
+function isParcelAbnormal(p) {
+  if (!p || p.status === "DONE") return false;
+  if (p.status === "异常") return true;
+  return /异常|退运|退回|扣留|扣关|丢失|破损|无法投递|退件/.test((p.latest_progress || "") + " " + (p.notes || "") + " " + (p.intl_stage || ""));
+}
+
+function getCustomsSubLabel(stg) {
+  if (stg === "海关申报：待补充申报" || stg === "海关查验/待申报") return "待补充申报 (待交材料)";
+  if (stg === "海关申报：等待用户缴税") return "等待用户缴税";
+  return "";
+}
+
+function getRouteMeta(route) {
+  const r = route || "";
+  if (/EMS/i.test(r)) return { cls: "route-ems", badge: "b-green", color: "var(--green)", icon: '<svg class="hud-ico" style="width:11px;height:11px;" viewBox="0 0 16 16"><path d="M9.5 1.5L3.5 9h4.5l-1.5 5.5 6-7.5H8l1.5-5.5z"/></svg>' };
+  if (/航空|竹蜻蜓|专线/.test(r)) return { cls: "route-air", badge: "b-cyan", color: "var(--cyan)", icon: '<svg class="hud-ico" style="width:11px;height:11px;" viewBox="0 0 16 16"><path d="M14.5 2.5L2 7.5l4.5 2 2 4.5 6-11.5zM6.5 9.5l3-3"/></svg>' };
+  if (/香港/.test(r)) return { cls: "route-hk", badge: "b-purple", color: "#B86BFF", icon: '<svg class="hud-ico" style="width:11px;height:11px;" viewBox="0 0 16 16"><path d="M8 1.5l5.5 4v5L8 14.5l-5.5-4v-5L8 1.5z"/><path d="M8 5.5v5M5.5 8h5"/></svg>' };
+  if (/海运|SAL/i.test(r)) return { cls: "route-sea", badge: "b-sea", color: "#6EB5FF", icon: '<svg class="hud-ico" style="width:11px;height:11px;" viewBox="0 0 16 16"><path d="M2 10.5l1.5-4.5h9l1.5 4.5M5 6V3.5h6V6M1.5 13c1.5-1 3-1 4.5 0s3 1 4.5 0 3-1 4.5 0"/></svg>' };
+  return { cls: "route-pending", badge: "", color: "var(--muted)", icon: '<svg class="hud-ico" style="width:11px;height:11px;" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3l2 1.5"/></svg>' };
+}
+
+function getParcelItems(name) {
+  const raw = (name || "").trim();
+  if (!raw) return [];
+  return raw.split(/\n+/).flatMap(line => line.split(/\s+\/\s*/)).map(s => s.trim()).filter(Boolean);
+}
+
+function getActionReason(p) {
+  if (p.status === "平台审核" || p.jp_local_stage === "平台审核中") return "平台审核中";
+  if (p.status === "待付款" || p.jp_local_stage === "待付国际运费" || /待付款/.test(p.notes || "")) return "待付运费";
+  return "待处理";
+}
+
+function renderJpModule() {
+  if (!DB) return;
+  const whActive = (DB.jp_warehouse || []).filter(x => x.status !== "已合箱发出");
+  const rtCnt = whActive.filter(x => x.platform === "日淘任意门").length;
+  const ltCnt = whActive.filter(x => x.platform === "乐淘一番").length;
+  const whWeightKg = (whActive.reduce((s, x) => s + (Number(x.weight_g) || 0), 0) / 1000).toFixed(1);
+  const urgentWh = whActive.filter(x => x.storage_days != null && x.storage_days !== "" && ((Number(x.free_limit_days) || 90) - Number(x.storage_days)) <= 40).length;
+
+  const parcels = DB.jp_parcels || [];
+  const inTransit = parcels.filter(x => x.status === "运输中");
+  const customsParcels = parcels.filter(x => x.status !== "DONE" && isCustomsStage(x.intl_stage));
+  const customsDocCnt = customsParcels.filter(x => x.intl_stage === "海关申报：待补充申报" || x.intl_stage === "海关查验/待申报").length;
+  const customsTaxCnt = customsParcels.filter(x => x.intl_stage === "海关申报：等待用户缴税").length;
+  const needAct = parcels.filter(x => x.needs_action && x.status !== "DONE");
+  const doneCnt = parcels.filter(x => x.status === "DONE").length;
+  const maxDays = inTransit.reduce((m, x) => Math.max(m, Number(x.transit_days) || 0), 0);
+  const avgDays = inTransit.length ? Math.round(inTransit.reduce((s, x) => s + (Number(x.transit_days) || 0), 0) / inTransit.length) : 0;
+  const lowRiskRec = (DB.jp_receivers || []).filter(r => r.risk_level.includes("低风险")).length;
+
+  const cntWh = document.getElementById("cntJpWh");
+  if (cntWh) cntWh.textContent = whActive.length;
+  const cntTr = document.getElementById("cntJpTr");
+  if (cntTr) cntTr.textContent = parcels.filter(x => x.status !== "DONE").length;
+  const cntRc = document.getElementById("cntJpRc");
+  if (cntRc) cntRc.textContent = (DB.jp_receivers || []).length;
+
+  const kpis = [
+    { label: "日本仓待发单品", val: whActive.length, sub: `日淘 ${rtCnt} · 乐淘 ${ltCnt} (${whWeightKg}kg)`, cls: "k-cyan", fn: () => { switchJpSubTab("warehouse"); resetJpWhFilters(); } },
+    { label: "临期/急需发货", val: urgentWh, sub: "90天上限 · 剩≤40天", cls: "k-crimson", fn: () => { switchJpSubTab("warehouse"); setJpWhQuickFilter("urgent"); } },
+    { label: "国际在途包裹", val: inTransit.length, sub: `均 ${avgDays} 天 · 最长 ${maxDays} 天`, cls: "k-yellow", fn: () => { switchJpSubTab("transit"); document.getElementById("jpTrStatus").value = "运输中"; renderJpTransit(); } },
+    { label: "海关申报 / 介入", val: needAct.length, sub: `待申报 ${customsDocCnt} · 待缴税 ${customsTaxCnt}`, cls: "k-amber", fn: () => { switchJpSubTab("transit"); document.getElementById("jpTrStatus").value = customsParcels.length ? "customs" : "action"; renderJpTransit(); } },
+    { label: "低风险通道", val: lowRiskRec, sub: `共 ${(DB.jp_receivers||[]).length} 位收货人`, cls: "k-green", fn: () => switchJpSubTab("receivers") },
+    { label: "历史签收 DONE", val: doneCnt, sub: "累计放行归档", cls: "k-purple", fn: () => { switchJpSubTab("transit"); document.getElementById("jpTrStatus").value = "DONE"; renderJpTransit(); } }
+  ];
+  const kpiEl = document.getElementById("jpKpiGrid");
+  if (!kpiEl) return;
+  kpiEl.innerHTML = "";
+  kpis.forEach(k => {
+    const d = document.createElement("div");
+    d.className = "jp-kpi-card " + k.cls;
+    d.innerHTML = `<div class="jp-kpi-label">${k.label}</div><div class="jp-kpi-val">${k.val}</div><div class="jp-kpi-sub">${k.sub}</div>`;
+    d.onclick = k.fn;
+    kpiEl.appendChild(d);
+  });
+
+  if (jpActiveSubTab === "warehouse") renderJpWarehouse();
+  if (jpActiveSubTab === "transit") renderJpTransit();
+  if (jpActiveSubTab === "receivers") renderJpReceivers();
+}
+
+function toggleWhSelect(id) {
+  if (jpSelectedWhIds.has(id)) jpSelectedWhIds.delete(id); else jpSelectedWhIds.add(id);
+  renderJpWarehouse();
+}
+
+function clearJpSelection() {
+  jpSelectedWhIds.clear();
+  jpWbReceiver = "";
+  renderJpWarehouse();
+}
+
+function renderJpWarehouse() {
+  const q = (document.getElementById("jpWhSearch").value || "").trim().toLowerCase();
+  const fp = document.getElementById("jpWhPlat").value;
+  const fs = document.getElementById("jpWhStatus").value;
+  const sort = document.getElementById("jpWhSort").value;
+
+  const list = [];
+  (DB.jp_warehouse || []).forEach((it, idx) => {
+    if (fp && it.platform !== fp) return;
+    if (fs === "active" && it.status === "已合箱发出") return;
+    else if (fs !== "active" && fs !== "all" && it.status !== fs) return;
+    if (jpWhQuickFilter === "urgent" && !(it.storage_days != null && it.storage_days !== "" && ((Number(it.free_limit_days) || 90) - Number(it.storage_days)) <= 40)) return;
+    if (jpWhQuickFilter === "battery" && !it.battery_rule) return;
+    if (jpWhQuickFilter === "heavy" && !it.is_heavy && (Number(it.weight_g) || 0) < 4000) return;
+    if (jpWhQuickFilter === "box" && !it.is_box) return;
+    if (q) {
+      const hay = [it.id, it.platform, it.category, it.name, it.battery_rule, it.assigned_who, it.notes, it.jp_local_stage].join(" ").toLowerCase();
+      if (!hay.includes(q)) return;
+    }
+    list.push({ it, idx });
+  });
+
+  if (sort === "days_desc") list.sort((a, b) => (Number(b.it.storage_days) || -1) - (Number(a.it.storage_days) || -1));
+  else if (sort === "weight_desc") list.sort((a, b) => (Number(b.it.weight_g) || 0) - (Number(a.it.weight_g) || 0));
+  else if (sort === "platform") list.sort((a, b) => a.it.platform.localeCompare(b.it.platform) || (Number(b.it.storage_days) || -1) - (Number(a.it.storage_days) || -1));
+
+  const sumG = list.reduce((s, x) => s + (Number(x.it.weight_g) || 0), 0);
+  document.getElementById("jpWhSummary").textContent = `当前筛选：${list.length} 件单品 · 合计预估重 ${formatWeight(sumG)} · 已勾选 ${jpSelectedWhIds.size} 件待合箱`;
+
+  const container = document.getElementById("jpWhList");
+  if (!list.length) {
+    container.innerHTML = `<div class="panel" style="text-align:center;color:var(--muted)">没有匹配的日本仓单品</div>`;
+  } else {
+    container.innerHTML = list.map(({ it, idx }) => {
+      const exp = getExpiryMeta(it.storage_days, it.free_limit_days);
+      const checked = jpSelectedWhIds.has(it.id);
+      const platCls = it.platform === "日淘任意门" ? "b-cyan" : "b-purple";
+      const stCls = it.status === "平台审核" ? "b-amber" : it.status === "已合箱发出" ? "b-green" : "";
+      return `
+        <div class="jp-wh-card ${checked ? "checked" : ""} ${exp.urgent && it.status !== "已合箱发出" ? "urgent" : ""}">
+          <input type="checkbox" class="jp-wh-cb" ${checked ? "checked" : ""} ${it.status === "已合箱发出" ? "disabled" : ""} onchange="toggleWhSelect('${esc(it.id)}')">
+          <div class="jp-wh-body">
+            <div class="jp-wh-top">
+              <div>
+                <div class="badges" style="margin-bottom:4px;">
+                  <span class="badge ${platCls}">${esc(it.platform)}</span>
+                  <span class="badge">${esc(it.category)}</span>
+                  <span class="badge ${stCls}">${esc(it.status)}</span>
+                  <span class="badge">${esc(it.jp_local_stage || "已入日本仓")}</span>
+                  ${it.assigned_who ? `<span class="badge" style="color:var(--ink)">预留: ${esc(it.assigned_who)}</span>` : ""}
+                  ${it.is_box ? `<span class="badge">BOX</span>` : ""}
+                  ${it.is_heavy ? `<span class="badge" style="color:var(--ink)">重物</span>` : ""}
+                  ${it.reinforce ? `<span class="badge">需加固</span>` : ""}
+                </div>
+                <div class="jp-wh-name">${esc(it.name)}</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:6px;">
+                <span style="font-family:var(--font-mono);font-size:12px;color:var(--yellow);font-weight:700">${formatWeight(it.weight_g, it.weight_label)}</span>
+                <button class="btn btn-sm" onclick="openJpWhModal(${idx})">编辑</button>
+              </div>
+            </div>
+            <div class="jp-exp-wrap">
+              <div class="jp-exp-track"><div class="jp-exp-fill" style="width:${exp.pct}%;background:${exp.color}"></div></div>
+              <span style="font-family:var(--font-mono);font-size:11px;color:${exp.color};font-weight:700">${exp.label}</span>
+              ${it.battery_rule ? `<span class="badge b-amber"><svg class="hud-ico" style="width:11px;height:11px;margin-right:3px;" viewBox="0 0 16 16"><rect x="2" y="4.5" width="10.5" height="7"/><path d="M12.5 6.5h1.5v3h-1.5"/></svg>${esc(it.battery_rule)}</span>` : ""}
+            </div>
+            ${it.notes ? `<div class="item-note" style="margin-top:7px;border-left-color:var(--border);-webkit-line-clamp:2;">${esc(it.notes)}</div>` : ""}
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+  renderJpWorkbench();
+}
+
+function evaluateReceiversForBundle(selectedItems) {
+  const totalG = selectedItems.reduce((s, x) => s + (Number(x.weight_g) || 0), 0);
+  const hasDeckOrRecorder = selectedItems.some(x => /录放机|摄像机|卡带|随身听|CD|MD|DAT|收录机/i.test((x.category || "") + " " + (x.name || "")));
+  const isPureMedia = selectedItems.length > 0 && selectedItems.every(x => /录像带|磁带|配件|装饰|名牌|底座|遥控/i.test((x.category || "") + " " + (x.name || "")));
+  const isSuperHeavy = totalG >= 8000;
+
+  return (DB.jp_receivers || []).map(r => {
+    const activePkgs = (DB.jp_parcels || []).filter(p => p.who === r.who && p.status !== "DONE");
+    const transitCnt = activePkgs.filter(p => p.status === "运输中").length;
+    let score = r.risk_level === "低风险" ? 90 : r.risk_level === "相对低风险" ? 75 : r.risk_level === "中风险" ? 55 : 30;
+    let reason = [];
+    score -= transitCnt * 12;
+    if (transitCnt === 0) reason.push("当前无在途"); else reason.push(`在途${transitCnt}单`);
+    if (isSuperHeavy) {
+      if (r.hk_capable) { score += 35; reason.push("支持香港自提重件"); }
+      else { score -= 25; reason.push("重件走内地风险高"); }
+    }
+    if (hasDeckOrRecorder && (r.who === "gaga" || r.who === "Mo" || r.who === "Fa")) {
+      score -= 30; reason.push("红线禁加机电/录音机");
+    }
+    if (isPureMedia) { score += 15; reason.push("纯耗材/配件安全"); }
+    const tier = score >= 65 ? "r-low" : score >= 40 ? "r-mid" : "r-high";
+    const tag = score >= 65 ? "推荐" : score >= 40 ? "谨慎" : "红线";
+    return { who: r.who, score, tier, tag, reason: reason.join(" · "), risk: r.risk_level };
+  }).sort((a, b) => b.score - a.score);
+}
+
+function selectWbReceiver(who) {
+  jpWbReceiver = who;
+  renderJpWorkbench();
+}
+
+function renderJpWorkbench() {
+  const wb = document.getElementById("jpWorkbench");
+  const selected = (DB.jp_warehouse || []).filter(x => jpSelectedWhIds.has(x.id) && x.status !== "已合箱发出");
+  const totalG = selected.reduce((s, x) => s + (Number(x.weight_g) || 0), 0);
+  const plats = [...new Set(selected.map(x => x.platform))];
+  const mixedPlat = plats.length > 1;
+  const batteryItems = selected.filter(x => x.battery_rule);
+  const reinforceItems = selected.filter(x => x.reinforce || x.is_heavy);
+  const rankedRecs = evaluateReceiversForBundle(selected);
+
+  if (!jpWbReceiver && rankedRecs.length && selected.length) jpWbReceiver = rankedRecs[0].who;
+
+  wb.innerHTML = `
+    <div class="jp-wb-title">
+      <span style="display:inline-flex;align-items:center;gap:7px;"><svg class="hud-ico" viewBox="0 0 16 16"><path d="M9 1.5L3.5 9H8l-1 5.5L12.5 7H8l1-5.5z"/></svg>CONSOLIDATION // 智能合箱工作台</span>
+      <span style="font-family:var(--font-mono);font-size:11px;color:var(--cyan)">${selected.length} SELECTED</span>
+    </div>
+    <div class="jp-wb-stat-row">
+      <div class="jp-wb-stat"><div class="jp-wb-stat-k">已选单品数</div><div class="jp-wb-stat-v">${selected.length} 件</div></div>
+      <div class="jp-wb-stat"><div class="jp-wb-stat-k">预估合箱总重</div><div class="jp-wb-stat-v" style="color:${totalG >= 8000 ? "var(--crimson)" : "var(--yellow)"}">${formatWeight(totalG)}</div></div>
+    </div>
+    ${!selected.length ? `
+      <div style="font-size:12px;color:var(--muted);padding:10px 2px;line-height:1.6;">
+        勾选左侧任意日本仓单品即可开始合箱计算：<br>
+        • 自动汇总克重与电池申报规则<br>
+        • 自动检测跨平台混勾防呆<br>
+        • 结合 7 位收货人风控红线智能推荐通道
+      </div>
+    ` : `
+      <div class="jp-wb-list">
+        ${selected.map(x => `
+          <div class="jp-wb-item">
+            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${esc(x.name)}">${esc(x.name)}</span>
+            <span style="font-family:var(--font-mono);font-size:11px;color:var(--cyan);flex-shrink:0">${formatWeight(x.weight_g, x.weight_label)}</span>
+          </div>
+        `).join("")}
+      </div>
+      ${mixedPlat ? `<div class="jp-wb-warn">▲ 跨平台冲突：您同时勾选了【${plats.join(" + ")}】，不同代购平台无法物理合箱，请仅勾选同一平台单品。</div>` : ""}
+      ${batteryItems.length ? `<div class="jp-wb-info">[BAT // 电池合规提醒]<br>${batteryItems.map(x => `• ${esc(x.name)}：${esc(x.battery_rule)}`).join("<br>")}</div>` : ""}
+      ${reinforceItems.length ? `<div class="jp-wb-info" style="border-color:rgba(0,240,255,0.4);color:var(--cyan);background:rgba(0,240,255,0.08);">[ARMOR // 包装建议] 含 ${reinforceItems.length} 件重物/易碎品，合箱时建议勾选气泡柱加固或保留原箱。</div>` : ""}
+      <div>
+        <div style="font-family:var(--font-mono);font-size:10.5px;color:var(--muted);margin-bottom:6px;">智能推荐收货人（点击选择）：</div>
+        <div class="jp-rec-chips">
+          ${rankedRecs.map(r => `
+            <button type="button" class="jp-rec-chip ${r.tier} ${jpWbReceiver === r.who ? "selected" : ""}" onclick="selectWbReceiver('${esc(r.who)}')" title="${esc(r.reason)}">
+              <span>${esc(r.who)}</span><span style="font-size:10px;opacity:0.85">[${r.tag}]</span>
+            </button>
+          `).join("")}
+        </div>
+        ${jpWbReceiver ? `<div style="font-size:11px;color:var(--muted);margin-top:5px;">当前选定 <strong style="color:var(--yellow)">${esc(jpWbReceiver)}</strong>：${esc((rankedRecs.find(x => x.who === jpWbReceiver) || {}).reason || "")}</div>` : ""}
+      </div>
+      <div class="form-group">
+        <label>发货线路</label>
+        <select id="wbRoute">
+          <option value="${totalG >= 8000 && jpWbReceiver === "L" ? "香港自提" : "日本邮政海运/SAL"}">${totalG >= 8000 && jpWbReceiver === "L" ? "香港自提 (重件推荐)" : "日本邮政海运/SAL"}</option>
+          <option value="EMS特快">EMS特快</option>
+          <option value="竹蜻蜓/含税专线">竹蜻蜓/含税专线 (Edge)</option>
+          <option value="国际航空小包">国际航空小包</option>
+          <option value="香港自提">香港自提</option>
+        </select>
+      </div>
+      <div class="form-group"><label>快递单号（选填，提交合箱后可再补录）</label><input id="wbTrack" placeholder="留空则先进入「平台审核」状态"></div>
+      <div class="form-group"><label>申报品名 / 合箱备注</label><input id="wbNote" placeholder="如：Used Video Tape / 勾选内置电池 / 气泡柱加固"></div>
+      <button class="btn btn-primary" ${mixedPlat ? "disabled style='opacity:0.45;cursor:not-allowed'" : ""} onclick="confirmConsolidate()">✓ 确认合箱 → 生成国际包裹</button>
+    `}
+  `;
+}
+
+function confirmConsolidate() {
+  const selected = (DB.jp_warehouse || []).filter(x => jpSelectedWhIds.has(x.id) && x.status !== "已合箱发出");
+  if (!selected.length) return;
+  const plats = [...new Set(selected.map(x => x.platform))];
+  if (plats.length > 1) { alert("不同平台的商品不能物理合箱，请只勾选同一平台的单品。"); return; }
+  const who = jpWbReceiver || "XY";
+  const route = document.getElementById("wbRoute").value;
+  const track = (document.getElementById("wbTrack").value || "").trim();
+  const note = (document.getElementById("wbNote").value || "").trim();
+  const totalG = selected.reduce((s, x) => s + (Number(x.weight_g) || 0), 0);
+
+  const newPkg = {
+    id: "PKG-" + String((DB.jp_parcels || []).length + 1).padStart(3, "0"),
+    who, platform: plats[0], route,
+    category: [...new Set(selected.map(x => x.category))].slice(0, 2).join(" + ") || "合箱包裹",
+    name: selected.map(x => x.name).join("\n"),
+    weight_label: formatWeight(totalG), weight_g: totalG,
+    is_heavy: totalG >= 4000, is_box: selected.some(x => x.is_box),
+    tracking_no: track,
+    jp_local_stage: track ? "已完成出库" : "平台审核中",
+    intl_stage: track ? "离开日本出口互换局" : "待发出",
+    latest_progress: track ? `${new Date().toISOString().slice(0, 10)} 已录入单号，等待物流节点更新` : `${new Date().toISOString().slice(0, 10)} 已提交【${plats[0]}】合箱审核 (${selected.length}件)`,
+    transit_days: track ? 1 : 0,
+    status: track ? "运输中" : "平台审核",
+    needs_action: !track,
+    notes: [note, ...selected.filter(x => x.battery_rule).map(x => `${x.name}:${x.battery_rule}`)].filter(Boolean).join(" | ")
+  };
+
+  DB.jp_parcels.unshift(newPkg);
+  selected.forEach(x => { x.status = "已合箱发出"; x.jp_local_stage = track ? "已移交国际承运" : "平台审核中"; x.assigned_who = who; });
+  jpSelectedWhIds.clear();
+  jpWbReceiver = "";
+  persistDB(`已为 ${who} 生成合箱包裹 ${newPkg.id}`);
+  switchJpSubTab("transit");
+}
+
+function quickAdvanceStage(idx, track, stepIdx) {
+  const p = DB.jp_parcels[idx];
+  if (!p) return;
+  if (track === "local") {
+    const localStages = ["已入日本仓", "合箱打包中", "平台审核中", "待付国际运费", "已完成出库"];
+    const next = localStages[stepIdx];
+    if (!next) return;
+    p.jp_local_stage = next;
+    if (next === "平台审核中") { p.status = "平台审核"; p.needs_action = true; }
+    else if (next === "待付国际运费") { p.needs_action = true; }
+    else if (next === "已完成出库" && p.status === "平台审核") { p.status = "运输中"; p.needs_action = isCustomsStage(p.intl_stage); }
+    else if (next === "已完成出库" && !isCustomsStage(p.intl_stage) && p.status !== "待付款") { p.needs_action = isParcelAbnormal(p); }
+    persistDB(`已更新日本本地进度：${next}`);
+    return;
+  }
+  if (stepIdx === 4) { markParcelDone(idx); return; }
+  if (stepIdx === 3) {
+    if (p.intl_stage === "海关申报：待补充申报" || p.intl_stage === "海关查验/待申报") { p.intl_stage = "海关申报：等待用户缴税"; p.needs_action = true; }
+    else if (p.intl_stage === "海关申报：等待用户缴税") { p.intl_stage = "已放行/派送中"; p.needs_action = false; }
+    else if (p.intl_stage === "已放行/派送中") { p.intl_stage = "海关申报：待补充申报"; p.needs_action = true; }
+    else { p.intl_stage = "海关申报：待补充申报"; p.needs_action = true; }
+    p.status = "运输中";
+    persistDB(`已更新国际进度：${p.intl_stage}`);
+    return;
+  }
+  const intlStages = ["待发出", "离开日本出口互换局", "抵达中国互换局"];
+  const next = intlStages[stepIdx];
+  if (!next) return;
+  p.intl_stage = next;
+  if (stepIdx >= 1) { p.jp_local_stage = "已完成出库"; p.status = "运输中"; }
+  p.needs_action = isParcelAbnormal(p);
+  persistDB(`已更新国际进度：${next}`);
+}
+
+function renderDualStageTrack(p, pidx) {
+  const localMap = { "已入日本仓": 0, "预留暂存": 0, "待合箱申请": 0, "合箱打包中": 1, "拣货打包中": 1, "仓库加固中": 1, "平台审核中": 2, "待付国际运费": 3, "已完成出库": 4, "已移交国际承运": 4 };
+  const intlMap = { "待发出": 0, "离开日本出口互换局": 1, "抵达中国互换局": 2, "海关申报：待补充申报": 3, "海关申报：等待用户缴税": 3, "海关查验/待申报": 3, "已放行/派送中": 3, "已签收 DONE": 4 };
+  const lIdx = localMap[p.jp_local_stage] != null ? localMap[p.jp_local_stage] : (p.status === "DONE" ? 4 : 0);
+  const iIdx = intlMap[p.intl_stage] != null ? intlMap[p.intl_stage] : (p.status === "DONE" ? 4 : 0);
+  const lLabels = ["入仓", "合箱", "审核", "运费", "出库"];
+  const customsStepLbl = (p.intl_stage === "海关申报：待补充申报" || p.intl_stage === "海关查验/待申报") ? "待补充申报" : p.intl_stage === "海关申报：等待用户缴税" ? "等待缴税" : p.intl_stage === "已放行/派送中" ? "已放行" : "海关申报";
+  const iLabels = ["待发出", "离日出口", "抵华互换", customsStepLbl, "签收"];
+  const isAbn = isParcelAbnormal(p);
+  const isCust = isCustomsStage(p.intl_stage);
+  const intlTxtColor = isAbn ? "var(--crimson)" : (isCust || p.needs_action) ? "var(--amber)" : "var(--green)";
+
+  const localHtml = lIdx === 4
+    ? `<div class="jp-local-done-pill" onclick="openJpParcelModal(${pidx})" title="日本平台端已出库（点击可编辑）"><svg class="hud-ico" style="width:12px;height:12px;" viewBox="0 0 16 16"><path d="M3 8.5l3.2 3.2L13 4.5"/></svg>日本仓已出库</div>`
+    : `<div class="jp-tl-block is-local">
+        <div class="jp-stage-label"><span>日本端</span><span style="color:${(p.jp_local_stage === "待付国际运费" || p.jp_local_stage === "平台审核中") ? "var(--amber)" : "var(--cyan)"}">${esc(p.jp_local_stage || "已入日本仓")}</span></div>
+        <div class="jp-tl-nodes">
+          ${lLabels.map((lb, idx) => {
+            const cls = idx < lIdx ? "passed" : idx === lIdx ? ((p.jp_local_stage === "待付国际运费" || p.jp_local_stage === "平台审核中") ? "warn-amber" : "current") : "";
+            return `<div class="jp-tl-node ${cls}" onclick="quickAdvanceStage(${pidx},'local',${idx})" title="点击切换日本端至：${lb}"><div class="jp-tl-dot"></div><div class="jp-tl-lbl">${lb}</div></div>`;
+          }).join("")}
+        </div>
+      </div>`;
+
+  return `
+    <div class="jp-timeline-wrap">
+      ${localHtml}
+      <div class="jp-tl-block">
+        <div class="jp-stage-label"><span>国际快递链路（点击节点切换状态）</span><span style="color:${intlTxtColor}">${esc(p.intl_stage || "待发出")}</span></div>
+        <div class="jp-tl-nodes">
+          ${iLabels.map((lb, idx) => {
+            const cls = (p.status === "DONE" || idx < iIdx) ? "passed" : idx === iIdx ? (isAbn ? "warn" : (isCust || p.needs_action) ? "warn-amber" : "current") : "";
+            const tip = idx === 3 ? "点击在「待补充申报 / 等待缴税 / 已放行」间切换" : `点击切换至：${lb}`;
+            return `<div class="jp-tl-node ${cls}" onclick="quickAdvanceStage(${pidx},'intl',${idx})" title="${tip}"><div class="jp-tl-dot"></div><div class="jp-tl-lbl">${lb}</div></div>`;
+          }).join("")}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function copyText(txt) {
+  if (!txt) return;
+  if (navigator.clipboard) navigator.clipboard.writeText(txt).then(() => showToast("✓ 已复制单号：" + txt)).catch(() => showToast("单号：" + txt));
+  else showToast("单号：" + txt);
+}
+
+function markParcelDone(idx) {
+  const p = DB.jp_parcels[idx];
+  if (!p) return;
+  if (!confirm(`确认将「${p.who} · ${p.tracking_no || p.name.slice(0,20)}」标记为已签收 DONE？`)) return;
+  p.status = "DONE";
+  p.jp_local_stage = "已完成出库";
+  p.intl_stage = "已签收 DONE";
+  p.needs_action = false;
+  persistDB("包裹已标记签收 DONE");
+}
+
+function renderJpTransit() {
+  const q = (document.getElementById("jpTrSearch").value || "").trim().toLowerCase();
+  const fs = document.getElementById("jpTrStatus").value;
+  const fw = document.getElementById("jpTrWho").value;
+  const fp = document.getElementById("jpTrPlat").value;
+  const sortBy = (document.getElementById("jpTrSort") || {}).value || "priority";
+
+  const list = [];
+  (DB.jp_parcels || []).forEach((p, idx) => {
+    if (fs === "active" && p.status === "DONE") return;
+    else if (fs === "customs" && (!isCustomsStage(p.intl_stage) || p.status === "DONE")) return;
+    else if (fs === "action" && (!p.needs_action || p.status === "DONE")) return;
+    else if (fs !== "active" && fs !== "customs" && fs !== "action" && fs !== "all" && p.status !== fs) return;
+    if (fw && p.who !== fw) return;
+    if (fp && p.platform !== fp) return;
+    if (q) {
+      const hay = [p.id, p.who, p.platform, p.route, p.category, p.name, p.tracking_no, p.latest_progress, p.notes].join(" ").toLowerCase();
+      if (!hay.includes(q)) return;
+    }
+    list.push({ p, idx });
+  });
+
+  const routeRank = r => /EMS/i.test(r || "") ? 0 : /航空|竹蜻蜓|专线/.test(r || "") ? 1 : /香港/.test(r || "") ? 2 : /海运|SAL/i.test(r || "") ? 3 : 4;
+  list.sort((a, b) => {
+    const aDone = a.p.status === "DONE" ? 1 : 0;
+    const bDone = b.p.status === "DONE" ? 1 : 0;
+    if (aDone !== bDone) return aDone - bDone;
+    if (sortBy === "days_desc") return (Number(b.p.transit_days) || 0) - (Number(a.p.transit_days) || 0);
+    if (sortBy === "days_asc") return (Number(a.p.transit_days) || 0) - (Number(b.p.transit_days) || 0);
+    if (sortBy === "who") return (a.p.who || "").localeCompare(b.p.who || "") || ((Number(b.p.transit_days) || 0) - (Number(a.p.transit_days) || 0));
+    if (sortBy === "route") return routeRank(a.p.route) - routeRank(b.p.route) || ((Number(b.p.transit_days) || 0) - (Number(a.p.transit_days) || 0));
+    const aAct = a.p.needs_action ? 0 : 1;
+    const bAct = b.p.needs_action ? 0 : 1;
+    if (aAct !== bAct) return aAct - bAct;
+    return (Number(b.p.transit_days) || 0) - (Number(a.p.transit_days) || 0);
+  });
+
+  document.getElementById("jpTrSummary").textContent = `当前显示：${list.length} 个国际包裹`;
+  const container = document.getElementById("jpTrList");
+  if (!list.length) {
+    container.innerHTML = `<div class="panel" style="text-align:center;color:var(--muted)">当前筛选条件下没有包裹</div>`;
+    return;
+  }
+
+  container.innerHTML = list.map(({ p, idx }) => {
+    const days = Number(p.transit_days) || 0;
+    const rm = getRouteMeta(p.route);
+    const items = getParcelItems(p.name);
+    const isAbn = isParcelAbnormal(p);
+    const isCust = p.status !== "DONE" && isCustomsStage(p.intl_stage);
+    const isAct = p.status !== "DONE" && !isAbn && (isCust || p.needs_action);
+    const cardStateCls = p.status === "DONE" ? "is-done" : isAbn ? "is-abnormal" : isAct ? "needs-act" : rm.cls;
+    const logColor = isAbn ? "var(--crimson)" : isAct ? "var(--amber)" : "var(--cyan)";
+    return `
+      <div class="jp-parcel-card ${cardStateCls}">
+        <div class="jp-wh-top">
+          <div>
+            <div class="badges" style="margin-bottom:6px;">
+              <span class="badge" style="color:var(--ink);font-weight:700">收货人: ${esc(p.who)}</span>
+              <span class="badge ${p.status === "DONE" ? "b-green" : ""}">${esc(p.status)}</span>
+              <span class="badge">${esc(p.platform || "日本代购")}</span>
+              <span class="badge ${rm.badge}" style="display:inline-flex;align-items:center;gap:4px;">${rm.icon}${esc(p.route || "日本邮政")}</span>
+              ${items.length > 1 ? `<span class="badge" style="display:inline-flex;align-items:center;gap:4px;color:var(--ink);"><svg class="hud-ico" style="width:11px;height:11px;" viewBox="0 0 16 16"><path d="M2 5l6-3 6 3-6 3-6-3z"/><path d="M2 8.5l6 3 6-3M2 12l6 3 6-3"/></svg>已合单 · ${items.length}件</span>` : ""}
+              ${days > 0 ? `<span class="badge">已运输 ${days} 天</span>` : ""}
+              ${p.weight_label ? `<span class="badge">${p.is_heavy ? "重物 " : ""}${esc(p.weight_label)}</span>` : ""}
+              ${p.is_box ? `<span class="badge">BOX</span>` : ""}
+              ${isAbn ? `<span class="badge b-magenta">▲ 包裹异常</span>` : ""}
+              ${!isAbn && isCust ? `<span class="badge b-amber">海关待办 // ${esc(getCustomsSubLabel(p.intl_stage))}</span>` : ""}
+              ${!isAbn && !isCust && p.needs_action && p.status !== "DONE" ? `<span class="badge b-amber">需人工代办 // ${esc(getActionReason(p))}</span>` : ""}
+            </div>
+            ${items.length > 1 ? `<div style="display:flex;flex-direction:column;gap:2px;font-size:14px;font-weight:700;line-height:1.45;">${items.map((it, i) => `<div><span style="font-family:var(--font-mono);font-size:11px;color:var(--muted);margin-right:6px;">[0${i+1}]</span>${esc(it)}</div>`).join("")}</div>` : `<div style="font-size:14.5px;font-weight:700;white-space:pre-line;line-height:1.45">${esc(p.name)}</div>`}
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+            ${p.tracking_no ? `<button class="btn btn-sm" onclick="copyText('${esc(p.tracking_no)}')" title="点击复制单号"><svg class="hud-ico" style="width:12px;height:12px;" viewBox="0 0 16 16"><rect x="5" y="5" width="8.5" height="8.5"/><path d="M3 11V3h8"/></svg>${esc(p.tracking_no)}</button>` : ""}
+            <button class="btn btn-sm btn-cyan" onclick="openJpParcelModal(${idx})">更新进度 / 编辑</button>
+            ${p.status !== "DONE" ? `<button class="btn btn-sm btn-primary" onclick="markParcelDone(${idx})">✓ 签收 DONE</button>` : ""}
+          </div>
+        </div>
+        ${p.status !== "DONE" ? renderDualStageTrack(p, idx) : ""}
+        ${p.latest_progress ? `
+          <div class="item-note" style="margin-top:9px;border-left-color:${logColor};-webkit-line-clamp:unset;white-space:pre-line;">
+            <strong style="color:${logColor};font-family:var(--font-mono);font-size:11px;">LATEST LOG // </strong>${esc(p.latest_progress)}
+          </div>
+        ` : ""}
+        ${p.notes ? `<div style="margin-top:6px;font-size:12px;color:var(--muted)">备注：${esc(p.notes)}</div>` : ""}
+      </div>
+    `;
+  }).join("");
+}
+
+function jumpReceiverParcels(who) {
+  document.getElementById("jpTrWho").value = who;
+  document.getElementById("jpTrStatus").value = "all";
+  switchJpSubTab("transit");
+}
+
+function renderJpReceivers() {
+  const grid = document.getElementById("jpRecGrid");
+  const parcels = DB.jp_parcels || [];
+  const wh = DB.jp_warehouse || [];
+
+  grid.innerHTML = (DB.jp_receivers || []).map((r, idx) => {
+    const myParcels = parcels.map((p, pidx) => ({ p, pidx })).filter(({ p }) => p.who === r.who);
+    const active = myParcels.filter(({ p }) => p.status !== "DONE");
+    const reservedCnt = wh.filter(x => x.assigned_who === r.who && x.status !== "已合箱发出").length + active.filter(({ p }) => p.status === "预留").length;
+    const platformPending = active.filter(({ p }) => !isCustomsStage(p.intl_stage) && (p.status === "平台审核" || p.status === "待付款" || p.jp_local_stage === "待付国际运费" || p.jp_local_stage === "平台审核中")).length;
+    const inTransit = active.filter(({ p }) => p.status === "运输中");
+    const customsCnt = active.filter(({ p }) => isCustomsStage(p.intl_stage)).length;
+    const doneCnt = myParcels.filter(({ p }) => p.status === "DONE").length;
+    const rCls = r.risk_level.includes("低风险") ? "risk-low" : r.risk_level === "中风险" ? "risk-mid" : "risk-high";
+    const bCls = r.risk_level.includes("低风险") ? "b-green" : r.risk_level === "中风险" ? "b-amber" : "b-magenta";
+
+    return `
+      <div class="jp-rec-card ${rCls}">
+        <div class="jp-wh-top">
+          <div><div style="font-family:var(--font-display);font-size:18px;font-weight:700;color:var(--ink)">${esc(r.who)} ${r.hk_capable ? '<span class="badge b-cyan" style="vertical-align:middle">[HK-HUB] 支持香港自提</span>' : ""}</div></div>
+          <span class="badge ${bCls}">${esc(r.risk_level)}</span>
+        </div>
+        <div class="jp-rec-meta-grid">
+          <div class="jp-rec-mini" title="日本仓已分配单品 + 预留暂存包裹"><span>预留</span><b style="color:${reservedCnt ? "var(--purple)" : "var(--muted)"}">${reservedCnt}</b></div>
+          <div class="jp-rec-mini" title="海淘平台审核 / 待付国际运费"><span>待审/待付</span><b style="color:${platformPending ? "var(--amber)" : "var(--muted)"}">${platformPending}</b></div>
+          <div class="jp-rec-mini" title="国际物流运输中"><span>在途</span><b style="color:var(--cyan)">${inTransit.length}</b></div>
+          <div class="jp-rec-mini" title="待补充申报 / 等待用户缴税"><span>海关申报</span><b style="color:${customsCnt ? "var(--amber)" : "var(--muted)"}">${customsCnt}</b></div>
+          <div class="jp-rec-mini" title="历史已签收归档"><span>DONE</span><b style="color:var(--green)">${doneCnt}</b></div>
+        </div>
+        ${active.length ? `
+          <div style="display:flex;flex-direction:column;gap:5px;">
+            <div style="font-family:var(--font-mono);font-size:10.5px;color:var(--muted)">当前活跃包裹（点击修改）：</div>
+            ${active.map(({ p, pidx }) => {
+              const rm = getRouteMeta(p.route);
+              const items = getParcelItems(p.name);
+              const isAbn = isParcelAbnormal(p);
+              const isCust = isCustomsStage(p.intl_stage);
+              const isAct = !isAbn && (isCust || p.needs_action);
+              const pkgCls = isAbn ? "is-abnormal" : isAct ? "needs-act" : rm.cls;
+              const rightColor = isAbn ? "var(--crimson)" : isAct ? "var(--amber)" : rm.color;
+              const tagPrefix = isAbn ? "[异常] " : isCust ? "[海关待办] " : isAct ? `[${getActionReason(p)}] ` : "";
+              return `
+              <div class="jp-rec-pkg ${pkgCls}" onclick="openJpParcelModal(${pidx})" title="点击编辑或更新此包裹进度">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;">
+                  ${items.length > 1 ? `<div style="display:flex;flex-direction:column;gap:1px;">${items.map((it, i) => `<div style="color:var(--ink);font-weight:600;line-height:1.35;"><span style="font-family:var(--font-mono);font-size:9.5px;color:var(--yellow);margin-right:4px;">[0${i+1}]</span>${esc(it)}</div>`).join("")}</div>` : `<strong style="color:var(--ink)">${esc(p.name)}</strong>`}
+                  <span style="font-family:var(--font-mono);color:${rightColor};flex-shrink:0">${tagPrefix}${p.transit_days ? p.transit_days + "天" : esc(p.status)}</span>
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:4px;">
+                  <span style="font-family:var(--font-mono);font-size:10.5px;color:${isAbn ? "var(--crimson)" : isAct ? "var(--amber)" : "var(--muted)"};display:flex;align-items:center;flex-wrap:wrap;gap:5px;">
+                    <span class="badge ${rm.badge}" style="display:inline-flex;align-items:center;gap:4px;padding:1px 5px;font-size:9.5px;line-height:1.3;">${rm.icon}${esc(p.route || "待选线路")}</span>
+                    ${items.length > 1 ? `<span class="badge b-yellow" style="padding:1px 5px;font-size:9.5px;line-height:1.3;">已合单 · ${items.length}件</span>` : ""}
+                    <span>${p.tracking_no ? `${esc(p.tracking_no)} · ${esc(p.intl_stage)}` : esc(p.jp_local_stage || "待发出")}</span>
+                  </span>
+                  <span class="jp-rec-edit-hint">EDIT ›</span>
+                </div>
+              </div>`;
+            }).join("")}
+          </div>
+        ` : `<div style="font-size:12px;color:var(--green);padding:4px 0;">✓ 当前无在途/待审包裹，通道空闲</div>`}
+        <div class="jp-rec-rule">
+          <div style="font-family:var(--font-mono);font-size:10px;color:var(--muted);letter-spacing:0.06em;margin-bottom:4px;">CHANNEL_POLICY // 通道风控与合箱指引</div>
+          <div><strong style="color:var(--green)">推荐：</strong>${esc(r.recommend || r.plan)}</div>
+          <div style="margin-top:4px;"><strong style="color:var(--crimson)">红线：</strong>${esc(r.redline)}</div>
+        </div>
+        <div class="item-foot">
+          <button class="btn btn-sm" onclick="openJpRecModal(${idx})">编辑风控</button>
+          <button class="btn btn-sm btn-cyan" onclick="jumpReceiverParcels('${esc(r.who)}')">查看名下包裹 →</button>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function openJpWhModal(idx) {
+  editingJpWhIdx = idx;
+  const isNew = idx < 0;
+  const it = isNew ? { platform: "日淘任意门", category: "", name: "", weight_g: "", weight_label: "", storage_days: 0, free_limit_days: 90, jp_local_stage: "已入日本仓", status: "未安排", assigned_who: "", is_box: false, reinforce: false, battery_rule: "", notes: "" } : DB.jp_warehouse[idx];
+  document.getElementById("jpWhModalTitle").textContent = isNew ? "新增日本仓单品" : `编辑日本仓单品 // ${it.id}`;
+  document.getElementById("btnDelJw").style.display = isNew ? "none" : "inline-flex";
+  document.getElementById("jwPlat").value = it.platform || "日淘任意门";
+  document.getElementById("jwCat").value = it.category || "";
+  document.getElementById("jwName").value = it.name || "";
+  document.getElementById("jwWeightG").value = it.weight_g || "";
+  document.getElementById("jwWeightLbl").value = it.weight_label || "";
+  document.getElementById("jwDays").value = it.storage_days != null ? it.storage_days : "";
+  document.getElementById("jwLimit").value = it.free_limit_days || 90;
+  document.getElementById("jwLocalStage").value = it.jp_local_stage || "已入日本仓";
+  document.getElementById("jwStatus").value = it.status || "未安排";
+  document.getElementById("jwWho").value = it.assigned_who || "";
+  document.getElementById("jwBox").checked = !!it.is_box;
+  document.getElementById("jwReinforce").checked = !!it.reinforce;
+  document.getElementById("jwBattery").value = it.battery_rule || "";
+  document.getElementById("jwNotes").value = it.notes || "";
+  document.getElementById("jpWhModal").classList.add("open");
+}
+function closeJpWhModal() { document.getElementById("jpWhModal").classList.remove("open"); }
+function saveJpWhItem() {
+  const name = document.getElementById("jwName").value.trim();
+  if (!name) { alert("请填写物品名称"); return; }
+  const plat = document.getElementById("jwPlat").value;
+  const wg = parseInt(document.getElementById("jwWeightG").value, 10) || 0;
+  const daysVal = document.getElementById("jwDays").value;
+  const obj = {
+    id: editingJpWhIdx >= 0 ? DB.jp_warehouse[editingJpWhIdx].id : ((plat === "日淘任意门" ? "RT-" : "LT-") + String(DB.jp_warehouse.length + 1).padStart(3, "0")),
+    platform: plat, category: document.getElementById("jwCat").value.trim() || "其他", name,
+    weight_g: wg, weight_label: document.getElementById("jwWeightLbl").value.trim() || (wg ? formatWeight(wg) : "待称重"),
+    is_heavy: wg >= 4000, is_box: document.getElementById("jwBox").checked, reinforce: document.getElementById("jwReinforce").checked,
+    storage_days: daysVal === "" ? null : parseInt(daysVal, 10),
+    free_limit_days: parseInt(document.getElementById("jwLimit").value, 10) || 90,
+    jp_local_stage: document.getElementById("jwLocalStage").value,
+    status: document.getElementById("jwStatus").value,
+    assigned_who: document.getElementById("jwWho").value,
+    battery_rule: document.getElementById("jwBattery").value.trim(),
+    notes: document.getElementById("jwNotes").value.trim()
+  };
+  if (editingJpWhIdx >= 0) DB.jp_warehouse[editingJpWhIdx] = obj; else DB.jp_warehouse.unshift(obj);
+  closeJpWhModal();
+  persistDB("日本仓单品已保存");
+}
+function deleteJpWhItem() {
+  if (editingJpWhIdx < 0) return;
+  if (!confirm(`确定删除「${DB.jp_warehouse[editingJpWhIdx].name}」吗？`)) return;
+  jpSelectedWhIds.delete(DB.jp_warehouse[editingJpWhIdx].id);
+  DB.jp_warehouse.splice(editingJpWhIdx, 1);
+  closeJpWhModal();
+  persistDB("单品已删除");
+}
+
+function openJpParcelModal(idx) {
+  editingJpParcelIdx = idx;
+  const isNew = idx < 0;
+  const p = isNew ? { who: "XY", platform: "日淘任意门", tracking_no: "", route: "日本邮政海运/SAL", category: "", weight_label: "", name: "", jp_local_stage: "已完成出库", intl_stage: "离开日本出口互换局", transit_days: 1, status: "运输中", latest_progress: "", notes: "" } : DB.jp_parcels[idx];
+  document.getElementById("jpParcelModalTitle").textContent = isNew ? "新增国际包裹" : `更新包裹 // ${p.id}`;
+  document.getElementById("btnDelJp").style.display = isNew ? "none" : "inline-flex";
+  document.getElementById("jpWho").value = p.who || "XY";
+  document.getElementById("jpPlat").value = p.platform || "日淘任意门";
+  document.getElementById("jpTrack").value = p.tracking_no || "";
+  document.getElementById("jpRoute").value = p.route || "日本邮政海运/SAL";
+  document.getElementById("jpCat").value = p.category || "";
+  document.getElementById("jpWeight").value = p.weight_label || "";
+  document.getElementById("jpName").value = p.name || "";
+  document.getElementById("jpLocalStg").value = p.jp_local_stage || "已完成出库";
+  document.getElementById("jpIntlStg").value = p.intl_stage || "离开日本出口互换局";
+  document.getElementById("jpDays").value = p.transit_days != null ? p.transit_days : "";
+  document.getElementById("jpStatus").value = p.status || "运输中";
+  document.getElementById("jpProg").value = p.latest_progress || "";
+  document.getElementById("jpNotes").value = p.notes || "";
+  document.getElementById("jpParcelModal").classList.add("open");
+}
+function closeJpParcelModal() { document.getElementById("jpParcelModal").classList.remove("open"); }
+function saveJpParcel() {
+  const name = document.getElementById("jpName").value.trim();
+  if (!name) { alert("请填写包裹物品明细"); return; }
+  const st = document.getElementById("jpStatus").value;
+  const prog = document.getElementById("jpProg").value.trim();
+  const intlStg = st === "DONE" ? "已签收 DONE" : document.getElementById("jpIntlStg").value;
+  const notes = document.getElementById("jpNotes").value.trim();
+  const daysVal = document.getElementById("jpDays").value;
+  const needsAct = st !== "DONE" && (st === "异常" || st === "平台审核" || st === "待付款" || isCustomsStage(intlStg) || /待收件人向海关提交申报材料|presented to import Customs|待补充申报|等待用户缴税|待缴税|缴税|关税|待付款|异常|退运|退回|扣留/.test(prog + " " + notes));
+  const wLbl = document.getElementById("jpWeight").value.trim();
+  const obj = {
+    id: editingJpParcelIdx >= 0 ? DB.jp_parcels[editingJpParcelIdx].id : ("PKG-" + String(DB.jp_parcels.length + 1).padStart(3, "0")),
+    who: document.getElementById("jpWho").value, platform: document.getElementById("jpPlat").value,
+    tracking_no: document.getElementById("jpTrack").value.trim(), route: document.getElementById("jpRoute").value,
+    category: document.getElementById("jpCat").value.trim() || "综合包裹", weight_label: wLbl,
+    weight_g: editingJpParcelIdx >= 0 ? (DB.jp_parcels[editingJpParcelIdx].weight_g || 0) : 0,
+    is_heavy: wLbl.includes("重物"), is_box: editingJpParcelIdx >= 0 ? !!DB.jp_parcels[editingJpParcelIdx].is_box : false,
+    name, jp_local_stage: document.getElementById("jpLocalStg").value, intl_stage: intlStg,
+    transit_days: daysVal === "" ? null : parseInt(daysVal, 10), status: st, needs_action: needsAct,
+    latest_progress: prog, notes
+  };
+  if (editingJpParcelIdx >= 0) DB.jp_parcels[editingJpParcelIdx] = obj; else DB.jp_parcels.unshift(obj);
+  closeJpParcelModal();
+  persistDB("国际包裹已更新");
+}
+function deleteJpParcel() {
+  if (editingJpParcelIdx < 0) return;
+  if (!confirm(`确定删除包裹「${DB.jp_parcels[editingJpParcelIdx].id}」吗？`)) return;
+  DB.jp_parcels.splice(editingJpParcelIdx, 1);
+  closeJpParcelModal();
+  persistDB("包裹已删除");
+}
+
+function openJpRecModal(idx) {
+  editingJpRecIdx = idx;
+  const r = DB.jp_receivers[idx];
+  document.getElementById("jpRecModalTitle").textContent = `编辑风控策略 // ${r.who}`;
+  document.getElementById("jrWho").value = r.who;
+  document.getElementById("jrRisk").value = r.risk_level;
+  document.getElementById("jrRec").value = r.recommend || "";
+  document.getElementById("jrRed").value = r.redline || "";
+  document.getElementById("jrPlan").value = r.plan || "";
+  document.getElementById("jrBasis").value = r.basis || "";
+  document.getElementById("jpRecModal").classList.add("open");
+}
+function closeJpRecModal() { document.getElementById("jpRecModal").classList.remove("open"); }
+function saveJpRec() {
+  if (editingJpRecIdx < 0) return;
+  const r = DB.jp_receivers[editingJpRecIdx];
+  r.risk_level = document.getElementById("jrRisk").value;
+  r.recommend = document.getElementById("jrRec").value.trim();
+  r.redline = document.getElementById("jrRed").value.trim();
+  r.plan = document.getElementById("jrPlan").value.trim();
+  r.basis = document.getElementById("jrBasis").value.trim();
+  closeJpRecModal();
+  persistDB(`${r.who} 风控策略已更新`);
+}
+
+function exportJpCSV() {
+  const csvEsc = v => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
+  const rows = [["区块","ID","平台","收货人","品类","物品名称","重量","快递单号","线路","日本本地进度","国际进度","存仓/运输天数","状态","电池/备注"].map(csvEsc).join(",")];
+  (DB.jp_warehouse || []).forEach(x => rows.push(["日本仓单品", x.id, x.platform, x.assigned_who, x.category, x.name, formatWeight(x.weight_g, x.weight_label), "", "", x.jp_local_stage, "", x.storage_days != null ? x.storage_days + "天" : "", x.status, [x.battery_rule, x.notes].filter(Boolean).join(" | ")].map(csvEsc).join(",")));
+  (DB.jp_parcels || []).forEach(p => rows.push(["国际包裹", p.id, p.platform, p.who, p.category, p.name, p.weight_label, p.tracking_no, p.route, p.jp_local_stage, p.intl_stage, p.transit_days != null ? p.transit_days + "天" : "", p.status, [p.latest_progress, p.notes].filter(Boolean).join(" | ")].map(csvEsc).join(",")));
+  const blob = new Blob(["\uFEFF" + rows.join("\n")], { type: "text/csv;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `NOW_日本包裹追踪导出_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+  showToast("✓ 已导出日本包裹与在仓单品 CSV");
+}
+
+</script>
+<script>
+window.EMBEDDED_MONITOR_SNAPSHOT = {"updated_at": 0, "source": "cloud_shell", "tasks": []};
+</script>
+<script>
+/* =========================================================================
+   NOW // WEB-MONITOR-LITE 双向联动模块 (monitor_bridge_module.js)
+   功能：
+   1. 读取/导入 Chrome 上新插件监控任务与 marketRef 行情参考价
+   2. 心愿单自动显示雷达监控状态、自动回填日本行情参考价、一键加入监控队列
+   3. 全量库存防买重扫描（识别已正常在库可暂停 vs 需维修适合收配件）+ 行情估值参考
+   4. 双向 JSON 同步包（导出给上新插件 / 导入插件备份与「已拍下→日本仓」队列）
+   ========================================================================= */
+
+const MONITOR_SYNC_LS_KEY = "NOW_MONITOR_SYNC_V1";
+const MONITOR_OUTBOX_LS_KEY = "NOW_MONITOR_OUTBOX_V1";
+const MONITOR_JPY_RATE = 0.046; // 约 100 JPY = 4.6 CNY
+
+let MONITOR_STATE = { updated_at: 0, source: "", tasks: [] };
+let MONITOR_OUTBOX = { addTasks: [], pauseTaskIds: [] };
+let monitorModalTab = "wishlist";
+
+function initMonitorBridge() {
+  try {
+    const saved = localStorage.getItem(MONITOR_SYNC_LS_KEY);
+    if (saved) {
+      MONITOR_STATE = JSON.parse(saved);
+    } else if (window.EMBEDDED_MONITOR_SNAPSHOT) {
+      MONITOR_STATE = JSON.parse(JSON.stringify(window.EMBEDDED_MONITOR_SNAPSHOT));
+    }
+  } catch (e) {
+    if (window.EMBEDDED_MONITOR_SNAPSHOT) {
+      MONITOR_STATE = JSON.parse(JSON.stringify(window.EMBEDDED_MONITOR_SNAPSHOT));
+    }
+  }
+  try {
+    const ob = localStorage.getItem(MONITOR_OUTBOX_LS_KEY);
+    if (ob) MONITOR_OUTBOX = JSON.parse(ob);
+  } catch (e) {}
+  updateMonitorHeaderBadge();
+}
+
+function saveMonitorState() {
+  try { localStorage.setItem(MONITOR_SYNC_LS_KEY, JSON.stringify(MONITOR_STATE)); } catch (e) {}
+}
+
+function saveMonitorOutbox() {
+  try { localStorage.setItem(MONITOR_OUTBOX_LS_KEY, JSON.stringify(MONITOR_OUTBOX)); } catch (e) {}
+  updateMonitorHeaderBadge();
+}
+
+function normModelToken(s) {
+  return String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+}
+
+function extractModelTokens(brand, model) {
+  const raw = String(model || "");
+  const brandNorm = normModelToken((brand || "").split(/[\s/]+/)[0]);
+  const parts = raw.split(/[\s()（）+/,]+/).filter(Boolean);
+  const strong = [];
+  const numeric = [];
+  parts.forEach(p => {
+    const n = normModelToken(p);
+    if (n.length < 3) return;
+    const hasLetter = /[a-z]/.test(n);
+    const hasDigit = /\d/.test(n);
+    if (hasLetter && hasDigit && n.length >= 4) strong.push(n);
+    else if (!hasLetter && hasDigit && n.length >= 3) numeric.push(n);
+  });
+  return { brandNorm, strong, numeric };
+}
+
+function matchMonitorTasksForItem(brand, model) {
+  const tasks = MONITOR_STATE.tasks || [];
+  if (!tasks.length) return { tasks: [], running: [], stopped: [], platforms: [], marketRef: null };
+  const { brandNorm, strong, numeric } = extractModelTokens(brand, model);
+  if (!strong.length && !(brandNorm && numeric.length)) {
+    return { tasks: [], running: [], stopped: [], platforms: [], marketRef: null };
+  }
+  const matched = tasks.filter(t => {
+    const nt = normModelToken(t.title || "");
+    if (!nt) return false;
+    if (strong.some(tok => nt.includes(tok))) {
+      // If strong token is short (e.g. 4 chars like f710, m603), also verify brand if both present
+      const hitTok = strong.find(tok => nt.includes(tok));
+      if (hitTok.length <= 4 && brandNorm.length >= 3 && !nt.includes(brandNorm.slice(0, 4))) {
+        return false;
+      }
+      return true;
+    }
+    if (brandNorm.length >= 3 && nt.includes(brandNorm) && numeric.some(num => nt.includes(num))) {
+      return true;
+    }
+    return false;
+  });
+
+  const running = matched.filter(t => t.status === "running");
+  const stopped = matched.filter(t => t.status !== "running");
+  const platforms = [...new Set(matched.map(t => t.platform).filter(Boolean))];
+  let bestRef = null;
+  matched.forEach(t => {
+    if (t.marketRef && t.marketRef.avg > 0) {
+      if (!bestRef || (t.marketRef.count || 0) > (bestRef.count || 0)) bestRef = t.marketRef;
+    }
+  });
+  return { tasks: matched, running, stopped, platforms, marketRef: bestRef };
+}
+
+function formatJpyRef(ref) {
+  if (!ref || !ref.avg) return "";
+  const k = v => v >= 10000 ? (v / 10000).toFixed(1) + "万" : String(Math.round(v));
+  return `¥${k(ref.min)}~${k(ref.max)} (均¥${k(ref.avg)})`;
+}
+
+function buildPlatformSearchUrl(keyword, platform) {
+  const kw = encodeURIComponent(keyword.trim());
+  if (platform === "mercari") return `https://jp.mercari.com/search?keyword=${kw}&sort=created_time&order=desc&status=on_sale`;
+  if (platform === "rakuma") return `https://fril.jp/s?query=${kw}&sort=created_at&order=desc&transaction=selling`;
+  return `https://auctions.yahoo.co.jp/search/search?p=${kw}&s1=new&o1=d&n=20`;
+}
+
+function getWishRadarBadgeHtml(w, wishIdx) {
+  const m = matchMonitorTasksForItem(w.brand, w.model);
+  const platMap = { yahoo: "雅虎", mercari: "煤炉", rakuma: "乐天" };
+  const pStr = m.platforms.map(p => platMap[p] || p).join("/");
+  if (m.running.length) {
+    const url = m.running[0].url || buildPlatformSearchUrl(`${w.brand} ${w.model}`, m.running[0].platform);
+    return `<a href="${esc(url)}" target="_blank" class="badge b-cyan" style="text-decoration:none;margin-left:5px;padding:1px 5px;font-size:10px;" title="上新插件正在监控 (${m.running.length}个任务)，点击打开搜索页">● 监控中·${esc(pStr)}</a>`;
+  }
+  if (m.stopped.length) {
+    return `<span class="badge" style="margin-left:5px;padding:1px 5px;font-size:10px;opacity:0.8;" title="插件中存在已暂停任务">○ 已暂停·${esc(pStr)}</span>`;
+  }
+  const queued = (MONITOR_OUTBOX.addTasks || []).some(q => q.wish_id === w.wish_id);
+  if (queued) {
+    return `<span class="badge b-yellow" style="margin-left:5px;padding:1px 5px;font-size:10px;" title="已加入待推送队列，在右上角「上新联动」导出同步包即可导入插件">待同步雷达</span>`;
+  }
+  return `<button class="btn btn-sm" style="margin-left:5px;padding:1px 6px;font-size:10px;line-height:1.3;" onclick="queueWishToMonitor(${wishIdx})" title="将该心愿加入上新插件监控队列">＋开雷达</button>`;
+}
+
+function getWishAutoRefPriceHtml(w) {
+  if (w.ref_price && w.ref_price.trim() && w.ref_price.trim() !== "—") return esc(w.ref_price);
+  const m = matchMonitorTasksForItem(w.brand, w.model);
+  if (m.marketRef && m.marketRef.avg > 0) {
+    const cny = Math.round(m.marketRef.avg * MONITOR_JPY_RATE);
+    return `<span title="来自上新插件 ${m.marketRef.count || 0} 条行情样本，折合人民币约 ¥${cny}">${esc(formatJpyRef(m.marketRef))}</span> <span class="badge b-cyan" style="padding:0 4px;font-size:9px;">RADAR</span>`;
+  }
+  return "—";
+}
+
+function queueWishToMonitor(wishIdx, platforms = ["yahoo", "mercari"]) {
+  const w = DB.wishlist[wishIdx];
+  if (!w) return;
+  const keyword = `${(w.brand || "").split("/")[0].trim()} ${w.model.replace(/[（(][^）)]*[）)]/g, "").trim()}`.trim();
+  let added = 0;
+  platforms.forEach(plat => {
+    const exists = MONITOR_OUTBOX.addTasks.some(x => x.wish_id === w.wish_id && x.platform === plat);
+    if (!exists) {
+      MONITOR_OUTBOX.addTasks.push({
+        wish_id: w.wish_id,
+        title: keyword,
+        platform: plat,
+        url: buildPlatformSearchUrl(keyword, plat),
+        focusTier: w.focused ? "focus" : "normal",
+        categoryTag: w.cat || "",
+        notes: w.notes || ""
+      });
+      added++;
+    }
+  });
+  saveMonitorOutbox();
+  renderWishlist();
+  if (document.getElementById("monitorBridgeModal")?.classList.contains("open")) renderMonitorBridgeModal();
+  showToast(added ? `已加入监控队列：${keyword} (${platforms.join("/")})` : "该目标已在监控队列中");
+}
+
+function queuePauseMonitorTask(taskId, taskTitle) {
+  if (!MONITOR_OUTBOX.pauseTaskIds.includes(taskId)) {
+    MONITOR_OUTBOX.pauseTaskIds.push(taskId);
+    saveMonitorOutbox();
+    showToast(`已标记暂停任务：${taskTitle}（导出同步包后生效）`);
+  }
+  if (document.getElementById("monitorBridgeModal")?.classList.contains("open")) renderMonitorBridgeModal();
+}
+
+function analyzeInventoryOverlap() {
+  const inv = DB ? (DB.inventory || []) : [];
+  const jpWh = DB ? (DB.jp_warehouse || []).filter(x => x.status !== "已合箱发出") : [];
+  const overlaps = [];
+  const runningTasks = (MONITOR_STATE.tasks || []).filter(t => t.status === "running");
+
+  runningTasks.forEach(t => {
+    const nt = normModelToken(t.title || "");
+    if (!nt) return;
+    let hit = null;
+    for (const it of inv) {
+      const { brandNorm, strong, numeric } = extractModelTokens(it.brand, it.model);
+      const isHit = strong.some(tok => nt.includes(tok) && (tok.length > 4 || !brandNorm || nt.includes(brandNorm.slice(0, 4))))
+        || (brandNorm.length >= 3 && nt.includes(brandNorm) && numeric.some(num => nt.includes(num)));
+      if (isHit) {
+        const needsParts = /需维修|故障|缺件|腐蚀/.test(it.cond || "");
+        hit = { source: "inventory", sku: it.sku, label: `${it.brand} ${it.model}`, status: it.inv_status, cond: it.cond, needsParts };
+        break;
+      }
+    }
+    if (!hit) {
+      for (const w of jpWh) {
+        const { strong } = extractModelTokens("", w.name);
+        if (strong.some(tok => tok.length >= 5 && nt.includes(tok))) {
+          hit = { source: "jp_warehouse", sku: w.id, label: w.name, status: "日本仓待发", cond: w.platform, needsParts: false };
+          break;
+        }
+      }
+    }
+    if (hit) overlaps.push({ task: t, hit });
+  });
+  return overlaps;
+}
+
+function computeInventoryValuation() {
+  const inv = DB ? (DB.inventory || []).filter(x => x.inv_status !== "已售出") : [];
+  let matchedCount = 0;
+  let totalJpy = 0;
+  inv.forEach(it => {
+    const m = matchMonitorTasksForItem(it.brand, it.model);
+    if (m.marketRef && m.marketRef.avg > 0) {
+      matchedCount++;
+      totalJpy += m.marketRef.avg * (Number(it.qty) || 1);
+    }
+  });
+  return { matchedCount, totalJpy: Math.round(totalJpy), totalCny: Math.round(totalJpy * MONITOR_JPY_RATE) };
+}
+
+function updateMonitorHeaderBadge() {
+  const btn = document.getElementById("btnMonitorBridge");
+  if (!btn) return;
+  const qCnt = (MONITOR_OUTBOX.addTasks || []).length + (MONITOR_OUTBOX.pauseTaskIds || []).length;
+  const runCnt = (MONITOR_STATE.tasks || []).filter(t => t.status === "running").length;
+  btn.innerHTML = `<svg class="hud-ico" style="width:13px;height:13px;" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><circle cx="8" cy="8" r="2.5"/><path d="M8 2v2M8 12v2M2 8h2M12 8h2"/></svg>上新联动 <span style="font-family:var(--font-mono);color:${qCnt ? "var(--yellow)" : "var(--cyan)"};">[${qCnt ? `待同步:${qCnt}` : `${runCnt}雷达`}]</span>`;
+}
+
+function openMonitorBridgeModal(tab = "wishlist") {
+  monitorModalTab = tab;
+  document.getElementById("monitorBridgeModal").classList.add("open");
+  renderMonitorBridgeModal();
+}
+
+function closeMonitorBridgeModal() {
+  document.getElementById("monitorBridgeModal").classList.remove("open");
+}
+
+function switchMonitorModalTab(tab) {
+  monitorModalTab = tab;
+  renderMonitorBridgeModal();
+}
+
+function renderMonitorBridgeModal() {
+  const body = document.getElementById("monitorBridgeBody");
+  if (!body || !DB) return;
+  const tasks = MONITOR_STATE.tasks || [];
+  const runningCnt = tasks.filter(t => t.status === "running").length;
+  const stoppedCnt = tasks.length - runningCnt;
+  const wish = DB.wishlist || [];
+  const wishMonitored = wish.filter(w => matchMonitorTasksForItem(w.brand, w.model).running.length > 0);
+  const focusUnmonitored = wish.map((w, i) => ({ w, i })).filter(({ w }) => w.focused && matchMonitorTasksForItem(w.brand, w.model).running.length === 0);
+  const overlaps = analyzeInventoryOverlap();
+  const safePause = overlaps.filter(x => !x.hit.needsParts);
+  const partsKeep = overlaps.filter(x => x.hit.needsParts);
+  const val = computeInventoryValuation();
+  const qTotal = (MONITOR_OUTBOX.addTasks || []).length + (MONITOR_OUTBOX.pauseTaskIds || []).length;
+
+  const statsHtml = `
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px;">
+      <div style="background:var(--void);border:1px solid var(--border);padding:8px 10px;">
+        <div style="font-family:var(--font-mono);font-size:10px;color:var(--muted);">插件监控雷达</div>
+        <div style="font-family:var(--font-display);font-size:19px;font-weight:700;color:var(--cyan);">${runningCnt} <span style="font-size:11px;color:var(--muted)">/ ${tasks.length}</span></div>
+        <div style="font-size:10.5px;color:var(--muted);">运行中 ${runningCnt} · 暂停 ${stoppedCnt}</div>
+      </div>
+      <div style="background:var(--void);border:1px solid var(--border);padding:8px 10px;">
+        <div style="font-family:var(--font-mono);font-size:10px;color:var(--muted);">心愿单雷达覆盖</div>
+        <div style="font-family:var(--font-display);font-size:19px;font-weight:700;color:var(--yellow);">${wishMonitored.length} <span style="font-size:11px;color:var(--muted)">/ ${wish.length}</span></div>
+        <div style="font-size:10.5px;color:${focusUnmonitored.length ? "var(--amber)" : "var(--green)"};">重点关注未开雷达: ${focusUnmonitored.length}</div>
+      </div>
+      <div style="background:var(--void);border:1px solid var(--border);padding:8px 10px;">
+        <div style="font-family:var(--font-mono);font-size:10px;color:var(--muted);">库存重合防买重</div>
+        <div style="font-family:var(--font-display);font-size:19px;font-weight:700;color:var(--amber);">${overlaps.length}</div>
+        <div style="font-size:10.5px;color:var(--muted);">可暂停 ${safePause.length} · 收配件 ${partsKeep.length}</div>
+      </div>
+      <div style="background:var(--void);border:1px solid var(--border);padding:8px 10px;">
+        <div style="font-family:var(--font-mono);font-size:10px;color:var(--muted);">匹配行情参考估值</div>
+        <div style="font-family:var(--font-display);font-size:19px;font-weight:700;color:var(--green);">¥${(val.totalCny / 10000).toFixed(2)}万</div>
+        <div style="font-size:10.5px;color:var(--muted);">已匹配 ${val.matchedCount} 台 (约 ${Math.round(val.totalJpy / 10000)}万円)</div>
+      </div>
+    </div>
+  `;
+
+  const tabsHtml = `
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;border-bottom:1px solid var(--border);padding-bottom:8px;">
+      <button class="btn btn-sm ${monitorModalTab === "wishlist" ? "btn-primary" : ""}" onclick="switchMonitorModalTab('wishlist')">1. 心愿单开雷达 (${focusUnmonitored.length}重点未监控)</button>
+      <button class="btn btn-sm ${monitorModalTab === "overlap" ? "btn-primary" : ""}" onclick="switchMonitorModalTab('overlap')">2. 库存防买重检查 (${overlaps.length})</button>
+      <button class="btn btn-sm ${monitorModalTab === "sync" ? "btn-primary" : ""}" onclick="switchMonitorModalTab('sync')">3. 双向同步包 ${qTotal ? `(待发 ${qTotal})` : ""}</button>
+    </div>
+  `;
+
+  let contentHtml = "";
+  if (monitorModalTab === "wishlist") {
+    const candidates = wish.map((w, i) => ({ w, i, m: matchMonitorTasksForItem(w.brand, w.model) }))
+      .filter(x => x.m.running.length === 0)
+      .sort((a, b) => (b.w.focused ? 1 : 0) - (a.w.focused ? 1 : 0))
+      .slice(0, 40);
+    contentHtml = `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px;">
+        <span style="font-size:12px;color:var(--muted);">以下心愿单目标尚未在插件中开启监控（优先展示 FOCUS 重点关注项）：</span>
+        ${focusUnmonitored.length ? `<button class="btn btn-sm btn-primary" onclick="queueAllFocusToMonitor()">一键将全部 ${focusUnmonitored.length} 个重点关注加入监控队列</button>` : ""}
+      </div>
+      <div style="max-height:340px;overflow:auto;display:flex;flex-direction:column;gap:6px;">
+        ${candidates.map(({ w, i }) => {
+          const queued = MONITOR_OUTBOX.addTasks.some(q => q.wish_id === w.wish_id);
+          return `
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--void);border:1px solid ${w.focused ? "var(--yellow)" : "var(--border-soft)"};padding:7px 10px;">
+              <div>
+                <div style="font-size:13px;font-weight:700;color:var(--ink);">${w.focused ? '<span class="badge b-yellow" style="margin-right:5px;padding:1px 4px;font-size:9.5px;">FOCUS</span>' : ""}${esc(w.brand)} ${esc(w.model)}</div>
+                <div style="font-size:11px;color:var(--muted);margin-top:2px;">${esc(w.cat)} · ${esc(w.level)} ${w.notes ? "· " + esc(w.notes) : ""}</div>
+              </div>
+              <div style="display:flex;gap:5px;flex-shrink:0;">
+                ${queued ? `<span class="badge b-yellow">已在队列</span>` : `
+                  <button class="btn btn-sm btn-cyan" onclick="queueWishToMonitor(${i},['yahoo','mercari'])">＋雅虎+煤炉</button>
+                  <button class="btn btn-sm" onclick="queueWishToMonitor(${i},['yahoo','mercari','rakuma'])">＋全三平台</button>
+                `}
+              </div>
+            </div>
+          `;
+        }).join("")}
+      </div>
+    `;
+  } else if (monitorModalTab === "overlap") {
+    contentHtml = `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px;">
+        <span style="font-size:12px;color:var(--muted);">已对照全量库存与日本仓：正常在库建议暂停省配额；需维修/缺件可保留继续收配件。</span>
+        ${safePause.length ? `<button class="btn btn-sm btn-amber" style="border-color:var(--amber);color:var(--amber);" onclick="queuePauseAllSafeOverlaps()">一键标记暂停全部 ${safePause.length} 个正常在库任务</button>` : ""}
+      </div>
+      <div style="max-height:340px;overflow:auto;display:flex;flex-direction:column;gap:6px;">
+        ${overlaps.length ? overlaps.map(({ task, hit }) => {
+          const isQueued = MONITOR_OUTBOX.pauseTaskIds.includes(task.id);
+          return `
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--void);border:1px solid ${hit.needsParts ? "var(--amber)" : "var(--border)"};padding:7px 10px;">
+              <div>
+                <div style="font-size:13px;font-weight:700;color:var(--ink);">
+                  <span class="badge b-cyan" style="margin-right:5px;padding:1px 5px;font-size:10px;">${esc(task.platform)}</span>
+                  ${esc(task.title)}
+                  ${task.marketRef && task.marketRef.avg ? `<span style="font-family:var(--font-mono);font-size:11px;color:var(--muted);margin-left:6px;">${esc(formatJpyRef(task.marketRef))}</span>` : ""}
+                </div>
+                <div style="font-size:11px;color:${hit.needsParts ? "var(--amber)" : "var(--green)"};margin-top:2px;">
+                  匹配库存 [${esc(hit.sku)}] ${esc(hit.label)} · ${esc(hit.status)} (${esc(hit.cond)}) ${hit.needsParts ? "→ 建议保留收配件/替换" : "→ 已正常在库，可暂停"}
+                </div>
+              </div>
+              <div style="flex-shrink:0;">
+                ${isQueued ? `<span class="badge b-yellow">待暂停</span>` : `<button class="btn btn-sm" onclick="queuePauseMonitorTask('${esc(task.id)}','${esc(task.title)}')">标记暂停</button>`}
+              </div>
+            </div>
+          `;
+        }).join("") : `<div style="text-align:center;color:var(--green);padding:24px;">✓ 没有发现与在库器材重复的运行中监控任务</div>`}
+      </div>
+    `;
+  } else {
+    const addCnt = (MONITOR_OUTBOX.addTasks || []).length;
+    const pauseCnt = (MONITOR_OUTBOX.pauseTaskIds || []).length;
+    contentHtml = `
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+        <div style="background:var(--void);border:1px solid var(--border);padding:12px;">
+          <div style="font-family:var(--font-mono);font-size:11px;color:var(--cyan);font-weight:700;margin-bottom:6px;">STEP A // 导出到 Chrome 上新插件</div>
+          <div style="font-size:12px;color:var(--muted);line-height:1.5;margin-bottom:10px;">
+            打包当前全量库存 (${(DB.inventory||[]).length})、心愿单 (${(DB.wishlist||[]).length})、日本仓 (${(DB.jp_warehouse||[]).filter(x=>x.status!=="已合箱发出").length})，以及待执行指令：
+            <br>• 待新建监控任务：<strong style="color:var(--yellow)">${addCnt}</strong> 条
+            <br>• 待暂停重复任务：<strong style="color:var(--amber)">${pauseCnt}</strong> 条
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn btn-primary" onclick="exportNowSyncPayload()">⬇ 导出同步包给上新插件</button>
+            ${qTotal ? `<button class="btn btn-sm" onclick="clearMonitorOutbox()">清空待发队列</button>` : ""}
+          </div>
+        </div>
+        <div style="background:var(--void);border:1px solid var(--border);padding:12px;">
+          <div style="font-family:var(--font-mono);font-size:11px;color:var(--green);font-weight:700;margin-bottom:6px;">STEP B // 导入 Chrome 插件数据</div>
+          <div style="font-size:12px;color:var(--muted);line-height:1.5;margin-bottom:10px;">
+            直接选择插件导出的 <code>monitor_sync_payload.json</code> 或原生备份 <code>monitor_backup_*.json</code>：
+            <br>• 自动刷新全部监控状态与 <code>marketRef</code> 行情参考价
+            <br>• 自动将插件里点击「已拍下→日本仓」的商品入库到 <strong>WH-01 日本仓待发</strong>
+          </div>
+          <input type="file" id="monitorImportInput" accept=".json" style="display:none" onchange="handleMonitorImportFile(event)">
+          <button class="btn btn-cyan" onclick="document.getElementById('monitorImportInput').click()">⬆ 导入插件备份 / 同步包</button>
+          <div style="font-size:11px;color:var(--muted);margin-top:8px;">当前快照来源：${esc(MONITOR_STATE.source || "预置快照")}</div>
+        </div>
+      </div>
+    `;
+  }
+
+  body.innerHTML = statsHtml + tabsHtml + contentHtml;
+}
+
+function queueAllFocusToMonitor() {
+  let cnt = 0;
+  (DB.wishlist || []).forEach((w, i) => {
+    if (w.focused && matchMonitorTasksForItem(w.brand, w.model).running.length === 0) {
+      queueWishToMonitor(i, ["yahoo", "mercari"]);
+      cnt++;
+    }
+  });
+  showToast(`已将 ${cnt} 个重点关注心愿加入监控队列`);
+  renderMonitorBridgeModal();
+}
+
+function queuePauseAllSafeOverlaps() {
+  const safe = analyzeInventoryOverlap().filter(x => !x.hit.needsParts);
+  safe.forEach(({ task }) => {
+    if (!MONITOR_OUTBOX.pauseTaskIds.includes(task.id)) MONITOR_OUTBOX.pauseTaskIds.push(task.id);
+  });
+  saveMonitorOutbox();
+  showToast(`已标记暂停 ${safe.length} 个已正常在库任务`);
+  renderMonitorBridgeModal();
+}
+
+function clearMonitorOutbox() {
+  MONITOR_OUTBOX = { addTasks: [], pauseTaskIds: [] };
+  saveMonitorOutbox();
+  renderWishlist();
+  renderMonitorBridgeModal();
+  showToast("已清空待同步队列");
+}
+
+function exportNowSyncPayload() {
+  const payload = {
+    schema: "NOW_TO_MONITOR_SYNC_V1",
+    exported_at: Date.now(),
+    inventory: (DB.inventory || []).map(x => ({
+      sku: x.sku, brand: x.brand, model: x.model, cat: x.cat,
+      inv_status: x.inv_status, cond: x.cond, qty: x.qty, location: x.location, box: x.box
+    })),
+    wishlist: (DB.wishlist || []).map(w => ({
+      wish_id: w.wish_id, brand: w.brand, model: w.model, cat: w.cat,
+      level: w.level, ref_price: w.ref_price, notes: w.notes, focused: !!w.focused
+    })),
+    jp_warehouse: (DB.jp_warehouse || []).filter(x => x.status !== "已合箱发出").map(x => ({
+      id: x.id, name: x.name, platform: x.platform, category: x.category, status: x.status, assigned_who: x.assigned_who
+    })),
+    commands: {
+      addTasks: MONITOR_OUTBOX.addTasks || [],
+      pauseTaskIds: MONITOR_OUTBOX.pauseTaskIds || []
+    }
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `now_sync_payload_${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  showToast("✓ 已导出同步包，请在 Chrome 上新插件「NOW联动」中导入");
+}
+
+function handleMonitorImportFile(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(reader.result);
+      const rawTasks = Array.isArray(data.tasks) ? data.tasks : (Array.isArray(data.monitor_tasks) ? data.monitor_tasks : null);
+      if (!rawTasks) { alert("未识别的 JSON 格式：缺少 tasks 字段"); return; }
+
+      MONITOR_STATE = {
+        updated_at: Date.now(),
+        source: file.name,
+        tasks: rawTasks.map(t => ({
+          id: t.id || "", title: t.title || "", platform: t.platform || "",
+          status: t.status || "running", focusTier: t.focusTier || "none",
+          tag: t.tag || "", categoryTag: t.categoryTag || "", url: t.url || "",
+          maxAlertPrice: t.maxAlertPrice || null, marketRef: t.marketRef || null,
+          lastItemPrice: t.lastItemPrice || null, lastContent: (t.lastContent || "").slice(0, 120),
+          onlyBoxItem: !!t.onlyBoxItem
+        }))
+      };
+      saveMonitorState();
+
+      // Ingest purchased items from Chrome plugin -> JP Warehouse!
+      let purchasedAdded = 0;
+      let wishRemoved = 0;
+      const purchased = Array.isArray(data.purchased_to_warehouse) ? data.purchased_to_warehouse : [];
+      if (purchased.length) {
+        if (!Array.isArray(DB.jp_warehouse)) DB.jp_warehouse = [];
+        purchased.forEach(item => {
+          const dup = DB.jp_warehouse.some(w => w.notes && item.url && w.notes.includes(item.url));
+          if (dup) return;
+          const platName = item.buy_platform || "日淘任意门";
+          DB.jp_warehouse.unshift({
+            id: "JPW-" + String(DB.jp_warehouse.length + 1).padStart(3, "0"),
+            platform: platName,
+            category: item.category || "上新拍下",
+            name: item.title || item.name || "插件拍下商品",
+            weight_g: 0,
+            weight_label: "待称重",
+            storage_days: 0,
+            free_limit_days: 90,
+            jp_local_stage: "已入日本仓",
+            status: "未安排",
+            assigned_who: item.assigned_who || "",
+            is_box: /box|箱|原箱/i.test(item.title || ""),
+            reinforce: false,
+            battery_rule: "",
+            notes: [item.price ? `拍下价: ¥${item.price}` : "", item.source_platform ? `来源: ${item.source_platform}` : "", item.url || ""].filter(Boolean).join(" | ")
+          });
+          purchasedAdded++;
+          // Auto-remove matching wishlist item if requested
+          if (item.remove_from_wishlist !== false && Array.isArray(DB.wishlist)) {
+            const nt = normModelToken(item.title || "");
+            const wIdx = DB.wishlist.findIndex(w => {
+              const { strong } = extractModelTokens(w.brand, w.model);
+              return strong.some(tok => tok.length >= 5 && nt.includes(tok));
+            });
+            if (wIdx >= 0) { DB.wishlist.splice(wIdx, 1); wishRemoved++; }
+          }
+        });
+      }
+
+      if (purchasedAdded > 0) {
+        persistDB(`已同步 ${rawTasks.length} 条雷达，并新增 ${purchasedAdded} 件至日本仓${wishRemoved ? `（自动移出 ${wishRemoved} 条心愿）` : ""}`);
+      } else {
+        renderAll();
+        showToast(`✓ 已同步 ${rawTasks.length} 条监控任务与行情数据`);
+      }
+      updateMonitorHeaderBadge();
+      renderMonitorBridgeModal();
+    } catch (err) {
+      alert("导入失败：" + err.message);
+    }
+    e.target.value = "";
+  };
+  reader.readAsText(file);
+}
+
+</script>
+<script>
+/* =========================================================================
+   NOW // 跨设备免服务器云同步模块 (cloud_sync_module.js)
+   基于 GitHub Private Gist（与 Web Monitor Lite 插件复用同一套 GitHub Token）
+   支持 Mac + iPhone 双向自动同步：
+   - 修改数据后自动防抖上传 (Auto-Push)
+   - 打开页面自动检查并拉取云端最新版 (Auto-Pull)
+   - 一键复制「设备同步口令」，iPhone 粘贴即可免手打 Token & Gist ID
+   ========================================================================= */
+
+const NOW_CLOUD_CFG_KEY = "NOW_CLOUD_SYNC_CFG_V1";
+const NOW_CLOUD_FILENAME = "now_inventory_db.json";
+
+let cloudPushTimer = null;
+let cloudSyncBusy = false;
+
+function getCloudSyncCfg() {
+  try {
+    const raw = localStorage.getItem(NOW_CLOUD_CFG_KEY);
+    if (raw) {
+      const c = JSON.parse(raw);
+      return {
+        token: (c.token || "").trim(),
+        gistId: (c.gistId || "").trim(),
+        autoPush: c.autoPush !== false,
+        autoPull: c.autoPull !== false,
+        lastSyncAt: c.lastSyncAt || 0,
+        lastStatus: c.lastStatus || ""
+      };
+    }
+  } catch (e) {}
+  return { token: "", gistId: "", autoPush: true, autoPull: true, lastSyncAt: 0, lastStatus: "" };
+}
+
+function saveCloudSyncCfg(cfg) {
+  try { localStorage.setItem(NOW_CLOUD_CFG_KEY, JSON.stringify(cfg)); } catch (e) {}
+  updateCloudSyncBtn();
+}
+
+function updateCloudSyncBtn(stateText) {
+  const btn = document.getElementById("btnCloudSync");
+  if (!btn) return;
+  const cfg = getCloudSyncCfg();
+  const configured = !!(cfg.token && cfg.gistId);
+  const label = stateText || (configured ? "云同步" : "配置云同步");
+  const dotColor = stateText === "同步中..." ? "var(--yellow)" : configured ? "var(--green)" : "var(--muted)";
+  btn.innerHTML = `<svg class="hud-ico" style="width:13px;height:13px;color:${dotColor};" viewBox="0 0 16 16"><path d="M4.5 12.5h7.2a2.8 2.8 0 00.5-5.5A4 4 0 004.6 5.6 3 3 0 004.5 12.5z"/></svg>${label}`;
+}
+
+function openCloudSyncModal() {
+  const cfg = getCloudSyncCfg();
+  document.getElementById("csToken").value = cfg.token;
+  document.getElementById("csGistId").value = cfg.gistId;
+  document.getElementById("csAutoPush").checked = cfg.autoPush;
+  document.getElementById("csAutoPull").checked = cfg.autoPull;
+  const stEl = document.getElementById("csStatusLine");
+  if (stEl) {
+    stEl.textContent = cfg.lastSyncAt
+      ? `上次同步：${new Date(cfg.lastSyncAt).toLocaleString()} (${cfg.lastStatus || "OK"})`
+      : "尚未同步（首次使用只需填 GitHub Token，留空 Gist ID 并点「立即上传」即可自动创建私有云库）";
+  }
+  document.getElementById("cloudSyncModal").classList.add("open");
+}
+
+function closeCloudSyncModal() {
+  document.getElementById("cloudSyncModal").classList.remove("open");
+}
+
+function saveCloudCfgFromModal() {
+  const prev = getCloudSyncCfg();
+  const cfg = {
+    ...prev,
+    token: document.getElementById("csToken").value.trim(),
+    gistId: document.getElementById("csGistId").value.trim(),
+    autoPush: document.getElementById("csAutoPush").checked,
+    autoPull: document.getElementById("csAutoPull").checked
+  };
+  saveCloudSyncCfg(cfg);
+  showToast("✓ 云同步配置已保存");
+  return cfg;
+}
+
+async function cloudPushNow(manual = true) {
+  if (cloudSyncBusy) return;
+  const cfg = manual ? saveCloudCfgFromModal() : getCloudSyncCfg();
+  if (!cfg.token) {
+    if (manual) alert("请先填写 GitHub Token（可复用 Web Monitor Lite 插件的同一个 ghp_... Token）");
+    return;
+  }
+  cloudSyncBusy = true;
+  updateCloudSyncBtn("同步中...");
+  try {
+    const nowTs = Date.now();
+    DB._cloud_updated_at = nowTs;
+    const payload = JSON.stringify({
+      schema: "NOW_CLOUD_DB_V1",
+      updatedAt: nowTs,
+      device: /iPhone|iPad/i.test(navigator.userAgent) ? "iOS" : "Mac",
+      db: DB
+    });
+    const headers = {
+      Authorization: `token ${cfg.token}`,
+      Accept: "application/vnd.github.v3+json",
+      "Content-Type": "application/json"
+    };
+    const isUpdate = !!cfg.gistId;
+    const url = isUpdate ? `https://api.github.com/gists/${cfg.gistId}` : "https://api.github.com/gists";
+    const body = isUpdate
+      ? { description: "NOW 库存与日本包裹跨设备私有云同步", files: { [NOW_CLOUD_FILENAME]: { content: payload } } }
+      : { description: "NOW 库存与日本包裹跨设备私有云同步", public: false, files: { [NOW_CLOUD_FILENAME]: { content: payload } } };
+
+    const resp = await fetch(url, { method: isUpdate ? "PATCH" : "POST", headers, body: JSON.stringify(body) });
+    if (!resp.ok) {
+      const err = await resp.json().catch(() => ({}));
+      throw new Error(err.message || `HTTP ${resp.status}`);
+    }
+    const data = await resp.json();
+    cfg.gistId = data.id || cfg.gistId;
+    cfg.lastSyncAt = nowTs;
+    cfg.lastStatus = "已上传";
+    saveCloudSyncCfg(cfg);
+    if (document.getElementById("csGistId")) document.getElementById("csGistId").value = cfg.gistId;
+    const stEl = document.getElementById("csStatusLine");
+    if (stEl) stEl.textContent = `上次同步：${new Date(nowTs).toLocaleString()} (已上传 · Gist: ${cfg.gistId})`;
+    if (manual) showToast(`✓ 云端上传成功${!isUpdate ? "（已自动生成 Gist ID）" : ""}`);
+  } catch (e) {
+    if (manual) alert("云端上传失败：" + e.message);
+  } finally {
+    cloudSyncBusy = false;
+    updateCloudSyncBtn();
+  }
+}
+
+async function cloudPullNow(manual = true) {
+  if (cloudSyncBusy) return;
+  const cfg = manual ? saveCloudCfgFromModal() : getCloudSyncCfg();
+  if (!cfg.token || !cfg.gistId) {
+    if (manual) alert("请先填写 GitHub Token 与 Gist ID（或先在 Mac 端点击「立即上传」自动创建）");
+    return;
+  }
+  cloudSyncBusy = true;
+  updateCloudSyncBtn("同步中...");
+  try {
+    const resp = await fetch(`https://api.github.com/gists/${cfg.gistId}`, {
+      headers: { Authorization: `token ${cfg.token}`, Accept: "application/vnd.github.v3+json" }
+    });
+    if (!resp.ok) {
+      const err = await resp.json().catch(() => ({}));
+      throw new Error(err.message || `HTTP ${resp.status}`);
+    }
+    const gist = await resp.json();
+    const fileObj = gist.files && (gist.files[NOW_CLOUD_FILENAME] || Object.values(gist.files)[0]);
+    if (!fileObj || !fileObj.content) throw new Error("云端未找到有效的数据库文件");
+
+    let content = fileObj.content;
+    if (fileObj.truncated && fileObj.raw_url) {
+      const r2 = await fetch(fileObj.raw_url);
+      content = await r2.text();
+    }
+    const remote = JSON.parse(content);
+    const remoteDb = remote.db || remote;
+    const remoteTs = Number(remote.updatedAt || remoteDb._cloud_updated_at || 0);
+    const localTs = Number((DB && DB._cloud_updated_at) || 0);
+
+    if (!manual && remoteTs <= localTs) {
+      cfg.lastSyncAt = Date.now();
+      cfg.lastStatus = "已是最新";
+      saveCloudSyncCfg(cfg);
+      return;
+    }
+
+    if (remoteDb && Array.isArray(remoteDb.inventory)) {
+      DB = remoteDb;
+      DB._cloud_updated_at = remoteTs || Date.now();
+      try { localStorage.setItem(LS_KEY, JSON.stringify(DB)); } catch (e) {}
+      cfg.lastSyncAt = Date.now();
+      cfg.lastStatus = "已拉取覆盖";
+      saveCloudSyncCfg(cfg);
+      renderAll();
+      showToast(`✓ 已从云端拉取最新数据（来自 ${remote.device || "其他设备"}）`);
+      const stEl = document.getElementById("csStatusLine");
+      if (stEl) stEl.textContent = `上次同步：${new Date(cfg.lastSyncAt).toLocaleString()} (已拉取)`;
+    }
+  } catch (e) {
+    if (manual) alert("云端拉取失败：" + e.message);
+  } finally {
+    cloudSyncBusy = false;
+    updateCloudSyncBtn();
+  }
+}
+
+function scheduleCloudAutoPush() {
+  const cfg = getCloudSyncCfg();
+  if (!cfg.autoPush || !cfg.token || !cfg.gistId) return;
+  clearTimeout(cloudPushTimer);
+  cloudPushTimer = setTimeout(() => cloudPushNow(false), 2000);
+}
+
+function copyCloudShareCode() {
+  const cfg = saveCloudCfgFromModal();
+  if (!cfg.token || !cfg.gistId) {
+    alert("请先完成一次「立即上传」生成 Gist ID 后，再复制配置口令给 iPhone。");
+    return;
+  }
+  const code = "NOWSYNC:" + btoa(JSON.stringify({ t: cfg.token, g: cfg.gistId }));
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(code).then(() => showToast("✓ 已复制配置口令（隔空投送/微信发给 iPhone 粘贴即可）"));
+  } else {
+    prompt("复制下方配置口令发给 iPhone：", code);
+  }
+}
+
+function importCloudShareCode() {
+  const raw = prompt("粘贴从 Mac 复制的 NOWSYNC:... 配置口令：");
+  if (!raw || !raw.trim().startsWith("NOWSYNC:")) return;
+  try {
+    const obj = JSON.parse(atob(raw.trim().slice(8)));
+    if (!obj.t || !obj.g) throw new Error("口令不完整");
+    document.getElementById("csToken").value = obj.t;
+    document.getElementById("csGistId").value = obj.g;
+    saveCloudCfgFromModal();
+    cloudPullNow(true);
+  } catch (e) {
+    alert("口令解析失败：" + e.message);
+  }
+}
+
+function initCloudSync() {
+  updateCloudSyncBtn();
+  const cfg = getCloudSyncCfg();
+  if (cfg.autoPull && cfg.token && cfg.gistId) {
+    setTimeout(() => cloudPullNow(false), 800);
+  }
+}
+
+</script>
+<script>
+const EMBEDDED_DB = {"version": "3.0", "updated_at": "", "inventory": [], "repair_tickets": [], "audio_chains": [], "wishlist": []};
+const LS_KEY = "NOW_AUDIO_INVENTORY_DB_V3";
+const CATEGORIES = [
+  "磁带 (Cassette)", "MD / Hi-MD", "DAT", "CD / SACD", "黑胶 (LP)",
+  "迷你组合 / 收录机", "车载音频", "DAC / 功放 / 音频外设",
+  "耳机 / 耳塞", "MP3 / NT / 便携数码", "复古影像 / CCD",
+  "实体媒介 / 耗材", "配件 / 周边"
+];
+
+let DB = null;
+let editingIdx = -1;
+let currentTicketFilter = "";
+let invViewMode = localStorage.getItem("NOW_INV_VIEW") || "list";
+let wishViewMode = localStorage.getItem("NOW_WISH_VIEW") || "list";
+
+function setInvView(mode) {
+  invViewMode = mode;
+  try { localStorage.setItem("NOW_INV_VIEW", mode); } catch (e) {}
+  updateToggleBtns();
+  renderInventory();
+}
+function setWishView(mode) {
+  wishViewMode = mode;
+  try { localStorage.setItem("NOW_WISH_VIEW", mode); } catch (e) {}
+  updateToggleBtns();
+  renderWishlist();
+}
+function updateToggleBtns() {
+  document.getElementById("invModeList").classList.toggle("active", invViewMode === "list");
+  document.getElementById("invModeCard").classList.toggle("active", invViewMode === "card");
+  document.getElementById("wishModeList").classList.toggle("active", wishViewMode === "list");
+  document.getElementById("wishModeCard").classList.toggle("active", wishViewMode === "card");
+}
+function statusDotCls(s) { return s === "在库" ? "dot-green" : s === "国际在途" ? "dot-cyan" : s === "日本仓待发" ? "dot-amber" : s === "外发维修中" ? "dot-magenta" : "dot-muted"; }
+function condDotCls(c) { return c.includes("正常") ? "dot-green" : (c.includes("需维修") || c.includes("腐蚀")) ? "dot-magenta" : (c.includes("待打理") || c.includes("缺件")) ? "dot-amber" : "dot-muted"; }
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(window._tTimer);
+  window._tTimer = setTimeout(() => el.classList.remove("show"), 2400);
+}
+
+function startHudClock() {
+  const el = document.getElementById("hudClock");
+  if (!el) return;
+  const pad = n => n < 10 ? "0" + n : String(n);
+  const tick = () => {
+    const d = new Date();
+    el.textContent = `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}.${Math.floor(d.getMilliseconds() / 100)}`;
+  };
+  tick();
+  setInterval(tick, 100);
+}
+
+function initApp() {
+  const saved = localStorage.getItem(LS_KEY);
+  if (saved) {
+    try { DB = JSON.parse(saved); } catch (e) { DB = JSON.parse(JSON.stringify(EMBEDDED_DB)); }
+  } else {
+    DB = JSON.parse(JSON.stringify(EMBEDDED_DB));
+  }
+  if (!Array.isArray(DB.jp_warehouse)) DB.jp_warehouse = JSON.parse(JSON.stringify(EMBEDDED_JP_DATA.jp_warehouse || []));
+  DB.jp_warehouse.forEach(x => { if (!x.free_limit_days || x.free_limit_days === 60) x.free_limit_days = 90; });
+  if (false && !localStorage.getItem("NOW_WISH_SPLIT_V1")) {
+    const oldFocused = (DB.wishlist || []).filter(w => w.focused);
+    const fresh = JSON.parse(JSON.stringify(EMBEDDED_DB.wishlist || []));
+    oldFocused.forEach(ow => {
+      fresh.forEach(nw => {
+        if (nw.cat === ow.cat && (ow.model || "").includes(nw.model)) nw.focused = true;
+      });
+    });
+    DB.wishlist = fresh;
+    try { localStorage.setItem("NOW_WISH_SPLIT_V1", "1"); localStorage.setItem(LS_KEY, JSON.stringify(DB)); } catch (e) {}
+  }
+  if (!Array.isArray(DB.jp_parcels)) DB.jp_parcels = JSON.parse(JSON.stringify(EMBEDDED_JP_DATA.jp_parcels || []));
+  DB.jp_parcels.forEach(p => { if (p.intl_stage === "海关查验/待申报") p.intl_stage = "海关申报：待补充申报"; });
+  if (!Array.isArray(DB.jp_receivers)) DB.jp_receivers = JSON.parse(JSON.stringify(EMBEDDED_JP_DATA.jp_receivers || []));
+  populateDropdowns();
+  updateToggleBtns();
+  document.querySelectorAll("[data-tab]").forEach(btn => {
+    btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+  });
+  document.addEventListener("keydown", e => {
+    if (e.key === "F1") { e.preventDefault(); switchTab("tickets"); }
+    else if (e.key === "F2") { e.preventDefault(); openAddModal(); }
+    else if (e.key === "F3") { e.preventDefault(); switchTab("jppackages"); }
+    else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") { e.preventDefault(); exportJSON(); }
+  });
+  startHudClock();
+  if (typeof initMonitorBridge === "function") initMonitorBridge();
+  if (typeof initCloudSync === "function") initCloudSync();
+  renderAll();
+  if (!DB.inventory.length && typeof getCloudSyncCfg === "function" && !getCloudSyncCfg().token) { setTimeout(() => openCloudSyncModal(), 350); }
+}
+
+function persistDB(msg = "已保存") {
+  DB.updated_at = new Date().toISOString().slice(0, 10);
+  DB._cloud_updated_at = Date.now();
+  try { localStorage.setItem(LS_KEY, JSON.stringify(DB)); } catch (e) {}
+  showToast("✓ " + msg);
+  renderAll();
+  if (typeof scheduleCloudAutoPush === "function") scheduleCloudAutoPush();
+}
+
+function switchTab(tab) {
+  document.querySelectorAll("[data-tab]").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+  document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === "view-" + tab));
+}
+
+function populateDropdowns() {
+  const fill = (id, opts, keepFirst = true) => {
+    const el = document.getElementById(id);
+    const first = keepFirst ? el.options[0].outerHTML : "";
+    el.innerHTML = first + opts.map(o => `<option value="${esc(o)}">${esc(o)}</option>`).join("");
+  };
+  fill("fCat", CATEGORIES);
+  fill("wCat", CATEGORIES);
+  fill("mCat", CATEGORIES, false);
+  refreshBrandFilter();
+  fill("fStatus", ["在库", "国际在途", "日本仓待发", "外发维修中", "已售出"]);
+  fill("fCond", ["正常/可用", "待打理/保养", "需维修/故障", "缺件/缺电源", "腐蚀/瑕疵", "摆件/配件机", "未测/待确认"]);
+  fill("fStrat", ["镇店/收藏展示", "录音区/试听主力", "修复后上架", "待售/回血", "自留把玩", "耗材/配件自用", "待定"]);
+}
+
+function refreshBrandFilter() {
+  const el = document.getElementById("fBrand");
+  if (!el || !DB) return;
+  const prev = el.value;
+  const counts = {};
+  (DB.inventory || []).forEach(it => { const b = (it.brand || "").trim(); if (b) counts[b] = (counts[b] || 0) + 1; });
+  const brands = Object.keys(counts).sort((a, b) => counts[b] - counts[a] || a.localeCompare(b));
+  el.innerHTML = '<option value="">全部品牌</option>' + brands.map(b => `<option value="${esc(b)}">${esc(b)} (${counts[b]})</option>`).join("");
+  if (brands.includes(prev)) el.value = prev;
+}
+
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+}
+
+function renderAll() {
+  document.getElementById("cntInv").textContent = DB.inventory.length;
+  document.getElementById("cntTick").textContent = DB.repair_tickets.length;
+  document.getElementById("cntSys").textContent = DB.audio_chains.length;
+  document.getElementById("cntWish").textContent = DB.wishlist.length;
+  const activeWhCnt = (DB.jp_warehouse || []).filter(x => x.status !== "已合箱发出").length;
+  const activeTrCnt = (DB.jp_parcels || []).filter(x => x.status !== "DONE").length;
+  const cntJpEl = document.getElementById("cntJp");
+  if (cntJpEl) cntJpEl.textContent = activeWhCnt + activeTrCnt;
+  renderDashboard();
+  renderInventory();
+  renderTickets();
+  renderSystems();
+  renderWishlist();
+  renderJpModule();
+  if (typeof updateMonitorHeaderBadge === "function") updateMonitorHeaderBadge();
+}
+
+function jumpFilter(field, val) {
+  resetFilters(false);
+  if (field === "cat") document.getElementById("fCat").value = val;
+  if (field === "status") document.getElementById("fStatus").value = val;
+  if (field === "cond") document.getElementById("fCond").value = val;
+  if (field === "strat") document.getElementById("fStrat").value = val;
+  switchTab("inventory");
+  renderInventory();
+}
+
+function renderDashboard() {
+  const inv = DB.inventory;
+  const totalSku = inv.length || 1;
+  const totalQty = inv.reduce((s, x) => s + (Number(x.qty) || 0), 0);
+  const inStock = inv.filter(x => x.inv_status === "在库").length;
+  const inStockPct = Math.round((inStock / totalSku) * 100);
+  const transit = inv.filter(x => x.inv_status === "国际在途" || x.inv_status === "日本仓待发").length;
+  const needFix = inv.filter(x => ["需维修/故障","待打理/保养","缺件/缺电源","腐蚀/瑕疵"].includes(x.cond)).length;
+  const needFixPct = Math.round((needFix / totalSku) * 100);
+  const toSell = inv.filter(x => x.strategy === "待售/回血").length;
+  const openTickets = DB.repair_tickets.filter(t => t.status !== "已完成").length;
+  const p0Tickets = DB.repair_tickets.filter(t => t.status !== "已完成" && (t.priority || "").includes("P0")).length;
+
+  document.getElementById("teleUnits").textContent = `${totalQty} UNITS`;
+  document.getElementById("teleDate").textContent = DB.updated_at || "--";
+  const sideBar = document.getElementById("sideStockBar");
+  if (sideBar) sideBar.style.width = `${Math.max(8, inStockPct)}%`;
+
+  const kpis = [
+    { idx: "IDX // 01", tag: "全品类在册", label: "实物型号 (SKU)", val: inv.length, subL: `总计 ${totalQty} 台/件/本`, subR: "● 100% 录入", cls: "k-crimson", click: () => switchTab("inventory") },
+    { idx: "IDX // 02", tag: `${inStockPct}% 在库率`, label: "已入库 (SKU)", val: inStock, subL: "本地现货资产", subR: "READY", cls: "k-green", click: () => jumpFilter("status", "在库") },
+    { idx: "IDX // 03", tag: "点击进入包裹追踪", label: "日本在仓 + 国际在途", val: (DB.jp_warehouse||[]).filter(x=>x.status!=="已合箱发出").length + (DB.jp_parcels||[]).filter(x=>x.status!=="DONE").length, subL: `在仓 ${(DB.jp_warehouse||[]).filter(x=>x.status!=="已合箱发出").length} 件 · 在途 ${(DB.jp_parcels||[]).filter(x=>x.status==="运输中").length} 批`, subR: "JP TRACK →", cls: "k-cyan", click: () => switchTab("jppackages") },
+    { idx: "IDX // 04", tag: `占全库 ${needFixPct}%`, label: "需修/打理/缺件", val: needFix, subL: "待检修保养池", subR: "TRIAGE", cls: "k-amber", click: () => jumpFilter("cond", "需维修/故障") },
+    { idx: "IDX // 05", tag: "优先变现", label: "待售 / 回血池", val: toSell, subL: "腾出门店空间", subR: "LIQUIDATE", cls: "k-yellow", click: () => jumpFilter("strat", "待售/回血") },
+    { idx: "IDX // 06", tag: `P0 级 ${p0Tickets} 项`, label: "进行中工单", val: openTickets, subL: `共 ${DB.repair_tickets.length} 项工单`, subR: "ACTIVE", cls: "k-crimson", click: () => switchTab("tickets") },
+    { idx: "IDX // 07", tag: "体验区矩阵", label: "声学与影像方案", val: DB.audio_chains.length, subL: "门店体验区蓝图", subR: "AV CONFIG", cls: "k-cyan", click: () => switchTab("systems") },
+    { idx: "IDX // 08", tag: "控预算阶段", label: "待购心愿单", val: DB.wishlist.length, subL: "建议暂冻结新增", subR: "LOCKED", cls: "k-muted", click: () => switchTab("wishlist") },
+  ];
+  const grid = document.getElementById("kpiGrid");
+  grid.innerHTML = "";
+  kpis.forEach(k => {
+    const div = document.createElement("div");
+    div.className = "kpi-card " + k.cls;
+    div.innerHTML = `
+      <div class="kpi-top"><span class="kpi-idx">${k.idx}</span><span class="kpi-pill">${k.tag}</span></div>
+      <div class="kpi-label">${k.label}</div>
+      <div class="kpi-val">${k.val}</div>
+      <div class="kpi-foot"><span>${k.subL}</span><span style="color:var(--k-accent)">${k.subR}</span></div>
+    `;
+    div.onclick = k.click;
+    grid.appendChild(div);
+  });
+
+  const countBy = key => inv.reduce((acc, x) => { acc[x[key]] = (acc[x[key]] || 0) + 1; return acc; }, {});
+  const catCounts = countBy("cat");
+  document.getElementById("tagCatCnt").textContent = `[${String(Object.keys(catCounts).length).padStart(2, "0")} CATEGORIES]`;
+  document.getElementById("footCatSum").textContent = `TOTAL INDEXED: ${inv.length} SKU`;
+
+  const renderBars = (elId, counts, field, palette) => {
+    const entries = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+    const maxV = entries.length ? entries[0][1] : 1;
+    document.getElementById(elId).innerHTML = entries.map(([k, v], i) => {
+      const pct = ((v / totalSku) * 100).toFixed(1);
+      const fillCls = typeof palette === "function" ? palette(k, i) : palette;
+      const idxStr = String(i + 1).padStart(2, "0");
+      return `
+        <div class="bar-row" onclick="jumpFilter('${field}','${esc(k)}')">
+          <div class="bar-meta">
+            <span class="bar-name"><span class="bar-idx">${idxStr}</span>${esc(k)}</span>
+            <span class="bar-num">${v} / ${pct}%</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill ${fillCls}" style="width:${Math.max(4, Math.round(v/maxV*100))}%"></div></div>
+        </div>
+      `;
+    }).join("");
+  };
+
+  renderBars("chartCat", catCounts, "cat", (_, i) => i < 2 ? "" : i === 2 ? "c-amber" : i === 3 ? "c-crimson" : i === 4 ? "c-yellow" : "c-green");
+  renderBars("chartStrat", countBy("strategy"), "strat", k => k.includes("镇店") ? "c-yellow" : k.includes("修复") ? "c-green" : k.includes("待售") ? "c-amber" : "");
+  renderBars("chartCond", countBy("cond"), "cond", k => k.includes("正常") ? "c-green" : (k.includes("需维修") || k.includes("腐蚀")) ? "c-crimson" : (k.includes("待打理") || k.includes("缺件")) ? "c-amber" : "c-muted");
+
+  document.getElementById("triageAlert").innerHTML = `
+    <div class="alert-title">▲ 维护负载指数：${needFixPct}% (${needFix} / ${inv.length} SKU)</div>
+    <div class="alert-body">当前待售/回血池共 ${toSell} 项，进行中 P0 高优工单 ${p0Tickets} 项；建议优先出清回血品并推进 P0 检修。</div>
+  `;
+}
+
+function statusBadgeCls(s) { return s === "在库" ? "b-green" : s === "国际在途" ? "b-cyan" : s === "日本仓待发" ? "b-amber" : s === "外发维修中" ? "b-magenta" : ""; }
+function condBadgeCls(c) { return c.includes("正常") ? "b-green" : (c.includes("需维修") || c.includes("腐蚀")) ? "b-magenta" : (c.includes("待打理") || c.includes("缺件")) ? "b-amber" : ""; }
+
+function resetFilters(rerender = true) {
+  ["fSearch","fCat","fBrand","fStatus","fCond","fStrat"].forEach(id => document.getElementById(id).value = "");
+  if (rerender) renderInventory();
+}
+
+function renderInventory() {
+  const q = document.getElementById("fSearch").value.trim().toLowerCase();
+  const fc = document.getElementById("fCat").value;
+  const fb = document.getElementById("fBrand").value;
+  const fs = document.getElementById("fStatus").value;
+  const fcd = document.getElementById("fCond").value;
+  const fst = document.getElementById("fStrat").value;
+
+  const filtered = [];
+  DB.inventory.forEach((it, idx) => {
+    if (fc && it.cat !== fc) return;
+    if (fb && (it.brand || "").trim() !== fb) return;
+    if (fs && it.inv_status !== fs) return;
+    if (fcd && it.cond !== fcd) return;
+    if (fst && it.strategy !== fst) return;
+    if (q) {
+      const hay = [it.sku, it.brand, it.model, it.variant, it.cat, it.sub, it.tags, it.notes, it.logistics, it.location].join(" ").toLowerCase();
+      if (!hay.includes(q)) return;
+    }
+    filtered.push({ it, idx });
+  });
+
+  const qtySum = filtered.reduce((s, x) => s + (Number(x.it.qty) || 0), 0);
+  document.getElementById("invSummary").textContent = `当前筛选：${filtered.length} 个型号 (SKU) · 合计 ${qtySum} 台/件/本`;
+
+  const container = document.getElementById("invContainer");
+  if (!filtered.length) {
+    container.innerHTML = `<div class="panel" style="text-align:center;color:var(--muted)">没有找到匹配的器材，试试放宽筛选条件</div>`;
+    return;
+  }
+  if (invViewMode === "list") {
+    container.innerHTML = `
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>SKU</th><th>品牌 / 型号</th><th>品类 / 形态</th><th>数量</th>
+              <th>库存状态</th><th>成色状态</th><th>门店策略</th><th>库位</th><th>备注</th><th>操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${filtered.map(({ it, idx }) => `
+              <tr onclick="openEditModal(${idx})">
+                <td class="t-sku">${esc(it.sku)}</td>
+                <td class="col-model">
+                  <div class="t-model-main">${esc(it.brand)} ${esc(it.model)} ${it.box === "是" ? '<span style="color:var(--green);font-family:var(--font-mono);font-size:10.5px">[BOX]</span>' : ''}</div>
+                  ${it.variant ? `<div class="t-model-sub">${esc(it.variant)}</div>` : ''}
+                </td>
+                <td><div>${esc(it.cat)}</div><div class="t-model-sub">${esc(it.sub)}</div></td>
+                <td style="font-family:var(--font-mono)">${it.qty}${esc(it.unit)}</td>
+                <td><span class="dot-pill ${statusDotCls(it.inv_status)}"><i></i>${esc(it.inv_status)}</span></td>
+                <td><span class="dot-pill ${condDotCls(it.cond)}"><i></i>${esc(it.cond)}</span></td>
+                <td style="color:var(--yellow);font-size:12px">${esc(it.strategy)}</td>
+                <td style="color:var(--cyan);font-size:12px">${esc(it.location || "—")}</td>
+                <td class="col-note" title="${esc(it.notes || "")}">${esc(it.notes || "—")}</td>
+                <td><button class="btn btn-sm btn-danger" onclick="event.stopPropagation(); quickDeleteItem(${idx})">删除</button></td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>`;
+  } else {
+    container.innerHTML = `<div class="inv-grid">` + filtered.map(({ it, idx }) => `
+      <div class="item-card" onclick="openEditModal(${idx})">
+        <div class="item-head">
+          <div>
+            <div class="sku-tag">${esc(it.sku)} · ${esc(it.cat)} / ${esc(it.sub)}</div>
+            <div class="item-title">${esc(it.brand)} ${esc(it.model)}</div>
+            ${it.variant ? `<div class="item-sub">${esc(it.variant)}</div>` : ""}
+          </div>
+          <div class="badge b-cyan" style="flex-shrink:0">${it.qty}${esc(it.unit)}</div>
+        </div>
+        <div class="badges">
+          <span class="badge ${statusBadgeCls(it.inv_status)}">${esc(it.inv_status)}</span>
+          <span class="badge ${condBadgeCls(it.cond)}">${esc(it.cond)}</span>
+          <span class="badge b-purple">${esc(it.strategy)}</span>
+          ${it.box === "是" ? `<span class="badge b-green">BOX原箱</span>` : ""}
+          ${it.location ? `<span class="badge b-cyan">LOC: ${esc(it.location)}</span>` : ""}
+        </div>
+        ${it.notes ? `<div class="item-note">${esc(it.notes)}</div>` : ""}
+        <div class="item-foot">
+          <span>${esc(it.tags || it.source || "")}</span>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <button class="btn btn-sm btn-danger" onclick="event.stopPropagation(); quickDeleteItem(${idx})">删除</button>
+            <span style="color:var(--cyan)">编辑 ›</span>
+          </div>
+        </div>
+      </div>
+    `).join("") + `</div>`;
+  }
+}
+
+function openEditModal(idx) {
+  editingIdx = idx;
+  const it = DB.inventory[idx];
+  document.getElementById("modalTitle").textContent = `EDIT MODULE // ${it.sku}`;
+  document.getElementById("btnDelete").style.display = "inline-flex";
+  document.getElementById("mSku").value = it.sku || "";
+  document.getElementById("mLoc").value = it.location || "";
+  document.getElementById("mCat").value = it.cat || CATEGORIES[0];
+  document.getElementById("mSub").value = it.sub || "";
+  document.getElementById("mBrand").value = it.brand || "";
+  document.getElementById("mModel").value = it.model || "";
+  document.getElementById("mVariant").value = it.variant || "";
+  document.getElementById("mQty").value = it.qty || 1;
+  document.getElementById("mUnit").value = it.unit || "台";
+  document.getElementById("mInvStatus").value = it.inv_status || "在库";
+  document.getElementById("mCond").value = it.cond || "未测/待确认";
+  document.getElementById("mStrat").value = it.strategy || "待定";
+  document.getElementById("mBox").value = it.box || "待确认";
+  document.getElementById("mTags").value = it.tags || "";
+  document.getElementById("mLog").value = it.logistics || "";
+  document.getElementById("mNotes").value = it.notes || "";
+  document.getElementById("editModal").classList.add("open");
+}
+
+function openAddModal() {
+  editingIdx = -1;
+  document.getElementById("modalTitle").textContent = "REGISTER HARDWARE // 新增实物设备";
+  document.getElementById("btnDelete").style.display = "none";
+  document.getElementById("mSku").value = "NEW-" + String(DB.inventory.length + 1).padStart(3, "0");
+  ["mLoc","mSub","mBrand","mModel","mVariant","mTags","mLog","mNotes"].forEach(id => document.getElementById(id).value = "");
+  document.getElementById("mCat").value = CATEGORIES[0];
+  document.getElementById("mQty").value = 1;
+  document.getElementById("mUnit").value = "台";
+  document.getElementById("mInvStatus").value = "在库";
+  document.getElementById("mCond").value = "未测/待确认";
+  document.getElementById("mStrat").value = "待定";
+  document.getElementById("mBox").value = "待确认";
+  document.getElementById("editModal").classList.add("open");
+}
+
+function closeModal() { document.getElementById("editModal").classList.remove("open"); }
+
+function saveCurrentItem() {
+  const obj = {
+    sku: document.getElementById("mSku").value.trim() || ("NEW-" + Date.now().toString().slice(-4)),
+    location: document.getElementById("mLoc").value.trim(),
+    cat: document.getElementById("mCat").value,
+    sub: document.getElementById("mSub").value.trim() || "其他",
+    brand: document.getElementById("mBrand").value.trim(),
+    model: document.getElementById("mModel").value.trim(),
+    variant: document.getElementById("mVariant").value.trim(),
+    qty: Math.max(1, parseInt(document.getElementById("mQty").value, 10) || 1),
+    unit: document.getElementById("mUnit").value.trim() || "台",
+    inv_status: document.getElementById("mInvStatus").value,
+    cond: document.getElementById("mCond").value,
+    strategy: document.getElementById("mStrat").value,
+    box: document.getElementById("mBox").value,
+    tags: document.getElementById("mTags").value.trim(),
+    logistics: document.getElementById("mLog").value.trim(),
+    notes: document.getElementById("mNotes").value.trim(),
+    source: editingIdx >= 0 ? (DB.inventory[editingIdx].source || "手动编辑") : "看板新增"
+  };
+  if (!obj.model) { alert("请填写型号名称"); return; }
+  if (editingIdx >= 0) DB.inventory[editingIdx] = obj; else DB.inventory.unshift(obj);
+  closeModal();
+  persistDB("设备已保存");
+}
+
+function deleteCurrentItem() {
+  if (editingIdx < 0) return;
+  if (!confirm(`确定删除 ${DB.inventory[editingIdx].brand} ${DB.inventory[editingIdx].model} 吗？`)) return;
+  DB.inventory.splice(editingIdx, 1);
+  closeModal();
+  persistDB("设备已删除");
+}
+function quickDeleteItem(idx) {
+  const it = DB.inventory[idx];
+  if (!it) return;
+  if (!confirm(`确定删除「${it.brand} ${it.model}」(${it.sku}) 吗？`)) return;
+  DB.inventory.splice(idx, 1);
+  persistDB("设备已删除");
+}
+function deleteTicket(i) {
+  const t = DB.repair_tickets[i];
+  if (!t) return;
+  if (!confirm(`确定删除工单「${t.tid} · ${t.model}」吗？`)) return;
+  DB.repair_tickets.splice(i, 1);
+  persistDB("工单已删除");
+}
+function deleteWishItem(i) {
+  const w = DB.wishlist[i];
+  if (!w) return;
+  if (!confirm(`确定从心愿单删除「${w.brand} ${w.model}」吗？`)) return;
+  DB.wishlist.splice(i, 1);
+  persistDB("心愿已删除");
+}
+function deleteSystem(i) {
+  const c = DB.audio_chains[i];
+  if (!c) return;
+  if (!confirm(`确定删除方案「${c.cid} · ${c.name}」吗？`)) return;
+  DB.audio_chains.splice(i, 1);
+  persistDB("方案已删除");
+}
+
+function filterTickets(prio) { currentTicketFilter = prio; renderTickets(); }
+
+function renderTickets() {
+  const list = document.getElementById("ticketList");
+  const items = DB.repair_tickets.map((t, i) => ({ t, i })).filter(({ t }) => !currentTicketFilter || t.priority === currentTicketFilter);
+  list.innerHTML = items.map(({ t, i }) => {
+    const pCls = t.priority.includes("P0") ? "b-magenta" : (t.priority.includes("P1") ? "b-amber" : "b-cyan");
+    const cardCls = t.status === "已完成" ? "done" : t.priority.includes("P1") ? "p1" : t.priority.includes("P2") ? "p2" : "";
+    const sCls = t.status === "已完成" ? "b-green" : (t.status === "进行中" ? "b-cyan" : "b-amber");
+    return `
+      <div class="ticket-card ${cardCls}">
+        <div class="ticket-top">
+          <div class="badges">
+            <span class="badge ${pCls}">${esc(t.tid)} · ${esc(t.priority)}</span>
+            <span class="badge">${esc(t.category)}</span>
+            <span class="badge ${sCls}">${esc(t.status)}</span>
+          </div>
+          <div style="display:flex;gap:6px;"><button class="btn btn-sm btn-cyan" onclick="cycleTicketStatus(${i})">切换状态 ↻</button><button class="btn btn-sm btn-danger" onclick="deleteTicket(${i})">删除</button></div>
+        </div>
+        <div style="font-size:15px;font-weight:700">${esc(t.model)}</div>
+        <div style="font-size:12.5px;color:var(--muted)">现状：${esc(t.issue)}</div>
+        <div class="item-note">行动：${esc(t.action)}</div>
+        <div class="item-foot"><span>负责：${esc(t.owner)}</span><span>工具/配件：${esc(t.tools)}</span></div>
+      </div>
+    `;
+  }).join("");
+}
+
+function cycleTicketStatus(i) {
+  const order = ["待处理", "进行中", "已完成"];
+  DB.repair_tickets[i].status = order[(order.indexOf(DB.repair_tickets[i].status) + 1) % order.length];
+  persistDB("工单状态已更新");
+}
+
+function addTicketPrompt() {
+  const model = prompt("涉及设备型号：");
+  if (!model) return;
+  const action = prompt("下一步维修/打理行动：") || "";
+  const priority = prompt("优先级（P0-高优 / P1-中优 / P2-常规）：", "P1-中优") || "P1-中优";
+  DB.repair_tickets.unshift({
+    tid: "REP-" + String(DB.repair_tickets.length + 1).padStart(3, "0"),
+    priority, category: "自定义工单", model, issue: "看板新增",
+    action, owner: "自理", tools: "", status: "待处理"
+  });
+  persistDB("已新增工单");
+}
+
+function renderSystems() {
+  document.getElementById("sysGrid").innerHTML = DB.audio_chains.map((c, i) => `
+    <div class="item-card" style="cursor:default">
+      <div class="item-head"><div><div class="sku-tag">${esc(c.cid)} // ${esc(c.zone)}</div><div class="item-title">${esc(c.name)}</div></div></div>
+      <div class="item-note" style="border-left-color:var(--cyan);-webkit-line-clamp:unset;">CHAIN // ${esc(c.devices)}</div>
+      <div style="font-size:12.5px;color:var(--ink)">声学特征：${esc(c.sound_sig)}</div>
+      <div style="font-size:12px;color:var(--muted)">试音/场景：${esc(c.ref_tracks)}</div>
+      <div class="item-foot"><span>STATUS: ${esc(c.status_note)}</span><button class="btn btn-sm btn-danger" onclick="deleteSystem(${i})">删除</button></div>
+    </div>
+  `).join("");
+}
+
+let wishOnlyFocused = false;
+function toggleWishFocusFilter() {
+  wishOnlyFocused = !wishOnlyFocused;
+  renderWishlist();
+}
+function toggleWishFocus(i) {
+  const w = DB.wishlist[i];
+  if (!w) return;
+  w.focused = !w.focused;
+  persistDB(w.focused ? `已设为重点关注：${w.brand} ${w.model}` : `已取消重点关注：${w.brand} ${w.model}`);
+}
+
+function renderWishlist() {
+  const q = document.getElementById("wSearch").value.trim().toLowerCase();
+  const fc = document.getElementById("wCat").value;
+  const focusedTotal = (DB.wishlist || []).filter(w => w.focused).length;
+  const focusBtn = document.getElementById("wFocusBtn");
+  if (focusBtn) {
+    focusBtn.classList.toggle("active", wishOnlyFocused);
+    focusBtn.innerHTML = `<svg class="hud-ico" style="width:12px;height:12px;${wishOnlyFocused ? "fill:currentColor;" : ""}" viewBox="0 0 16 16"><path d="M8 1.5l2 4.2 4.6.6-3.3 3.2.8 4.6L8 11.9l-4.1 2.2.8-4.6L1.4 6.3l4.6-.6z"/></svg>重点关注 (${focusedTotal})`;
+  }
+  const items = DB.wishlist.map((w, i) => ({ w, i })).filter(({ w }) => {
+    if (wishOnlyFocused && !w.focused) return false;
+    if (fc && w.cat !== fc) return false;
+    if (q && ![w.brand, w.model, w.notes, w.level].join(" ").toLowerCase().includes(q)) return false;
+    return true;
+  });
+  items.sort((a, b) => (b.w.focused ? 1 : 0) - (a.w.focused ? 1 : 0));
+  document.getElementById("wishSummary").textContent = `当前筛选：${items.length} 项待购心愿目标 · 重点关注 ${focusedTotal} 项`;
+  const container = document.getElementById("wishContainer");
+  if (!items.length) {
+    container.innerHTML = `<div class="panel" style="text-align:center;color:var(--muted)">没有匹配的心愿目标</div>`;
+    return;
+  }
+  const starSvg = (on) => `<svg class="hud-ico" style="width:12px;height:12px;${on ? "fill:currentColor;" : ""}" viewBox="0 0 16 16"><path d="M8 1.5l2 4.2 4.6.6-3.3 3.2.8 4.6L8 11.9l-4.1 2.2.8-4.6L1.4 6.3l4.6-.6z"/></svg>`;
+  const focusedItems = items.filter(({ w }) => w.focused);
+  const normalItems = items.filter(({ w }) => !w.focused);
+  const renderRow = ({ w, i }) => `
+    <tr class="${w.focused ? "wish-focused-row" : "wish-maybe-row"}" style="cursor:default">
+      <td class="t-sku">${esc(w.wish_id)}</td>
+      <td class="col-model"><div class="t-model-main">${w.focused ? '<span class="badge b-yellow" style="margin-right:6px;padding:1px 5px;font-size:10px;">FOCUS</span>' : ""}${esc(w.brand)} ${esc(w.model)}${typeof getWishRadarBadgeHtml === "function" ? getWishRadarBadgeHtml(w, i) : ""}</div></td>
+      <td>${esc(w.cat)}</td>
+      <td style="color:${w.focused ? "var(--yellow)" : "var(--muted)"};font-size:12px">${esc(w.level)}</td>
+      <td style="font-family:var(--font-mono);font-size:12px;color:${w.focused ? "var(--amber)" : "var(--muted)"}">${typeof getWishAutoRefPriceHtml === "function" ? getWishAutoRefPriceHtml(w) : esc(w.ref_price || "—")}</td>
+      <td class="col-note" title="${esc(w.notes || "")}">${esc(w.notes || "—")}</td>
+      <td style="white-space:nowrap;"><div style="display:inline-flex;gap:5px;flex-wrap:nowrap;align-items:center;"><button class="btn btn-sm wish-focus-btn ${w.focused ? "active" : ""}" style="padding:4px 7px;" onclick="toggleWishFocus(${i})" title="切换重点关注">${starSvg(w.focused)}${w.focused ? "已关注" : "关注"}</button><button class="btn btn-sm btn-primary" style="padding:4px 8px;" onclick="moveWishToInventory(${i})">已买到→入库</button><button class="btn btn-sm btn-danger" style="padding:4px 7px;" onclick="deleteWishItem(${i})">删除</button></div></td>
+    </tr>
+  `;
+  const renderCard = ({ w, i }) => `
+    <div class="item-card ${w.focused ? "wish-focused" : "wish-maybe"}" style="cursor:default">
+      <div class="item-head">
+        <div><div class="sku-tag">${esc(w.wish_id)} // ${esc(w.cat)}</div><div class="item-title">${esc(w.brand)} ${esc(w.model)}${typeof getWishRadarBadgeHtml === "function" ? getWishRadarBadgeHtml(w, i) : ""}</div></div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">${w.focused ? '<span class="badge b-yellow">FOCUS // 重点关注</span>' : ""}<span class="badge ${w.focused ? "b-purple" : ""}">${esc(w.level)}</span></div>
+      </div>
+      <div class="item-sub">参考价：${typeof getWishAutoRefPriceHtml === "function" ? getWishAutoRefPriceHtml(w) : esc(w.ref_price || "—")}</div>
+      ${w.notes ? `<div class="item-note">${esc(w.notes)}</div>` : ""}
+      <div class="item-foot"><span>${esc(w.source)}</span><div style="display:flex;gap:6px;flex-wrap:wrap;"><button class="btn btn-sm wish-focus-btn ${w.focused ? "active" : ""}" onclick="toggleWishFocus(${i})">${starSvg(w.focused)}${w.focused ? "已关注" : "重点关注"}</button><button class="btn btn-sm btn-primary" onclick="moveWishToInventory(${i})">已买到 → 转入库存</button><button class="btn btn-sm btn-danger" onclick="deleteWishItem(${i})">删除</button></div></div>
+    </div>
+  `;
+  if (wishViewMode === "list") {
+    const focusHeader = focusedItems.length ? `<tr><td colspan="7" style="background:rgba(252,238,10,0.1);color:var(--yellow);font-family:var(--font-mono);font-size:11px;font-weight:700;padding:7px 12px;border-bottom:1px solid rgba(252,238,10,0.35);">FOCUS // 重点关注目标 (${focusedItems.length})</td></tr>` : "";
+    const normalHeader = (focusedItems.length && normalItems.length) ? `<tr><td colspan="7" style="background:var(--void);color:var(--muted);font-family:var(--font-mono);font-size:11px;padding:12px 12px 7px;border-top:2px solid var(--border);border-bottom:1px solid var(--border);">Maybe (${normalItems.length})</td></tr>` : "";
+    container.innerHTML = `
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>编号</th><th>品牌 / 目标型号</th><th>品类</th><th>定位 / 优先级</th><th>参考价</th><th>备注</th><th>操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${focusHeader}
+            ${focusedItems.map(renderRow).join("")}
+            ${normalHeader}
+            ${normalItems.map(renderRow).join("")}
+          </tbody>
+        </table>
+      </div>`;
+  } else {
+    const focusSection = focusedItems.length
+      ? `<div style="font-family:var(--font-mono);font-size:11px;font-weight:700;color:var(--yellow);margin-bottom:8px;display:flex;align-items:center;gap:6px;">${starSvg(true)}FOCUS // 重点关注目标 (${focusedItems.length})</div><div class="inv-grid">${focusedItems.map(renderCard).join("")}</div>`
+      : "";
+    const normalSection = normalItems.length
+      ? `${focusedItems.length ? `<div style="margin-top:20px;padding-top:14px;border-top:1px dashed var(--border);font-family:var(--font-mono);font-size:11px;color:var(--muted);margin-bottom:8px;">Maybe (${normalItems.length})</div>` : ""}<div class="inv-grid">${normalItems.map(renderCard).join("")}</div>`
+      : "";
+    container.innerHTML = focusSection + normalSection;
+  }
+}
+
+function moveWishToInventory(i) {
+  const w = DB.wishlist[i];
+  if (!confirm(`确认将「${w.brand} ${w.model}」从心愿单移入实物库存？`)) return;
+  DB.inventory.unshift({
+    sku: "NEW-" + String(DB.inventory.length + 1).padStart(3, "0"),
+    cat: w.cat, sub: "新购入库", brand: w.brand, model: w.model,
+    variant: "", qty: 1, unit: "台", inv_status: "在库", cond: "未测/待确认",
+    strategy: "镇店/收藏展示", tags: w.level, box: "待确认", location: "",
+    logistics: "", notes: w.notes, source: "心愿单转入"
+  });
+  DB.wishlist.splice(i, 1);
+  persistDB("已转入实物库存");
+}
+
+function addWishPrompt() {
+  const brand = prompt("品牌：");
+  if (!brand) return;
+  const model = prompt("目标型号：");
+  if (!model) return;
+  const cat = document.getElementById("wCat").value || "DAT";
+  const notes = prompt("备注：") || "";
+  DB.wishlist.unshift({
+    wish_id: "WISH-" + String(DB.wishlist.length + 1).padStart(3, "0"),
+    cat, brand, model, level: "心愿新增", ref_price: "", notes, source: "看板新增"
+  });
+  persistDB("已加入心愿单");
+}
+
+function exportJSON() {
+  const blob = new Blob([JSON.stringify(DB, null, 2)], { type: "application/json;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `inventory_db_${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  showToast("✓ 已导出 JSON 数据库备份");
+}
+
+function importJSON(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const parsed = JSON.parse(ev.target.result);
+      if (!Array.isArray(parsed.inventory)) throw new Error("格式不正确");
+      DB = parsed;
+      persistDB("JSON 数据库已导入");
+    } catch (err) { alert("导入失败：" + err.message); }
+  };
+  reader.readAsText(file);
+  e.target.value = "";
+}
+
+function exportCSV() {
+  const cols = ["sku","cat","sub","brand","model","variant","qty","unit","inv_status","cond","strategy","location","tags","box","logistics","notes","source"];
+  const headers = ["SKU编号","一级品类","二级形态","品牌","标准型号","颜色/版本","数量","单位","库存状态","成色状态","门店策略","库位","标签","原箱","物流备注","详细备注","来源"];
+  const csvEsc = v => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
+  const rows = [headers.map(csvEsc).join(",")];
+  DB.inventory.forEach(it => rows.push(cols.map(c => csvEsc(it[c])).join(",")));
+  const blob = new Blob(["\uFEFF" + rows.join("\n")], { type: "text/csv;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `NOW_库存导出_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+  showToast("✓ 已导出 CSV（可直接导入 Excel / Notion）");
+}
+
+initApp();
+</script>
+</body>
+</html>
