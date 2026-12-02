@@ -1,0 +1,78 @@
+#!name=自定义分流规则
+#!desc=批量补充 JP、Google、GitHub、去广告与直连规则（自动插入到主规则顶部）
+
+[Rule]
+# URL-REGEX,^https:\/\/jp\.mercari\.com\/gtm\/,REJECT
+DOMAIN-KEYWORD,mercari.jp,JP
+DOMAIN-KEYWORD,sync.com,REJECT
+DOMAIN-KEYWORD,sp-trk.com,REJECT
+DOMAIN-KEYWORD,socdm.com,REJECT
+DOMAIN-KEYWORD,adnxs.com,REJECT
+DOMAIN-KEYWORD,bugsnag.com,REJECT
+
+# === JP ===
+DOMAIN-KEYWORD,impact-ad.jp,JP
+DOMAIN-KEYWORD,rakuten.com,JP
+DOMAIN-KEYWORD,mercari.com,JP
+DOMAIN-KEYWORD,rakuten-static.com,JP
+DOMAIN-KEYWORD,r10s.jp,JP
+DOMAIN-KEYWORD,microad.jp,JP
+DOMAIN-KEYWORD,uncn.jp,JP
+DOMAIN-KEYWORD,fril.jp,JP
+DOMAIN-KEYWORD,rakuten.co.jp,JP
+DOMAIN-KEYWORD,yieldmo.com,JP
+DOMAIN-KEYWORD,forter.com,JP
+DOMAIN-KEYWORD,criteo.com,REJECT
+DOMAIN-KEYWORD,yimg.jp,JP
+DOMAIN-KEYWORD,goog,Google
+DOMAIN-KEYWORD,mercdn.net,JP
+DOMAIN-KEYWORD,yahooapis.jp,JP
+DOMAIN-KEYWORD,yahoo.co.jp,JP
+
+# === 海外常见流媒体/下载站弹窗联盟专项 ===
+DOMAIN-KEYWORD,popads,REJECT
+DOMAIN-KEYWORD,popcash,REJECT
+DOMAIN-KEYWORD,exoclick,REJECT
+DOMAIN-KEYWORD,juicyads,REJECT
+DOMAIN-KEYWORD,adsterra,REJECT
+DOMAIN-KEYWORD,trafficjunky,REJECT
+DOMAIN-KEYWORD,onclickads,REJECT
+DOMAIN-KEYWORD,propellerads,REJECT
+DOMAIN-KEYWORD,bet365,REJECT
+
+# === GitHub ===
+DOMAIN-SUFFIX,githubusercontent.com,Proxies
+DOMAIN-SUFFIX,github.com,Proxies
+
+# === Google 分流规则 ===
+DOMAIN-SUFFIX,Google.google.com,Google
+DOMAIN-SUFFIX,bard.google.com,Google
+DOMAIN-SUFFIX,generativeai.google,Google
+DOMAIN-SUFFIX,notebooklm.google,Google
+DOMAIN-SUFFIX,notebooklm.google.com,Google
+DOMAIN-SUFFIX,deepmind.google,Google
+DOMAIN-SUFFIX,deepmind.com,Google
+DOMAIN,ai.google.dev,Google
+DOMAIN,makersuite.google.com,Google
+DOMAIN,aistudio.google.com,Google
+DOMAIN-KEYWORD,generativelanguage,Google
+DOMAIN-KEYWORD,alkalimakersuite,Google
+DOMAIN-KEYWORD,proactivebackend,Google
+DOMAIN-KEYWORD,waa-pa,Google
+
+# === 其他分流与直连 ===
+DOMAIN-SUFFIX,ipify.org,YouTube // Added for: api.ipify.org:443
+DOMAIN-KEYWORD,growcdnssedge.com,DIRECT
+DOMAIN-KEYWORD,doppiocdn.org,DIRECT
+DOMAIN-KEYWORD,goofish.com,DIRECT
+DOMAIN-KEYWORD,alonestreaming.com,DIRECT
+DOMAIN-KEYWORD,mushroomtrack.com,DIRECT
+DOMAIN-KEYWORD,surrit.com,DIRECT
+DOMAIN-KEYWORD,omnigroup.com,DIRECT
+DOMAIN-KEYWORD,mercari-shops-static.com,DIRECT
+DOMAIN-KEYWORD,roonlabs.net,DIRECT
+DOMAIN-KEYWORD,312588698.com,DIRECT
+DOMAIN-KEYWORD,meruki.cn,DIRECT
+# DOMAIN-KEYWORD,yimg.jp,DIRECT // 与上方 yimg.jp,JP 冲突，按需二选一
+DOMAIN-KEYWORD,doorzo.net,DIRECT
+DOMAIN-KEYWORD,mokaki.cn,DIRECT
