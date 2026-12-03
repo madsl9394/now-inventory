@@ -2,6 +2,38 @@
 #!desc=批量补充 JP、Google、GitHub、去广告与直连规则（自动插入到主规则顶部）
 
 [Rule]
+# === GitHub ===
+DOMAIN-SUFFIX,github.com,SG
+DOMAIN-SUFFIX,githubusercontent.com,SG
+DOMAIN-SUFFIX,githubassets.com,SG
+DOMAIN-SUFFIX,github.io,SG
+DOMAIN-SUFFIX,github.dev,SG
+DOMAIN-SUFFIX,githubapp.com,SG
+DOMAIN-SUFFIX,ghcr.io,SG
+DOMAIN-SUFFIX,githubcopilot.com,SG
+
+# === Google & Gemini 分流规则 ===
+DOMAIN-SUFFIX,gemini.google.com,Google
+DOMAIN-SUFFIX,bard.google.com,Google
+DOMAIN-SUFFIX,generativeai.google,Google
+DOMAIN-SUFFIX,notebooklm.google,Google
+DOMAIN-SUFFIX,notebooklm.google.com,Google
+DOMAIN-SUFFIX,deepmind.google,Google
+DOMAIN-SUFFIX,deepmind.com,Google
+DOMAIN,ai.google.dev,Google
+DOMAIN,makersuite.google.com,Google
+DOMAIN,aistudio.google.com,Google
+DOMAIN-KEYWORD,generativelanguage,Google
+DOMAIN-KEYWORD,alkalimakersuite,Google
+DOMAIN-KEYWORD,proactivebackend,Google
+DOMAIN-KEYWORD,waa-pa,Google
+# 不含 goog 关键词的 Google 资源域名
+DOMAIN-SUFFIX,gstatic.com,Google
+DOMAIN-SUFFIX,ggpht.com,Google
+DOMAIN-SUFFIX,goo.gl,Google
+# Google 宽泛兜底（放最后）
+DOMAIN-KEYWORD,goog,Google
+
 # URL-REGEX,^https:\/\/jp\.mercari\.com\/gtm\/,REJECT
 DOMAIN-KEYWORD,mercari.jp,JP
 DOMAIN-KEYWORD,sync.com,REJECT
@@ -24,10 +56,10 @@ DOMAIN-KEYWORD,yieldmo.com,JP
 DOMAIN-KEYWORD,forter.com,JP
 DOMAIN-KEYWORD,criteo.com,REJECT
 DOMAIN-KEYWORD,yimg.jp,JP
-DOMAIN-KEYWORD,goog,Google
 DOMAIN-KEYWORD,mercdn.net,JP
 DOMAIN-KEYWORD,yahooapis.jp,JP
 DOMAIN-KEYWORD,yahoo.co.jp,JP
+
 
 # === 海外常见流媒体/下载站弹窗联盟专项 ===
 DOMAIN-KEYWORD,popads,REJECT
@@ -40,25 +72,6 @@ DOMAIN-KEYWORD,onclickads,REJECT
 DOMAIN-KEYWORD,propellerads,REJECT
 DOMAIN-KEYWORD,bet365,REJECT
 
-# === GitHub ===
-DOMAIN-SUFFIX,githubusercontent.com,Proxies
-DOMAIN-SUFFIX,github.com,Proxies
-
-# === Google 分流规则 ===
-DOMAIN-SUFFIX,Google.google.com,Google
-DOMAIN-SUFFIX,bard.google.com,Google
-DOMAIN-SUFFIX,generativeai.google,Google
-DOMAIN-SUFFIX,notebooklm.google,Google
-DOMAIN-SUFFIX,notebooklm.google.com,Google
-DOMAIN-SUFFIX,deepmind.google,Google
-DOMAIN-SUFFIX,deepmind.com,Google
-DOMAIN,ai.google.dev,Google
-DOMAIN,makersuite.google.com,Google
-DOMAIN,aistudio.google.com,Google
-DOMAIN-KEYWORD,generativelanguage,Google
-DOMAIN-KEYWORD,alkalimakersuite,Google
-DOMAIN-KEYWORD,proactivebackend,Google
-DOMAIN-KEYWORD,waa-pa,Google
 
 # === 其他分流与直连 ===
 DOMAIN-SUFFIX,ipify.org,YouTube // Added for: api.ipify.org:443
