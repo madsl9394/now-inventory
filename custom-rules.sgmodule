@@ -2,7 +2,7 @@
 #!desc=批量补充 JP、Google、GitHub、去广告与直连规则（自动插入到主规则顶部）
 
 [Rule]
-DOMAIN-SUFFIX,wcgee.cn,DIRECT
+DOMAIN-SUFFIX,bwcgee.cn,DIRECT
 # === GitHub ===
 DOMAIN-SUFFIX,github.com,SG
 DOMAIN-SUFFIX,githubusercontent.com,SG
