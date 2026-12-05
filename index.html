@@ -840,19 +840,46 @@
     }
     .jp-inline-alert::-webkit-scrollbar { display: none; }
     .jp-inline-alert > * { flex: 0 0 auto; white-space: nowrap; }
-    .jp-subnav-bar { padding: 4px 0 6px; gap: 7px; margin-bottom: 10px; }
+
+    /* ===== MOBILE VERTICAL SPACE RECLAIM: header / tabs / subnav ===== */
+    .brand-text { display: none; }
+    .brand-emblem { width: 28px; height: 28px; font-size: 13px; }
+    .topbar { padding: 6px 10px; gap: 8px; flex-wrap: nowrap; }
+    .top-actions { flex-wrap: nowrap; gap: 8px; }
+    .nav-tabs { padding: 0 10px; }
+    .tab-btn { padding: 8px 10px; font-size: 11.5px; gap: 5px; }
+
+    .jp-subnav-bar { padding: 4px 0 6px; gap: 7px; margin-bottom: 10px; flex-wrap: nowrap; }
     .jp-subtabs {
-      flex-wrap: nowrap; overflow-x: auto; max-width: 100%;
+      flex-wrap: nowrap !important; overflow-x: auto; max-width: 100%; min-width: 0;
       -webkit-overflow-scrolling: touch; scrollbar-width: none; gap: 4px;
     }
     .jp-subtabs::-webkit-scrollbar { display: none; }
     .jp-subtab { flex: 0 0 auto; white-space: nowrap; padding: 7px 10px; font-size: 11.5px; gap: 5px; }
     .jp-subnav-bar > div:last-child {
-      width: 100%; flex-wrap: nowrap !important; overflow-x: auto;
+      width: auto; flex-shrink: 0; flex-wrap: nowrap !important; overflow-x: auto;
       -webkit-overflow-scrolling: touch; scrollbar-width: none;
     }
     .jp-subnav-bar > div:last-child::-webkit-scrollbar { display: none; }
     .jp-subnav-bar > div:last-child .btn { flex: 0 0 auto; white-space: nowrap; }
+    .jp-nav-actions { padding-bottom: 0 !important; }
+    .jp-nav-actions .hk-lbl { display: none; }
+
+    /* Filter bar: single scrollable row (override 900px wrap rule) */
+    .filters { flex-wrap: nowrap !important; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+    .filters::-webkit-scrollbar { display: none; }
+    .filters > select { flex: 0 0 auto; min-width: 132px; }
+
+    /* Quick-filter pills: single scrollable row */
+    .jp-pill-filter { flex-wrap: nowrap !important; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding-bottom: 2px; }
+    .jp-pill-filter::-webkit-scrollbar { display: none; }
+
+    /* KPI cards: compact single-row scroll strip */
+    .jp-kpi-grid { display: flex; flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; gap: 6px; margin-bottom: 8px; }
+    .jp-kpi-grid::-webkit-scrollbar { display: none; }
+    .jp-kpi-card { flex: 0 0 auto; width: 148px; padding: 6px 9px; }
+    .jp-kpi-foot { display: none; }
+    .jp-kpi-val { font-size: 18px; }
   }
   .jp-subtabs { display: flex; flex-wrap: wrap; gap: 4px; align-items: stretch; }
   .jp-subtab {
