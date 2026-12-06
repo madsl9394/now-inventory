@@ -2919,7 +2919,7 @@ function injectJpTrackStackStyles() {
     .jp-auto-confirm{appearance:none;background:var(--yellow);border:1px solid var(--yellow);color:#120D05;font-family:var(--font-mono);font-size:10.5px;font-weight:700;letter-spacing:0.04em;padding:4px 11px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:filter .14s ease,transform .1s ease;}
     .jp-auto-confirm:hover{filter:brightness(1.08);}
     .jp-auto-confirm:active{transform:translateY(1px);}
-    .jp-dict-toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:0;}
+    .jp-dict-toolbar{position:sticky;top:calc(var(--hud-h, 104px) + var(--jp-alert-h, 0px) + var(--jp-subnav-h, 66px));z-index:26;display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:0;padding:6px 10px;background:rgba(13,11,20,0.94);backdrop-filter:blur(8px);border:1px solid var(--border);border-left:3px solid var(--cyan);box-shadow:0 8px 20px rgba(0,0,0,0.55);}
     .jp-dict-filters{display:flex;gap:6px;flex-wrap:wrap;flex:1;min-width:0;}
     .jp-dict-short,.jp-dict-sp{display:none;}
     .jp-dict-addbar{background:rgba(13,11,20,0.85);border:1px solid var(--border);border-left:3px solid var(--cyan);padding:10px 12px;display:grid;grid-template-columns:1fr 1.6fr auto auto;gap:8px;align-items:center;}
@@ -3005,7 +3005,7 @@ function injectJpTrackStackStyles() {
       .jp-auto-item-meta{white-space:normal;word-break:break-word;line-height:1.35;}
       .jp-auto-row-acts{width:100%;display:flex;align-items:center;gap:4px;}
       .jp-auto-row-acts .jp-auto-sel{flex:1 1 0;min-width:0;max-width:none;}
-      .jp-dict-toolbar{flex-wrap:nowrap!important;gap:4px!important;padding:5px 6px!important;overflow:visible!important;}
+      .jp-dict-toolbar{position:sticky;top:calc(var(--hud-h, 80px) + var(--jp-alert-h, 0px) + var(--jp-subnav-h, 38px));z-index:26;flex-wrap:nowrap!important;gap:4px!important;padding:5px 6px!important;background:#0D0B14;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:0 6px 16px rgba(0,0,0,0.65);max-width:100%;overflow:visible!important;}
       .jp-dict-filters{flex-wrap:nowrap!important;gap:3px!important;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
       .jp-dict-filters::-webkit-scrollbar{display:none;}
       .jp-dict-filters .jp-chip-btn{flex:0 0 auto;white-space:nowrap;padding:0 5px!important;font-size:10px!important;height:26px!important;min-height:26px!important;gap:0!important;}
@@ -5303,16 +5303,16 @@ function renderJpDeclDictPage() {
             <button type="button" class="jp-auto-confirm" onclick="addJpDictPageRow()"><span class="jp-dict-full">+ 添加并保存</span><span class="jp-dict-short">+ 添加</span></button>
           </div>
         </div>
+      </div>
 
-        <div class="jp-dict-toolbar" style="border:none;border-top:1px solid rgba(255,255,255,0.07);background:transparent;margin:0;padding:6px 10px;position:static;">
-          <div class="search-wrap"><input id="jpDictSearchInp" type="search" value="${esc(jpDictSearch)}" placeholder="SEARCH_CAT: 搜索库存/日仓/包裹品类或英文申报品名..." oninput="jpDictSearch=this.value;renderJpDeclDictPage()"></div>
-          <div class="jp-dict-filters">
-            <button type="button" class="jp-chip-btn ${jpDictFilter === "all" ? "active" : ""}" onclick="jpDictFilter='all';renderJpDeclDictPage()">ALL<span class="jp-dict-slash"> // </span><span class="jp-dict-sp"> </span>${allCats.size}</button>
-            <button type="button" class="jp-chip-btn ${jpDictFilter === "missing" ? "active" : ""}" style="${missingCnt ? "border-color:var(--amber);color:var(--amber);" : ""}" onclick="jpDictFilter='missing';renderJpDeclDictPage()"><span class="jp-dict-full">PENDING_EN // </span><span class="jp-dict-short">PEND </span>${missingCnt}</button>
-            <button type="button" class="jp-chip-btn ${jpDictFilter === "ready" ? "active" : ""}" onclick="jpDictFilter='ready';renderJpDeclDictPage()">READY<span class="jp-dict-slash"> // </span><span class="jp-dict-sp"> </span>${allCats.size - missingCnt}</button>
-          </div>
-          <button type="button" class="btn btn-sm jp-dict-reset" onclick="resetJpDictPageDefaults()"><span class="jp-dict-full">恢复默认词典</span><span class="jp-dict-short">恢复默认</span></button>
+      <div class="jp-dict-toolbar">
+        <div class="search-wrap"><input id="jpDictSearchInp" type="search" value="${esc(jpDictSearch)}" placeholder="SEARCH_CAT: 搜索库存/日仓/包裹品类或英文申报品名..." oninput="jpDictSearch=this.value;renderJpDeclDictPage()"></div>
+        <div class="jp-dict-filters">
+          <button type="button" class="jp-chip-btn ${jpDictFilter === "all" ? "active" : ""}" onclick="jpDictFilter='all';renderJpDeclDictPage()">ALL<span class="jp-dict-slash"> // </span><span class="jp-dict-sp"> </span>${allCats.size}</button>
+          <button type="button" class="jp-chip-btn ${jpDictFilter === "missing" ? "active" : ""}" style="${missingCnt ? "border-color:var(--amber);color:var(--amber);" : ""}" onclick="jpDictFilter='missing';renderJpDeclDictPage()"><span class="jp-dict-full">PENDING_EN // </span><span class="jp-dict-short">PEND </span>${missingCnt}</button>
+          <button type="button" class="jp-chip-btn ${jpDictFilter === "ready" ? "active" : ""}" onclick="jpDictFilter='ready';renderJpDeclDictPage()">READY<span class="jp-dict-slash"> // </span><span class="jp-dict-sp"> </span>${allCats.size - missingCnt}</button>
         </div>
+        <button type="button" class="btn btn-sm jp-dict-reset" onclick="resetJpDictPageDefaults()"><span class="jp-dict-full">恢复默认词典</span><span class="jp-dict-short">恢复默认</span></button>
       </div>
 
       <div class="result-meta" style="margin-bottom:2px;">
