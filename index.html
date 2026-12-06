@@ -3267,11 +3267,10 @@ function injectJpTrackStackStyles() {
     .jp-sticky-bar{position:sticky;top:calc(var(--hud-h, 104px) + var(--jp-alert-h, 0px) + var(--jp-subnav-h, 66px));z-index:26;background:rgba(13,11,20,0.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--border);border-left:2px solid var(--cyan);padding:8px 10px;margin-bottom:10px;box-shadow:0 8px 20px rgba(0,0,0,0.55);}
     .jp-sticky-bar .filters{margin-bottom:0;}
     .jp-rec-jump-lbl{font-family:var(--font-mono);font-size:10px;color:var(--muted);letter-spacing:0.06em;margin-right:2px;}
-    .jp-rec-jump-btn{appearance:none;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:0;color:var(--ink);font-family:var(--font-mono);font-size:11px;font-weight:600;padding:3px 9px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:border-color .14s ease,background .14s ease,transform .1s ease;}
-    .jp-rec-jump-btn:hover{border:1px dashed var(--cyan);background:rgba(0,240,255,0.08);transform:translateY(-1px);}
-    .jp-rec-jump-btn.is-active{border-color:var(--cyan);background:rgba(0,240,255,0.14);color:var(--cyan);}
-    .jp-rec-jump-dot{width:5px;height:5px;background:var(--rc,var(--green));box-shadow:0 0 6px var(--rc,var(--green));flex-shrink:0;}
-    .jp-rec-jump-cnt{font-size:10px;color:var(--muted);font-weight:500;}
+    .jp-rec-jump-btn{appearance:none;background:color-mix(in srgb,var(--rc,var(--border)) 9%,rgba(255,255,255,0.02));border:1px solid color-mix(in srgb,var(--rc,var(--border)) 28%,var(--border));border-left:2.5px solid var(--rc,var(--muted));border-radius:2px;color:var(--ink);font-family:var(--font-mono);font-size:11px;font-weight:600;padding:3px 9px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:transform .12s ease,filter .12s ease,opacity .12s ease;}
+    .jp-rec-jump-btn:hover{filter:brightness(1.18);transform:translateY(-1px);}
+    .jp-rec-jump-btn.is-active{border-color:var(--cyan);border-left-color:var(--cyan);background:rgba(0,240,255,0.14);color:var(--cyan);}
+    .jp-rec-jump-cnt{font-family:var(--font-hud);font-size:12px;line-height:1;padding-top:1px;color:var(--rc,var(--muted));font-weight:700;opacity:0.92;}
     .jp-rec-card{scroll-margin-top:calc(var(--hud-h, 104px) + var(--jp-alert-h, 0px) + var(--jp-subnav-h, 66px) + 52px);transition:box-shadow .22s ease,border-color .22s ease;}
     .jp-rec-card.is-flash{border-color:var(--cyan)!important;box-shadow:0 0 0 1px var(--cyan),0 0 18px rgba(0,240,255,0.22)!important;}
     @media (max-width:1024px){.jp-strat-stats{grid-template-columns:repeat(2,1fr);}.jp-strat-cols{grid-template-columns:1fr;}}
@@ -5093,10 +5092,9 @@ function renderJpReceivers() {
       const livePol = computeReceiverLivePolicy(r, parcels, wh);
       const actCnt = parcels.filter(p => p.who === r.who && !isParcelDone(p)).length;
       const rc = livePol.riskLevel.includes("低风险") ? "var(--green)" : livePol.riskLevel === "中风险" ? "var(--amber)" : "var(--crimson)";
-      return `<button type="button" class="jp-rec-jump-btn" data-who="${esc(r.who)}" onclick="jumpToReceiverCard('${esc(r.who)}')" title="点击快速定位至 ${esc(r.who)}">
-        <i class="jp-rec-jump-dot" style="--rc:${rc};"></i>
+      return `<button type="button" class="jp-rec-jump-btn" style="--rc:${rc};" data-who="${esc(r.who)}" onclick="jumpToReceiverCard('${esc(r.who)}')" title="点击快速定位至 ${esc(r.who)}">
         <span>${esc(r.who)}</span>
-        <span class="jp-rec-jump-cnt" style="color:${actCnt === 0 ? "var(--green)" : "var(--muted)"};">${actCnt}</span>
+        <span class="jp-rec-jump-cnt">${actCnt}</span>
       </button>`;
     }).join("") + `<button type="button" class="jp-rec-jump-btn" style="margin-left:auto;color:var(--muted);" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="返回顶部">↑ TOP</button>`;
   }
