@@ -1338,22 +1338,62 @@
     .fin-cell-inp { min-width: 64px; padding: 3px 5px; font-size: 11px; }
     .edit-need-part-row { flex-wrap: wrap; gap: 6px; padding: 7px 8px; }
 
-    /* ===== iOS 固定多行排版优化（取消左右横滑 + 增大触控热区） ===== */
-    /* 1. 通用子导航栏（CD馆藏 / 录音室 / 财务台账） */
+    /* ===== iOS 极简紧凑排版（1行子Tab + 1行主栏 + 可折叠筛选/工具抽屉） ===== */
+    /* 各页面顶部 KPI 栏在 iOS 端隐藏，最大化首屏内容区 */
+    .kpi-grid, .st-kpi-grid, .jp-kpi-grid, .av-kpi-grid,
+    .ml-kpi-grid, .rec-kpi-grid, .rw-kpi-grid, .ov-kpi-grid {
+      display: none !important;
+    }
+    .mob-compact-bar {
+      display: flex !important;
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+    }
+    .mob-compact-bar .mob-drawer-toggle {
+      flex: 1 1 auto;
+      min-height: 36px;
+      font-size: 12px;
+      justify-content: center;
+      touch-action: manipulation;
+    }
+    .mob-compact-bar .mob-drawer-toggle.is-open {
+      border-color: var(--cyan);
+      color: var(--cyan);
+      background: rgba(0, 240, 255, 0.1);
+    }
+    .mob-compact-bar .mob-primary-cta {
+      flex: 0 0 auto;
+      min-height: 36px;
+      padding: 0 12px;
+      font-size: 12px;
+      white-space: nowrap;
+      touch-action: manipulation;
+    }
+
+    /* 1. 通用子导航栏（CD馆藏 / 录音室 / 财务台账）：1行紧凑子Tab + 1行主栏 */
     #view-music .jp-subnav-bar,
     #view-recording .jp-subnav-bar,
     #view-finance .jp-subnav-bar {
       flex-direction: column !important;
       align-items: stretch !important;
-      gap: 7px !important;
+      gap: 6px !important;
       overflow: visible !important;
+      padding-bottom: 6px !important;
     }
-    #view-music .jp-subtabs,
+    #view-music .jp-subtabs {
+      display: grid !important;
+      grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+      gap: 4px !important;
+      overflow: visible !important;
+      touch-action: auto !important;
+      width: 100% !important;
+    }
     #view-recording .jp-subtabs,
     #view-finance .jp-subtabs {
       display: grid !important;
-      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-      gap: 5px !important;
+      grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+      gap: 3px !important;
       overflow: visible !important;
       touch-action: auto !important;
       width: 100% !important;
@@ -1361,9 +1401,9 @@
     #view-music .jp-subtab,
     #view-recording .jp-subtab,
     #view-finance .jp-subtab {
-      min-height: 36px !important;
-      padding: 6px 8px !important;
-      font-size: 12px !important;
+      min-height: 32px !important;
+      padding: 4px 2px !important;
+      font-size: 10.5px !important;
       justify-content: center !important;
       text-align: center !important;
       border: 1px solid var(--border) !important;
@@ -1372,6 +1412,7 @@
       white-space: nowrap !important;
       overflow: hidden !important;
       text-overflow: ellipsis !important;
+      gap: 2px !important;
       touch-action: manipulation !important;
     }
     #view-music .jp-subtab.active,
@@ -1383,7 +1424,23 @@
     }
     #view-music .jp-subtab .hud-code,
     #view-recording .jp-subtab .hud-code,
-    #view-finance .jp-subtab .hud-code { display: none !important; }
+    #view-finance .jp-subtab .hud-code,
+    #view-music .jp-subtab .hud-ico,
+    #view-recording .jp-subtab .hud-ico,
+    #view-finance .jp-subtab .hud-ico { display: none !important; }
+    #view-music .jp-subtab .cnt,
+    #view-recording .jp-subtab .cnt,
+    #view-finance .jp-subtab .cnt { font-size: 10.5px !important; padding-left: 1px !important; }
+
+    /* 默认折叠低频操作栏与筛选栏，点开 .mob-drawer-open 才展开 */
+    #view-music:not(.mob-drawer-open) .jp-nav-actions,
+    #view-music:not(.mob-drawer-open) .filters,
+    #view-recording:not(.mob-drawer-open) .jp-nav-actions,
+    #view-finance:not(.mob-drawer-open) .jp-subnav-bar > div:last-child,
+    #view-systems:not(.mob-drawer-open) .filters,
+    #view-systems:not(.mob-drawer-open) .jp-pill-filter {
+      display: none !important;
+    }
 
     #view-music .jp-nav-actions,
     #view-recording .jp-nav-actions,
@@ -1413,20 +1470,23 @@
     }
     #view-finance #finGlobalFx { height: 34px !important; font-size: 14px !important; }
 
-    /* 2. 方案/策展（#view-systems） */
+    /* 2. 方案/策展（#view-systems）：1行5列分类Tab + 1行主栏 */
     #view-systems .av-domain-tabs {
       display: grid !important;
-      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-      gap: 5px !important;
+      grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+      gap: 3px !important;
       overflow: visible !important;
       touch-action: auto !important;
+      margin-bottom: 6px !important;
     }
-    #view-systems .av-domain-tabs .av-dtab:first-child { grid-column: 1 / -1; }
     #view-systems .av-dtab {
-      min-height: 36px !important;
-      padding: 6px 8px !important;
-      font-size: 12px !important;
+      min-height: 32px !important;
+      padding: 4px 2px !important;
+      font-size: 10.5px !important;
       justify-content: center !important;
+      white-space: nowrap !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
       touch-action: manipulation !important;
     }
     #view-systems .filters {
@@ -1435,6 +1495,7 @@
       overflow: visible !important;
       touch-action: auto !important;
       gap: 6px !important;
+      margin-top: 6px !important;
     }
     #view-systems .filters .search-wrap {
       flex: 1 0 100% !important;
@@ -1466,16 +1527,17 @@
       overflow: visible !important;
       touch-action: auto !important;
       gap: 5px !important;
+      margin-top: 6px !important;
     }
     #view-systems .jp-pill-filter .jp-chip-btn {
       flex: 0 1 auto !important;
-      min-height: 32px !important;
-      padding: 5px 10px !important;
-      font-size: 11.5px !important;
+      min-height: 30px !important;
+      padding: 4px 8px !important;
+      font-size: 11px !important;
       touch-action: manipulation !important;
     }
 
-    /* 3. CD 馆藏筛选栏（#view-music） */
+    /* 3. CD 馆藏筛选栏（#view-music，展开后2列网格） */
     #view-music .filters {
       display: grid !important;
       grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
@@ -1499,54 +1561,63 @@
       touch-action: manipulation !important;
     }
 
-    /* 4. 心愿单筛选栏（#view-wishlist） */
+    /* 4. 心愿单筛选栏（#view-wishlist）：默认1行（搜索 + 筛选按钮 + 添加心愿），点开才展开 */
     #view-wishlist .filters {
       display: grid !important;
-      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      grid-template-columns: 1fr auto auto !important;
       gap: 6px !important;
       overflow: visible !important;
       touch-action: auto !important;
+      align-items: center !important;
     }
     #view-wishlist .filters .search-wrap {
-      grid-column: 1 / -1 !important;
+      grid-column: 1 / 2 !important;
       width: 100% !important;
       min-width: 0 !important;
       height: 38px !important;
     }
     #view-wishlist .filters .search-wrap::before { left: 10px !important; top: 12px !important; width: 14px !important; height: 14px !important; }
-    #view-wishlist .filters .search-wrap input { height: 38px !important; font-size: 16px !important; padding: 0 10px 0 32px !important; }
-    #view-wishlist .filters > select {
+    #view-wishlist .filters .search-wrap input { height: 38px !important; font-size: 16px !important; padding: 0 8px 0 30px !important; }
+    #view-wishlist .mob-drawer-toggle {
+      display: inline-flex !important;
+      grid-column: 2 / 3 !important;
+      min-height: 38px !important;
+      padding: 0 10px !important;
+      font-size: 12px !important;
+      white-space: nowrap !important;
+      touch-action: manipulation !important;
+    }
+    #view-wishlist .filters > .btn-primary {
+      grid-column: 3 / 4 !important;
+      width: auto !important;
+      min-height: 38px !important;
+      padding: 0 10px !important;
+      font-size: 12px !important;
+      white-space: nowrap !important;
+      touch-action: manipulation !important;
+    }
+    #view-wishlist:not(.mob-drawer-open) .filters > select,
+    #view-wishlist:not(.mob-drawer-open) .filters > #wFocusBtn,
+    #view-wishlist:not(.mob-drawer-open) .filters > #wishSummary,
+    #view-wishlist:not(.mob-drawer-open) .filters > .view-toggle {
+      display: none !important;
+    }
+    #view-wishlist.mob-drawer-open .filters > select,
+    #view-wishlist.mob-drawer-open .filters > #wFocusBtn,
+    #view-wishlist.mob-drawer-open .filters > #wishSummary,
+    #view-wishlist.mob-drawer-open .filters > .view-toggle {
+      grid-column: 1 / -1 !important;
       width: 100% !important;
       min-width: 0 !important;
-      height: 38px !important;
+      min-height: 36px !important;
+      height: 36px !important;
       font-size: 12.5px !important;
-      padding: 0 22px 0 9px !important;
       touch-action: manipulation !important;
     }
-    #view-wishlist .filters > .btn {
-      width: 100% !important;
-      min-height: 38px !important;
-      font-size: 12px !important;
-      justify-content: center !important;
-      touch-action: manipulation !important;
-    }
-    #view-wishlist #wishSummary {
-      display: flex !important;
-      align-items: center !important;
-      justify-content: flex-start !important;
-      font-size: 12px !important;
-    }
-    #view-wishlist .view-toggle {
-      display: flex !important;
-      justify-content: flex-end !important;
-    }
-    #view-wishlist .view-toggle .vt-btn {
-      flex: 1 1 50% !important;
-      min-height: 34px !important;
-      font-size: 12px !important;
-      touch-action: manipulation !important;
-    }
+    #view-wishlist.mob-drawer-open .view-toggle { display: flex !important; }
+    #view-wishlist.mob-drawer-open .view-toggle .vt-btn { flex: 1 1 50% !important; min-height: 34px !important; font-size: 12px !important; }
   }
+  .mob-compact-bar, .mob-drawer-toggle { display: none; }
   .jp-subtabs { display: flex; flex-wrap: wrap; gap: 4px; align-items: stretch; }
   .jp-subtab {
     position: relative; border: 0; border-bottom: 2px solid transparent;
@@ -2761,6 +2832,7 @@
           <div class="search-wrap" style="flex:1.4;min-width:120px;">
             <input type="search" id="wSearch" placeholder="搜索心愿单型号、品牌、备注..." oninput="renderWishlist()">
           </div>
+          <button type="button" class="btn mob-drawer-toggle" onclick="toggleMobDrawer('view-wishlist', this, '筛选')">筛选 ▾</button>
           <select id="wCat" onchange="renderWishlist()" style="flex:1;min-width:100px;"><option value="">全部品类</option></select>
           <select id="wLevel" onchange="renderWishlist()" style="flex:1;min-width:110px;"><option value="">全部定位 / 优先级</option></select>
           <button class="btn wish-focus-btn" id="wFocusBtn" onclick="toggleWishFocusFilter()" style="flex-shrink:0;white-space:nowrap;"><svg class="hud-ico" style="width:12px;height:12px;" viewBox="0 0 16 16"><path d="M8 1.5l2 4.2 4.6.6-3.3 3.2.8 4.6L8 11.9l-4.1 2.2.8-4.6L1.4 6.3l4.6-.6z"/></svg>重点关注 (0)</button>
@@ -9038,6 +9110,10 @@ function initCloudSync() {
             <button class="jp-subtab" data-fintab="parcel" onclick="switchFinSubTab('parcel')"><svg class="hud-ico" viewBox="0 0 16 16"><path d="M2 5l6-3 6 3v6l-6 3-6-3V5z"/><path d="M2 5l6 3 6-3M8 8v6"/></svg><span class="hud-code">ALLOC //</span>包裹按重分摊</button>
             <button class="jp-subtab" data-fintab="analytics" onclick="switchFinSubTab('analytics')"><svg class="hud-ico" viewBox="0 0 16 16"><path d="M2.5 13h11M4.5 13V8M8 13V5M11.5 13V3"/></svg><span class="hud-code">CHART //</span>现金流与毛利</button>
           </div>
+          <div class="mob-compact-bar">
+            <button type="button" class="btn mob-drawer-toggle" onclick="toggleMobDrawer('view-finance', this, '汇率 / 导入导出')">汇率 / 导入导出 ▾</button>
+            <button type="button" class="btn btn-cyan mob-primary-cta" onclick="fetchLiveJpyFxRate()">刷新汇率</button>
+          </div>
           <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-family:var(--font-mono);font-size:12px;">
             <span style="color:var(--muted);">1 JPY =</span>
             <input type="number" id="finGlobalFx" step="0.0005" min="0.01" max="0.2" value="${fxVal}"
@@ -12382,6 +12458,10 @@ function renderAvSystemsModule() {
         <button class="av-dtab ${avDomainFilter === "combos" ? "active" : ""}" onclick="setAvDomainFilter('combos')">02 // 组合音响 <span class="cnt">${cntComb}</span></button>
         <button class="av-dtab ${avDomainFilter === "video" ? "active" : ""}" onclick="setAvDomainFilter('video')">03 // 影像相关 <span class="cnt">${cntVid}</span></button>
         <button class="av-dtab ${avDomainFilter === "photo" ? "active" : ""}" onclick="setAvDomainFilter('photo')">04 // 拍照相关 <span class="cnt">${cntPho}</span></button>
+      </div>
+      <div class="mob-compact-bar">
+        <button type="button" class="btn mob-drawer-toggle" onclick="toggleMobDrawer('view-systems', this, '搜索 / 子模块')">搜索 / 子模块 ▾</button>
+        <button type="button" class="btn btn-primary mob-primary-cta" onclick="openAvEditModal(null)">＋ 新建方案</button>
       </div>
       <div class="filters" style="grid-template-columns: 2fr auto;margin-bottom:8px;">
         <div class="search-wrap">
@@ -15909,6 +15989,10 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
           <button class="jp-subtab ${mlSubTab === "recovery" ? "active" : ""}" onclick="switchMlSubTab('recovery')">${ML_ICO.cash}回血变现决策 <span class="cnt">${m.aRecCnt + m.bRecCnt}</span><span class="hud-code">// LIQ-03</span></button>
           <button class="jp-subtab ${mlSubTab === "analytics" ? "active" : ""}" onclick="switchMlSubTab('analytics')">${ML_ICO.chart}价值分布看板 <span class="hud-code">// VAL-04</span></button>
         </div>
+        <div class="mob-compact-bar">
+          <button type="button" class="btn mob-drawer-toggle" onclick="toggleMobDrawer('view-music', this, '筛选 / 工具')">筛选 / 工具 ▾</button>
+          <button type="button" class="btn btn-primary mob-primary-cta" onclick="openMlModal(-1)">＋ 录入 CD</button>
+        </div>
         <div class="jp-nav-actions">
           <button class="jp-keycap-btn ${getDiscogsToken() ? "is-cyan" : ""}" onclick="mlConfigDiscogsToken()" title="配置免费 Discogs Token，按唱片编号直连抓地下盘与日版封面"><span class="hk-cap">DG</span><span class="hk-lbl">${getDiscogsToken() ? "Discogs 已连" : "配 Discogs"}</span></button>
           <button class="jp-keycap-btn is-cyan" onclick="mlAutoFetchAllCovers(true)" title="自动联网从 Discogs / iTunes / Deezer / MusicBrainz 匹配缺失封面"><span class="hk-cap">${ML_ICO.img}</span><span class="hk-lbl">${mlCoverFetchState.running ? "匹配中..." : (missingCovers > 0 ? `匹配封面 [${missingCovers}]` : "重检封面")}</span></button>
@@ -18006,6 +18090,10 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
           <button class="jp-subtab ${recSubTab === "bookstore" ? "active" : ""}" onclick="switchRecSubTab('bookstore')">${REC_ICO.book}记忆音乐书店 <span class="cnt">${m.publicCnt}</span><span class="hud-code">// SHOP-03</span></button>
           <button class="jp-subtab ${recSubTab === "jcard" ? "active" : ""}" onclick="switchRecSubTab('jcard')">${REC_ICO.print}J-Card / 封面工坊 <span class="hud-code">// PRINT-04</span></button>
           <button class="jp-subtab ${recSubTab === "analytics" ? "active" : ""}" onclick="switchRecSubTab('analytics')">${REC_ICO.chart}实体音乐大数据 <span class="hud-code">// DATA-05</span></button>
+        </div>
+        <div class="mob-compact-bar">
+          <button type="button" class="btn mob-drawer-toggle" onclick="toggleMobDrawer('view-recording', this, '更多工具')">更多工具 ▾</button>
+          <button type="button" class="btn btn-primary mob-primary-cta" onclick="recCreateNewSession()">＋ 新建录制企划</button>
         </div>
         <div class="jp-nav-actions">
           <button class="jp-keycap-btn is-cyan" onclick="recEnterKioskMode()" title="切换至门店 iPad 访客前台点录模式（自动隐藏进货成本与后台）"><span class="hk-cap">${REC_ICO.rec}</span><span class="hk-lbl">门店前台模式</span></button>
@@ -23282,6 +23370,16 @@ function renderSystems() {
 }
 
 let wishOnlyFocused = false;
+function toggleMobDrawer(viewId, btn, label) {
+  const sec = document.getElementById(viewId);
+  if (!sec) return;
+  const open = sec.classList.toggle("mob-drawer-open");
+  if (btn) {
+    btn.classList.toggle("is-open", open);
+    btn.textContent = open ? `收起${label ? " " + label : ""} ▴` : `${label || "筛选 / 工具"} ▾`;
+  }
+}
+
 function toggleWishFocusFilter() {
   wishOnlyFocused = !wishOnlyFocused;
   renderWishlist();
