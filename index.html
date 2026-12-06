@@ -4823,6 +4823,7 @@ function renderJpTransit() {
     const declEn = sanitizeEnDecl(p.decl_en || resolveEnDeclForCat(p.category)).trim();
     const valJpy = getJpParcelJpy(p);
     const valCny = Math.round(valJpy * getJpFxRate());
+    const taxBadgeHtml = formatJpParcelDutyHtml(p, valJpy);
     const metaParts = [
       `RCV: ${esc(p.who)}`,
       `SRC: ${toTermCode(p.platform, "JP_PROXY")}`,
@@ -4832,6 +4833,7 @@ function renderJpTransit() {
       valJpy > 0
         ? `<span class="jp-price-edit" onclick="event.stopPropagation();editJpInlinePrice(this,'parcel',${idx})" title="点击直接编辑包裹总价" style="color:${valCny > 2000 ? "var(--crimson)" : "var(--amber)"};font-weight:700;">VAL: ¥${valJpy.toLocaleString()} (≈¥${valCny})</span>`
         : `<span class="jp-price-edit" onclick="event.stopPropagation();editJpInlinePrice(this,'parcel',${idx})" title="点击直接填写包裹总价" style="color:var(--muted);opacity:0.75;">VAL: [ + ¥ ]</span>`,
+      taxBadgeHtml,
       p.is_box ? '<span style="color:var(--green);font-weight:700;">ORIG_BOX</span>' : "",
       isJpConsumableItem(p) ? '<span style="color:var(--cyan);font-weight:700;">MEDIA // 耗材</span>' : "",
       items.length > 1 ? `BUNDLE: ${items.length}U` : ""
@@ -5067,6 +5069,24 @@ function getWhItemCustomsMeta(x) {
     return { rate: 0.13, label: "音像书刊13%" };
   }
   return { rate: 0.20, label: "配件/一般物品20%" };
+}
+function formatJpParcelDutyHtml(p, valJpy) {
+  if (!p || typeof estimateDraftCustomsDuty !== "function") return "";
+  const recObj = (typeof DB !== "undefined" && DB && Array.isArray(DB.jp_receivers))
+    ? DB.jp_receivers.find(r => r.who === p.who)
+    : null;
+  const whList = (typeof DB !== "undefined" && DB && Array.isArray(DB.jp_warehouse)) ? DB.jp_warehouse : [];
+  const rawNames = getParcelItems(p.name);
+  const matched = rawNames.map(nm => whList.find(w => w.name === nm)).filter(Boolean);
+  const dutyItems = matched.some(x => Number(x.price_jpy) > 0)
+    ? matched
+    : (valJpy > 0 ? [{ name: p.name, category: p.category, price_jpy: valJpy }] : []);
+  if (!dutyItems.length && !(recObj && recObj.hk_capable)) return "";
+  const duty = estimateDraftCustomsDuty(dutyItems, recObj);
+  if (!duty || !duty.text) return "";
+  const label = duty.text.replace(/^预估关税/, "预估税费");
+  const color = duty.level === "risk" ? "var(--crimson)" : (duty.isExempt || duty.isHk) ? "var(--green)" : "var(--cyan)";
+  return `<span style="color:${color};font-weight:700;" title="${esc(duty.detail || label)}">${esc(label)}</span>`;
 }
 function estimateDraftCustomsDuty(items, receiver) {
   const fx = getJpFxRate();
@@ -5637,12 +5657,14 @@ function renderJpReceivers() {
                   const statusTxt = isShipped ? toTermCode(p.intl_stage || p.status, "IN_TRANSIT") : `PRE_DISPATCH // ${toTermCode(p.jp_local_stage, "WH_HOLD")}`;
                   const valJpy = getJpParcelJpy(p);
                   const valCny = Math.round(valJpy * getJpFxRate());
+                  const taxBadgeHtml = formatJpParcelDutyHtml(p, valJpy);
                   const metaParts = [
                     `RTE: ${routeCode}`,
                     p.weight_label ? `WT: ${esc(p.weight_label)}` : "",
                     valJpy > 0
                       ? `<span class="jp-price-edit" onclick="event.stopPropagation();editJpInlinePrice(this,'parcel',${pidx})" title="点击直接编辑包裹总价" style="color:${valCny > 2000 ? "var(--crimson)" : "var(--amber)"};font-weight:700;">VAL: ¥${valJpy.toLocaleString()} (≈¥${valCny.toLocaleString()})</span>`
                       : `<span class="jp-price-edit" onclick="event.stopPropagation();editJpInlinePrice(this,'parcel',${pidx})" title="点击直接填写包裹总价" style="color:var(--muted);opacity:0.75;">VAL: [ + ¥ ]</span>`,
+                    taxBadgeHtml,
                     isJpConsumableItem(p) ? '<span style="color:var(--cyan);font-weight:700;">MEDIA // 耗材</span>' : "",
                     items.length > 1 ? `BUNDLE: ${items.length}U` : ""
                   ].filter(Boolean);
@@ -5769,7 +5791,12 @@ function renderJpReceivers() {
                         <span class="jp-blade-idx">[${String(sIdx + 1).padStart(2, "0")}]</span>
                         <span class="jp-auto-item-name" ${whIdx >= 0 ? `onclick="openJpWhModal(${whIdx})" style="cursor:pointer;"` : ""} title="点击编辑 ${esc(it.name)}">${esc(it.name)}</span>
                         ${whIdx >= 0 ? `<button type="button" class="jp-sub-edit-btn" onclick="event.stopPropagation();openJpWhModal(${whIdx})" title="编辑该日本仓单品">[ EDIT ]</button>` : ""}
-                        <span class="jp-auto-item-meta">${esc(platShort)} · ${formatWeight(it.weight_g, it.weight_label)}${sd != null ? ` · ${sd}D` : ""}${isUrg ? ` <b style="color:${remD <= 30 ? "var(--crimson)" : "var(--amber)"};">剩${remD}D</b>` : ""}${it.battery_rule ? ` · <b style="color:#ff8c1a;">含电</b>` : ""}${whIdx >= 0 ? (pJpy > 0 ? ` · <span class="jp-price-edit" onclick="event.stopPropagation();editJpInlinePrice(this,'wh',${whIdx})" title="点击直接编辑日元价格（≈¥${pCny.toLocaleString()} CNY）" style="color:${pCny > 2000 ? "var(--crimson)" : "var(--amber)"};font-weight:700;">¥${Math.round(pJpy).toLocaleString()}</span>` : ` · <span class="jp-price-edit" onclick="event.stopPropagation();editJpInlinePrice(this,'wh',${whIdx})" title="点击直接填写日元价格" style="color:var(--muted);opacity:0.75;">[ + ¥ ]</span>`) : ""}</span>
+                        <span class="jp-auto-item-meta">${[
+                          whIdx >= 0 ? (pJpy > 0 ? `<span class="jp-price-edit" onclick="event.stopPropagation();editJpInlinePrice(this,'wh',${whIdx})" title="点击直接编辑日元价格（≈¥${pCny.toLocaleString()} CNY）" style="color:${pCny > 2000 ? "var(--crimson)" : "var(--amber)"};font-weight:700;">¥${Math.round(pJpy).toLocaleString()}</span>` : `<span class="jp-price-edit" onclick="event.stopPropagation();editJpInlinePrice(this,'wh',${whIdx})" title="点击直接填写日元价格" style="color:var(--muted);opacity:0.75;">[ + ¥ ]</span>`) : "",
+                          formatWeight(it.weight_g, it.weight_label),
+                          sd != null ? `${sd}D${isUrg ? ` <b style="color:${remD <= 30 ? "var(--crimson)" : "var(--amber)"};">剩${remD}D</b>` : ""}` : "",
+                          it.battery_rule ? `<b style="color:#ff8c1a;">含电</b>` : ""
+                        ].filter(Boolean).join(" · ")}</span>
                       </div>
                       <div class="jp-auto-row-acts">
                         <button type="button" class="jp-auto-btn" onclick="cycleRecDraftSimilar('${esc(r.who)}',${sIdx})" title="自动推荐并切换同类日本仓单品">↻ 切换同类</button>
