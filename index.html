@@ -16751,22 +16751,93 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
         padding: 24px; text-align: center; display: flex; flex-direction: column; gap: 12px;
       }
 
-      @media (max-width: 768px) {
-        .rec-kpi-grid { display: flex !important; flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; gap: 6px; margin-bottom: 8px; }
-        .rec-kpi-grid::-webkit-scrollbar { display: none; }
-        .rec-kpi-grid > * { flex: 0 0 auto; width: 142px; padding: 7px 9px; }
-        .rec-panel { padding: 9px 10px; margin-bottom: 8px; }
-        .rec-mem-card { padding: 8px 9px; gap: 6px; }
-        .rec-media-chips, .rec-preset-chips, .kiosk-steps {
-          display: flex; flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; gap: 5px;
+      @media screen and (max-width: 768px) {
+        /* 1. KPI 与筛选/媒体芯片：取消强制横向滚动，改为竖版自然网格/换行 */
+        .rec-kpi-grid {
+          display: grid !important;
+          grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+          overflow-x: visible !important;
+          gap: 6px;
+          margin-bottom: 8px;
         }
-        .rec-media-chips::-webkit-scrollbar, .rec-preset-chips::-webkit-scrollbar, .kiosk-steps::-webkit-scrollbar { display: none; }
-        .rec-media-chip, .rec-preset-chip, .kiosk-step-btn { flex: 0 0 auto; white-space: nowrap; padding: 5px 8px; font-size: 11px; }
-        .rec-add-track-bar { gap: 5px; padding: 7px 8px; }
+        .rec-kpi-grid > * {
+          width: auto !important;
+          min-width: 0;
+          padding: 7px 9px;
+        }
+        .rec-media-chips, .rec-preset-chips, .kiosk-steps {
+          display: flex !important;
+          flex-wrap: wrap !important;
+          overflow-x: visible !important;
+          gap: 5px;
+        }
+        .rec-media-chip, .rec-preset-chip, .kiosk-step-btn {
+          flex: 0 1 auto;
+          white-space: normal;
+          padding: 5px 8px;
+          font-size: 11px;
+        }
+        .rec-panel { padding: 9px 10px; margin-bottom: 8px; min-width: 0; max-width: 100%; }
+        .rec-mem-card { padding: 8px 9px; gap: 6px; }
+
+        /* 2. 录音室编曲台：添加音轨栏 & 预设管理弹窗竖版单列 */
+        .rec-add-track-bar { grid-template-columns: 1fr !important; gap: 6px; padding: 8px; }
+        #recPresetManagerBody { grid-template-columns: 1fr !important; gap: 10px !important; }
+
+        /* 3. 耗材与工单 (ops) & 实体音乐大数据 (analytics)：内联双栏强制竖版单列 */
+        #view-recording [style*="minmax(320px"],
+        #view-recording [style*="minmax(300px"],
+        #view-recording [style*="grid-template-columns:280px"],
+        #view-recording [style*="grid-template-columns: 280px"] {
+          grid-template-columns: 1fr !important;
+          gap: 10px !important;
+        }
+        #view-recording table.data-table {
+          display: block;
+          width: 100%;
+          overflow-x: auto;
+          -webkit-overflow-scrolling: touch;
+          touch-action: pan-x pan-y;
+        }
+
+        /* 4. 记忆音乐书店 (bookstore)：340px 卡片改为竖版全宽单列 */
+        .rec-shop-grid { grid-template-columns: 1fr !important; gap: 10px; }
+
+        /* 5. J-Card / 封面工坊 (jcard)：打印预览区竖版自适应，不再撑出横向滚动 */
+        #view-recording select[style*="min-width:220px"] {
+          width: 100% !important;
+          min-width: 0 !important;
+        }
+        .rec-print-stage {
+          overflow-x: hidden !important;
+          align-items: stretch !important;
+          gap: 12px;
+        }
+        .rec-p-jcard,
+        .rec-p-dat-insert,
+        .rec-p-cdr-sheet {
+          width: 100% !important;
+          max-width: 100% !important;
+          grid-template-columns: 1fr !important;
+          min-height: auto !important;
+        }
+        .rec-p-shell,
+        .rec-p-md-insert,
+        .rec-p-md-face,
+        .rec-p-md-spine,
+        .rec-p-dat-face,
+        .rec-p-mini-card {
+          max-width: 100% !important;
+          margin-left: auto;
+          margin-right: auto;
+        }
+
+        /* 6. Kiosk 门店自助点歌模式 */
         .kiosk-topbar { padding: 8px 10px; gap: 6px; flex-wrap: wrap; }
         .kiosk-preset-grid { grid-template-columns: minmax(0, 1fr) !important; gap: 8px; }
         .kiosk-preset-card { padding: 10px; }
         .kiosk-ticket-box { margin: 12px auto; padding: 14px; }
+        .kiosk-step-btn { min-width: 0 !important; }
       }
     `;
     document.head.appendChild(st);
