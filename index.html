@@ -16857,6 +16857,56 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
       }
 
       @media screen and (max-width: 768px) {
+        /* 0. 彻底防右侧裁切：所有网格轨道用 minmax(0, 1fr)，所有子容器 min-width:0 + max-width:100% */
+        #view-recording,
+        #view-recording > *,
+        #view-recording .rec-studio-layout,
+        #view-recording .rec-studio-layout > *,
+        #view-recording .rec-sides-grid > *,
+        #view-recording .rec-panel,
+        #view-recording .rec-field,
+        #view-recording .rec-mem-card,
+        #view-recording .rec-shop-card {
+          min-width: 0 !important;
+          max-width: 100% !important;
+          box-sizing: border-box !important;
+        }
+        #view-recording .rec-studio-layout,
+        #view-recording .rec-sides-grid,
+        #view-recording .rec-form-2 {
+          grid-template-columns: minmax(0, 1fr) !important;
+        }
+        #view-recording input,
+        #view-recording select,
+        #view-recording textarea {
+          max-width: 100% !important;
+          min-width: 0 !important;
+          box-sizing: border-box !important;
+        }
+        #view-recording .rec-field input,
+        #view-recording .rec-field select,
+        #view-recording .rec-field textarea,
+        #view-recording .rec-add-track-bar input,
+        #view-recording .rec-add-track-bar select {
+          width: 100% !important;
+        }
+        #view-recording .rec-panel-head,
+        #view-recording .rec-track-row,
+        #view-recording .jp-subtabs {
+          flex-wrap: wrap !important;
+          max-width: 100% !important;
+        }
+        #view-recording .jp-subtabs {
+          overflow-x: visible !important;
+          gap: 5px !important;
+        }
+        #view-recording .jp-subtabs .jp-subtab {
+          flex: 1 1 calc(50% - 5px) !important;
+          justify-content: center;
+          min-width: 0 !important;
+          white-space: nowrap;
+        }
+
         /* 1. KPI 与筛选/媒体芯片：取消强制横向滚动，改为竖版自然网格/换行 */
         .rec-kpi-grid {
           display: grid !important;
@@ -16882,31 +16932,32 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
           padding: 5px 8px;
           font-size: 11px;
         }
-        .rec-panel { padding: 9px 10px; margin-bottom: 8px; min-width: 0; max-width: 100%; }
+        .rec-panel { padding: 9px 10px; margin-bottom: 8px; }
         .rec-mem-card { padding: 8px 9px; gap: 6px; }
 
         /* 2. 录音室编曲台：添加音轨栏 & 预设管理弹窗竖版单列 */
-        .rec-add-track-bar { grid-template-columns: 1fr !important; gap: 6px; padding: 8px; }
-        #recPresetManagerBody { grid-template-columns: 1fr !important; gap: 10px !important; }
+        .rec-add-track-bar { grid-template-columns: minmax(0, 1fr) !important; gap: 6px; padding: 8px; }
+        #recPresetManagerBody { grid-template-columns: minmax(0, 1fr) !important; gap: 10px !important; }
 
         /* 3. 耗材与工单 (ops) & 实体音乐大数据 (analytics)：内联双栏强制竖版单列 */
         #view-recording [style*="minmax(320px"],
         #view-recording [style*="minmax(300px"],
         #view-recording [style*="grid-template-columns:280px"],
         #view-recording [style*="grid-template-columns: 280px"] {
-          grid-template-columns: 1fr !important;
+          grid-template-columns: minmax(0, 1fr) !important;
           gap: 10px !important;
         }
         #view-recording table.data-table {
           display: block;
           width: 100%;
+          max-width: 100%;
           overflow-x: auto;
           -webkit-overflow-scrolling: touch;
           touch-action: pan-x pan-y;
         }
 
         /* 4. 记忆音乐书店 (bookstore)：340px 卡片改为竖版全宽单列 */
-        .rec-shop-grid { grid-template-columns: 1fr !important; gap: 10px; }
+        .rec-shop-grid { grid-template-columns: minmax(0, 1fr) !important; gap: 10px; }
 
         /* 5. J-Card / 封面工坊 (jcard)：打印预览区竖版自适应，不再撑出横向滚动 */
         #view-recording select[style*="min-width:220px"] {
@@ -16923,7 +16974,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
         .rec-p-cdr-sheet {
           width: 100% !important;
           max-width: 100% !important;
-          grid-template-columns: 1fr !important;
+          grid-template-columns: minmax(0, 1fr) !important;
           min-height: auto !important;
         }
         .rec-p-shell,
