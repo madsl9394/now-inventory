@@ -5438,7 +5438,7 @@ function renderJpReceivers() {
   }).sort((a, b) => a.rank - b.rank || a.idx - b.idx);
 
   if (jumpBar) {
-    jumpBar.innerHTML = `<span class="jp-rec-jump-lbl">QUICK_JUMP //</span>` + sortedRecs.map(({ r, livePol }) => {
+    jumpBar.innerHTML = `<span class="jp-rec-jump-lbl">RECEIVERS //</span>` + sortedRecs.map(({ r, livePol }) => {
       const actCnt = parcels.filter(p => p.who === r.who && !isParcelDone(p)).length;
       const rc = livePol.riskLevel.includes("低风险") ? "var(--green)" : livePol.riskLevel === "中风险" ? "var(--amber)" : "var(--crimson)";
       return `<button type="button" class="jp-rec-jump-btn" style="--rc:${rc};" data-who="${esc(r.who)}" onclick="jumpToReceiverCard('${esc(r.who)}')" title="点击快速定位至 ${esc(r.who)}">
