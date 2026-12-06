@@ -3856,10 +3856,12 @@ function injectJpTrackStackStyles() {
       .jp-blade-top{flex-direction:column;align-items:stretch;gap:3px;}
       #jpTrList .jp-blade,#jp-sub-receivers .jp-blade{display:flex;flex-direction:column;}
       #jpTrList .jp-blade-top,#jp-sub-receivers .jp-blade-top{display:contents;}
+      #jpTrList .jp-blade-mid,#jp-sub-receivers .jp-blade-mid{display:contents;}
       #jpTrList .jp-blade-top-main,#jp-sub-receivers .jp-blade-top-main{order:1;}
-      #jpTrList .jp-blade-mid,#jp-sub-receivers .jp-blade-mid{order:2;}
+      #jpTrList .jp-blade-items,#jpTrList .jp-blade-mid > .jp-blade-item,#jp-sub-receivers .jp-blade-items,#jp-sub-receivers .jp-blade-mid > .jp-blade-item{order:2;margin-top:4px;}
       #jpTrList .jp-blade-trackbar,#jp-sub-receivers .jp-blade-trackbar{order:3;margin-top:4px;justify-content:flex-start;flex-wrap:wrap;}
-      #jpTrList .jp-blade-log-row,#jp-sub-receivers .jp-blade-log-row{order:4;}
+      #jpTrList .jp-blade-progress,#jp-sub-receivers .jp-blade-progress{order:4;margin-top:3px;}
+      #jpTrList .jp-blade-log-row,#jp-sub-receivers .jp-blade-log-row{order:5;}
       .jp-blade-status{font-size:9.5px;}
       .jp-blade-meta{font-size:9.5px;gap:2px 5px;}
       .jp-wh-right{width:100%;margin-left:0!important;justify-content:space-between;flex-wrap:wrap;gap:3px 6px!important;padding-top:3px;border-top:1px dashed rgba(255,255,255,0.08);}
@@ -22142,6 +22144,7 @@ function renderInventory() {
               <span class="inv-blade-sku">${esc(it.sku)}</span>
               <span class="inv-blade-sep">//</span>
               <span>${esc(it.cat)} / ${esc(it.sub)}</span>
+              ${statusParts.length ? `<span class="inv-blade-sep">|</span>${statusParts.join('<span class="inv-blade-sep">|</span>')}` : ""}
             </div>
           </div>
           <span class="inv-blade-qty">${it.qty}${esc(it.unit)}</span>
@@ -22150,10 +22153,9 @@ function renderInventory() {
           <div class="item-title">${esc(it.brand)} ${esc(it.model)}${typeof getInvPhotoBadgeHtml === "function" ? getInvPhotoBadgeHtml(it) : ''}</div>
           ${it.variant ? `<div class="item-sub">${esc(it.variant)}</div>` : ""}
         </div>
-        <div class="inv-blade-status-row">${statusParts.join(' <span class="inv-blade-sep">|</span> ')}</div>
-        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-          <div class="inv-blade-loc ${loc ? '' : 'empty'}" onclick="openLocPopover(event, ${idx})" title="点击快速分配纸箱/仓库">${loc ? `LOC // ${esc(locPath)}` : '＋ 立即装箱'}</div>
-          ${loc ? `<button type="button" class="inv-blade-act" style="font-size:10px;padding:1px 6px;color:var(--cyan);" onclick="event.stopPropagation();jumpToStorageLoc('${esc(loc)}')" title="跳转到库位地图并定位此箱子">↗ 定位库位</button>` : ""}
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:nowrap;">
+          <div class="inv-blade-loc ${loc ? '' : 'empty'}" style="flex:1 1 auto;min-width:0;" onclick="openLocPopover(event, ${idx})" title="点击快速分配纸箱/仓库">${loc ? `LOC // ${esc(locPath)}` : '＋ 立即装箱'}</div>
+          ${loc ? `<button type="button" class="inv-blade-act" style="font-size:10px;padding:1px 6px;color:var(--cyan);flex-shrink:0;white-space:nowrap;" onclick="event.stopPropagation();jumpToStorageLoc('${esc(loc)}')" title="跳转到库位地图并定位此箱子">↗ 定位库位</button>` : ""}
         </div>
         ${it.notes ? `<div class="inv-blade-note" title="${esc(it.notes)}">LOG // ${esc(it.notes)}</div>` : ""}
         <div class="inv-blade-foot">
@@ -22548,7 +22550,7 @@ function renderStorage() {
     <div class="st-kpi k-cyan"><div class="st-kpi-k">WAREHOUSE // 仓库</div><div class="st-kpi-v">${whCnt}</div><div class="st-kpi-s">个仓库区</div></div>
     <div class="st-kpi k-yellow"><div class="st-kpi-k">SHELF // 货架</div><div class="st-kpi-v">${shCnt}</div><div class="st-kpi-s">组货架位</div></div>
     <div class="st-kpi k-green"><div class="st-kpi-k">BOX // 纸箱</div><div class="st-kpi-v">${bxCnt}</div><div class="st-kpi-s">个纸箱位</div></div>
-    <div class="st-kpi k-amber" onclick="document.getElementById('storageUnboxedSection').scrollIntoView({behavior:'smooth'})" style="cursor:pointer;"><div class="st-kpi-k">UNBOXED // 待分配</div><div class="st-kpi-v">${unboxed.length}</div><div class="st-kpi-s">已入库位 ${boxedSku} SKU</div></div>
+    <div class="st-kpi k-amber" onclick="setStZoneFilter('unboxed')" style="cursor:pointer;"><div class="st-kpi-k">UNBOXED // 待分配</div><div class="st-kpi-v">${unboxed.length}</div><div class="st-kpi-s">已入库位 ${boxedSku} SKU</div></div>
   `;
 
   const zones = [
@@ -22686,8 +22688,7 @@ function renderStorage() {
   }
   const unboxedSec = document.getElementById("storageUnboxedSection");
   if (unboxedSec) {
-    const showUnboxed = zoneFilter === "unboxed" || (unboxed.length > 0 && (!zoneFilter || visibleUnboxed.length > 0));
-    unboxedSec.style.display = showUnboxed ? "" : "none";
+    unboxedSec.style.display = zoneFilter === "unboxed" ? "" : "none";
   }
   gridEl.style.display = zoneFilter === "unboxed" ? "none" : "";
 
