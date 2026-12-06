@@ -2851,13 +2851,16 @@ function injectJpTrackStackStyles() {
       .jp-wh-right{width:100%;margin-left:0!important;justify-content:space-between;flex-wrap:wrap;gap:6px 10px!important;padding-top:5px;border-top:1px dashed rgba(255,255,255,0.08);}
       .jp-wh-weight{min-width:0!important;text-align:left!important;}
       .jp-exp-inline{gap:5px;flex-wrap:wrap;}
-      .jp-blade-mid{flex-wrap:wrap;gap:6px;margin-top:6px;}
-      .jp-blade-wh .jp-blade-mid{flex-wrap:nowrap;align-items:flex-start;}
+      .jp-blade-mid{flex-direction:column;align-items:stretch;gap:6px;margin-top:6px;}
+      .jp-blade-wh .jp-blade-mid{flex-direction:row;flex-wrap:nowrap;align-items:flex-start;}
+      .jp-blade-items{width:100%;}
+      .jp-blade-item{align-items:flex-start;}
+      .jp-sub-edit-btn{display:none;}
       .jp-blade-title{font-size:13.5px;word-break:break-word;}
       .jp-blade-acts{width:100%;justify-content:flex-end;margin-top:2px;}
       .jp-blade-meta-row{flex-wrap:wrap;gap:4px 8px;}
       .jp-blade-log-row{flex-wrap:wrap;gap:4px 8px;}
-      .jp-blade-progress{max-width:100%;text-align:left;white-space:normal;}
+      .jp-blade-progress{width:100%;max-width:100%;text-align:left;white-space:normal;line-height:1.45;}
       .jp-blade-log{white-space:normal;word-break:break-word;line-height:1.45;}
       .jp-auto-item-name{max-width:100%;}
       .jp-dict-grid{grid-template-columns:minmax(0,1fr);gap:6px;}
