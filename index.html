@@ -849,15 +849,26 @@
     .nav-tabs { padding: 0 10px; }
     .tab-btn { padding: 8px 10px; font-size: 11.5px; gap: 5px; }
 
-    .jp-subnav-bar { padding: 4px 0 6px; gap: 7px; margin-bottom: 10px; flex-wrap: nowrap; }
+    .jp-subnav-bar { padding: 4px 0 6px; gap: 7px; margin-bottom: 10px; flex-wrap: wrap; }
     .jp-subtabs {
-      flex-wrap: nowrap !important; overflow-x: auto; max-width: 100%; min-width: 0;
-      -webkit-overflow-scrolling: touch; scrollbar-width: none; gap: 4px;
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px;
+      width: 100%;
     }
-    .jp-subtabs::-webkit-scrollbar { display: none; }
-    .jp-subtab { flex: 0 0 auto; white-space: nowrap; padding: 7px 10px; font-size: 11.5px; gap: 5px; }
+    .jp-subtab {
+      white-space: normal;
+      padding: 8px 10px !important;
+      font-size: 11.5px !important;
+      gap: 5px;
+      justify-content: flex-start;
+      text-align: left;
+      min-height: 44px;
+      line-height: 1.35 !important;
+      margin-bottom: 0 !important;
+    }
     .jp-subnav-bar > div:last-child {
-      width: auto; flex-shrink: 0; flex-wrap: nowrap !important; overflow-x: auto;
+      width: 100%; flex-shrink: 0; flex-wrap: nowrap; overflow-x: auto;
       -webkit-overflow-scrolling: touch; scrollbar-width: none;
     }
     .jp-subnav-bar > div:last-child::-webkit-scrollbar { display: none; }
