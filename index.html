@@ -5071,6 +5071,13 @@ function jumpToReceiverCard(who) {
   setTimeout(() => card.classList.remove("is-flash"), 1100);
 }
 
+function isParcelDone(p) {
+  if (!p) return false;
+  const st = String(p.status || "").trim();
+  const intl = String(p.intl_stage || "").trim();
+  return st === "DONE" || st === "已签收" || st === "已签收 DONE" || intl.includes("已签收") || /\bDONE\b/i.test(intl);
+}
+
 function renderJpReceivers() {
   injectJpTrackStackStyles();
   renderJpRecStrategyPanel();
@@ -5084,7 +5091,7 @@ function renderJpReceivers() {
   if (jumpBar) {
     jumpBar.innerHTML = `<span class="jp-rec-jump-lbl">QUICK_JUMP //</span>` + (DB.jp_receivers || []).map(r => {
       const livePol = computeReceiverLivePolicy(r, parcels, wh);
-      const actCnt = parcels.filter(p => p.who === r.who && p.status !== "DONE").length;
+      const actCnt = parcels.filter(p => p.who === r.who && !isParcelDone(p)).length;
       const rc = livePol.riskLevel.includes("低风险") ? "var(--green)" : livePol.riskLevel === "中风险" ? "var(--amber)" : "var(--crimson)";
       return `<button type="button" class="jp-rec-jump-btn" data-who="${esc(r.who)}" onclick="jumpToReceiverCard('${esc(r.who)}')" title="点击快速定位至 ${esc(r.who)}">
         <i class="jp-rec-jump-dot" style="--rc:${rc};"></i>
@@ -5096,12 +5103,12 @@ function renderJpReceivers() {
 
   grid.innerHTML = (DB.jp_receivers || []).map((r, idx) => {
     const myParcels = parcels.map((p, pidx) => ({ p, pidx })).filter(({ p }) => p.who === r.who);
-    const active = myParcels.filter(({ p }) => p.status !== "DONE");
+    const active = myParcels.filter(({ p }) => !isParcelDone(p));
     const reservedCnt = wh.filter(x => x.assigned_who === r.who && x.status !== "已合箱发出").length + active.filter(({ p }) => p.status === "预留").length;
     const platformPending = active.filter(({ p }) => !isCustomsStage(p.intl_stage) && (p.status === "平台审核" || p.status === "待付款" || p.jp_local_stage === "待付国际运费" || p.jp_local_stage === "平台审核中")).length;
     const inTransit = active.filter(({ p }) => p.status === "运输中");
     const customsCnt = active.filter(({ p }) => isCustomsStage(p.intl_stage)).length;
-    const doneCnt = myParcels.filter(({ p }) => p.status === "DONE").length;
+    const doneCnt = myParcels.filter(({ p }) => isParcelDone(p)).length;
     const livePol = computeReceiverLivePolicy(r, parcels, wh);
     const rCls = livePol.riskLevel.includes("低风险") ? "risk-low" : livePol.riskLevel === "中风险" ? "risk-mid" : "risk-high";
     const riskColor = livePol.riskLevel.includes("低风险") ? "var(--green)" : livePol.riskLevel === "中风险" ? "var(--amber)" : "var(--crimson)";
