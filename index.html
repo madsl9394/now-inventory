@@ -17248,10 +17248,13 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
               <span class="rec-sec-code">${rEsc(sess.id)} · ${rEsc(tm.spec.group)}</span>
             </div>
 
-            <div class="rec-media-chips">
-              ${REC_MEDIA_SPECS.map(m => `
-                <button type="button" class="rec-media-chip ${sess.media_id === m.id ? "active" : ""}" onclick="recChangeMedia('${m.id}')">${rEsc(m.label)}</button>
-              `).join("")}
+            <div class="rec-field" style="margin-bottom:8px;">
+              <label>物理音乐媒介类型 (${REC_MEDIA_SPECS.length} 种)</label>
+              <select class="rec-media-select" onchange="recChangeMedia(this.value)" style="width:100%;font-weight:700;color:var(--yellow);border-color:rgba(252,238,10,0.45);">
+                ${REC_MEDIA_SPECS.map(m => `
+                  <option value="${rEsc(m.id)}" ${sess.media_id === m.id ? "selected" : ""}>${rEsc(m.label)} · ${rEsc(m.group)}</option>
+                `).join("")}
+              </select>
             </div>
 
             <div class="rec-form-2">
