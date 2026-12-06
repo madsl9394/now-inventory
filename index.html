@@ -833,7 +833,8 @@
   .hud-sticky-toolbar .filters { margin-bottom: 10px; }
   .hud-sticky-toolbar .result-meta { margin-bottom: 0; }
   @media (max-width: 768px) {
-    .container { padding: 10px 10px 24px; max-width: 100%; overflow-x: clip; }
+    .hud-header { background: #14111A; backdrop-filter: none; -webkit-backdrop-filter: none; }
+    .container { padding: 10px 10px 24px; max-width: 100%; }
     .hud-sticky-toolbar { position: static; margin: 0 0 12px; padding: 0; border-bottom: none; background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; }
     .hud-sticky-toolbar .result-meta { margin-bottom: 11px; }
     #jpUrgentBanner { position: static; margin-bottom: 6px; max-width: 100%; }
@@ -864,7 +865,6 @@
       background: var(--void);
       backdrop-filter: none;
       -webkit-backdrop-filter: none;
-      transform: translateZ(0);
     }
     .jp-subtabs {
       display: grid !important;
