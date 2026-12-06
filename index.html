@@ -4537,8 +4537,24 @@ function cycleRecDraftSimilar(who, slotIdx) {
   const curGroup = getWhItemGroupKey(curItem);
   const curHeavy = isWhItemHeavy(curItem);
   const mustSamePlat = d.itemIds.length > 1;
-  const candidates = wh.filter(x => x.id !== curId && !usedInDraft.has(x.id) && !isReceiverBlockedForPlatform(who, x.platform) && (!mustSamePlat || x.platform === curItem.platform));
-  if (!candidates.length) { showToast("暂无可切换的其他在仓单品"); return; }
+  const recObj = (DB.jp_receivers || []).find(r => r.who === who);
+  const isHkRec = Boolean(recObj && recObj.hk_capable);
+  const fx = getJpFxRate();
+  const otherCny = mustSamePlat ? d.itemIds.reduce((s, id, i) => {
+    if (i === slotIdx) return s;
+    const o = wh.find(x => x.id === id);
+    return s + (o && o.price_jpy ? Math.round(Number(o.price_jpy) * fx) : 0);
+  }, 0) : 0;
+  const candidates = wh.filter(x => {
+    if (x.id === curId || usedInDraft.has(x.id) || isReceiverBlockedForPlatform(who, x.platform)) return false;
+    if (mustSamePlat && x.platform !== curItem.platform) return false;
+    if (mustSamePlat && !isHkRec) {
+      const optCny = x.price_jpy ? Math.round(Number(x.price_jpy) * fx) : 0;
+      if (otherCny + optCny > 2000) return false;
+    }
+    return true;
+  });
+  if (!candidates.length) { showToast(mustSamePlat && !isHkRec ? "暂无合单后 ≤¥2,000 的可切换单品" : "暂无可切换的其他在仓单品"); return; }
 
   const ranked = candidates.sort((a, b) => {
     const score = (it) => (getWhItemGroupKey(it) === curGroup ? 100 : 0)
@@ -4914,7 +4930,19 @@ function renderJpReceivers() {
                       <div class="jp-auto-row-acts">
                         <button type="button" class="jp-auto-btn" onclick="cycleRecDraftSimilar('${esc(r.who)}',${sIdx})" title="自动推荐并切换同类日本仓单品">↻ 切换同类</button>
                         <select class="jp-auto-sel" onchange="setRecDraftSlotItem('${esc(r.who)}',${sIdx},this.value)" title="手动从日本仓单品中自选">
-                          ${whAvail.filter(opt => !isReceiverBlockedForPlatform(r.who, opt.platform)).map(opt => `<option value="${esc(opt.id)}" ${opt.id === it.id ? "selected" : ""}>${esc(opt.name)} (${formatWeight(opt.weight_g, opt.weight_label)})</option>`).join("")}
+                          ${(() => {
+                            const fx = getJpFxRate();
+                            const isBundle = draftItems.length > 1;
+                            const otherCny = isBundle ? draftItems.reduce((s, o, oi) => oi === sIdx ? s : s + (o.price_jpy ? Math.round(Number(o.price_jpy) * fx) : 0), 0) : 0;
+                            return whAvail.filter(opt => {
+                              if (isReceiverBlockedForPlatform(r.who, opt.platform)) return false;
+                              if (isBundle && !r.hk_capable && opt.id !== it.id) {
+                                const optCny = opt.price_jpy ? Math.round(Number(opt.price_jpy) * fx) : 0;
+                                if (otherCny + optCny > 2000) return false;
+                              }
+                              return true;
+                            }).map(opt => `<option value="${esc(opt.id)}" ${opt.id === it.id ? "selected" : ""}>${esc(opt.name)} (${formatWeight(opt.weight_g, opt.weight_label)})</option>`).join("");
+                          })()}
                         </select>
                         ${draftItems.length > 1 ? `<button type="button" class="jp-auto-btn" onclick="removeRecDraftSlot('${esc(r.who)}',${sIdx})" title="移除此商品">×</button>` : ""}
                       </div>
