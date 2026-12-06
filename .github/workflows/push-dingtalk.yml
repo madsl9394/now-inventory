@@ -1,0 +1,61 @@
+name: Push DingTalk Notification
+
+on:
+  workflow_dispatch:
+    inputs:
+      content:
+        description: "DingTalk text message content"
+        required: true
+        type: string
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Send DingTalk Webhook
+        env:
+          DINGTALK_WEBHOOK_URL: ${{ secrets.DINGTALK_WEBHOOK_URL }}
+          MSG_CONTENT: ${{ github.event.inputs.content }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import sys
+          import urllib.request
+          import urllib.error
+
+          url = (os.environ.get("DINGTALK_WEBHOOK_URL") or "").strip()
+          content = (os.environ.get("MSG_CONTENT") or "").strip()
+
+          if not url:
+              print("ERROR: Missing repository secret DINGTALK_WEBHOOK_URL", file=sys.stderr)
+              sys.exit(1)
+          if not content:
+              print("ERROR: Empty message content", file=sys.stderr)
+              sys.exit(1)
+
+          payload = json.dumps(
+              {"msgtype": "text", "text": {"content": content}},
+              ensure_ascii=False
+          ).encode("utf-8")
+
+          req = urllib.request.Request(
+              url,
+              data=payload,
+              headers={"Content-Type": "application/json; charset=utf-8"},
+              method="POST"
+          )
+          try:
+              with urllib.request.urlopen(req, timeout=15) as resp:
+                  raw = resp.read().decode("utf-8", errors="replace")
+              data = json.loads(raw)
+              if data.get("errcode", 0) != 0:
+                  print(f"DingTalk error: {data.get('errcode')} {data.get('errmsg')}", file=sys.stderr)
+                  sys.exit(1)
+              print("DingTalk push succeeded.")
+          except urllib.error.HTTPError as e:
+              err_body = e.read().decode("utf-8", errors="replace") if e.fp else str(e)
+              print(f"HTTP {e.code}: {err_body}", file=sys.stderr)
+              sys.exit(1)
+          PY

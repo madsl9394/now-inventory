@@ -3118,15 +3118,82 @@ function isExtYouthWebhookReady() {
   return Boolean(document && document.documentElement && document.documentElement.dataset.nowYouthWebhookReady === "1");
 }
 
+const NOW_JP_GH_TOKEN_KEY = "NOW_JP_GH_PUSH_TOKEN";
+
+function getJpGhPushCfg() {
+  const cfg = getJpWebhookCfg();
+  let dedicatedToken = "";
+  try { dedicatedToken = (localStorage.getItem(NOW_JP_GH_TOKEN_KEY) || "").trim(); } catch (e) {}
+  let syncToken = "";
+  try {
+    if (typeof getCloudSyncCfg === "function") {
+      syncToken = (getCloudSyncCfg().token || "").trim();
+    }
+  } catch (e) {}
+  return {
+    enabled: cfg.gh_enabled !== false,
+    repo: (cfg.gh_repo || "madsl9394/now-inventory").trim(),
+    workflow: (cfg.gh_workflow || "push-dingtalk.yml").trim(),
+    branch: (cfg.gh_branch || "main").trim(),
+    token: dedicatedToken || syncToken,
+    hasDedicatedToken: Boolean(dedicatedToken),
+    usingSyncToken: !dedicatedToken && Boolean(syncToken)
+  };
+}
+
+function isGhActionsPushReady() {
+  const gh = getJpGhPushCfg();
+  return Boolean(gh.enabled && gh.token && gh.repo && gh.workflow);
+}
+
+async function sendViaGhActions(content) {
+  const gh = getJpGhPushCfg();
+  if (!gh.token || !gh.repo || !gh.workflow) {
+    return { ok: false, error: "未配置 GitHub Token 或仓库" };
+  }
+  const url = `https://api.github.com/repos/${gh.repo}/actions/workflows/${encodeURIComponent(gh.workflow)}/dispatches`;
+  try {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: {
+        "Authorization": `Bearer ${gh.token}`,
+        "Accept": "application/vnd.github+json",
+        "Content-Type": "application/json",
+        "X-GitHub-Api-Version": "2022-11-28"
+      },
+      body: JSON.stringify({
+        ref: gh.branch || "main",
+        inputs: { content: String(content || "") }
+      })
+    });
+    if (res.status === 204 || res.ok) {
+      return { ok: true };
+    }
+    const errJson = await res.json().catch(() => ({}));
+    const rawMsg = errJson.message || `HTTP ${res.status}`;
+    if (res.status === 401) return { ok: false, error: "GitHub Token 无效或已过期" };
+    if (res.status === 403) return { ok: false, error: "Token 缺少 workflow/Actions 权限，请勾选 workflow 权限" };
+    if (res.status === 404) return { ok: false, error: `未找到工作流 ${gh.workflow}，请先将云端仓库推送到 GitHub` };
+    return { ok: false, error: rawMsg };
+  } catch (e) {
+    return { ok: false, error: e && e.message ? e.message : "网络请求失败" };
+  }
+}
+
 function updateJpWebhookNavBtn() {
   const btn = document.getElementById("jpWebhookNavBtn");
   const lbl = document.getElementById("jpWebhookNavLbl");
   if (!btn || !lbl) return;
   const extOn = isExtBridgeOnline();
   const extWh = isExtYouthWebhookReady();
+  const ghOn = isGhActionsPushReady();
   const hasLocal = Boolean(getJpWebhookCfg().url);
   if (extOn && extWh) {
     lbl.textContent = "插件直推:ON";
+    btn.style.borderColor = "rgba(42,245,152,0.5)";
+    btn.style.color = "var(--green)";
+  } else if (ghOn) {
+    lbl.textContent = "云端推送:ON";
     btn.style.borderColor = "rgba(42,245,152,0.5)";
     btn.style.color = "var(--green)";
   } else if (hasLocal && (extOn || (typeof localBridgeOnline !== "undefined" && localBridgeOnline))) {
@@ -3179,46 +3246,79 @@ function sendViaExtBridge(body, fallbackUrl) {
 
 function getJpWebhookCfg() {
   try {
-    if (typeof DB !== "undefined" && DB && DB.jp_webhook_cfg && DB.jp_webhook_cfg.url) return DB.jp_webhook_cfg;
+    if (typeof DB !== "undefined" && DB && DB.jp_webhook_cfg) return DB.jp_webhook_cfg;
     const raw = localStorage.getItem("NOW_JP_WEBHOOK_CFG");
     if (raw) return JSON.parse(raw);
   } catch (e) {}
-  return { url: "", keyword: "[" };
+  return { url: "", keyword: "[", gh_enabled: true, gh_repo: "madsl9394/now-inventory", gh_workflow: "push-dingtalk.yml", gh_branch: "main" };
 }
 
 function configureJpWebhook() {
+  const testPkg = {
+    id: "TEST-001", who: "测试通道", platform: "日淘任意门", route: "EMS空运",
+    weight_label: "1.20kg", price_jpy: 18500, decl_en: "Used Audio Cassette Player",
+    is_box: true, notes: "测试联动推送"
+  };
+  const testItems = [{ name: "Sony WM-EX9 (测试单品)", weight_g: 1200, price_jpy: 18500 }];
+
   if (isExtBridgeOnline() && isExtYouthWebhookReady()) {
     if (confirm("已检测到「网页上新提醒」插件直连（无需开终端），且已自动读取「青春补全计划」Webhook！\n\n是否立即发送一条测试消息到手机？")) {
-      pushParcelToYouthWebhook({
-        id: "TEST-001", who: "测试通道", platform: "日淘任意门", route: "EMS空运",
-        weight_label: "1.20kg", price_jpy: 18500, decl_en: "Used Audio Cassette Player",
-        is_box: true, notes: "测试联动推送"
-      }, [{ name: "Sony WM-EX9 (测试单品)", weight_g: 1200, price_jpy: 18500 }], "插件直连测试");
+      pushParcelToYouthWebhook(testPkg, testItems, "插件直连测试");
     }
     return;
   }
-  const cur = getJpWebhookCfg();
-  const tip = isExtBridgeOnline()
-    ? "插件已直连，但「青春补全计划」里尚未填 Webhook。\n你也可以直接在此粘贴钉钉 Webhook 地址："
-    : "提示：如需免开终端直连插件，请在 chrome://extensions 中刷新「网页上新提醒」并开启「允许访问文件网址」。\n\n也可直接粘贴钉钉 Webhook 地址（配合本地桥接使用）：";
-  const url = prompt(tip, cur.url || "");
-  if (url === null) return;
-  const cleanUrl = url.trim();
-  let kw = cur.keyword || "[";
-  if (cleanUrl) {
-    const kwInp = prompt("请输入该钉钉机器人的安全关键字（默认 [ ）：", kw);
-    if (kwInp !== null) kw = kwInp || "[";
+
+  const gh = getJpGhPushCfg();
+  if (isGhActionsPushReady()) {
+    const tokenSrc = gh.hasDedicatedToken ? "专用 Token" : "复用云端同步 Token";
+    if (confirm(`已就绪【GitHub Actions 云端直推】（iPhone / Mac 通用）\n仓库：${gh.repo}\n凭证：${tokenSrc}\n\n点「确定」立即发送一条测试消息到钉钉（约 10~20 秒送达）；\n点「取消」可修改云端推送或安全关键字配置。`)) {
+      pushParcelToYouthWebhook(testPkg, testItems, "云端Actions测试");
+      return;
+    }
   }
-  const cfg = { url: cleanUrl, keyword: kw };
+
+  const cur = getJpWebhookCfg();
+  const repoInp = prompt(
+    "【GitHub Actions 云端直推设置（iPhone/云端版推荐）】\n请输入 GitHub 仓库（格式 owner/repo），留空则仅用本地桥接：",
+    cur.gh_repo || "madsl9394/now-inventory"
+  );
+  if (repoInp === null) return;
+  const cleanRepo = repoInp.trim();
+
+  let cleanDedicatedToken = "";
+  try { cleanDedicatedToken = (localStorage.getItem(NOW_JP_GH_TOKEN_KEY) || "").trim(); } catch (e) {}
+  if (cleanRepo) {
+    const hasSyncTk = typeof getCloudSyncCfg === "function" && Boolean((getCloudSyncCfg().token || "").trim());
+    const tkTip = hasSyncTk
+      ? "可选：输入具备 workflow 权限的 GitHub Token。\n直接留空将自动复用「云端同步」已保存的 Token（推荐，只需确保该 Token 勾选了 workflow 权限）："
+      : "请输入具备 workflow / Actions 写入权限的 GitHub Token（仅保存在当前设备本地，不上传 Gist）：";
+    const tkInp = prompt(tkTip, cleanDedicatedToken);
+    if (tkInp === null) return;
+    try {
+      if (tkInp.trim()) localStorage.setItem(NOW_JP_GH_TOKEN_KEY, tkInp.trim());
+      else localStorage.removeItem(NOW_JP_GH_TOKEN_KEY);
+    } catch (e) {}
+  }
+
+  const kwInp = prompt("请输入钉钉机器人的安全关键字（默认 [ ）：", cur.keyword || "[");
+  if (kwInp === null) return;
+  const kw = kwInp || "[";
+
+  const cfg = {
+    ...cur,
+    keyword: kw,
+    gh_enabled: Boolean(cleanRepo),
+    gh_repo: cleanRepo || "madsl9394/now-inventory",
+    gh_workflow: cur.gh_workflow || "push-dingtalk.yml",
+    gh_branch: cur.gh_branch || "main"
+  };
   if (typeof DB !== "undefined" && DB) DB.jp_webhook_cfg = cfg;
   try { localStorage.setItem("NOW_JP_WEBHOOK_CFG", JSON.stringify(cfg)); } catch (e) {}
-  persistDB(cleanUrl ? "✓ 青春补全 Webhook 已保存" : "已清空 Webhook 配置");
-  if (cleanUrl && confirm("是否立即发送一条测试消息到「青春补全计划」Webhook？")) {
-    pushParcelToYouthWebhook({
-      id: "TEST-001", who: "测试通道", platform: "日淘任意门", route: "EMS空运",
-      weight_label: "1.20kg", price_jpy: 18500, decl_en: "Used Audio Cassette Player",
-      is_box: true, notes: "测试联动推送"
-    }, [{ name: "Sony WM-EX9 (测试单品)", weight_g: 1200, price_jpy: 18500 }], "连通性测试");
+  updateJpWebhookNavBtn();
+  persistDB(cleanRepo ? "✓ 云端 GitHub Actions 推送配置已保存" : "✓ 推送配置已更新");
+
+  if (isGhActionsPushReady() && confirm("是否立即发送一条测试消息到钉钉（约 10~20 秒送达）？")) {
+    pushParcelToYouthWebhook(testPkg, testItems, "云端Actions测试");
   }
 }
 
@@ -3227,12 +3327,9 @@ async function pushParcelToYouthWebhook(pkg, selectedItems, sourceLabel) {
   const whUrl = (cfg && cfg.url || "").trim();
   const extOnline = isExtBridgeOnline();
   const extReady = isExtYouthWebhookReady();
-  if (!extOnline && !whUrl) {
-    if (typeof showToast === "function") showToast("提示：刷新「网页上新提醒」插件（并开启允许访问文件网址）即可免终端直推");
-    return;
-  }
-  if (extOnline && !extReady && !whUrl) {
-    if (typeof showToast === "function") showToast("提示：请先在插件「青春补全计划」中填写 Webhook，或点「🔔 推送设置」填写");
+  const ghReady = isGhActionsPushReady();
+  if (!extOnline && !ghReady && !whUrl) {
+    if (typeof showToast === "function") showToast("提示：请先在「云端同步」或「推送设置」配置 GitHub Token（需含 workflow 权限）即可云端直推钉钉");
     return;
   }
   const safeKw = typeof cfg.keyword === "string" && cfg.keyword ? cfg.keyword : "[";
@@ -3294,15 +3391,33 @@ async function pushParcelToYouthWebhook(pkg, selectedItems, sourceLabel) {
     itemLines
   ].join("\n");
   const body = { msgtype: "text", text: { content } };
-  if (extOnline) {
+
+  // 1) 优先：如果电脑端已连接插件直推，毫秒级送达
+  if (extOnline && (extReady || whUrl)) {
     const extRes = await sendViaExtBridge(body, whUrl);
     if (extRes.ok) {
       if (typeof showToast === "function") showToast("✓ 已通过插件直连推送发货建议到「青春补全」");
+      return;
+    }
+    if (!ghReady) {
+      if (typeof showToast === "function") showToast(`⚠ 插件推送失败：${extRes.error || "未知错误"}`);
+      return;
+    }
+  }
+
+  // 2) 云端通用（iPhone / Mac 网页版免插件免终端）：GitHub Actions 中转直推钉钉
+  if (ghReady) {
+    if (typeof showToast === "function") showToast("正在通过 GitHub Actions 触发钉钉推送…");
+    const ghRes = await sendViaGhActions(content);
+    if (ghRes.ok) {
+      if (typeof showToast === "function") showToast("✓ 已触发云端钉钉推送（约 10~20 秒送达手机）");
     } else if (typeof showToast === "function") {
-      showToast(`⚠ 插件推送失败：${extRes.error || "未知错误"}`);
+      showToast(`⚠ 云端推送失败：${ghRes.error || "未知错误"}`);
     }
     return;
   }
+
+  // 3) 兜底：本地 Python 桥接 (127.0.0.1:18999)
   const bridgeBase = typeof NOW_LOCAL_BRIDGE_BASE !== "undefined" ? NOW_LOCAL_BRIDGE_BASE : "http://127.0.0.1:18999";
   try {
     const res = await fetch(`${bridgeBase}/api/push_webhook`, {
@@ -3317,7 +3432,7 @@ async function pushParcelToYouthWebhook(pkg, selectedItems, sourceLabel) {
       if (typeof showToast === "function") showToast(`⚠ Webhook 推送失败：${data.error || res.status}`);
     }
   } catch (e) {
-    if (typeof showToast === "function") showToast("⚠ 尚未连上插件或本地桥接，无法发出 Webhook");
+    if (typeof showToast === "function") showToast("⚠ 尚未连上云端推送、插件或本地桥接，无法发出 Webhook");
   }
 }
 
@@ -5593,13 +5708,28 @@ function renderJpReceivers() {
                     ${(() => {
                       const extOn = isExtBridgeOnline();
                       const extWh = isExtYouthWebhookReady();
+                      const ghOn = isGhActionsPushReady();
                       const hasLocal = Boolean(getJpWebhookCfg().url);
-                      const ready = (extOn && extWh) || hasLocal;
-                      const stStyle = ready
-                        ? ((extOn || (typeof localBridgeOnline !== "undefined" && localBridgeOnline)) ? "border-color:rgba(42,245,152,0.45);color:var(--green);" : "border-color:rgba(255,184,0,0.45);color:var(--amber);")
-                        : (extOn ? "border-color:rgba(0,240,255,0.4);color:var(--cyan);" : "");
-                      const label = (extOn && extWh) ? "🔔 插件直推:ON" : hasLocal ? ((extOn || (typeof localBridgeOnline !== "undefined" && localBridgeOnline)) ? "🔔 推送:ON" : "🔔 桥接未连") : (extOn ? "🔔 插件已连(未配WH)" : "🔔 推送设置");
-                      return `<button type="button" class="jp-auto-btn" style="${stStyle}" onclick="configureJpWebhook()" title="配置或测试「青春补全计划」钉钉 Webhook">${label}</button>`;
+                      const localOn = hasLocal && (extOn || (typeof localBridgeOnline !== "undefined" && localBridgeOnline));
+                      const stStyle = (extOn && extWh) || ghOn || localOn
+                        ? "border-color:rgba(42,245,152,0.45);color:var(--green);"
+                        : extOn
+                          ? "border-color:rgba(0,240,255,0.4);color:var(--cyan);"
+                          : hasLocal
+                            ? "border-color:rgba(255,184,0,0.45);color:var(--amber);"
+                            : "";
+                      const label = (extOn && extWh)
+                        ? "插件直推:ON"
+                        : ghOn
+                          ? "云端推送:ON"
+                          : localOn
+                            ? "推送:ON"
+                            : extOn
+                              ? "插件已连(未配WH)"
+                              : hasLocal
+                                ? "桥接未连"
+                                : "推送设置";
+                      return `<button type="button" class="jp-auto-btn" style="${stStyle}" onclick="configureJpWebhook()" title="配置或测试钉钉推送（支持云端 GitHub Actions / 插件直推）">${label}</button>`;
                     })()}
                     <button type="button" class="jp-auto-btn is-mode" onclick="toggleRecDraftMode('${esc(r.who)}')" title="切换自动匹配策略：智能合单 / 单发重物">模式: ${draft.mode === "heavy" ? "单发重物" : "智能合单"} ⇄</button>
                     <button type="button" class="jp-auto-btn" onclick="recalcRecDraft('${esc(r.who)}')" title="重新自动匹配日本仓单品">↻ 重算</button>
