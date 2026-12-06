@@ -715,6 +715,94 @@
     margin-top: auto; padding-top: 7px; border-top: 1px solid var(--border-soft);
   }
 
+  /* ===== INVENTORY BLADE CARD (RESTRAINED HUD STYLE) ===== */
+  .item-card.inv-blade {
+    clip-path: none;
+    background: #0D0B14;
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--card-bar, var(--muted));
+    padding: 10px 12px;
+    gap: 6px;
+    transition: border-color 0.14s ease, background 0.14s ease;
+  }
+  .item-card.inv-blade::before { display: none; }
+  .item-card.inv-blade:hover {
+    border-color: rgba(0, 240, 255, 0.42);
+    border-left-color: var(--card-bar, var(--cyan));
+    background: #13111C;
+  }
+  .item-card.inv-blade.card-selected {
+    border-color: var(--yellow);
+    border-left-color: var(--yellow);
+    background: #1b190f;
+  }
+  .inv-blade-top {
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;
+  }
+  .inv-blade-top-l {
+    display: flex; align-items: flex-start; gap: 7px; min-width: 0; flex: 1;
+  }
+  .inv-blade-meta {
+    font-family: var(--font-mono); font-size: 10.5px; color: var(--muted);
+    line-height: 1.45; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px;
+  }
+  .inv-blade-sku { color: var(--ink); opacity: 0.78; font-weight: 600; letter-spacing: 0.03em; }
+  .inv-blade-sep { opacity: 0.35; }
+  .inv-blade-qty {
+    font-family: var(--font-mono); font-size: 11px; font-weight: 700;
+    color: var(--cyan); white-space: nowrap; flex-shrink: 0; letter-spacing: 0.03em;
+  }
+  .inv-blade-mid { padding-left: 20px; }
+  .inv-blade-mid .item-title { font-size: 14px; font-weight: 700; color: var(--ink); margin: 0; line-height: 1.35; }
+  .inv-blade-mid .item-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .inv-blade-status-row {
+    padding-left: 20px;
+    font-family: var(--font-mono); font-size: 10.5px; color: var(--muted);
+    display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px;
+  }
+  .inv-blade-flag-warn { color: var(--crimson); font-weight: 600; }
+  .inv-blade-flag-amber { color: var(--amber); font-weight: 600; }
+  .inv-blade-flag-ok { color: var(--green); font-weight: 600; }
+  .inv-blade-foot {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    margin-top: auto; padding-top: 4px;
+  }
+  .inv-blade-loc {
+    flex: 1; min-width: 0;
+    padding: 4px 8px; background: #08070C;
+    border: 1px solid transparent; border-top: 1px solid rgba(255, 255, 255, 0.04);
+    font-family: var(--font-mono); font-size: 10.5px; color: var(--muted);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    cursor: pointer; transition: border-color 0.14s ease, color 0.14s ease, background 0.14s ease;
+  }
+  .inv-blade-loc:hover {
+    background: #0E0C16; border: 1px dashed rgba(0, 240, 255, 0.5); color: var(--ink);
+  }
+  .inv-blade-loc.empty { opacity: 0.48; }
+  .inv-blade-loc.empty:hover { opacity: 0.95; color: var(--cyan); }
+  .inv-blade-note {
+    padding: 4px 8px; background: #08070C;
+    border-top: 1px solid rgba(255, 255, 255, 0.04);
+    font-family: var(--font-mono); font-size: 10.5px; color: var(--muted);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .inv-blade-acts {
+    display: inline-flex; align-items: center; gap: 2px; flex-shrink: 0;
+  }
+  .inv-blade-act {
+    padding: 2px 5px; border: 1px solid transparent; background: transparent;
+    font-family: var(--font-mono); font-size: 10.5px; color: var(--muted);
+    cursor: pointer; transition: color 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+  }
+  .inv-blade-act:hover {
+    color: var(--cyan); border-color: rgba(0, 240, 255, 0.45); border-style: dashed;
+    background: rgba(0, 240, 255, 0.06);
+  }
+  .inv-blade-act.is-primary { color: var(--cyan); }
+  .inv-blade-act.is-danger:hover {
+    color: var(--crimson); border-color: rgba(255, 59, 78, 0.5); background: rgba(255, 59, 78, 0.08);
+  }
+
   .ticket-card {
     --t-bar: var(--crimson);
     position: relative; isolation: isolate;
@@ -21270,35 +21358,43 @@ function renderInventory() {
     container.innerHTML = `<div class="inv-grid">` + filtered.map(({ it, idx }) => {
       const sel = invSelectedSkus.has(it.sku);
       const notInStock = it.inv_status === "国际在途" || it.inv_status === "日本仓待发";
+      const isFault = /故障|维修|损坏|报废/.test(it.cond || "");
+      const barColor = isFault ? "var(--crimson)" : notInStock ? "var(--amber)" : "var(--muted)";
       const loc = (it.location || "").trim();
       const locPath = loc ? getLocationPath(loc) : "";
+      const srcTxt = (it.tags || it.source || "").trim();
+      const statusParts = [
+        `<span class="${notInStock ? "inv-blade-flag-amber" : ""}">${esc(it.inv_status)}</span>`,
+        `<span class="${isFault ? "inv-blade-flag-warn" : ""}">${esc(it.cond)}</span>`,
+        it.strategy ? `<span>${esc(it.strategy)}</span>` : "",
+        it.box === "是" ? `<span class="inv-blade-flag-ok">ORIG_BOX</span>` : "",
+        srcTxt ? `<span>${esc(srcTxt)}</span>` : ""
+      ].filter(Boolean);
       return `
-      <div class="item-card ${sel ? 'card-selected' : ''} ${notInStock ? 'row-not-in-stock' : ''}" onclick="openEditModal(${idx})">
-        <div class="item-head">
-          <div style="display:flex;gap:8px;align-items:flex-start;">
-            <input type="checkbox" class="inv-cb" style="margin-top:3px;flex-shrink:0;" ${sel ? 'checked' : ''} onclick="event.stopPropagation()" onchange="toggleInvSelect('${esc(it.sku)}', this.checked)">
-            <div>
-              <div class="sku-tag">${esc(it.sku)} · ${esc(it.cat)} / ${esc(it.sub)}</div>
-              <div class="item-title">${esc(it.brand)} ${esc(it.model)}${typeof getInvPhotoBadgeHtml === "function" ? getInvPhotoBadgeHtml(it) : ''}</div>
-              ${it.variant ? `<div class="item-sub">${esc(it.variant)}</div>` : ""}
+      <div class="item-card inv-blade ${sel ? 'card-selected' : ''} ${notInStock ? 'row-not-in-stock' : ''}" style="--card-bar:${barColor};" onclick="openEditModal(${idx})">
+        <div class="inv-blade-top">
+          <div class="inv-blade-top-l">
+            <input type="checkbox" class="inv-cb" style="margin-top:2px;flex-shrink:0;" ${sel ? 'checked' : ''} onclick="event.stopPropagation()" onchange="toggleInvSelect('${esc(it.sku)}', this.checked)">
+            <div class="inv-blade-meta">
+              <span class="inv-blade-sku">${esc(it.sku)}</span>
+              <span class="inv-blade-sep">//</span>
+              <span>${esc(it.cat)} / ${esc(it.sub)}</span>
             </div>
           </div>
-          <div class="badge b-cyan" style="flex-shrink:0">${it.qty}${esc(it.unit)}</div>
+          <span class="inv-blade-qty">${it.qty}${esc(it.unit)}</span>
         </div>
-        <div class="badges">
-          <span class="badge ${statusBadgeCls(it.inv_status)}">${esc(it.inv_status)}</span>
-          <span class="badge ${condBadgeCls(it.cond)}">${esc(it.cond)}</span>
-          <span class="badge b-purple">${esc(it.strategy)}</span>
-          ${it.box === "是" ? `<span class="badge b-green">BOX原箱</span>` : ""}
-          <span class="qe-loc-btn ${loc ? '' : 'empty'}" onclick="openLocPopover(event, ${idx})" title="点击快速分配纸箱/仓库">${loc ? `LOC: ${esc(locPath)} ✎` : '＋ 分配位置'}</span>
+        <div class="inv-blade-mid">
+          <div class="item-title">${esc(it.brand)} ${esc(it.model)}${typeof getInvPhotoBadgeHtml === "function" ? getInvPhotoBadgeHtml(it) : ''}</div>
+          ${it.variant ? `<div class="item-sub">${esc(it.variant)}</div>` : ""}
         </div>
-        ${it.notes ? `<div class="item-note">${esc(it.notes)}</div>` : ""}
-        <div class="item-foot">
-          <span>${esc(it.tags || it.source || "")}</span>
-          <div style="display:flex;gap:6px;align-items:center;">
-            <button class="btn btn-sm" onclick="openWishPopover(event, ${idx})">→心愿</button>
-            <button class="btn btn-sm btn-danger" onclick="event.stopPropagation(); quickDeleteItem(${idx})">删除</button>
-            <span style="color:var(--cyan)">编辑 ›</span>
+        <div class="inv-blade-status-row">${statusParts.join(' <span class="inv-blade-sep">|</span> ')}</div>
+        ${it.notes ? `<div class="inv-blade-note" title="${esc(it.notes)}">LOG // ${esc(it.notes)}</div>` : ""}
+        <div class="inv-blade-foot">
+          <div class="inv-blade-loc ${loc ? '' : 'empty'}" onclick="openLocPopover(event, ${idx})" title="点击快速分配纸箱/仓库">${loc ? `LOC // ${esc(locPath)}` : 'LOC // + 分配位置'}</div>
+          <div class="inv-blade-acts" onclick="event.stopPropagation()">
+            <button type="button" class="inv-blade-act" onclick="openWishPopover(event, ${idx})" title="转入心愿单">[ →心愿 ]</button>
+            <button type="button" class="inv-blade-act is-danger" onclick="quickDeleteItem(${idx})" title="删除此条记录">[ 删除 ]</button>
+            <button type="button" class="inv-blade-act is-primary" onclick="openEditModal(${idx})" title="编辑详情">[ EDIT ]</button>
           </div>
         </div>
       </div>
