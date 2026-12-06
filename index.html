@@ -4241,8 +4241,35 @@ function getWhItemGroupKey(x) {
   if (/磁带|录像带|碟|线控|电池|耳机|配件/i.test(s)) return "MEDIA_ACC";
   return (x && x.category) || "OTHER";
 }
+function getJpCatTaxDict() {
+  if (!DB.jp_cat_tax_rates || typeof DB.jp_cat_tax_rates !== "object") DB.jp_cat_tax_rates = {};
+  return DB.jp_cat_tax_rates;
+}
+function updateJpCatTaxRate(cat, rateStr) {
+  const rate = Number(rateStr);
+  if (!cat || !Number.isFinite(rate)) return;
+  const taxDict = getJpCatTaxDict();
+  taxDict[cat] = rate;
+  if (typeof saveDB === "function") saveDB();
+  showToast(`已将「${cat}」关税档位设为 ${Math.round(rate * 100)}%`);
+  if (typeof renderJpReceivers === "function") renderJpReceivers();
+  if (typeof renderJpDeclDictPage === "function") renderJpDeclDictPage();
+}
 function getWhItemCustomsMeta(x) {
-  const s = ((x && x.category) || "") + " " + ((x && x.name) || "");
+  const taxDict = (typeof DB !== "undefined" && DB && DB.jp_cat_tax_rates) ? DB.jp_cat_tax_rates : {};
+  const rawCat = (x && (x.category || x.cat)) || "";
+  if (rawCat && taxDict[rawCat] != null) {
+    const r = Number(taxDict[rawCat]);
+    return { rate: r, label: `自定义${Math.round(r * 100)}%` };
+  }
+  const toks = typeof splitCategoryTokens === "function" ? splitCategoryTokens(rawCat) : [];
+  for (const t of toks) {
+    if (taxDict[t] != null) {
+      const r = Number(taxDict[t]);
+      return { rate: r, label: `自定义${Math.round(r * 100)}%` };
+    }
+  }
+  const s = rawCat + " " + ((x && x.name) || "");
   if (/手表|腕表|香水|化妆品|名酒|威士忌/i.test(s)) return { rate: 0.50, label: "高税档50%" };
   if (/线控|遥控|耳机|耳塞|电池|电源|适配器|充电|底座|支架|线材|配件|零件|套|包|盒/i.test(s) && !/机|随身听|Walkman|Discman|AM-|MZ-|WM-|D-|DAT|卡座|功放|相机|CCD|DSC|摄像机/i.test(s)) {
     return { rate: 0.20, label: "配件类20%" };
@@ -5214,6 +5241,9 @@ function renderJpDeclDictPage() {
             r.whCnt ? `仓${r.whCnt}` : "",
             r.pkgCnt ? `包${r.pkgCnt}` : ""
           ].filter(Boolean).join("·");
+          const taxMeta = getWhItemCustomsMeta({ category: r.cat, name: r.cat });
+          const taxPct = Math.round(taxMeta.rate * 100);
+          const taxColor = taxPct === 13 ? "var(--cyan)" : taxPct === 20 ? "#ff8c1a" : "var(--crimson)";
           return `
           <div class="jp-dict-card" style="--dc:${r.en ? "var(--green)" : "var(--amber)"};">
             <span style="font-family:var(--font-mono);font-size:10px;color:var(--muted);">${String(idx + 1).padStart(2, "0")}</span>
@@ -5225,6 +5255,11 @@ function renderJpDeclDictPage() {
               ${refParts ? `<div style="font-family:var(--font-mono);font-size:9.5px;color:var(--muted);line-height:1.1;padding-left:5px;">${refParts}</div>` : ""}
             </div>
             <input class="jp-dict-en-inp" value="${esc(r.en)}" data-orig="${esc(r.en)}" placeholder="Enter English..." style="--eb:${r.en ? "rgba(255,255,255,0.1)" : "rgba(245,158,11,0.45)"};" oninput="enforceEnDeclInput(this)" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}else if(event.key==='Escape'){this.value=this.dataset.orig;this.blur();}" onchange="updateJpDictInline('${esc(r.cat)}', this.value)">
+            <select class="jp-auto-sel" style="width:auto;min-width:56px;padding:2px 4px;font-size:10.5px;font-weight:700;color:${taxColor};border-color:rgba(255,255,255,0.14);" onchange="updateJpCatTaxRate('${esc(r.cat)}', this.value)" title="该品类的个人行邮税估算档位（同步至预留自动化）">
+              <option value="0.13" ${taxPct === 13 ? "selected" : ""}>13%</option>
+              <option value="0.20" ${taxPct === 20 ? "selected" : ""}>20%</option>
+              <option value="0.50" ${taxPct === 50 ? "selected" : ""}>50%</option>
+            </select>
             <button type="button" class="jp-auto-btn" style="padding:2px 6px;" onclick="copyDeclText(this,'${esc(r.en)}')" ${r.en ? "" : "disabled"} title="复制英文申报">复制</button>
             <button type="button" class="jp-auto-btn jp-dict-del" style="padding:2px 6px;" onclick="deleteJpDictPageRow('${esc(r.cat)}')" title="删除此品类">×</button>
           </div>`;
@@ -5240,8 +5275,30 @@ function renderJpDeclDictPage() {
     return;
   }
 
+  const catArr = [...allCats];
+  const cnt13 = catArr.filter(c => Math.round(getWhItemCustomsMeta({ category: c, name: c }).rate * 100) === 13).length;
+  const cnt20 = catArr.filter(c => Math.round(getWhItemCustomsMeta({ category: c, name: c }).rate * 100) === 20).length;
+  const cnt50 = catArr.filter(c => Math.round(getWhItemCustomsMeta({ category: c, name: c }).rate * 100) === 50).length;
+
   host.innerHTML = `
     <div style="display:flex;flex-direction:column;gap:12px;">
+      <div style="background:rgba(16,13,22,0.85);border:1px solid rgba(0,240,255,0.22);border-left:3px solid var(--cyan);padding:10px 12px;display:flex;flex-direction:column;gap:8px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;">
+          <div style="font-family:var(--font-mono);font-size:11.5px;font-weight:700;color:var(--cyan);letter-spacing:0.05em;">TAX_MATRIX // 分类与关税策略（已同步预留自动化）</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;font-family:var(--font-mono);font-size:10.5px;">
+            <span style="color:var(--cyan);font-weight:700;">13% 主机/影像/书刊: ${cnt13}</span>
+            <span style="color:#ff8c1a;font-weight:700;">20% 配件/一般: ${cnt20}</span>
+            <span style="color:var(--crimson);font-weight:700;">50% 高税档: ${cnt50}</span>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:6px 12px;font-size:11px;color:var(--muted);line-height:1.45;">
+          <div><b style="color:var(--cyan);">13% 档</b>：随身听/播放器（MD/CD/DAT/磁带/卡座/功放）、数码相机/CCD/摄像机、IT数码、音像书刊</div>
+          <div><b style="color:#ff8c1a;">20% 档</b>：纯配件类（线控/遥控/耳机/电池/电源/线材/零件）及其他未归类物品</div>
+          <div><b style="color:var(--green);">免征与限值</b>：单箱行邮税 ≤¥50 免征；多件合箱限值 ¥2,000（超额触发商业报关风险 +¥250）；HK-HUB 自由港 ¥0</div>
+          <div><b style="color:var(--crimson);">同类风控</b>：同箱 ≥2 台同类主机易触发非自用核税（+¥200 风险预留）；下方每项品类可直接改税率档位</div>
+        </div>
+      </div>
+
       <div class="jp-sticky-bar jp-dict-toolbar">
         <div class="search-wrap"><input id="jpDictSearchInp" type="search" value="${esc(jpDictSearch)}" placeholder="SEARCH_CAT: 搜索库存/日仓/包裹品类或英文申报品名..." oninput="jpDictSearch=this.value;renderJpDeclDictPage()"></div>
         <div class="jp-dict-filters">
