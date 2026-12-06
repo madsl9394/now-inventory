@@ -896,14 +896,17 @@
     .jp-subtab .hud-code { display: none !important; }
     .jp-subtab .cnt { margin-left: 1px; font-size: 11px; flex-shrink: 0; }
     .jp-rec-body { grid-template-columns: minmax(0, 1fr) !important; gap: 6px !important; }
-    .jp-rec-meta-grid { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; }
-    .jp-rec-mini { padding: 3px 2px !important; gap: 1px !important; flex-direction: column; align-items: center; }
-    .jp-rec-mini span { font-size: 9px !important; letter-spacing: 0 !important; }
-    .jp-rec-mini b { font-size: 13px !important; padding-top: 0 !important; }
+    .jp-rec-head-right { width: 100%; margin-left: 0; flex-wrap: nowrap !important; align-items: center; gap: 5px !important; justify-content: space-between; }
+    .jp-rec-meta-grid { flex: 1 1 auto !important; min-width: 0; grid-template-columns: repeat(5, minmax(0, 1fr)) !important; }
+    .jp-rec-mini { padding: 2px 1px !important; gap: 0 !important; flex-direction: column; align-items: center; justify-content: center; height: 26px; }
+    .jp-rec-mini span { font-size: 8.5px !important; letter-spacing: 0 !important; line-height: 1.05; }
+    .jp-rec-mini b { font-size: 12px !important; padding-top: 0 !important; line-height: 1.05; }
     .jp-rec-card { max-width: 100%; overflow: hidden; padding: 8px 9px !important; gap: 6px !important; }
-    .jp-rec-head { gap: 6px !important; }
-    .jp-rec-actions { gap: 4px !important; }
-    .jp-rec-actions .btn { padding: 3px 7px !important; min-height: 24px !important; font-size: 10px !important; }
+    .jp-rec-head { gap: 5px !important; padding-bottom: 6px !important; }
+    .jp-rec-actions { gap: 4px !important; flex-shrink: 0; }
+    .jp-rec-actions .btn { padding: 0 7px !important; height: 26px !important; min-height: 26px !important; font-size: 10px !important; white-space: nowrap; }
+    .jp-rec-full { display: none !important; }
+    .jp-rec-short { display: inline !important; }
 
     /* Fix data-table sticky action column overlap on mobile + compact rows */
     .data-table thead th:last-child,
@@ -1252,6 +1255,7 @@
   .jp-rec-identity { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .jp-rec-head-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-left: auto; }
   .jp-rec-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .jp-rec-short { display: none; }
   .jp-rec-meta-grid {
     display: grid; grid-template-columns: repeat(5, minmax(64px, 1fr));
     background: rgba(11, 10, 16, 0.65); border: 0; border-bottom: 1px solid rgba(255, 255, 255, 0.06);
@@ -4633,8 +4637,8 @@ function renderJpReceivers() {
               <button type="button" class="jp-rec-mini ${doneCnt ? "" : "is-zero"}" style="--mini-c:var(--green);" onclick="jumpReceiverParcels('${esc(r.who)}','DONE')" title="ARCHIVED_DONE // CLICK_TO_TRACE"><span>DONE</span><b style="color:${doneCnt ? "var(--green)" : "var(--muted)"}">${doneCnt}</b></button>
             </div>
             <div class="jp-rec-actions">
-              <button class="btn btn-sm" style="font-family:var(--font-mono);letter-spacing:0.05em;" onclick="openJpRecModal(${idx})">[ EDIT_POLICY ]</button>
-              <button class="btn btn-sm btn-cyan" style="font-family:var(--font-mono);letter-spacing:0.05em;" onclick="jumpReceiverParcels('${esc(r.who)}')">TRACE_PKGS &rarr;</button>
+              <button class="btn btn-sm" style="font-family:var(--font-mono);letter-spacing:0.05em;" onclick="openJpRecModal(${idx})"><span class="jp-rec-full">[ EDIT_POLICY ]</span><span class="jp-rec-short">策略</span></button>
+              <button class="btn btn-sm btn-cyan" style="font-family:var(--font-mono);letter-spacing:0.05em;" onclick="jumpReceiverParcels('${esc(r.who)}')"><span class="jp-rec-full">TRACE_PKGS &rarr;</span><span class="jp-rec-short">追踪&rarr;</span></button>
             </div>
           </div>
         </div>
