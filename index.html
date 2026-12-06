@@ -896,15 +896,20 @@
     .jp-subtab .hud-code { display: none !important; }
     .jp-subtab .cnt { margin-left: 1px; font-size: 11px; flex-shrink: 0; }
     .jp-rec-body { grid-template-columns: minmax(0, 1fr) !important; gap: 6px !important; }
-    .jp-rec-head-right { width: 100%; margin-left: 0; flex-wrap: nowrap !important; align-items: center; gap: 5px !important; justify-content: space-between; }
-    .jp-rec-meta-grid { flex: 1 1 auto !important; min-width: 0; grid-template-columns: repeat(5, minmax(0, 1fr)) !important; }
-    .jp-rec-mini { padding: 2px 1px !important; gap: 0 !important; flex-direction: column; align-items: center; justify-content: center; height: 26px; }
-    .jp-rec-mini span { font-size: 8.5px !important; letter-spacing: 0 !important; line-height: 1.05; }
-    .jp-rec-mini b { font-size: 12px !important; padding-top: 0 !important; line-height: 1.05; }
-    .jp-rec-card { max-width: 100%; overflow: hidden; padding: 8px 9px !important; gap: 6px !important; }
-    .jp-rec-head { gap: 5px !important; padding-bottom: 6px !important; }
-    .jp-rec-actions { gap: 4px !important; flex-shrink: 0; }
-    .jp-rec-actions .btn { padding: 0 7px !important; height: 26px !important; min-height: 26px !important; font-size: 10px !important; white-space: nowrap; }
+    .jp-rec-head { flex-wrap: nowrap !important; align-items: center; gap: 5px !important; padding-bottom: 5px !important; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+    .jp-rec-head::-webkit-scrollbar { display: none; }
+    .jp-rec-identity { flex: 0 0 auto; flex-wrap: nowrap !important; gap: 4px !important; }
+    .jp-rec-identity > div { font-size: 14px !important; white-space: nowrap; }
+    .jp-rec-identity .badge { font-size: 8.5px !important; padding: 1px 4px !important; }
+    .jp-rec-identity .jp-risk-tag { padding: 1px 4px !important; font-size: 9px !important; gap: 3px !important; white-space: nowrap; }
+    .jp-rec-head-right { width: auto !important; flex: 1 1 auto; min-width: 0; margin-left: 0; flex-wrap: nowrap !important; align-items: center; gap: 4px !important; justify-content: flex-end; }
+    .jp-rec-meta-grid { flex: 1 1 auto !important; min-width: 145px; grid-template-columns: repeat(5, minmax(0, 1fr)) !important; }
+    .jp-rec-mini { padding: 1px 1px !important; gap: 0 !important; flex-direction: column; align-items: center; justify-content: center; height: 24px; }
+    .jp-rec-mini span { font-size: 7.5px !important; letter-spacing: 0 !important; line-height: 1; }
+    .jp-rec-mini b { font-size: 11px !important; padding-top: 0 !important; line-height: 1.05; }
+    .jp-rec-card { max-width: 100%; overflow: hidden; padding: 7px 8px !important; gap: 5px !important; }
+    .jp-rec-actions { gap: 3px !important; flex-shrink: 0; }
+    .jp-rec-actions .btn { padding: 0 5px !important; height: 24px !important; min-height: 24px !important; font-size: 9.5px !important; white-space: nowrap; }
     .jp-rec-full { display: none !important; }
     .jp-rec-short { display: inline !important; }
 
