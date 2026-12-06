@@ -836,7 +836,7 @@
     .container { padding: 10px 10px 24px; max-width: 100%; overflow-x: clip; }
     .hud-sticky-toolbar { position: static; margin: 0 0 12px; padding: 0; border-bottom: none; background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; }
     .hud-sticky-toolbar .result-meta { margin-bottom: 11px; }
-    #jpUrgentBanner { margin-bottom: 6px; max-width: 100%; }
+    #jpUrgentBanner { position: static; margin-bottom: 6px; max-width: 100%; }
     .jp-inline-alert {
       flex-wrap: nowrap; overflow-x: auto; max-width: 100%;
       -webkit-overflow-scrolling: touch; scrollbar-width: none;
@@ -853,12 +853,15 @@
     .tab-btn { padding: 8px 10px; font-size: 11.5px; gap: 5px; }
 
     .jp-subnav-bar {
+      position: static;
       width: 100%;
       padding: 6px 0;
       gap: 7px;
       margin: 0 0 10px;
       flex-wrap: wrap;
-      background: rgba(11, 10, 16, 0.98);
+      background: transparent;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
     }
     .jp-subtabs {
       display: grid !important;
