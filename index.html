@@ -4240,6 +4240,78 @@ function getWhItemGroupKey(x) {
   if (/磁带|录像带|碟|线控|电池|耳机|配件/i.test(s)) return "MEDIA_ACC";
   return (x && x.category) || "OTHER";
 }
+function getWhItemCustomsMeta(x) {
+  const s = ((x && x.category) || "") + " " + ((x && x.name) || "");
+  if (/手表|腕表|香水|化妆品|名酒|威士忌/i.test(s)) return { rate: 0.50, label: "高税档50%" };
+  if (/CCD|DSC|相机|Camera|摄像机|DV|Hi-8|HDR|Handycam/i.test(s)) return { rate: 0.13, label: "数码影像13%" };
+  if (/DAC|声卡|电脑|笔记本|Mac|iPad|显卡|主板/i.test(s)) return { rate: 0.13, label: "IT数码13%" };
+  if (/黑胶|LP|唱片|专辑|书|杂志|画册|空白磁带|空白MD|录像带/i.test(s) && !/机|卡座|随身听|Walkman|Discman|Player/i.test(s)) {
+    return { rate: 0.13, label: "音像书刊13%" };
+  }
+  if (/MD|DAT|CD|磁带|随身听|Walkman|Discman|卡座|功放|耳放|音箱|收音|收录机|迷你组合|耳机|耳塞|线控|遥控|录像机/i.test(s)) {
+    return { rate: 0.20, label: "影音家电20%" };
+  }
+  return { rate: 0.20, label: "一般物品20%" };
+}
+function estimateDraftCustomsDuty(items, receiver) {
+  const fx = getJpFxRate();
+  const list = items || [];
+  const totalJpy = list.reduce((s, x) => s + (Number(x.price_jpy) || 0), 0);
+  const totalCny = totalJpy > 0 ? Math.round(totalJpy * fx) : 0;
+  if (receiver && receiver.hk_capable) {
+    return { totalCny, duty: 0, extraFee: 0, isHk: true, isExempt: true, level: "ok", text: "预估关税 ¥0 (HK自由港)", detail: "香港自提通道无内地进境行邮税" };
+  }
+  if (totalCny <= 0) {
+    return { totalCny: 0, duty: 0, extraFee: 0, isHk: false, isExempt: false, level: "none", text: "", detail: "" };
+  }
+  let baseDuty = 0;
+  const breakdown = [];
+  const hostCountMap = {};
+  list.forEach(it => {
+    const pCny = Math.round((Number(it.price_jpy) || 0) * fx);
+    const meta = getWhItemCustomsMeta(it);
+    const d = Math.round(pCny * meta.rate);
+    baseDuty += d;
+    if (pCny > 0) breakdown.push(`${(it.name || "").slice(0, 14)}: ${meta.label} ≈¥${d}`);
+    const grp = getWhItemGroupKey(it);
+    if (grp !== "MEDIA_ACC") hostCountMap[grp] = (hostCountMap[grp] || 0) + 1;
+  });
+  const dupGroups = Object.entries(hostCountMap).filter(([, c]) => c >= 2);
+  const hasDupHosts = dupGroups.length > 0;
+  const multiOverLimit = list.length > 1 && totalCny > 2000;
+  const singleOverLimit = list.length === 1 && totalCny > 2000;
+
+  if (!multiOverLimit && !hasDupHosts && baseDuty <= 50) {
+    return {
+      totalCny, duty: 0, extraFee: 0, isHk: false, isExempt: true, level: "ok",
+      text: "预估关税 ¥0 (≤¥50免征)",
+      detail: `按品类行邮税合计 ≈¥${baseDuty}（≤¥50免征）\n${breakdown.join("\n")}`
+    };
+  }
+  if (multiOverLimit) {
+    const extraFee = 250;
+    const totalEst = baseDuty + extraFee;
+    return {
+      totalCny, duty: baseDuty, extraFee, isHk: false, isExempt: false, level: "danger",
+      text: `预估税费 ≈¥${totalEst.toLocaleString()} (含商业报关风险+¥${extraFee})`,
+      detail: `多件合箱超¥2,000个人限值，可能触发退运或一般贸易商业报关（行邮基准≈¥${baseDuty} + 预估报关代理费¥${extraFee}）\n${breakdown.join("\n")}`
+    };
+  }
+  if (hasDupHosts) {
+    const extraFee = 200;
+    const totalEst = baseDuty + extraFee;
+    return {
+      totalCny, duty: baseDuty, extraFee, isHk: false, isExempt: false, level: "warn",
+      text: `预估关税 ≈¥${baseDuty.toLocaleString()} (同类多台易加收/核税+¥${extraFee})`,
+      detail: `箱内含同类多台主机，易被海关认定超出合理自用范围而触发核税或商业报关（基准税≈¥${baseDuty}，风险预留+¥${extraFee}）\n${breakdown.join("\n")}`
+    };
+  }
+  return {
+    totalCny, duty: baseDuty, extraFee: 0, isHk: false, isExempt: false, level: singleOverLimit ? "warn" : "normal",
+    text: singleOverLimit ? `预估关税 ≈¥${baseDuty.toLocaleString()} (单件超额按行邮税)` : `预估关税 ≈¥${baseDuty.toLocaleString()}`,
+    detail: `按品类行邮税估算：\n${breakdown.join("\n")}`
+  };
+}
 function getActiveParcelItemNames() {
   const names = new Set();
   (DB.jp_parcels || []).forEach(p => {
@@ -4838,14 +4910,13 @@ function renderJpReceivers() {
                   ${(() => {
                     const draftTotalJpy = draftItems.reduce((s, x) => s + (Number(x.price_jpy) || 0), 0);
                     const draftTotalCny = draftTotalJpy > 0 ? Math.round(draftTotalJpy * getJpFxRate()) : 0;
-                    const estDutyRaw = draftTotalCny > 0 ? Math.round(draftTotalCny * 0.13) : 0;
-                    const estDutyHtml = draftTotalCny > 0
-                      ? (estDutyRaw <= 50
-                        ? ` · <span title="按个人行邮税13%估算，应征税额≤¥50免征" style="color:var(--green);font-weight:700;">预估关税 ¥0 (免征)</span>`
-                        : ` · <span title="按个人行邮税13%估算（约 ¥${draftTotalCny.toLocaleString()} × 13%）" style="color:${draftTotalCny > 2000 ? "var(--crimson)" : "#ff8c1a"};font-weight:700;">预估关税 ≈¥${estDutyRaw.toLocaleString()}</span>`)
+                    const dutyEst = estimateDraftCustomsDuty(draftItems, r);
+                    const dutyColor = dutyEst.level === "ok" ? "var(--green)" : dutyEst.level === "danger" ? "var(--crimson)" : "#ff8c1a";
+                    const estDutyHtml = dutyEst.text
+                      ? ` · <span title="${esc(dutyEst.detail)}" style="color:${dutyColor};font-weight:700;cursor:help;">${esc(dutyEst.text)}</span>`
                       : "";
                     return `<div class="jp-auto-sum">
-                    预估: <b>${draftItems.length}件</b> · <b>${formatWeight(draftTotalG)}</b>${draftTotalJpy > 0 ? ` · <b style="color:${draftTotalCny > 2000 ? "var(--crimson)" : "var(--amber)"};">¥${Math.round(draftTotalJpy).toLocaleString()} (≈¥${draftTotalCny.toLocaleString()})</b>${estDutyHtml}` : ` · <span style="color:var(--muted);">总价未录入</span>`}${draftPlats[0] ? ` · ${esc(draftPlats[0])}` : ""}
+                    预估: <b>${draftItems.length}件</b> · <b>${formatWeight(draftTotalG)}</b>${draftTotalJpy > 0 ? ` · <b style="color:${draftTotalCny > 2000 ? "var(--crimson)" : "var(--amber)"};">¥${Math.round(draftTotalJpy).toLocaleString()} (≈¥${draftTotalCny.toLocaleString()})</b>${estDutyHtml}` : ` · <span style="color:var(--muted);">总价未录入</span>${dutyEst.isHk ? estDutyHtml : ""}`}${draftPlats[0] ? ` · ${esc(draftPlats[0])}` : ""}
                     ${draft.mode === "bundle" && draftItems.length < 4 ? `<button type="button" class="jp-auto-btn" style="margin-left:6px;" onclick="addRecDraftSlot('${esc(r.who)}')" title="自动追加1件同平台单品">+ 加1件</button>` : ""}
                     ${draftTotalCny > 2000 ? `<span style="color:var(--crimson);margin-left:6px;">⚠ 超RMB 2,000报关红线</span>` : platMixWarn ? `<span style="color:var(--crimson);margin-left:6px;">⚠ 跨平台不可物理合箱</span>` : dupCatWarn ? `<span style="color:var(--amber);margin-left:6px;">⚠ 同类主机混装易被认定非自用</span>` : emsBatWarn ? `<span style="color:var(--amber);margin-left:6px;">⚠ 含电件建议改海运</span>` : emsWtWarn ? `<span style="color:var(--amber);margin-left:6px;">⚠ 超2kg走EMS性价比低</span>` : draftTotalG > 4500 && draft.mode === "bundle" ? `<span style="color:var(--amber);margin-left:6px;">⚠ 合箱超4.5kg</span>` : ""}
                   </div>`;
