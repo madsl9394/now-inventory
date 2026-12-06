@@ -20420,6 +20420,24 @@ function initApp() {
     DB = JSON.parse(JSON.stringify(EMBEDDED_DB));
   }
   if (!Array.isArray(DB.jp_warehouse)) DB.jp_warehouse = JSON.parse(JSON.stringify(EMBEDDED_JP_DATA.jp_warehouse || []));
+  if (!localStorage.getItem("NOW_JP_WH_RT_SYNC_20261206") && Array.isArray(EMBEDDED_JP_DATA.jp_warehouse) && EMBEDDED_JP_DATA.jp_warehouse.length) {
+    const embMap = new Map(EMBEDDED_JP_DATA.jp_warehouse.map(x => [x.id, x]));
+    const curIds = new Set(DB.jp_warehouse.map(x => x.id));
+    DB.jp_warehouse.forEach(x => {
+      const e = embMap.get(x.id);
+      if (!e) return;
+      if (e.weight_g) { x.weight_g = e.weight_g; x.weight_label = e.weight_label || x.weight_label; x.is_heavy = Boolean(e.is_heavy); }
+      if (e.price_jpy) x.price_jpy = e.price_jpy;
+      if (e.order_no) x.order_no = e.order_no;
+      if (e.buy_date) x.buy_date = e.buy_date;
+      if (e.has_battery && !x.has_battery) x.has_battery = e.has_battery;
+      if (e.notes && !x.notes) x.notes = e.notes;
+    });
+    EMBEDDED_JP_DATA.jp_warehouse.forEach(e => {
+      if (!curIds.has(e.id)) DB.jp_warehouse.push(JSON.parse(JSON.stringify(e)));
+    });
+    try { localStorage.setItem("NOW_JP_WH_RT_SYNC_20261206", "1"); localStorage.setItem(LS_KEY, JSON.stringify(DB)); } catch (e) {}
+  }
   DB.jp_warehouse.forEach(x => { if (!x.free_limit_days || x.free_limit_days === 60) x.free_limit_days = 90; });
   if (!localStorage.getItem("NOW_UNVERIFIED_CLEANUP_V1")) {
     let migChanged = false;
