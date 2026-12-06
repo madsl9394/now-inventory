@@ -9511,11 +9511,12 @@ function initCloudSync() {
       `<button class="btn btn-sm ${partsRadarFilter === key ? "btn-primary" : ""}" onclick="setPartsRadarFilter('${key}')">${label}</button>`;
 
     const statusBadge = (overall, needsLen) => {
-      if (!needsLen) return `<span class="badge">未填缺件码</span>`;
-      if (overall === "ready") return `<span class="badge b-green">[READY] 已配齐 · 可组装</span>`;
-      if (overall === "partial_ready") return `<span class="badge b-cyan">[PARTIAL] 部分在库可先配</span>`;
-      if (overall === "transit") return `<span class="badge b-amber">[TRANSIT] 配件在途/日仓</span>`;
-      return `<span class="badge b-magenta">[MISSING] 真缺货</span>`;
+      const dot = (c) => `<span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:${c};margin-right:6px;vertical-align:middle;"></span>`;
+      if (!needsLen) return `<span style="font-size:12px;color:var(--muted);">${dot("var(--muted)")}未填缺件码</span>`;
+      if (overall === "ready") return `<span style="font-size:12px;font-weight:600;color:var(--green);">${dot("var(--green)")}已配齐</span>`;
+      if (overall === "partial_ready") return `<span style="font-size:12px;font-weight:600;color:var(--green);">${dot("var(--green)")}部分可配</span>`;
+      if (overall === "transit") return `<span style="font-size:12px;font-weight:600;color:var(--amber);">${dot("var(--amber)")}配件在途</span>`;
+      return `<span style="font-size:12px;font-weight:600;color:var(--crimson);">${dot("var(--crimson)")}真缺货</span>`;
     };
 
     body.innerHTML = `
@@ -9561,25 +9562,26 @@ function initCloudSync() {
                         ? `<span style="font-size:11.5px;color:var(--muted);">成色标为“缺件/缺电源”，点击右侧「改缺件」补上型号码</span>`
                         : `<div style="display:flex;flex-direction:column;gap:5px;">
                             ${evalRes.details.map(d => {
+                              const codeChip = `<code style="font-family:var(--font-mono);font-size:11px;padding:1px 6px;border-radius:2px;background:rgba(255,255,255,0.06);color:var(--ink);">${pEsc(d.needKey)}</code>`;
                               if (d.state === "ready" || d.state === "bound") {
                                 const sp = (d.inStock[0] || d.boundHere[0]).it;
                                 return `<div style="font-size:12px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-                                  <span class="badge b-green" style="font-family:var(--font-mono);">${pEsc(d.needKey)}</span>
-                                  <span style="color:var(--green);">← 在库命中 [${pEsc(sp.sku)}] ${pEsc(sp.model)}</span>
+                                  ${codeChip}
+                                  <span style="color:var(--muted);">在库命中 [${pEsc(sp.sku)}] ${pEsc(sp.model)}</span>
                                 </div>`;
                               }
                               if (d.state === "transit") {
                                 const sp = (d.inTransit[0] || d.otherStatus[0]).it;
                                 return `<div style="font-size:12px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-                                  <span class="badge b-yellow" style="font-family:var(--font-mono);">${pEsc(d.needKey)}</span>
-                                  <span style="color:var(--yellow);">← ${pEsc(sp.inv_status)} [${pEsc(sp.sku)}] ${pEsc(sp.model)}</span>
+                                  ${codeChip}
+                                  <span style="color:var(--muted);">${pEsc(sp.inv_status)} [${pEsc(sp.sku)}] ${pEsc(sp.model)}</span>
                                 </div>`;
                               }
                               const kw = `${(it.brand || "").split("/")[0].trim()} ${d.needKey}`;
                               const yUrl = typeof buildPlatformSearchUrl === "function" ? buildPlatformSearchUrl(kw, "yahoo") : `https://auctions.yahoo.co.jp/search/search?p=${encodeURIComponent(kw)}`;
                               return `<div style="font-size:12px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-                                <span class="badge" style="font-family:var(--font-mono);border-color:var(--crimson);color:var(--crimson);">${pEsc(d.needKey)}</span>
-                                <span style="color:var(--muted);">库内/在途无货</span>
+                                ${codeChip}
+                                <span style="color:var(--muted);">无货</span>
                                 <a href="${pEsc(yUrl)}" target="_blank" style="font-size:11px;color:var(--cyan);text-decoration:none;">雅虎搜↗</a>
                                 <button class="btn btn-sm" style="padding:1px 6px;font-size:10px;" onclick="queuePartToMonitor(${idx},'${pEsc(d.needKey)}')">＋推雷达</button>
                               </div>`;
@@ -9588,15 +9590,12 @@ function initCloudSync() {
                       }
                     </td>
                     <td>
-                      <div class="badges" style="gap:3px;">
-                        <span class="badge ${it.inv_status === "在库" ? "b-green" : it.inv_status === "国际在途" ? "b-cyan" : ""}">${pEsc(it.inv_status)}</span>
-                        <span class="badge">${pEsc(it.cond)}</span>
-                      </div>
-                      <div style="font-size:11px;color:var(--muted);margin-top:3px;">${pEsc(it.strategy)}</div>
+                      <div style="font-size:12px;color:var(--ink);">${pEsc(it.inv_status)} <span style="color:var(--muted);">· ${pEsc(it.cond)}</span></div>
+                      <div style="font-size:11px;color:var(--muted);margin-top:2px;">${pEsc(it.strategy)}</div>
                     </td>
                     <td style="text-align:center;white-space:nowrap;">
                       ${canBind ? `<button class="btn btn-sm btn-primary" onclick="openPartsBindModal(${idx})">确认配齐</button>` : ""}
-                      <button class="btn btn-sm btn-cyan" onclick="createTicketFromPartsHost(${idx})" title="一键生成或跳转到该主机的维修/装机工单">→工单</button>
+                      <button class="btn btn-sm" onclick="createTicketFromPartsHost(${idx})" title="一键生成或跳转到该主机的维修/装机工单">→工单</button>
                       <button class="btn btn-sm" onclick="openEditNeedsModal(${idx})">改缺件</button>
                     </td>
                   </tr>
