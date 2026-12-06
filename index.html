@@ -2883,7 +2883,7 @@ function injectJpTrackStackStyles() {
     .jp-auto-sel:hover,.jp-auto-sel:focus{border-color:var(--cyan);}
     .jp-auto-list{display:flex;flex-direction:column;gap:5px;}
     .jp-auto-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 8px;background:#0A0910;border-left:2px solid var(--cyan);flex-wrap:wrap;}
-    .jp-auto-item-info{display:flex;align-items:center;gap:6px;min-width:0;flex:1;font-size:11.5px;}
+    .jp-auto-item-info{display:flex;align-items:center;gap:6px;min-width:0;flex:1;overflow:hidden;font-size:11.5px;}
     .jp-auto-item-name{font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:250px;}
     .jp-auto-item-meta{font-family:var(--font-mono);font-size:10px;color:var(--muted);white-space:nowrap;}
     .jp-auto-row-acts{display:inline-flex;align-items:center;gap:4px;flex-shrink:0;}
@@ -2973,7 +2973,12 @@ function injectJpTrackStackStyles() {
       .jp-workbench{padding:10px!important;gap:8px!important;}
       .jp-wb-stat{padding:5px 6px!important;min-width:0;}
       .jp-wb-stat-v{font-size:13.5px!important;}
-      .jp-auto-item-name{max-width:100%;}
+      .jp-auto-row{flex-direction:column;align-items:stretch;gap:5px;padding:6px 7px;}
+      .jp-auto-item-info{flex-wrap:wrap;gap:3px 6px;width:100%;overflow:visible;}
+      .jp-auto-item-name{max-width:100%;flex:1 1 auto;}
+      .jp-auto-item-meta{white-space:normal;word-break:break-word;line-height:1.35;}
+      .jp-auto-row-acts{width:100%;display:flex;align-items:center;gap:4px;}
+      .jp-auto-row-acts .jp-auto-sel{flex:1 1 0;min-width:0;max-width:none;}
       .jp-dict-toolbar{flex-wrap:nowrap!important;gap:4px!important;padding:5px 6px!important;overflow:visible!important;}
       .jp-dict-filters{flex-wrap:nowrap!important;gap:3px!important;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
       .jp-dict-filters::-webkit-scrollbar{display:none;}
