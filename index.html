@@ -5294,6 +5294,15 @@ function renderJpDeclDictPage() {
           </div>
         </div>
 
+        <div class="jp-dict-addbar" style="border:none;border-top:1px solid rgba(255,255,255,0.07);background:transparent;margin:0;padding:6px 10px;">
+          <input id="jpPageNewCat" placeholder="新增品类（如 磁带随身听 / 录像带合单）">
+          <input id="jpPageNewEn" placeholder="英文申报品名（如 Used Portable Cassette Player）" oninput="enforceEnDeclInput(this)">
+          <div class="jp-dict-add-foot">
+            <label class="jp-dict-sync-lbl" title="同步到库存/心愿单品类"><input type="checkbox" id="jpPageSyncInv" checked style="width:auto;"> <span class="jp-dict-full">同步到库存/心愿单品类</span><span class="jp-dict-short">同步</span></label>
+            <button type="button" class="jp-auto-confirm" onclick="addJpDictPageRow()"><span class="jp-dict-full">+ 添加并保存</span><span class="jp-dict-short">+ 添加</span></button>
+          </div>
+        </div>
+
         <div class="jp-dict-toolbar" style="border:none;border-top:1px solid rgba(255,255,255,0.07);background:transparent;margin:0;padding:6px 10px;position:static;">
           <div class="search-wrap"><input id="jpDictSearchInp" type="search" value="${esc(jpDictSearch)}" placeholder="SEARCH_CAT: 搜索库存/日仓/包裹品类或英文申报品名..." oninput="jpDictSearch=this.value;renderJpDeclDictPage()"></div>
           <div class="jp-dict-filters">
@@ -5302,15 +5311,6 @@ function renderJpDeclDictPage() {
             <button type="button" class="jp-chip-btn ${jpDictFilter === "ready" ? "active" : ""}" onclick="jpDictFilter='ready';renderJpDeclDictPage()">READY<span class="jp-dict-slash"> // </span><span class="jp-dict-sp"> </span>${allCats.size - missingCnt}</button>
           </div>
           <button type="button" class="btn btn-sm jp-dict-reset" onclick="resetJpDictPageDefaults()"><span class="jp-dict-full">恢复默认词典</span><span class="jp-dict-short">恢复默认</span></button>
-        </div>
-
-        <div class="jp-dict-addbar" style="border:none;border-top:1px solid rgba(255,255,255,0.07);background:transparent;margin:0;padding:6px 10px;">
-          <input id="jpPageNewCat" placeholder="新增品类（如 磁带随身听 / 录像带合单）">
-          <input id="jpPageNewEn" placeholder="英文申报品名（如 Used Portable Cassette Player）" oninput="enforceEnDeclInput(this)">
-          <div class="jp-dict-add-foot">
-            <label class="jp-dict-sync-lbl" title="同步到库存/心愿单品类"><input type="checkbox" id="jpPageSyncInv" checked style="width:auto;"> <span class="jp-dict-full">同步到库存/心愿单品类</span><span class="jp-dict-short">同步</span></label>
-            <button type="button" class="jp-auto-confirm" onclick="addJpDictPageRow()"><span class="jp-dict-full">+ 添加并保存</span><span class="jp-dict-short">+ 添加</span></button>
-          </div>
         </div>
       </div>
 
