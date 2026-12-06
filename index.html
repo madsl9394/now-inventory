@@ -4,13 +4,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="NOW控制台">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="NOW 看板">
 <meta name="theme-color" content="#0B0A10">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='36' fill='%230B0A10'/%3E%3Crect x='10' y='10' width='160' height='160' rx='28' fill='none' stroke='%2300F0FF' stroke-width='4'/%3E%3Ctext x='90' y='102' text-anchor='middle' font-family='sans-serif' font-weight='900' font-size='48' fill='%23FCEE0A' letter-spacing='3'%3ENOW%3C/text%3E%3Ctext x='90' y='134' text-anchor='middle' font-family='monospace' font-weight='700' font-size='16' fill='%2300F0FF' letter-spacing='2'%3EOS%3C/text%3E%3C/svg%3E">
 <title>NOW // 实体店音乐数码与影像控制台 · NIGHT CITY OS</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet"></noscript>
 <style>
   :root {
     --void: #0B0A10;
@@ -1627,6 +1629,76 @@
     display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px;
   }
   @media (max-width: 640px) { .fin-modal-grid { grid-template-columns: repeat(2, 1fr); } }
+
+  /* ===== iOS / Mobile Unified Optimization ===== */
+  @media (max-width: 768px) {
+    /* 防止 iOS Safari 聚焦输入框时触发页面微缩放 */
+    input[type="text"],
+    input[type="search"],
+    input[type="number"],
+    input[type="password"],
+    input[type="date"],
+    input[type="url"],
+    select,
+    textarea {
+      font-size: 16px !important;
+    }
+
+    /* 全局弹窗安全区与视口防溢出 */
+    .modal-box,
+    #finSellModal > div,
+    #partsBindModal > div,
+    #partsEditNeedsModal > div,
+    #monitorBridgeModal > div,
+    #historySnapshotModal > div,
+    #cloudConflictModal > div,
+    #cloudSyncModal > div {
+      width: calc(100vw - 20px) !important;
+      max-width: calc(100vw - 20px) !important;
+      max-height: calc(100dvh - 24px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) !important;
+      padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px)) !important;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* 财务账本 (#view-finance) 移动端单列化 + 表格横向顺滑滚动 */
+    #view-finance [style*="grid-template-columns:1.35fr 1fr"],
+    #view-finance [style*="grid-template-columns: 1.35fr 1fr"],
+    #view-finance [style*="grid-template-columns:1fr 1fr"],
+    #view-finance [style*="grid-template-columns: 1fr 1fr"] {
+      grid-template-columns: 1fr !important;
+    }
+    #view-finance table,
+    #view-parts table {
+      display: block;
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-x pan-y;
+    }
+
+    /* 配件匹配 (#view-parts) 修复 minmax(360px,1fr) 在 375px 屏溢出 */
+    #view-parts [style*="minmax(360px"],
+    #view-parts [style*="minmax(280px"],
+    #view-parts [style*="grid-template-columns:1fr 1fr"],
+    #view-parts [style*="grid-template-columns: 1fr 1fr"] {
+      grid-template-columns: 1fr !important;
+    }
+
+    /* 监控桥接 (#monitorBridgeModal) 4 列 KPI 改为 2x2 */
+    #monitorBridgeModal [style*="repeat(4,1fr)"],
+    #monitorBridgeModal [style*="repeat(4, 1fr)"] {
+      grid-template-columns: repeat(2, 1fr) !important;
+    }
+    #monitorBridgeModal [style*="grid-template-columns:1fr 1fr"],
+    #monitorBridgeModal [style*="grid-template-columns: 1fr 1fr"],
+    #cloudSyncModal [style*="grid-template-columns:1fr 1fr"],
+    #cloudSyncModal [style*="grid-template-columns: 1fr 1fr"],
+    #cloudConflictModal [style*="grid-template-columns:1fr 1fr"],
+    #cloudConflictModal [style*="grid-template-columns: 1fr 1fr"] {
+      grid-template-columns: 1fr !important;
+    }
+  }
 </style>
 </head>
 <body>
@@ -2927,7 +2999,7 @@ function injectJpTrackStackStyles() {
     .jp-auto-confirm{appearance:none;background:var(--yellow);border:1px solid var(--yellow);color:#120D05;font-family:var(--font-mono);font-size:10.5px;font-weight:700;letter-spacing:0.04em;padding:4px 11px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:filter .14s ease,transform .1s ease;}
     .jp-auto-confirm:hover{filter:brightness(1.08);}
     .jp-auto-confirm:active{transform:translateY(1px);}
-    .jp-dict-toolbar{position:sticky;top:calc(var(--hud-h, 104px) + var(--jp-alert-h, 0px) + var(--jp-subnav-h, 66px));z-index:26;display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:0;padding:6px 10px;background:rgba(13,11,20,0.94);backdrop-filter:blur(8px);border:1px solid var(--border);border-left:3px solid var(--cyan);box-shadow:0 8px 20px rgba(0,0,0,0.55);}
+    .jp-dict-toolbar{position:sticky;top:calc(var(--hud-h, 104px) + var(--jp-alert-h, 0px) + var(--jp-subnav-h, 66px));z-index:26;display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:0;padding:6px 10px;background:rgba(13,11,20,0.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--border);border-left:3px solid var(--cyan);box-shadow:0 8px 20px rgba(0,0,0,0.55);}
     .jp-dict-filters{display:flex;gap:6px;flex-wrap:wrap;flex:1;min-width:0;}
     .jp-dict-short,.jp-dict-sp{display:none;}
     .jp-dict-addbar{background:rgba(13,11,20,0.85);border:1px solid var(--border);border-left:3px solid var(--cyan);padding:10px 12px;display:grid;grid-template-columns:1fr 1.6fr auto auto;gap:8px;align-items:center;}
@@ -2955,8 +3027,8 @@ function injectJpTrackStackStyles() {
     .jp-policy-fold .jp-policy-chev{display:inline-flex;align-items:center;margin-right:4px;transition:transform .16s ease;}
     .jp-policy-fold[open] .jp-policy-chev{transform:rotate(90deg);}
     .jp-policy-fold .jp-policy-body{margin-top:5px;}
-    .jp-rec-jumpbar{position:sticky;top:calc(var(--hud-h, 104px) + var(--jp-alert-h, 0px) + var(--jp-subnav-h, 66px));z-index:25;display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 9px;margin-bottom:9px;background:rgba(13,11,20,0.94);backdrop-filter:blur(8px);border:1px solid var(--border);border-left:2px solid var(--cyan);box-shadow:0 6px 18px rgba(0,0,0,0.55);}
-    .jp-sticky-bar{position:sticky;top:calc(var(--hud-h, 104px) + var(--jp-alert-h, 0px) + var(--jp-subnav-h, 66px));z-index:26;background:rgba(13,11,20,0.94);backdrop-filter:blur(8px);border:1px solid var(--border);border-left:2px solid var(--cyan);padding:8px 10px;margin-bottom:10px;box-shadow:0 8px 20px rgba(0,0,0,0.55);}
+    .jp-rec-jumpbar{position:sticky;top:calc(var(--hud-h, 104px) + var(--jp-alert-h, 0px) + var(--jp-subnav-h, 66px));z-index:25;display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 9px;margin-bottom:9px;background:rgba(13,11,20,0.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--border);border-left:2px solid var(--cyan);box-shadow:0 6px 18px rgba(0,0,0,0.55);}
+    .jp-sticky-bar{position:sticky;top:calc(var(--hud-h, 104px) + var(--jp-alert-h, 0px) + var(--jp-subnav-h, 66px));z-index:26;background:rgba(13,11,20,0.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--border);border-left:2px solid var(--cyan);padding:8px 10px;margin-bottom:10px;box-shadow:0 8px 20px rgba(0,0,0,0.55);}
     .jp-sticky-bar .filters{margin-bottom:0;}
     .jp-rec-jump-lbl{font-family:var(--font-mono);font-size:10px;color:var(--muted);letter-spacing:0.06em;margin-right:2px;}
     .jp-rec-jump-btn{appearance:none;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:0;color:var(--ink);font-family:var(--font-mono);font-size:11px;font-weight:600;padding:3px 9px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:border-color .14s ease,background .14s ease,transform .1s ease;}
