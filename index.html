@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="NOW控制台">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="theme-color" content="#0B0A10">
 <title>NOW // 实体店音乐数码与影像控制台 · NIGHT CITY OS</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -846,7 +846,7 @@
   .hud-sticky-toolbar .filters { margin-bottom: 10px; }
   .hud-sticky-toolbar .result-meta { margin-bottom: 0; }
   @media (max-width: 768px) {
-    .hud-header { background: #14111A; backdrop-filter: none; -webkit-backdrop-filter: none; }
+    .hud-header { background: #14111A; backdrop-filter: none; -webkit-backdrop-filter: none; padding-top: env(safe-area-inset-top, 0px); }
     .container { padding: 10px 10px calc(48px + env(safe-area-inset-bottom, 0px)); max-width: 100%; }
     .hud-sticky-toolbar { position: static; margin: 0 0 12px; padding: 0; border-bottom: none; background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; }
     .hud-sticky-toolbar .result-meta { margin-bottom: 11px; }
