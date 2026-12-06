@@ -4998,11 +4998,11 @@ function computeReceiverLivePolicy(r, parcels, wh) {
   const allParcels = parcels || DB.jp_parcels || [];
   const allWh = (wh || DB.jp_warehouse || []).filter(x => x.status !== "已合箱发出");
   const myParcels = allParcels.filter(p => p.who === r.who);
-  const active = myParcels.filter(p => p.status !== "DONE");
+  const active = myParcels.filter(p => !isParcelDone(p));
   const customsActive = active.filter(p => isCustomsStage(p.intl_stage) || isParcelAbnormal(p));
   const inTransit = active.filter(p => p.status === "运输中");
   const pendingAudit = active.filter(p => !p.tracking_no || p.status === "平台审核" || p.status === "待付款");
-  const doneCnt = myParcels.filter(p => p.status === "DONE").length;
+  const doneCnt = myParcels.filter(p => isParcelDone(p)).length;
   const myWh = allWh.filter(x => x.assigned_who === r.who);
   const heavyWh = allWh.filter(isWhItemHeavy);
   const batWh = allWh.filter(x => Boolean(x.battery_rule));
