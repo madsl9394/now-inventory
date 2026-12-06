@@ -5129,7 +5129,7 @@ function renderJpReceivers() {
       <div class="jp-rec-card ${rCls}" id="jpRecCard-${encodeURIComponent(r.who)}">
         <div class="jp-rec-head">
           <div class="jp-rec-identity">
-            <div style="font-family:var(--font-display);font-size:18px;font-weight:700;color:var(--ink)">${esc(r.who)} ${r.hk_capable ? '<span class="badge b-cyan" style="vertical-align:middle;font-family:var(--font-mono);letter-spacing:0.04em;">[HK-HUB] HK_PICKUP</span>' : ""}</div>
+            <div style="font-family:var(--font-display);font-size:18px;font-weight:700;color:var(--ink)">${esc(r.who)}</div>
             <span class="jp-risk-tag" style="--risk-c:${riskColor};"><i class="jp-risk-dot"></i><span class="jp-risk-prefix">RISK // </span>${riskShort}</span>
           </div>
           <div class="jp-rec-head-right">
