@@ -945,8 +945,9 @@
     .filters > select { flex: 0 0 auto; min-width: 132px; }
 
     /* Quick-filter pills: single scrollable row */
-    .jp-pill-filter { flex-wrap: nowrap !important; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding-bottom: 2px; }
+    .jp-pill-filter { flex-wrap: nowrap !important; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding-bottom: 2px; align-items: center; }
     .jp-pill-filter::-webkit-scrollbar { display: none; }
+    .jp-pill-filter > * { flex: 0 0 auto; white-space: nowrap; }
 
     /* KPI cards: compact single-row scroll strip */
     .jp-kpi-grid { display: flex; flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; gap: 6px; margin-bottom: 8px; }
