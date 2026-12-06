@@ -225,10 +225,17 @@
     flex: 0 0 auto; border: none; border-bottom: 2px solid transparent;
     background: transparent; color: var(--muted);
     padding: 10px 14px; font-family: var(--font-mono); font-size: 12.5px; font-weight: 600;
-    letter-spacing: 0.4px; cursor: pointer; white-space: nowrap;
-    transition: all 0.14s ease; display: inline-flex; align-items: center; gap: 6px;
+    letter-spacing: 0.5px; cursor: pointer; white-space: nowrap;
+    transition: color 0.14s ease, background 0.14s ease, border-color 0.14s ease;
+    display: inline-flex; align-items: center; gap: 6px; position: relative;
   }
-  .tab-btn:hover { color: var(--ink); background: rgba(28, 23, 38, 0.7); }
+  .tab-btn:hover { color: var(--ink); background: rgba(28, 23, 38, 0.72); border-bottom-color: rgba(0, 240, 255, 0.35); }
+  .tab-btn .tab-idx {
+    font-family: var(--font-hud); font-size: 11px; color: var(--muted); opacity: 0.55; letter-spacing: 0.4px;
+  }
+  .tab-btn .tab-sub-cn {
+    font-family: var(--font-sans); font-size: 11px; font-weight: 500; opacity: 0.68; margin-left: -2px;
+  }
   .tab-btn .cnt {
     font-family: var(--font-mono); font-size: 11px; color: var(--cyan); opacity: 0.9;
   }
@@ -237,9 +244,56 @@
   .tab-btn.active {
     color: var(--crimson);
     border-bottom-color: var(--crimson);
-    background: var(--crimson-dim);
+    background: linear-gradient(180deg, rgba(255, 0, 60, 0.04) 0%, rgba(255, 0, 60, 0.16) 100%);
+    box-shadow: inset 0 -1px 10px rgba(255, 0, 60, 0.22);
   }
+  .tab-btn.active .tab-idx { color: var(--crimson); opacity: 0.9; }
+  .tab-btn.active .tab-sub-cn { opacity: 0.92; }
   .tab-btn.active .cnt { color: var(--crimson); }
+  .domain-subnav-wrap {
+    display: none;
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
+    background: rgba(11, 10, 18, 0.94);
+  }
+  .domain-subnav-inner {
+    max-width: 1520px; margin: 0 auto; padding: 0 18px;
+    display: flex; align-items: center; gap: 6px;
+    overflow-x: auto; -webkit-overflow-scrolling: touch;
+  }
+  .domain-subnav-inner::-webkit-scrollbar { display: none; }
+  .domain-sub-group {
+    display: none; align-items: center; gap: 4px; flex-wrap: nowrap; min-height: 36px;
+  }
+  .domain-sub-prefix {
+    font-family: var(--font-mono); font-size: 10px; font-weight: 700; letter-spacing: 0.8px;
+    color: var(--muted); opacity: 0.72; padding-right: 8px; margin-right: 4px;
+    border-right: 1px solid rgba(255, 255, 255, 0.12); white-space: nowrap; flex-shrink: 0;
+  }
+  .domain-sub-btn {
+    flex: 0 0 auto; border: none; border-bottom: 2px solid transparent;
+    background: transparent; color: var(--muted);
+    padding: 7px 11px; font-family: var(--font-mono); font-size: 11.5px; font-weight: 600;
+    letter-spacing: 0.3px; cursor: pointer; white-space: nowrap;
+    display: inline-flex; align-items: center; gap: 5px;
+    transition: color 0.14s ease, background 0.14s ease, border-color 0.14s ease;
+  }
+  .domain-sub-btn:hover { color: var(--ink); background: rgba(0, 240, 255, 0.06); }
+  .domain-sub-btn.active {
+    color: var(--cyan);
+    border-bottom-color: var(--cyan);
+    background: linear-gradient(180deg, rgba(0, 240, 255, 0.02) 0%, rgba(0, 240, 255, 0.14) 100%);
+  }
+  .domain-sub-btn .cnt { font-family: var(--font-mono); font-size: 10.5px; opacity: 0.85; }
+  .domain-sub-btn .cnt::before { content: "["; }
+  .domain-sub-btn .cnt::after { content: "]"; }
+  @media (max-width: 768px) {
+    .nav-tabs { padding: 0 8px; gap: 2px; }
+    .tab-btn { padding: 8px 10px; font-size: 11.5px; gap: 4px; }
+    .tab-btn .tab-idx, .tab-btn .tab-sub-cn { display: none; }
+    .domain-subnav-inner { padding: 0 8px; }
+    .domain-sub-prefix { display: none; }
+    .domain-sub-btn { padding: 6px 9px; font-size: 11px; }
+  }
 
   /* ===== APP SHELL: SIDEBAR + MAIN ===== */
   .shell {
@@ -2284,18 +2338,38 @@
   </div>
   <div class="nav-tabs-wrap">
     <nav class="nav-tabs" id="navTabs">
-      <button class="tab-btn active" data-tab="dashboard"><svg class="hud-ico" viewBox="0 0 16 16"><rect x="2" y="2" width="5" height="5"/><rect x="9" y="2" width="5" height="3"/><rect x="9" y="7" width="5" height="7"/><rect x="2" y="9" width="5" height="5"/></svg>OVERVIEW</button>
-      <button class="tab-btn" data-tab="jppackages"><svg class="hud-ico" viewBox="0 0 16 16"><path d="M2 5l6-3 6 3v6l-6 3-6-3V5z"/><path d="M2 5l6 3 6-3M8 8v6"/></svg>JP CARGO <span class="cnt" id="cntJp">0</span></button>
-      <button class="tab-btn" data-tab="inventory"><svg class="hud-ico" viewBox="0 0 16 16"><rect x="2" y="2.5" width="12" height="3.5"/><rect x="2" y="7" width="12" height="3.5"/><path d="M2 12.5h12M4.5 4.2h1M4.5 8.7h1"/></svg>GEAR VAULT <span class="cnt" id="cntInv">0</span></button>
-      <button class="tab-btn" data-tab="music"><svg class="hud-ico" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><circle cx="8" cy="8" r="2"/><path d="M8 2v2M14 8h-2"/></svg>MUSIC LIB <span class="cnt" id="cntMusic">0</span></button>
-      <button class="tab-btn" data-tab="recording"><svg class="hud-ico" viewBox="0 0 16 16"><rect x="1.5" y="3.5" width="13" height="9"/><circle cx="5.2" cy="8" r="1.5"/><circle cx="10.8" cy="8" r="1.5"/><path d="M5.2 9.5h5.6"/></svg>RECORDING <span class="cnt" id="cntRec">0</span></button>
-      <button class="tab-btn" data-tab="storage"><svg class="hud-ico" viewBox="0 0 16 16"><path d="M2 3h12v10H2zM2 8h12M7.5 3v10"/></svg>STORAGE <span class="cnt" id="cntStor">0</span></button>
-      <button class="tab-btn" data-tab="systems"><svg class="hud-ico" viewBox="0 0 16 16"><path d="M2.5 10V6M5.2 12V4M8 13.5V2.5M10.8 11V5M13.5 9.5v-3"/></svg>AV SETUP <span class="cnt" id="cntSys">0</span></button>
-      <button class="tab-btn" data-tab="tickets"><svg class="hud-ico" viewBox="0 0 16 16"><path d="M10.5 2.5a3 3 0 00-3.8 3.8L2.5 10.5 5.5 13.5l4.2-4.2a3 3 0 003.8-3.8l-1.8 1.8-1.5-1.5 1.8-1.8z"/></svg>REPAIR <span class="cnt" id="cntTick">0</span></button>
-      <button class="tab-btn" data-tab="parts"><svg class="hud-ico" viewBox="0 0 16 16"><path d="M2.5 6.5h4v-3h3v3h4v3h-4v3h-3v-3h-4z"/></svg>PARTS <span class="cnt" id="cntParts">0</span></button>
-      <button class="tab-btn" data-tab="wishlist"><svg class="hud-ico" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5"/><path d="M8 1.5v2.5M8 12v2.5M1.5 8H4M12 8h2.5"/></svg>WISHLIST <span class="cnt" id="cntWish">0</span></button>
-      <button class="tab-btn" data-tab="finance"><svg class="hud-ico" viewBox="0 0 16 16"><path d="M2 3.5h12v9H2zM5 7h6M5 9.5h4"/><circle cx="11.5" cy="9.5" r="1"/></svg>LEDGER <span class="cnt" id="cntFin">0</span></button>
+      <button class="tab-btn active" data-group="dashboard" onclick="switchNavGroup('dashboard')" title="快捷键 1 · 系统总览"><span class="tab-idx">01</span><svg class="hud-ico" viewBox="0 0 16 16"><rect x="2" y="2" width="5" height="5"/><rect x="9" y="2" width="5" height="3"/><rect x="9" y="7" width="5" height="7"/><rect x="2" y="9" width="5" height="5"/></svg>OVERVIEW</button>
+      <button class="tab-btn" data-group="jppackages" onclick="switchNavGroup('jppackages')" title="快捷键 2 · 日本仓与海淘物流"><span class="tab-idx">02</span><svg class="hud-ico" viewBox="0 0 16 16"><path d="M2 5l6-3 6 3v6l-6 3-6-3V5z"/><path d="M2 5l6 3 6-3M8 8v6"/></svg>JP CARGO <span class="cnt" id="cntJp">0</span></button>
+      <button class="tab-btn" data-group="vault" onclick="switchNavGroup('vault')" title="快捷键 3 · 再次点击可在总库与库位间快速切换"><span class="tab-idx">03</span><svg class="hud-ico" viewBox="0 0 16 16"><rect x="2" y="2.5" width="12" height="3.5"/><rect x="2" y="7" width="12" height="3.5"/><path d="M2 12.5h12M4.5 4.2h1M4.5 8.7h1"/></svg>VAULT <span class="tab-sub-cn">仓储</span></button>
+      <button class="tab-btn" data-group="workbench" onclick="switchNavGroup('workbench')" title="快捷键 4 · 再次点击可在维修与配件间快速切换"><span class="tab-idx">04</span><svg class="hud-ico" viewBox="0 0 16 16"><path d="M10.5 2.5a3 3 0 00-3.8 3.8L2.5 10.5 5.5 13.5l4.2-4.2a3 3 0 003.8-3.8l-1.8 1.8-1.5-1.5 1.8-1.8z"/></svg>WORKBENCH <span class="tab-sub-cn">整备</span></button>
+      <button class="tab-btn" data-group="studio" onclick="switchNavGroup('studio')" title="快捷键 5 · 再次点击可在系统/音乐库/录音间切换"><span class="tab-idx">05</span><svg class="hud-ico" viewBox="0 0 16 16"><path d="M2.5 10V6M5.2 12V4M8 13.5V2.5M10.8 11V5M13.5 9.5v-3"/></svg>STUDIO <span class="tab-sub-cn">门店</span></button>
+      <button class="tab-btn" data-group="plan" onclick="switchNavGroup('plan')" title="快捷键 6 · 再次点击可在心愿单与账本间切换"><span class="tab-idx">06</span><svg class="hud-ico" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5"/><path d="M8 1.5v2.5M8 12v2.5M1.5 8H4M12 8h2.5"/></svg>PLAN &amp; FIN <span class="tab-sub-cn">财务</span></button>
     </nav>
+  </div>
+  <div class="domain-subnav-wrap" id="domainSubNavWrap">
+    <div class="domain-subnav-inner">
+      <div class="domain-sub-group" data-sub-group="vault">
+        <span class="domain-sub-prefix">VAULT //</span>
+        <button class="domain-sub-btn" data-tab="inventory"><svg class="hud-ico" viewBox="0 0 16 16"><rect x="2" y="2.5" width="12" height="3.5"/><rect x="2" y="7" width="12" height="3.5"/><path d="M2 12.5h12M4.5 4.2h1M4.5 8.7h1"/></svg>设备总库 <span class="cnt" id="cntInv">0</span></button>
+        <button class="domain-sub-btn" data-tab="storage"><svg class="hud-ico" viewBox="0 0 16 16"><path d="M2 3h12v10H2zM2 8h12M7.5 3v10"/></svg>库位地图 <span class="cnt" id="cntStor">0</span></button>
+      </div>
+      <div class="domain-sub-group" data-sub-group="workbench">
+        <span class="domain-sub-prefix">WORKBENCH //</span>
+        <button class="domain-sub-btn" data-tab="tickets"><svg class="hud-ico" viewBox="0 0 16 16"><path d="M10.5 2.5a3 3 0 00-3.8 3.8L2.5 10.5 5.5 13.5l4.2-4.2a3 3 0 003.8-3.8l-1.8 1.8-1.5-1.5 1.8-1.8z"/></svg>维修工单 <span class="cnt" id="cntTick">0</span></button>
+        <button class="domain-sub-btn" data-tab="parts"><svg class="hud-ico" viewBox="0 0 16 16"><path d="M2.5 6.5h4v-3h3v3h4v3h-4v3h-3v-3h-4z"/></svg>配件匹配 <span class="cnt" id="cntParts">0</span></button>
+      </div>
+      <div class="domain-sub-group" data-sub-group="studio">
+        <span class="domain-sub-prefix">STUDIO //</span>
+        <button class="domain-sub-btn" data-tab="systems"><svg class="hud-ico" viewBox="0 0 16 16"><path d="M2.5 10V6M5.2 12V4M8 13.5V2.5M10.8 11V5M13.5 9.5v-3"/></svg>AV系统 <span class="cnt" id="cntSys">0</span></button>
+        <button class="domain-sub-btn" data-tab="music"><svg class="hud-ico" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><circle cx="8" cy="8" r="2"/><path d="M8 2v2M14 8h-2"/></svg>实体音乐库 <span class="cnt" id="cntMusic">0</span></button>
+        <button class="domain-sub-btn" data-tab="recording"><svg class="hud-ico" viewBox="0 0 16 16"><rect x="1.5" y="3.5" width="13" height="9"/><circle cx="5.2" cy="8" r="1.5"/><circle cx="10.8" cy="8" r="1.5"/><path d="M5.2 9.5h5.6"/></svg>录音工坊 <span class="cnt" id="cntRec">0</span></button>
+      </div>
+      <div class="domain-sub-group" data-sub-group="plan">
+        <span class="domain-sub-prefix">PLAN &amp; FIN //</span>
+        <button class="domain-sub-btn" data-tab="wishlist"><svg class="hud-ico" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5"/><path d="M8 1.5v2.5M8 12v2.5M1.5 8H4M12 8h2.5"/></svg>心愿单 <span class="cnt" id="cntWish">0</span></button>
+        <button class="domain-sub-btn" data-tab="finance"><svg class="hud-ico" viewBox="0 0 16 16"><path d="M2 3.5h12v9H2zM5 7h6M5 9.5h4"/><circle cx="11.5" cy="9.5" r="1"/></svg>财务账本 <span class="cnt" id="cntFin">0</span></button>
+      </div>
+    </div>
   </div>
 </header>
 
@@ -2407,32 +2481,33 @@
     <section id="view-storage" class="view">
       <div class="st-kpi-grid" id="storageKpis"></div>
       <div class="hud-sticky-toolbar">
-        <div class="filters" style="grid-template-columns: 1fr auto;margin-bottom:8px;">
-          <div class="search-wrap">
+        <div class="filters" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:0;">
+          <div class="search-wrap" style="flex:0 0 auto;">
             <input type="search" id="stSearch" placeholder="搜索仓库/货架/纸箱名称，或搜索箱内设备 SKU、品牌、型号..." oninput="renderStorage()">
           </div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <input type="hidden" id="stZoneFilter" value="">
+          <div class="st-zone-pills" id="stZonePills" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm st-zone-pill active" data-zone="" onclick="setStZoneFilter('')" style="border-color:var(--cyan);color:var(--cyan);background:rgba(0,240,255,0.12);">全部区域</button>
+            <button type="button" class="btn btn-sm st-zone-pill" data-zone="warehouse" onclick="setStZoneFilter('warehouse')">仓库区</button>
+            <button type="button" class="btn btn-sm st-zone-pill" data-zone="shelf" onclick="setStZoneFilter('shelf')">货架区</button>
+            <button type="button" class="btn btn-sm st-zone-pill" data-zone="box" onclick="setStZoneFilter('box')">纸箱区</button>
+            <button type="button" class="btn btn-sm st-zone-pill" data-zone="station" onclick="setStZoneFilter('station')">工作台与展示区</button>
+            <button type="button" class="btn btn-sm st-zone-pill" id="stUnboxedPill" data-zone="unboxed" onclick="setStZoneFilter('unboxed')">未装箱</button>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-left:auto;">
             <button class="btn" id="stRestoreBtn" style="display:none;" onclick="restoreDefaultStorageLocs()" title="恢复被改名或隐藏的默认仓库/货架/纸箱">↺ 恢复默认库位</button>
             <button class="btn btn-primary" onclick="promptNewStorageLoc()">＋ 新建仓库/货架/纸箱</button>
           </div>
         </div>
-        <input type="hidden" id="stZoneFilter" value="">
-        <div class="st-zone-pills" id="stZonePills" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-          <button type="button" class="btn btn-sm st-zone-pill active" data-zone="" onclick="setStZoneFilter('')" style="border-color:var(--cyan);color:var(--cyan);background:rgba(0,240,255,0.12);">全部区域</button>
-          <button type="button" class="btn btn-sm st-zone-pill" data-zone="warehouse" onclick="setStZoneFilter('warehouse')">仓库区</button>
-          <button type="button" class="btn btn-sm st-zone-pill" data-zone="shelf" onclick="setStZoneFilter('shelf')">货架区</button>
-          <button type="button" class="btn btn-sm st-zone-pill" data-zone="box" onclick="setStZoneFilter('box')">纸箱区</button>
-          <button type="button" class="btn btn-sm st-zone-pill" data-zone="station" onclick="setStZoneFilter('station')">工作台与展示区</button>
-        </div>
       </div>
-      <div id="storageMap"></div>
-      <div class="st-unboxed-panel" id="storageUnboxedSection" ondragover="onDragOverStorage(event)" ondragleave="onDragLeaveStorage(event)" ondrop="onDropStorage(event, '')">
+      <div class="st-unboxed-panel" id="storageUnboxedSection" style="margin-bottom:12px;" ondragover="onDragOverStorage(event)" ondragleave="onDragLeaveStorage(event)" ondrop="onDropStorage(event, '')">
         <div class="st-zone-head" style="margin-bottom:10px;">
           <div class="st-zone-title" style="color:var(--amber)"><i></i><span id="stUnboxedCnt">未装箱 / 待分配</span></div>
-          <span class="st-zone-tag">可直接拖拽到上方任意仓库/货架/纸箱</span>
+          <span class="st-zone-tag">点击「＋ 分配位置」或拖拽至下方库位</span>
         </div>
         <div id="storageUnboxed"></div>
       </div>
+      <div id="storageMap"></div>
     </section>
 
     <!-- VIEW 3: TICKETS -->
@@ -4473,9 +4548,10 @@ function ensureJpInboundModal() {
         </div>
         <div id="inbParcelSummary" style="margin-bottom:14px;padding:10px 12px;background:rgba(0,240,255,0.06);border:1px solid rgba(0,240,255,0.22);font-size:12.5px;line-height:1.5;"></div>
         <div class="form-grid" style="grid-template-columns:1fr 1fr;">
-          <div class="form-group">
-            <label>存放箱号 / 位置 (选填)</label>
+          <div class="form-group" style="grid-column:1 / -1;">
+            <label>存放箱号 / 位置 (选填，点下方标签一键落位)</label>
             <input id="inbLoc" list="boxLocSuggestions" placeholder="例如：纸箱1 / 仓库2 / 工作台">
+            <div id="inbLocChips" style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;"></div>
           </div>
           <div class="form-group">
             <label>初检成色与功能状态</label>
@@ -4532,6 +4608,20 @@ function guessInboundCat(text) {
   return "迷你组合 / 收录机";
 }
 
+function pickJpInboundLoc(btn, loc) {
+  const inp = document.getElementById("inbLoc");
+  if (inp) inp.value = loc || "";
+  const chipsEl = document.getElementById("inbLocChips");
+  if (chipsEl) {
+    chipsEl.querySelectorAll(".qe-chip").forEach(el => {
+      const act = el === btn;
+      el.style.borderColor = act ? "var(--cyan)" : "";
+      el.style.color = act ? "var(--cyan)" : "";
+      el.style.background = act ? "rgba(0,240,255,0.14)" : "";
+    });
+  }
+}
+
 function markParcelDone(idx) {
   const p = DB.jp_parcels[idx];
   if (!p) return;
@@ -4543,6 +4633,13 @@ function markParcelDone(idx) {
     <div style="white-space:pre-line;color:var(--ink);">${esc(p.name || "")}</div>
   `;
   document.getElementById("inbLoc").value = "";
+  const chipsEl = document.getElementById("inbLocChips");
+  if (chipsEl && typeof getLocationPresets === "function") {
+    const presets = getLocationPresets();
+    chipsEl.innerHTML = presets.map(loc =>
+      `<button type="button" class="qe-chip" style="padding:2px 8px;font-size:11px;" onclick="pickJpInboundLoc(this,'${esc(loc)}')">${esc(loc)}</button>`
+    ).join("");
+  }
   document.getElementById("inbCond").value = "未测/待确认";
   const pf = (DB.parcel_finance && DB.parcel_finance[p.id]) || {};
   const shipEl = document.getElementById("inbShipCny");
@@ -21037,11 +21134,61 @@ function persistDB(msg = "已保存") {
   if (typeof scheduleCloudAutoPush === "function") scheduleCloudAutoPush();
 }
 
+const NAV_DOMAIN_GROUPS = {
+  dashboard: ["dashboard"],
+  jppackages: ["jppackages"],
+  vault: ["inventory", "storage"],
+  workbench: ["tickets", "parts"],
+  studio: ["systems", "music", "recording"],
+  plan: ["wishlist", "finance"]
+};
+const navDomainLastTab = {
+  vault: "inventory",
+  workbench: "tickets",
+  studio: "systems",
+  plan: "wishlist"
+};
+function getNavGroupForTab(tab) {
+  for (const [grp, tabs] of Object.entries(NAV_DOMAIN_GROUPS)) {
+    if (tabs.includes(tab)) return grp;
+  }
+  return "dashboard";
+}
+function switchNavGroup(grp) {
+  const tabs = NAV_DOMAIN_GROUPS[grp] || ["dashboard"];
+  const curTab = document.querySelector(".view.active")?.id?.replace(/^view-/, "") || "";
+  if (tabs.length > 1 && tabs.includes(curTab)) {
+    const nextIdx = (tabs.indexOf(curTab) + 1) % tabs.length;
+    switchTab(tabs[nextIdx]);
+    return;
+  }
+  const targetTab = tabs.length > 1 ? (navDomainLastTab[grp] || tabs[0]) : tabs[0];
+  switchTab(targetTab);
+}
 function switchTab(tab) {
   try { localStorage.setItem("NOW_ACTIVE_TAB", tab); } catch (e) {}
+  const grp = getNavGroupForTab(tab);
+  if ((NAV_DOMAIN_GROUPS[grp] || []).length > 1) navDomainLastTab[grp] = tab;
+  document.querySelectorAll("[data-group]").forEach(b => b.classList.toggle("active", b.dataset.group === grp));
   document.querySelectorAll("[data-tab]").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+  const subWrap = document.getElementById("domainSubNavWrap");
+  if (subWrap) {
+    const hasSub = (NAV_DOMAIN_GROUPS[grp] || []).length > 1;
+    subWrap.style.display = hasSub ? "block" : "none";
+    subWrap.querySelectorAll("[data-sub-group]").forEach(el => {
+      el.style.display = el.dataset.subGroup === grp ? "flex" : "none";
+    });
+  }
   document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === "view-" + tab));
+  if (typeof syncStickyOffsets === "function") syncStickyOffsets();
 }
+document.addEventListener("keydown", (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const tag = (e.target && e.target.tagName || "").toUpperCase();
+  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (e.target && e.target.isContentEditable)) return;
+  const keyMap = { "1": "dashboard", "2": "jppackages", "3": "vault", "4": "workbench", "5": "studio", "6": "plan" };
+  if (keyMap[e.key]) { e.preventDefault(); switchNavGroup(keyMap[e.key]); }
+});
 
 function populateDropdowns() {
   const fill = (id, opts, keepFirst = true) => {
@@ -21947,7 +22094,7 @@ function renderInventory() {
                 <td>${invQuickMode ? inlineSel(idx, 'inv_status', INV_STATUS_OPTS, it.inv_status) : `<span class="dot-pill ${statusDotCls(it.inv_status)}"><i></i>${esc(it.inv_status)}</span>`}</td>
                 <td>${invQuickMode ? inlineSel(idx, 'cond', INV_COND_OPTS, it.cond) : `<span class="dot-pill ${condDotCls(it.cond)}"><i></i>${esc(it.cond)}</span>`}</td>
                 <td style="color:var(--yellow);font-size:12px">${invQuickMode ? inlineSel(idx, 'strategy', INV_STRAT_OPTS, it.strategy) : esc(it.strategy)}</td>
-                <td onclick="openLocPopover(event, ${idx})"><span class="qe-loc-btn ${loc ? '' : 'empty'}" title="点击快速分配纸箱/仓库">${loc ? `${esc(locPath)} ✎` : '＋ 分配位置'}</span></td>
+                <td onclick="openLocPopover(event, ${idx})"><span class="qe-loc-btn ${loc ? '' : 'empty'}" title="点击快速分配纸箱/仓库">${loc ? `${esc(locPath)} ✎` : '＋ 立即装箱'}</span>${loc ? `<button type="button" class="qe-chip" style="padding:1px 5px;font-size:10px;margin-left:4px;" onclick="event.stopPropagation();jumpToStorageLoc('${esc(loc)}')" title="跳转到库位地图并定位此箱子">↗</button>` : ''}</td>
                 <td class="col-note" title="${esc(it.notes || "")}">${esc(it.notes || "—")}</td>
                 <td style="white-space:nowrap;"><div style="display:inline-flex;gap:5px;"><button class="btn btn-sm" onclick="openWishPopover(event, ${idx})" title="转入心愿单 (重点关注 / Maybe)">→心愿</button><button class="btn btn-sm btn-danger" onclick="event.stopPropagation(); quickDeleteItem(${idx})">删除</button></div></td>
               </tr>
@@ -21964,6 +22111,7 @@ function renderInventory() {
       const barColor = isFault ? "var(--crimson)" : notInStock ? "var(--amber)" : "var(--muted)";
       const loc = (it.location || "").trim();
       const locPath = loc ? getLocationPath(loc) : "";
+      const repTktIdx = findRepairTicketForInv(it);
       const srcTxt = (it.tags || it.source || "").trim();
       const statusParts = [
         `<span class="${notInStock ? "inv-blade-flag-amber" : ""}">${esc(it.inv_status)}</span>`,
@@ -21990,10 +22138,14 @@ function renderInventory() {
           ${it.variant ? `<div class="item-sub">${esc(it.variant)}</div>` : ""}
         </div>
         <div class="inv-blade-status-row">${statusParts.join(' <span class="inv-blade-sep">|</span> ')}</div>
-        <div class="inv-blade-loc ${loc ? '' : 'empty'}" onclick="openLocPopover(event, ${idx})" title="点击快速分配纸箱/仓库">${loc ? `LOC // ${esc(locPath)}` : 'LOC // + 分配位置'}</div>
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <div class="inv-blade-loc ${loc ? '' : 'empty'}" onclick="openLocPopover(event, ${idx})" title="点击快速分配纸箱/仓库">${loc ? `LOC // ${esc(locPath)}` : '＋ 立即装箱'}</div>
+          ${loc ? `<button type="button" class="inv-blade-act" style="font-size:10px;padding:1px 6px;color:var(--cyan);" onclick="event.stopPropagation();jumpToStorageLoc('${esc(loc)}')" title="跳转到库位地图并定位此箱子">↗ 定位库位</button>` : ""}
+        </div>
         ${it.notes ? `<div class="inv-blade-note" title="${esc(it.notes)}">LOG // ${esc(it.notes)}</div>` : ""}
         <div class="inv-blade-foot">
           <div class="inv-blade-acts" onclick="event.stopPropagation()">
+            ${(isFault || repTktIdx >= 0) ? `<button type="button" class="inv-blade-act" style="color:${repTktIdx >= 0 ? 'var(--cyan)' : 'var(--amber)'};" onclick="openOrCreateRepairForInv(${idx})" title="${repTktIdx >= 0 ? '查看关联维修工单' : '为此故障机一键创建维修工单'}">${repTktIdx >= 0 ? '[ 查看工单 ]' : '[ →建维修单 ]'}</button>` : ""}
             <button type="button" class="inv-blade-act" onclick="openWishPopover(event, ${idx})" title="转入心愿单">[ →心愿 ]</button>
             <button type="button" class="inv-blade-act is-danger" onclick="quickDeleteItem(${idx})" title="删除此条记录">[ 删除 ]</button>
             <button type="button" class="inv-blade-act is-primary" onclick="openEditModal(${idx})" title="编辑详情">[ EDIT ]</button>
@@ -22267,6 +22419,56 @@ function classifyStorageLoc(name) {
   return "station";
 }
 
+function findRepairTicketForInv(it) {
+  if (!it || !DB || !Array.isArray(DB.repair_tickets)) return -1;
+  const sku = String(it.sku || "").trim().toLowerCase();
+  const model = String(it.model || "").trim().toLowerCase();
+  return DB.repair_tickets.findIndex(t => {
+    const m = String(t.model || "").toLowerCase();
+    const iss = String(t.issue || "").toLowerCase();
+    if (sku && (m.includes(sku) || iss.includes(sku))) return true;
+    if (model && model.length >= 3 && m.includes(model)) return true;
+    return false;
+  });
+}
+
+function openOrCreateRepairForInv(idx) {
+  const it = (DB && DB.inventory || [])[idx];
+  if (!it) return;
+  const tIdx = findRepairTicketForInv(it);
+  switchTab("tickets");
+  if (typeof renderRepairWorkbench === "function") renderRepairWorkbench();
+  if (typeof openRepairTicketModal !== "function") return;
+  if (tIdx >= 0) {
+    openRepairTicketModal(tIdx);
+    return;
+  }
+  openRepairTicketModal(-1, "light");
+  const modelEl = document.getElementById("rwTktModel");
+  const catEl = document.getElementById("rwTktCat");
+  const issueEl = document.getElementById("rwTktIssue");
+  if (modelEl) modelEl.value = `${it.brand || ""} ${it.model || ""}`.trim() + (it.sku ? ` (${it.sku})` : "");
+  if (catEl && it.cat) catEl.value = it.cat;
+  if (issueEl) issueEl.value = it.notes || it.cond || "需维修/故障";
+}
+
+function jumpToStorageLoc(locName) {
+  const target = String(locName || "").trim();
+  if (!target) return;
+  switchTab("storage");
+  const sEl = document.getElementById("stSearch");
+  if (sEl) sEl.value = "";
+  setStZoneFilter("");
+  setTimeout(() => {
+    const cards = document.querySelectorAll("#storageMap .st-card[data-loc]");
+    const hit = Array.from(cards).find(el => el.dataset.loc === target);
+    if (!hit) return;
+    hit.scrollIntoView({ behavior: "smooth", block: "center" });
+    hit.style.boxShadow = "0 0 0 2px var(--cyan), 0 0 22px rgba(0,240,255,0.35)";
+    setTimeout(() => { hit.style.boxShadow = ""; }, 2000);
+  }, 80);
+}
+
 function setStZoneFilter(val) {
   const inp = document.getElementById("stZoneFilter");
   if (inp) inp.value = val || "";
@@ -22397,7 +22599,7 @@ function renderStorage() {
         `;
       }).join("");
       return `
-        <div class="st-card" style="--st-accent:${z.accent}"
+        <div class="st-card" data-loc="${esc(locName)}" style="--st-accent:${z.accent}"
           draggable="${canHaveParent ? 'true' : 'false'}"
           ${canHaveParent ? `ondragstart="onDragStartStorageLoc(event, '${esc(locName)}')"` : ""}
           ondragover="onDragOverStorage(event)" ondragleave="onDragLeaveStorage(event)" ondrop="onDropStorage(event, '${esc(locName)}')">
@@ -22461,6 +22663,20 @@ function renderStorage() {
   const visibleUnboxed = q ? unboxed.filter(({ it }) => matchItem(it)) : unboxed;
   const unboxedCountEl = document.getElementById("stUnboxedCnt");
   if (unboxedCountEl) unboxedCountEl.textContent = `未装箱 / 待分配：${visibleUnboxed.length} / ${unboxed.length} SKU`;
+  const unboxedPill = document.getElementById("stUnboxedPill");
+  if (unboxedPill) {
+    unboxedPill.textContent = unboxed.length ? `未装箱 (${unboxed.length})` : "未装箱";
+    if (zoneFilter !== "unboxed") {
+      unboxedPill.style.color = unboxed.length ? "var(--amber)" : "";
+      unboxedPill.style.borderColor = unboxed.length ? "rgba(255,184,0,0.45)" : "";
+    }
+  }
+  const unboxedSec = document.getElementById("storageUnboxedSection");
+  if (unboxedSec) {
+    const showUnboxed = zoneFilter === "unboxed" || (unboxed.length > 0 && (!zoneFilter || visibleUnboxed.length > 0));
+    unboxedSec.style.display = showUnboxed ? "" : "none";
+  }
+  gridEl.style.display = zoneFilter === "unboxed" ? "none" : "";
 
   unboxedEl.innerHTML = visibleUnboxed.length ? `
     <div class="st-unboxed-grid">
