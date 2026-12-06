@@ -4838,8 +4838,14 @@ function renderJpReceivers() {
                   ${(() => {
                     const draftTotalJpy = draftItems.reduce((s, x) => s + (Number(x.price_jpy) || 0), 0);
                     const draftTotalCny = draftTotalJpy > 0 ? Math.round(draftTotalJpy * getJpFxRate()) : 0;
+                    const estDutyRaw = draftTotalCny > 0 ? Math.round(draftTotalCny * 0.13) : 0;
+                    const estDutyHtml = draftTotalCny > 0
+                      ? (estDutyRaw <= 50
+                        ? ` · <span title="按个人行邮税13%估算，应征税额≤¥50免征" style="color:var(--green);font-weight:700;">预估关税 ¥0 (免征)</span>`
+                        : ` · <span title="按个人行邮税13%估算（约 ¥${draftTotalCny.toLocaleString()} × 13%）" style="color:${draftTotalCny > 2000 ? "var(--crimson)" : "#ff8c1a"};font-weight:700;">预估关税 ≈¥${estDutyRaw.toLocaleString()}</span>`)
+                      : "";
                     return `<div class="jp-auto-sum">
-                    预估: <b>${draftItems.length}件</b> · <b>${formatWeight(draftTotalG)}</b>${draftTotalJpy > 0 ? ` · <b style="color:${draftTotalCny > 2000 ? "var(--crimson)" : "var(--amber)"};">¥${Math.round(draftTotalJpy).toLocaleString()} (≈¥${draftTotalCny.toLocaleString()})</b>` : ` · <span style="color:var(--muted);">总价未录入</span>`}${draftPlats[0] ? ` · ${esc(draftPlats[0])}` : ""}
+                    预估: <b>${draftItems.length}件</b> · <b>${formatWeight(draftTotalG)}</b>${draftTotalJpy > 0 ? ` · <b style="color:${draftTotalCny > 2000 ? "var(--crimson)" : "var(--amber)"};">¥${Math.round(draftTotalJpy).toLocaleString()} (≈¥${draftTotalCny.toLocaleString()})</b>${estDutyHtml}` : ` · <span style="color:var(--muted);">总价未录入</span>`}${draftPlats[0] ? ` · ${esc(draftPlats[0])}` : ""}
                     ${draft.mode === "bundle" && draftItems.length < 4 ? `<button type="button" class="jp-auto-btn" style="margin-left:6px;" onclick="addRecDraftSlot('${esc(r.who)}')" title="自动追加1件同平台单品">+ 加1件</button>` : ""}
                     ${draftTotalCny > 2000 ? `<span style="color:var(--crimson);margin-left:6px;">⚠ 超RMB 2,000报关红线</span>` : platMixWarn ? `<span style="color:var(--crimson);margin-left:6px;">⚠ 跨平台不可物理合箱</span>` : dupCatWarn ? `<span style="color:var(--amber);margin-left:6px;">⚠ 同类主机混装易被认定非自用</span>` : emsBatWarn ? `<span style="color:var(--amber);margin-left:6px;">⚠ 含电件建议改海运</span>` : emsWtWarn ? `<span style="color:var(--amber);margin-left:6px;">⚠ 超2kg走EMS性价比低</span>` : draftTotalG > 4500 && draft.mode === "bundle" ? `<span style="color:var(--amber);margin-left:6px;">⚠ 合箱超4.5kg</span>` : ""}
                   </div>`;
