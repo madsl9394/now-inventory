@@ -1774,21 +1774,99 @@
     #view-finance .fin-tbl-analytics tbody td:nth-child(5)::before { content: "已实赚毛利"; }
     #view-finance .fin-tbl-analytics tbody td:nth-child(6)::before { content: "待售预估毛利"; }
 
-    #view-parts table {
-      display: block;
-      width: 100%;
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-      touch-action: pan-x pan-y;
+    /* 配件匹配 (#view-parts) 移动端竖版卡片化（零横向滚动、零右侧裁切） */
+    #view-parts,
+    #view-parts > *,
+    #view-parts .panel {
+      min-width: 0 !important;
+      max-width: 100% !important;
+      box-sizing: border-box !important;
     }
-
-    /* 配件匹配 (#view-parts) 修复 minmax(360px,1fr) 在 375px 屏溢出 */
+    #view-parts #partsKpiGrid {
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      overflow-x: visible !important;
+      gap: 6px !important;
+    }
+    #view-parts #partsKpiGrid > * {
+      width: auto !important;
+      min-width: 0 !important;
+    }
+    #view-parts .jp-subtabs {
+      display: flex !important;
+      flex-wrap: wrap !important;
+      overflow-x: visible !important;
+      gap: 5px !important;
+    }
+    #view-parts .jp-subtabs .jp-subtab {
+      flex: 1 1 calc(33.33% - 5px) !important;
+      justify-content: center;
+      min-width: 0 !important;
+      white-space: nowrap;
+    }
     #view-parts [style*="minmax(360px"],
     #view-parts [style*="minmax(280px"],
+    #view-parts [style*="minmax(220px"],
     #view-parts [style*="grid-template-columns:1fr 1fr"],
     #view-parts [style*="grid-template-columns: 1fr 1fr"] {
-      grid-template-columns: 1fr !important;
+      grid-template-columns: minmax(0, 1fr) !important;
     }
+    #view-parts .table-wrap,
+    #view-parts [style*="overflow-x:auto"] {
+      overflow-x: visible !important;
+    }
+    #view-parts table.data-table {
+      display: block !important;
+      width: 100% !important;
+      overflow-x: visible !important;
+      border: none !important;
+      background: transparent !important;
+    }
+    #view-parts table.data-table thead { display: none !important; }
+    #view-parts table.data-table tbody {
+      display: flex !important;
+      flex-direction: column;
+      gap: 10px;
+    }
+    #view-parts table.data-table tbody tr {
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px 10px;
+      background: var(--chassis);
+      border: 1px solid var(--border);
+      border-left: 2px solid var(--cyan);
+      padding: 10px;
+    }
+    #view-parts table.data-table tbody td {
+      display: flex !important;
+      flex-direction: column;
+      gap: 3px;
+      padding: 0 !important;
+      border: none !important;
+      text-align: left !important;
+      min-width: 0 !important;
+      white-space: normal !important;
+    }
+    #view-parts table.data-table tbody td::before {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--muted);
+      letter-spacing: 0.3px;
+    }
+    /* 缺件雷达表 (5列) */
+    #view-parts .parts-tbl-radar tbody td:nth-child(1) { grid-column: 1 / -1; border-bottom: 1px solid var(--border-soft) !important; padding-bottom: 6px !important; }
+    #view-parts .parts-tbl-radar tbody td:nth-child(2)::before { content: "配齐状态"; }
+    #view-parts .parts-tbl-radar tbody td:nth-child(4)::before { content: "主机状态 / 策略"; }
+    #view-parts .parts-tbl-radar tbody td:nth-child(3) { grid-column: 1 / -1; }
+    #view-parts .parts-tbl-radar tbody td:nth-child(3)::before { content: "缺件码 & 实时匹配来源"; }
+    #view-parts .parts-tbl-radar tbody td:nth-child(5) { grid-column: 1 / -1; flex-direction: row !important; flex-wrap: wrap; gap: 6px; padding-top: 6px !important; border-top: 1px solid var(--border-soft) !important; }
+    /* 备件库表 (6列) */
+    #view-parts .parts-tbl-spares tbody td:nth-child(1) { grid-column: 1 / -1; border-bottom: 1px solid var(--border-soft) !important; padding-bottom: 6px !important; }
+    #view-parts .parts-tbl-spares tbody td:nth-child(2)::before { content: "数量"; }
+    #view-parts .parts-tbl-spares tbody td:nth-child(3)::before { content: "物流状态"; }
+    #view-parts .parts-tbl-spares tbody td:nth-child(4)::before { content: "配对码 (part_key)"; }
+    #view-parts .parts-tbl-spares tbody td:nth-child(5)::before { content: "绑定归属 (bound_to)"; }
+    #view-parts .parts-tbl-spares tbody td:nth-child(6) { grid-column: 1 / -1; flex-direction: row !important; flex-wrap: wrap; gap: 6px; padding-top: 6px !important; border-top: 1px solid var(--border-soft) !important; }
 
     /* 监控桥接 (#monitorBridgeModal) 4 列 KPI 改为 2x2 */
     #monitorBridgeModal [style*="repeat(4,1fr)"],
@@ -9455,7 +9533,7 @@ function initCloudSync() {
         </div>
 
         <div class="table-wrap" style="overflow-x:auto;">
-          <table class="data-table">
+          <table class="data-table parts-tbl-radar">
             <thead>
               <tr>
                 <th style="min-width:190px;">缺件主机 / SKU</th>
@@ -9725,7 +9803,7 @@ function initCloudSync() {
           </span>
         </div>
         <div class="table-wrap" style="overflow-x:auto;">
-          <table class="data-table">
+          <table class="data-table parts-tbl-spares">
             <thead>
               <tr>
                 <th style="min-width:190px;">配件名称 / SKU</th>
