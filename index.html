@@ -837,7 +837,7 @@
     .container { padding: 10px 10px 24px; max-width: 100%; }
     .hud-sticky-toolbar { position: static; margin: 0 0 12px; padding: 0; border-bottom: none; background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; }
     .hud-sticky-toolbar .result-meta { margin-bottom: 11px; }
-    #jpUrgentBanner { position: static; margin-bottom: 6px; max-width: 100%; }
+    #jpUrgentBanner { position: sticky; top: var(--hud-h, 80px); z-index: 41; background: #0D0B14; backdrop-filter: none; -webkit-backdrop-filter: none; margin-bottom: 6px; max-width: 100%; }
     .jp-inline-alert {
       flex-wrap: nowrap; overflow-x: auto; max-width: 100%;
       -webkit-overflow-scrolling: touch; scrollbar-width: none;
@@ -855,7 +855,7 @@
 
     .jp-subnav-bar {
       position: sticky;
-      top: var(--hud-h, 80px);
+      top: calc(var(--hud-h, 80px) + var(--jp-alert-h, 0px));
       z-index: 40;
       width: 100%;
       padding: 4px 0;
@@ -2925,7 +2925,7 @@ function injectJpTrackStackStyles() {
     .jp-rec-card.is-flash{border-color:var(--cyan)!important;box-shadow:0 0 0 1px var(--cyan),0 0 18px rgba(0,240,255,0.22)!important;}
     @media (max-width:1024px){.jp-strat-stats{grid-template-columns:repeat(2,1fr);}.jp-strat-cols{grid-template-columns:1fr;}}
     @media (max-width:768px){
-      .jp-sticky-bar{position:sticky;top:calc(var(--hud-h, 80px) + var(--jp-subnav-h, 120px));z-index:26;background:#0D0B14;backdrop-filter:none;-webkit-backdrop-filter:none;padding:5px 7px;margin-bottom:6px;max-width:100%;overflow:hidden;}
+      .jp-sticky-bar{position:sticky;top:calc(var(--hud-h, 80px) + var(--jp-alert-h, 0px) + var(--jp-subnav-h, 38px));z-index:26;background:#0D0B14;backdrop-filter:none;-webkit-backdrop-filter:none;padding:5px 7px;margin-bottom:6px;max-width:100%;overflow:hidden;}
       .jp-sticky-bar .filters{gap:4px;overflow-x:visible;margin-bottom:5px!important;}
       .jp-sticky-bar .search-wrap{flex:0 0 28px;width:28px;min-width:28px;height:28px;}
       .jp-sticky-bar .search-wrap::before{left:7px;top:7px;width:12px;height:12px;}
@@ -2937,7 +2937,7 @@ function injectJpTrackStackStyles() {
       #jp-sub-transit .jp-sticky-bar .filters > div:last-child .btn{height:28px;min-height:28px;padding:0 7px;font-size:10px;white-space:nowrap;}
       .jp-pill-filter{gap:4px;}
       .jp-chip-btn{padding:2px 6px!important;font-size:10px!important;min-height:24px!important;}
-      .jp-rec-jumpbar{position:sticky;top:calc(var(--hud-h, 80px) + var(--jp-subnav-h, 120px));z-index:25;background:#0D0B14;backdrop-filter:none;-webkit-backdrop-filter:none;padding:4px 7px;margin-bottom:6px;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;max-width:100%;}
+      .jp-rec-jumpbar{position:sticky;top:calc(var(--hud-h, 80px) + var(--jp-alert-h, 0px) + var(--jp-subnav-h, 38px));z-index:25;background:#0D0B14;backdrop-filter:none;-webkit-backdrop-filter:none;padding:4px 7px;margin-bottom:6px;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;max-width:100%;}
       .jp-rec-jumpbar::-webkit-scrollbar{display:none;}
       .jp-rec-jumpbar > *{flex:0 0 auto;white-space:nowrap;}
       .jp-blade{padding:6px 8px;max-width:100%;overflow:hidden;}
