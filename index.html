@@ -3371,6 +3371,18 @@ async function pushParcelToYouthWebhook(pkg, selectedItems, sourceLabel) {
   } else if (itemEnCounts.size) {
     declBlock = [...itemEnCounts.values()].map(v => `${v.label} x ${v.count}`).join("\n");
   }
+  const recObj = (typeof DB !== "undefined" && DB && Array.isArray(DB.jp_receivers))
+    ? DB.jp_receivers.find(r => r.who === pkg.who)
+    : null;
+  const dutyItems = items.some(x => Number(x.price_jpy) > 0)
+    ? items
+    : (totalJpy > 0 ? [{ name: pkg.name, category: pkg.category, price_jpy: totalJpy }] : []);
+  const dutyInfo = typeof estimateDraftCustomsDuty === "function"
+    ? estimateDraftCustomsDuty(dutyItems, recObj)
+    : null;
+  const taxStr = (dutyInfo && dutyInfo.text)
+    ? dutyInfo.text.replace(/^预估关税\s*/, "")
+    : "未录入";
   const srcTag = sourceLabel || "日本仓";
   const content = [
     `${safeKw}青春补全] 日本仓发货 · ${pkg.id}（${srcTag}）`,
@@ -3380,15 +3392,16 @@ async function pushParcelToYouthWebhook(pkg, selectedItems, sourceLabel) {
     `线路：${pkg.route}（${routeReason}）`,
     `重量：${pkg.weight_label || formatWeight(totalG)}`,
     `估值：${valStr}`,
+    `预估关税：${taxStr}`,
+    ``,
+    `【物品明细 · ${items.length}件】`,
+    itemLines,
     ``,
     `【英文申报】`,
     declBlock,
     ``,
     `【打包操作】`,
-    packBlock,
-    ``,
-    `【物品明细 · ${items.length}件】`,
-    itemLines
+    packBlock
   ].join("\n");
   const body = { msgtype: "text", text: { content } };
 
