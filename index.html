@@ -3644,9 +3644,9 @@ function injectJpTrackStackStyles() {
     .jp-blade-copy:hover{color:var(--cyan);}
     .jp-blade-copy.is-copied{color:var(--green);}
     .jp-blade-mid{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-top:4px;}
-    .jp-blade-title{font-size:16px;font-weight:700;color:var(--ink);line-height:1.4;min-width:0;flex:1;}
+    .jp-blade-title{font-size:14px;font-weight:700;color:var(--ink);line-height:1.4;min-width:0;flex:1;}
     .jp-blade-items{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1;}
-    .jp-blade-item{display:flex;align-items:center;gap:6px;font-size:16px;font-weight:600;color:var(--ink);line-height:1.38;padding:2px 4px;border:1px solid transparent;border-radius:0;transition:border-color .14s ease,background .14s ease;}
+    .jp-blade-item{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;color:var(--ink);line-height:1.38;padding:2px 4px;border:1px solid transparent;border-radius:0;transition:border-color .14s ease,background .14s ease;}
     .jp-blade-item:hover{background:rgba(0,240,255,0.04);border:1px dashed rgba(0,240,255,0.35);}
     .jp-auto-row:hover{background:rgba(0,240,255,0.04);outline:1px dashed rgba(0,240,255,0.38);outline-offset:-1px;}
     .jp-blade-item.is-sub-sel{background:rgba(0,240,255,0.08);border:1px solid rgba(0,240,255,0.45);}
@@ -3656,7 +3656,7 @@ function injectJpTrackStackStyles() {
     .jp-blade-item:hover .jp-sub-edit-btn,.jp-auto-row:hover .jp-sub-edit-btn{opacity:1;}
     .jp-sub-edit-btn:hover{color:var(--cyan);border:1px dashed var(--cyan);}
     .jp-sub-input{flex:1;min-width:0;height:22px;padding:1px 6px;font-size:12px;font-weight:600;color:var(--ink);background:#08070C;border:1px solid var(--cyan);border-radius:0;outline:0;}
-    .jp-blade-idx{font-family:var(--font-mono);font-size:13px;color:var(--ink);font-weight:600;margin-right:4px;}
+    .jp-blade-idx{font-family:var(--font-mono);font-size:12px;color:var(--ink);font-weight:600;margin-right:4px;}
     .jp-blade-edit{flex-shrink:0;padding:1px 6px;border:1px solid transparent;border-radius:0;background:transparent;font-family:var(--font-mono);font-size:10.5px;color:var(--muted);cursor:pointer;transition:color .14s ease,border-color .14s ease,background .14s ease;}
     .jp-blade:hover .jp-blade-edit{color:var(--cyan);}
     .jp-blade-edit:hover{color:var(--cyan);border:1px dashed var(--cyan);background:rgba(0,240,255,0.06);}
@@ -3699,7 +3699,7 @@ function injectJpTrackStackStyles() {
     .jp-auto-list{display:flex;flex-direction:column;gap:5px;}
     .jp-auto-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 8px;background:#0A0910;border-left:2px solid var(--cyan);flex-wrap:wrap;}
     .jp-auto-item-info{display:flex;align-items:center;gap:6px;min-width:0;flex:1;overflow:hidden;font-size:11.5px;}
-    .jp-auto-item-name{font-size:16px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:250px;}
+    .jp-auto-item-name{font-size:14px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:250px;}
     .jp-auto-item-meta{font-family:var(--font-mono);font-size:10px;color:var(--muted);white-space:nowrap;}
     .jp-auto-row-acts{display:inline-flex;align-items:center;gap:4px;flex-shrink:0;}
     .jp-auto-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding-top:2px;}
@@ -3766,6 +3766,12 @@ function injectJpTrackStackStyles() {
       .jp-blade{padding:6px 8px;max-width:100%;overflow:hidden;}
       .jp-blade-wh{gap:7px;}
       .jp-blade-top{flex-direction:column;align-items:stretch;gap:3px;}
+      #jpTrList .jp-blade{display:flex;flex-direction:column;}
+      #jpTrList .jp-blade-top{display:contents;}
+      #jpTrList .jp-blade-top-main{order:1;}
+      #jpTrList .jp-blade-mid{order:2;}
+      #jpTrList .jp-blade-trackbar{order:3;margin-top:4px;justify-content:flex-start;flex-wrap:wrap;}
+      #jpTrList .jp-blade-log-row{order:4;}
       .jp-blade-status{font-size:9.5px;}
       .jp-blade-meta{font-size:9.5px;gap:2px 5px;}
       .jp-wh-right{width:100%;margin-left:0!important;justify-content:space-between;flex-wrap:wrap;gap:3px 6px!important;padding-top:3px;border-top:1px dashed rgba(255,255,255,0.08);}
@@ -3775,9 +3781,9 @@ function injectJpTrackStackStyles() {
       .jp-blade-mid{flex-direction:column;align-items:stretch;gap:3px;margin-top:4px;}
       .jp-blade-wh .jp-blade-mid{flex-direction:row;flex-wrap:nowrap;align-items:flex-start;}
       .jp-blade-items{width:100%;gap:1px;}
-      .jp-blade-item{align-items:flex-start;font-size:16px;line-height:1.35;padding:1px 2px;}
+      .jp-blade-item{align-items:flex-start;font-size:14px;line-height:1.35;padding:1px 2px;}
       .jp-sub-edit-btn{display:none;}
-      .jp-blade-title{font-size:16px;line-height:1.35;word-break:break-word;}
+      .jp-blade-title{font-size:14px;line-height:1.35;word-break:break-word;}
       .jp-blade-acts{width:auto;justify-content:flex-end;margin-top:0;}
       .jp-blade-meta-row{flex-wrap:wrap;gap:3px 6px;}
       .jp-blade-log-row{flex-wrap:nowrap;align-items:center;gap:6px;margin-top:4px;}
@@ -4848,13 +4854,13 @@ function renderJpTransit() {
     return `
       <div class="jp-blade ${p.status === "DONE" ? "is-done" : ""}" style="--blade-bar:${barColor};" onclick="openJpParcelModal(${idx})" title="点击编辑或更新此包裹进度">
         <div class="jp-blade-top">
-          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0;flex:1;">
+          <div class="jp-blade-top-main" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0;flex:1;">
             ${p.status !== "DONE"
               ? `<span class="jp-blade-status" style="color:${barColor};cursor:pointer;display:inline-flex;align-items:center;gap:4px;" onclick="event.stopPropagation();${stageFn}" title="${stageTitle}">STATUS: ${statusTxt} <span style="opacity:0.75;">↻</span></span>`
               : `<span class="jp-blade-status" style="color:${barColor};">STATUS: ${statusTxt}</span>`}
             <div class="jp-blade-meta" style="margin-top:0;">${metaParts.join(' <span class="jp-blade-sep">|</span> ')}</div>
           </div>
-          <div style="display:flex;align-items:center;gap:10px;flex-shrink:0;">
+          <div class="jp-blade-trackbar" style="display:flex;align-items:center;gap:10px;flex-shrink:0;">
             ${p.tracking_no ? `
               <span class="jp-blade-rtrack" onclick="event.stopPropagation()">
                 <span class="jp-blade-ch">${routeCode} //</span>
