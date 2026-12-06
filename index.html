@@ -4961,7 +4961,7 @@ function renderJpReceivers() {
                     const dutyEst = estimateDraftCustomsDuty(draftItems, r);
                     const dutyColor = dutyEst.level === "ok" ? "var(--green)" : dutyEst.level === "danger" ? "var(--crimson)" : "#ff8c1a";
                     const estDutyHtml = dutyEst.text
-                      ? ` · <span onclick="var el=this.closest('.jp-auto-sum').querySelector('.jp-duty-formula');if(el)el.style.display=el.style.display==='none'?'block':'none';" title="${esc(dutyEst.detail)}" style="color:${dutyColor};font-weight:700;cursor:pointer;text-decoration:underline dotted;">${esc(dutyEst.text)}</span>`
+                      ? ` · <span onmouseenter="var el=this.closest('.jp-auto-sum').querySelector('.jp-duty-formula');if(el)el.style.display='block';" onmouseleave="var el=this.closest('.jp-auto-sum').querySelector('.jp-duty-formula');if(el&&!el.dataset.pinned)el.style.display='none';" onclick="var el=this.closest('.jp-auto-sum').querySelector('.jp-duty-formula');if(el){var p=el.dataset.pinned==='1';el.dataset.pinned=p?'':'1';el.style.display=p?'none':'block';}" style="color:${dutyColor};font-weight:700;cursor:pointer;text-decoration:underline dotted;">${esc(dutyEst.text)}</span>`
                       : "";
                     const dutyFormulaHtml = dutyEst.detail
                       ? `<div class="jp-duty-formula" style="display:none;margin-top:4px;padding:4px 8px;background:rgba(255,140,26,0.08);border-left:2px solid ${dutyColor};font-size:10.5px;color:var(--ink);line-height:1.45;">${esc(dutyEst.detail)}</div>`
