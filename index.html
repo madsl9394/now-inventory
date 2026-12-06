@@ -5015,7 +5015,6 @@ function computeReceiverLivePolicy(r, parcels, wh) {
   let riskLevel = "低风险";
   if (customsActive.length > 0 || active.length >= 3) riskLevel = "高风险";
   else if (active.length === 2 || (inTransit.length >= 1 && minDays !== null && minDays <= 10)) riskLevel = "中风险";
-  else if (active.length === 1 && minDays === null) riskLevel = "中风险";
 
   const recommend = customsActive.length > 0
     ? `暂停新增发货，优先处理当前 ${customsActive.length} 票海关查验/缴税件`
