@@ -853,15 +853,18 @@
     .tab-btn { padding: 8px 10px; font-size: 11.5px; gap: 5px; }
 
     .jp-subnav-bar {
-      position: static;
+      position: sticky;
+      top: var(--hud-h, 80px);
+      z-index: 40;
       width: 100%;
       padding: 6px 0;
       gap: 7px;
       margin: 0 0 10px;
       flex-wrap: wrap;
-      background: transparent;
+      background: var(--void);
       backdrop-filter: none;
       -webkit-backdrop-filter: none;
+      transform: translateZ(0);
     }
     .jp-subtabs {
       display: grid !important;
