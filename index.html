@@ -3224,13 +3224,13 @@ function toTermCode(val, fallback) {
 
 function getExpiryMeta(days, limit) {
   const lim = Number(limit) || 90;
-  if (days == null || days === "") return { pct: 12, color: "var(--muted)", label: "NO_DAYS", urgent: false, remain: null };
+  if (days == null || days === "") return { pct: 12, color: "var(--muted)", label: "--D", urgent: false, remain: null };
   const d = Number(days);
   const remain = lim - d;
   const pct = Math.min(100, Math.max(6, Math.round((d / lim) * 100)));
-  if (remain <= 30) return { pct, color: "var(--crimson)", label: remain <= 0 ? `EXP_${d}D // DISPATCH_NOW` : `STORED_${d}D // REM_${remain}D`, urgent: true, remain };
-  if (remain <= 40) return { pct, color: "var(--amber)", label: `STORED_${d}D // REM_${remain}D`, urgent: true, remain };
-  return { pct, color: "var(--green)", label: `STORED_${d}D // REM_${remain}D`, urgent: false, remain };
+  if (remain <= 30) return { pct, color: "var(--crimson)", label: remain <= 0 ? `超${d}D` : `${d}D·余${remain}D`, urgent: true, remain };
+  if (remain <= 40) return { pct, color: "var(--amber)", label: `${d}D·余${remain}D`, urgent: true, remain };
+  return { pct, color: "var(--green)", label: `${d}D·余${remain}D`, urgent: false, remain };
 }
 
 function isCustomsStage(stg) {
@@ -3449,7 +3449,7 @@ function injectJpTrackStackStyles() {
       .jp-wh-right{width:100%;margin-left:0!important;justify-content:space-between;flex-wrap:wrap;gap:3px 6px!important;padding-top:3px;border-top:1px dashed rgba(255,255,255,0.08);}
       .jp-wh-weight{min-width:0!important;text-align:left!important;font-size:10.5px!important;}
       .jp-exp-inline{gap:4px;flex-wrap:nowrap;}
-      .jp-exp-track{width:38px!important;}
+      .jp-exp-track{width:26px!important;}
       .jp-blade-mid{flex-direction:column;align-items:stretch;gap:3px;margin-top:4px;}
       .jp-blade-wh .jp-blade-mid{flex-direction:row;flex-wrap:nowrap;align-items:flex-start;}
       .jp-blade-items{width:100%;gap:1px;}
