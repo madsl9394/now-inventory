@@ -1532,27 +1532,21 @@
   .st-zone-tag { font-family: var(--font-mono); font-size: 10.5px; color: var(--muted); }
   .st-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 13px; }
   .st-card {
+    --st-frame: var(--border);
     --st-accent: var(--cyan);
+    --st-fill: var(--chassis);
     position: relative; isolation: isolate;
-    background: var(--chassis);
-    border: 1px solid var(--border); border-radius: 2px;
-    box-shadow: inset 0 2px 0 0 rgba(0, 240, 255, 0.14);
+    background: var(--st-frame); clip-path: var(--chamfer);
     padding: 13px 14px; display: flex; flex-direction: column; gap: 9px;
-    transition: transform 0.14s ease, border-color 0.14s ease, background-color 0.14s ease;
-  }
-  .st-card::before, .st-card::after {
-    content: ""; position: absolute; width: 4px; height: 4px; pointer-events: none;
+    transition: background 0.14s ease, transform 0.14s ease;
   }
   .st-card::before {
-    top: -1px; left: -1px;
-    border-top: 2px solid var(--yellow); border-left: 2px solid var(--yellow);
+    content: ""; position: absolute; inset: 1px; z-index: -1;
+    background: linear-gradient(var(--st-accent), var(--st-accent)) 0 0 / 48px 2px no-repeat, var(--st-fill);
+    clip-path: var(--chamfer-in); pointer-events: none;
   }
-  .st-card::after {
-    bottom: -1px; right: -1px;
-    border-bottom: 2px solid var(--cyan); border-right: 2px solid var(--cyan);
-  }
-  .st-card:hover { border-color: rgba(0, 240, 255, 0.42); }
-  .st-card.drag-over { border-color: var(--yellow); background-color: #221e11; }
+  .st-card:hover { --st-frame: var(--st-accent); }
+  .st-card.drag-over { --st-frame: var(--yellow); --st-fill: #221e11; transform: translateY(-2px); }
   .st-card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; border-bottom: 1px solid var(--border-soft); padding-bottom: 8px; }
   .st-card-title { font-family: var(--font-display); font-size: 15px; font-weight: 700; color: var(--st-accent); }
   .st-card-meta { font-family: var(--font-mono); font-size: 11px; color: var(--muted); margin-top: 2px; }
