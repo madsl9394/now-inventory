@@ -858,37 +858,43 @@
       top: var(--hud-h, 80px);
       z-index: 40;
       width: 100%;
-      padding: 6px 0;
-      gap: 7px;
-      margin: 0 0 10px;
-      flex-wrap: wrap;
+      padding: 4px 0;
+      gap: 6px;
+      margin: 0 0 8px;
+      flex-wrap: nowrap;
+      align-items: center;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
       background: var(--void);
       backdrop-filter: none;
       -webkit-backdrop-filter: none;
     }
+    .jp-subnav-bar::-webkit-scrollbar { display: none; }
     .jp-subtabs {
-      display: grid !important;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      display: flex !important;
+      flex: 0 0 auto;
       gap: 2px;
-      width: 100%;
+      width: auto;
     }
     .jp-subtab {
+      flex: 0 0 auto;
       white-space: nowrap;
-      padding: 7px 4px !important;
-      font-size: 11.5px !important;
-      gap: 3px;
+      padding: 5px 6px !important;
+      font-size: 11px !important;
+      gap: 2px;
       justify-content: center;
       text-align: center;
-      min-height: 36px;
+      min-height: 28px;
       line-height: 1 !important;
       margin-bottom: 0 !important;
       min-width: 0;
     }
-    .jp-subtab .hud-ico { width: 12px; height: 12px; }
+    .jp-subtab .hud-ico { width: 11px; height: 11px; }
     .jp-subtab .lbl-full { display: none !important; }
     .jp-subtab .lbl-short { display: inline !important; }
     .jp-subtab .hud-code { display: none !important; }
-    .jp-subtab .cnt { margin-left: 1px; font-size: 12px; flex-shrink: 0; }
+    .jp-subtab .cnt { margin-left: 1px; font-size: 11px; flex-shrink: 0; }
     .jp-rec-body { grid-template-columns: minmax(0, 1fr) !important; gap: 6px !important; }
     .jp-rec-meta-grid { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; }
     .jp-rec-mini { padding: 3px 2px !important; gap: 1px !important; flex-direction: column; align-items: center; }
@@ -931,13 +937,16 @@
     }
     .jp-wh-weight { min-width: 0; text-align: left; }
     .jp-subnav-bar > div:last-child {
-      width: 100%; flex-shrink: 0; flex-wrap: nowrap; overflow-x: auto;
-      -webkit-overflow-scrolling: touch; scrollbar-width: none;
+      width: auto; flex: 0 0 auto; flex-wrap: nowrap; overflow: visible;
+      gap: 4px; margin-left: auto;
     }
-    .jp-subnav-bar > div:last-child::-webkit-scrollbar { display: none; }
     .jp-subnav-bar > div:last-child .btn { flex: 0 0 auto; white-space: nowrap; }
     .jp-nav-actions { padding-bottom: 0 !important; }
     .jp-nav-actions .hk-lbl { display: none; }
+    .jp-nav-actions .jp-keycap-btn .hk-cap { width: 24px; height: 24px; }
+    .jp-nav-actions .jp-keycap-btn .hk-cap svg { width: 12px; height: 12px; }
+    .jp-nav-actions .jp-primary-btn { height: 26px; padding: 0 8px; font-size: 10.5px; gap: 3px; white-space: nowrap; }
+    .jp-nav-actions .jp-primary-btn svg { width: 11px; height: 11px; }
 
     /* Filter bar: single scrollable row (override 900px wrap rule) */
     .filters { flex-wrap: nowrap !important; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
