@@ -899,15 +899,16 @@
     .jp-subtab .hud-code { display: none !important; }
     .jp-subtab .cnt { margin-left: 1px; font-size: 11px; flex-shrink: 0; }
     .jp-rec-body { grid-template-columns: minmax(0, 1fr) !important; gap: 6px !important; }
-    .jp-rec-head { flex-wrap: nowrap !important; align-items: center; gap: 5px !important; padding-bottom: 5px !important; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+    .jp-rec-head { flex-wrap: nowrap !important; align-items: center; gap: 6px !important; padding-bottom: 6px !important; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
     .jp-rec-head::-webkit-scrollbar { display: none; }
-    .jp-rec-identity { flex: 0 0 auto; flex-wrap: nowrap !important; gap: 4px !important; }
+    .jp-rec-identity { flex: 0 0 auto; flex-wrap: nowrap !important; gap: 5px !important; align-items: center; }
     .jp-rec-identity > div { font-size: 14px !important; white-space: nowrap; }
     .jp-rec-identity .badge { font-size: 8.5px !important; padding: 1px 4px !important; }
-    .jp-rec-identity .jp-risk-tag { display: none !important; }
-    .jp-rec-head-right { width: auto !important; flex: 1 1 auto; min-width: 0; margin-left: 0; flex-wrap: nowrap !important; align-items: center; gap: 4px !important; justify-content: flex-end; }
-    .jp-rec-meta-grid { flex: 0 1 auto !important; min-width: 0; grid-template-columns: repeat(5, auto) !important; }
-    .jp-rec-mini { padding: 1px 5px !important; gap: 0 !important; flex-direction: column; align-items: center; justify-content: center; height: 24px; }
+    .jp-rec-identity .jp-risk-tag { display: inline-flex !important; align-items: center; gap: 3px !important; font-size: 9px !important; padding: 1px 5px !important; white-space: nowrap; }
+    .jp-rec-identity .jp-risk-prefix { display: none !important; }
+    .jp-rec-head-right { width: auto !important; flex: 1 1 auto !important; min-width: 0; margin-left: 0 !important; flex-wrap: nowrap !important; align-items: center; gap: 6px !important; justify-content: space-between !important; }
+    .jp-rec-meta-grid { flex: 1 1 auto !important; min-width: 0; grid-template-columns: repeat(5, minmax(0, 1fr)) !important; }
+    .jp-rec-mini { padding: 1px 2px !important; gap: 0 !important; flex-direction: column; align-items: center; justify-content: center; height: 24px; min-width: 0; }
     .jp-rec-mini span { font-size: 7.5px !important; letter-spacing: 0 !important; line-height: 1; }
     .jp-rec-mini b { font-size: 11px !important; padding-top: 0 !important; line-height: 1.05; }
     .jp-rec-card { max-width: 100%; overflow: hidden; padding: 7px 8px !important; gap: 5px !important; }
@@ -4626,7 +4627,7 @@ function renderJpReceivers() {
     const livePol = computeReceiverLivePolicy(r, parcels, wh);
     const rCls = livePol.riskLevel.includes("低风险") ? "risk-low" : livePol.riskLevel === "中风险" ? "risk-mid" : "risk-high";
     const riskColor = livePol.riskLevel.includes("低风险") ? "var(--green)" : livePol.riskLevel === "中风险" ? "var(--amber)" : "var(--crimson)";
-    const riskCode = livePol.riskLevel.includes("低风险") ? "RISK // LOW" : livePol.riskLevel === "中风险" ? "RISK // MED" : "RISK // HIGH";
+    const riskShort = livePol.riskLevel.includes("低风险") ? "LOW" : livePol.riskLevel === "中风险" ? "MED" : "HIGH";
     const draft = ensureRecDraft(r, usedAutoIds);
     const shouldPauseAuto = (livePol.riskLevel === "高风险" || active.length >= 2) && !draft.forceOpen;
     const draftItems = draft.itemIds.map(id => whAvail.find(x => x.id === id)).filter(Boolean);
@@ -4644,7 +4645,7 @@ function renderJpReceivers() {
         <div class="jp-rec-head">
           <div class="jp-rec-identity">
             <div style="font-family:var(--font-display);font-size:18px;font-weight:700;color:var(--ink)">${esc(r.who)} ${r.hk_capable ? '<span class="badge b-cyan" style="vertical-align:middle;font-family:var(--font-mono);letter-spacing:0.04em;">[HK-HUB] HK_PICKUP</span>' : ""}</div>
-            <span class="jp-risk-tag" style="--risk-c:${riskColor};"><i class="jp-risk-dot"></i>${riskCode}</span>
+            <span class="jp-risk-tag" style="--risk-c:${riskColor};"><i class="jp-risk-dot"></i><span class="jp-risk-prefix">RISK // </span>${riskShort}</span>
           </div>
           <div class="jp-rec-head-right">
             <div class="jp-rec-meta-grid">
