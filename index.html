@@ -1847,16 +1847,16 @@
                   <input type="search" id="jpWhSearch" placeholder="SEARCH_ID: INPUT_ITEM / CAT / NOTE / RECEIVER..." oninput="renderJpWarehouse()">
                 </div>
                 <select id="jpWhStatus" onchange="renderJpWarehouse()">
-                  <option value="active">STATUS: 在仓待发</option>
-                  <option value="未安排">STATUS: 仅看未安排</option>
-                  <option value="预留">STATUS: 仅看已预留</option>
-                  <option value="平台审核">STATUS: 平台审核中</option>
-                  <option value="all">STATUS: 全部（含已发出）</option>
+                  <option value="active">在仓待发</option>
+                  <option value="未安排">仅看未安排</option>
+                  <option value="预留">仅看已预留</option>
+                  <option value="平台审核">平台审核中</option>
+                  <option value="all">全部（含已发出）</option>
                 </select>
                 <select id="jpWhSort" onchange="renderJpWarehouse()">
-                  <option value="days_desc">SORT: 存仓天数降序</option>
-                  <option value="weight_desc">SORT: 重量降序</option>
-                  <option value="platform">SORT: 按代购平台</option>
+                  <option value="days_desc">存仓天数 ↓</option>
+                  <option value="weight_desc">重量 ↓</option>
+                  <option value="platform">按代购平台</option>
                 </select>
                 <button class="btn btn-sm" id="jpWhResetBtn" style="display:none;" onclick="resetJpWhFilters()">[ CLR ]</button>
               </div>
@@ -1892,33 +1892,33 @@
             <input type="search" id="jpTrSearch" placeholder="SEARCH_ID: INPUT_TRACKING / ITEM / LOG / NOTE..." oninput="renderJpTransit()">
           </div>
           <select id="jpTrStatus" onchange="renderJpTransit()">
-            <option value="active">STATUS: 全部在途/待办</option>
-            <option value="customs">STATUS: 海关申报/缴税</option>
-            <option value="action">STATUS: 需人工介入</option>
-            <option value="异常">STATUS: 异常警报</option>
-            <option value="运输中">STATUS: 仅看运输中</option>
-            <option value="DONE">STATUS: 已签收归档</option>
-            <option value="all">STATUS: 全部包裹</option>
+            <option value="active">全部在途/待办</option>
+            <option value="customs">海关申报/缴税</option>
+            <option value="action">需人工介入</option>
+            <option value="异常">异常警报</option>
+            <option value="运输中">仅看运输中</option>
+            <option value="DONE">已签收归档</option>
+            <option value="all">全部包裹</option>
           </select>
           <select id="jpTrWho" onchange="renderJpTransit()">
-            <option value="">RECEIVER: 全部收货人</option>
+            <option value="">全部收货人</option>
             <option value="Fa">Fa</option><option value="Mo">Mo</option>
             <option value="gaga">gaga</option><option value="XY">XY</option>
             <option value="L">L</option><option value="ga-mo">ga-mo</option>
             <option value="ga-fa">ga-fa</option>
           </select>
           <select id="jpTrPlat" onchange="renderJpTransit()">
-            <option value="">SRC: 全部平台</option>
-            <option value="日淘任意门">SRC: 日淘任意门</option>
-            <option value="乐淘一番">SRC: 乐淘一番</option>
-            <option value="日本代购">SRC: 其他日本代购</option>
+            <option value="">全部平台</option>
+            <option value="日淘任意门">日淘任意门</option>
+            <option value="乐淘一番">乐淘一番</option>
+            <option value="日本代购">其他日本代购</option>
           </select>
           <select id="jpTrSort" onchange="renderJpTransit()">
-            <option value="priority">SORT: 优先待办</option>
-            <option value="days_desc">SORT: 运输天数降序</option>
-            <option value="days_asc">SORT: 运输天数升序</option>
-            <option value="who">SORT: 按收货人</option>
-            <option value="route">SORT: 按物流线路</option>
+            <option value="priority">优先待办</option>
+            <option value="days_desc">运输天数 ↓</option>
+            <option value="days_asc">运输天数 ↑</option>
+            <option value="who">按收货人</option>
+            <option value="route">按物流线路</option>
           </select>
           <div style="display:flex;gap:6px;">
             <button class="btn" style="border-color:var(--cyan);color:var(--cyan);" onclick="openJpBatchModal()" title="批量更新包裹进度">[ BATCH ]</button>
