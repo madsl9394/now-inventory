@@ -985,7 +985,12 @@
     .jp-nav-actions .jp-primary-btn svg { width: 11px; height: 11px; }
 
     /* Filter bar: single scrollable row (override 900px wrap rule) */
-    .filters { flex-wrap: nowrap !important; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+    .filters { flex-wrap: nowrap !important; overflow-x: auto; overflow-y: hidden !important; touch-action: pan-x; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+    .nav-tabs, .jp-subtabs, .jp-rec-head, .jp-pill-filter, .jp-rec-jumpbar, .jp-dict-filters,
+    .jp-kpi-grid, .kpi-grid, .st-kpi-grid, .av-kpi-grid, .av-domain-tabs, .av-set-chips,
+    .ml-kpi-grid, .ml-cond-chips, .ov-cmd-actions, .ov-kpi-grid, .rec-kpi-grid, .rw-kpi-grid, .rw-tabs {
+      overflow-y: hidden !important; touch-action: pan-x;
+    }
     .filters::-webkit-scrollbar { display: none; }
     .filters > select { flex: 0 0 auto; min-width: 132px; }
 
