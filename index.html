@@ -375,10 +375,7 @@
   .kpi-card.k-amber { --k-accent: var(--amber); }
   .kpi-card.k-yellow { --k-accent: var(--yellow); }
   .kpi-card.k-muted { --k-accent: var(--muted); }
-  .kpi-top {
-    grid-column: 1; grid-row: 1;
-    display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 0; min-width: 0;
-  }
+  .kpi-top { display: none; }
   .kpi-idx {
     font-family: var(--font-hud); font-size: 11px; font-weight: 700;
     color: var(--cyan); letter-spacing: 0.08em; line-height: 1; padding-top: 2px;
@@ -1638,6 +1635,54 @@
 
   /* ===== iOS / Mobile Unified Optimization ===== */
   @media (max-width: 768px) {
+    /* 全站顶部 KPI 状态栏统一为 2 列竖版网格（零重叠、零横向滚动） */
+    .kpi-grid,
+    .jp-kpi-grid,
+    .st-kpi-grid,
+    .av-kpi-grid,
+    .ml-kpi-grid,
+    .rec-kpi-grid,
+    .rw-kpi-grid,
+    .ov-kpi-grid {
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      overflow-x: visible !important;
+      gap: 6px !important;
+      margin-bottom: 8px !important;
+    }
+    .kpi-grid > *,
+    .jp-kpi-grid > *,
+    .st-kpi-grid > *,
+    .av-kpi-grid > *,
+    .ml-kpi-grid > *,
+    .rec-kpi-grid > *,
+    .rw-kpi-grid > *,
+    .ov-kpi-grid > * {
+      width: auto !important;
+      min-width: 0 !important;
+      max-width: 100% !important;
+      padding: 8px 9px !important;
+      box-sizing: border-box !important;
+    }
+    .kpi-val, .jp-kpi-val, .st-kpi-v, .ov-kpi-val {
+      font-size: 20px !important;
+      line-height: 1.05 !important;
+    }
+    .kpi-label, .jp-kpi-label, .st-kpi-k, .ov-kpi-label {
+      font-size: 11px !important;
+      min-width: 0 !important;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .kpi-sub, .jp-kpi-sub, .st-kpi-s {
+      display: block !important;
+      font-size: 9.5px !important;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
     /* 防止 iOS Safari 聚焦输入框时触发页面微缩放 */
     input[type="text"],
     input[type="search"],
