@@ -3267,10 +3267,10 @@ function injectJpTrackStackStyles() {
     .jp-sticky-bar{position:sticky;top:calc(var(--hud-h, 104px) + var(--jp-alert-h, 0px) + var(--jp-subnav-h, 66px));z-index:26;background:rgba(13,11,20,0.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--border);border-left:2px solid var(--cyan);padding:8px 10px;margin-bottom:10px;box-shadow:0 8px 20px rgba(0,0,0,0.55);}
     .jp-sticky-bar .filters{margin-bottom:0;}
     .jp-rec-jump-lbl{font-family:var(--font-mono);font-size:10px;color:var(--muted);letter-spacing:0.06em;margin-right:2px;}
-    .jp-rec-jump-btn{appearance:none;background:color-mix(in srgb,var(--rc,var(--border)) 9%,rgba(255,255,255,0.02));border:1px solid color-mix(in srgb,var(--rc,var(--border)) 28%,var(--border));border-left:2.5px solid var(--rc,var(--muted));border-radius:2px;color:var(--ink);font-family:var(--font-mono);font-size:11px;font-weight:600;padding:3px 9px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:transform .12s ease,filter .12s ease,opacity .12s ease;}
-    .jp-rec-jump-btn:hover{filter:brightness(1.18);transform:translateY(-1px);}
-    .jp-rec-jump-btn.is-active{border-color:var(--cyan);border-left-color:var(--cyan);background:rgba(0,240,255,0.14);color:var(--cyan);}
-    .jp-rec-jump-cnt{font-family:var(--font-hud);font-size:12px;line-height:1;padding-top:1px;color:var(--rc,var(--muted));font-weight:700;opacity:0.92;}
+    .jp-rec-jump-btn{appearance:none;background:transparent;border:0;border-bottom:2px solid var(--rc,var(--border));border-radius:0;color:var(--ink);font-family:var(--font-mono);font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;padding:4px 7px 3px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:transform .12s ease,opacity .12s ease,filter .12s ease;}
+    .jp-rec-jump-btn:hover{filter:brightness(1.2);transform:translateY(-1px);}
+    .jp-rec-jump-btn.is-active{border-bottom-color:var(--cyan);background:rgba(0,240,255,0.1);color:var(--cyan);}
+    .jp-rec-jump-cnt{font-family:var(--font-hud);font-size:12.5px;line-height:1;padding-top:1px;color:var(--rc,var(--muted));font-weight:700;}
     .jp-rec-card{scroll-margin-top:calc(var(--hud-h, 104px) + var(--jp-alert-h, 0px) + var(--jp-subnav-h, 66px) + 52px);transition:box-shadow .22s ease,border-color .22s ease;}
     .jp-rec-card.is-flash{border-color:var(--cyan)!important;box-shadow:0 0 0 1px var(--cyan),0 0 18px rgba(0,240,255,0.22)!important;}
     @media (max-width:1024px){.jp-strat-stats{grid-template-columns:repeat(2,1fr);}.jp-strat-cols{grid-template-columns:1fr;}}
@@ -5127,7 +5127,7 @@ function renderJpReceivers() {
       <div class="jp-rec-card ${rCls}" id="jpRecCard-${encodeURIComponent(r.who)}">
         <div class="jp-rec-head">
           <div class="jp-rec-identity">
-            <div style="font-family:var(--font-display);font-size:18px;font-weight:700;color:var(--ink)">${esc(r.who)}</div>
+            <div style="font-family:var(--font-display);font-size:18px;font-weight:700;color:var(--ink);text-transform:uppercase;">${esc(r.who)}</div>
             <span class="jp-risk-tag" style="--risk-c:${riskColor};"><i class="jp-risk-dot"></i><span class="jp-risk-prefix">RISK // </span>${riskShort}</span>
           </div>
           <div class="jp-rec-head-right">
