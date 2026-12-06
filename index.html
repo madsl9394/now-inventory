@@ -1120,7 +1120,7 @@
   .jp-wh-card:hover { --c-frame: var(--cyan); --c-fill: var(--elevated); }
   .jp-wh-card.checked { --c-frame: var(--yellow); --c-fill: #1f1b28; }
   .jp-wh-card.urgent { --c-frame: #a82a38; }
-  .jp-wh-cb {
+  input[type="checkbox"].jp-wh-cb {
     appearance: none; -webkit-appearance: none;
     position: relative; box-sizing: border-box; flex: 0 0 15px;
     width: 15px; height: 15px; padding: 0; margin-top: 0;
@@ -1130,13 +1130,13 @@
     cursor: pointer;
     transition: transform .12s ease, opacity .12s ease, filter .12s ease;
   }
-  .jp-wh-cb:hover:not(:disabled) { border-color: var(--cyan); background: rgba(0, 240, 255, 0.12); transform: scale(1.06); }
-  .jp-wh-cb:checked { background: var(--cyan); border-color: var(--cyan); box-shadow: 0 0 8px rgba(0, 240, 255, 0.4); }
-  .jp-wh-cb:checked::after {
+  input[type="checkbox"].jp-wh-cb:hover:not(:disabled) { border-color: var(--cyan); background: rgba(0, 240, 255, 0.12); transform: scale(1.06); }
+  input[type="checkbox"].jp-wh-cb:checked { background: var(--cyan); border-color: var(--cyan); box-shadow: 0 0 8px rgba(0, 240, 255, 0.4); }
+  input[type="checkbox"].jp-wh-cb:checked::after {
     content: ""; position: absolute; left: 4px; top: 1px; width: 4px; height: 8px;
     border: solid #07080D; border-width: 0 2px 2px 0; transform: rotate(45deg);
   }
-  .jp-wh-cb:disabled { opacity: 0.28; border-color: rgba(255, 255, 255, 0.2); cursor: not-allowed; }
+  input[type="checkbox"].jp-wh-cb:disabled { opacity: 0.28; border-color: rgba(255, 255, 255, 0.2); cursor: not-allowed; }
   .jp-wh-body { flex: 1; min-width: 0; }
   .jp-wh-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
   .jp-wh-title-wrap { display: flex; align-items: baseline; gap: 8px; min-width: 0; flex: 1; flex-wrap: wrap; }
