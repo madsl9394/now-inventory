@@ -3854,12 +3854,12 @@ function injectJpTrackStackStyles() {
       .jp-blade{padding:6px 8px;max-width:100%;overflow:hidden;}
       .jp-blade-wh{gap:7px;}
       .jp-blade-top{flex-direction:column;align-items:stretch;gap:3px;}
-      #jpTrList .jp-blade{display:flex;flex-direction:column;}
-      #jpTrList .jp-blade-top{display:contents;}
-      #jpTrList .jp-blade-top-main{order:1;}
-      #jpTrList .jp-blade-mid{order:2;}
-      #jpTrList .jp-blade-trackbar{order:3;margin-top:4px;justify-content:flex-start;flex-wrap:wrap;}
-      #jpTrList .jp-blade-log-row{order:4;}
+      #jpTrList .jp-blade,#jp-sub-receivers .jp-blade{display:flex;flex-direction:column;}
+      #jpTrList .jp-blade-top,#jp-sub-receivers .jp-blade-top{display:contents;}
+      #jpTrList .jp-blade-top-main,#jp-sub-receivers .jp-blade-top-main{order:1;}
+      #jpTrList .jp-blade-mid,#jp-sub-receivers .jp-blade-mid{order:2;}
+      #jpTrList .jp-blade-trackbar,#jp-sub-receivers .jp-blade-trackbar{order:3;margin-top:4px;justify-content:flex-start;flex-wrap:wrap;}
+      #jpTrList .jp-blade-log-row,#jp-sub-receivers .jp-blade-log-row{order:4;}
       .jp-blade-status{font-size:9.5px;}
       .jp-blade-meta{font-size:9.5px;gap:2px 5px;}
       .jp-wh-right{width:100%;margin-left:0!important;justify-content:space-between;flex-wrap:wrap;gap:3px 6px!important;padding-top:3px;border-top:1px dashed rgba(255,255,255,0.08);}
@@ -5792,11 +5792,11 @@ function renderJpReceivers() {
                   return `
                   <div class="jp-blade" style="--blade-bar:${barColor};" onclick="openJpParcelModal(${pidx})" title="点击编辑或更新此包裹进度">
                     <div class="jp-blade-top">
-                      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0;flex:1;">
+                      <div class="jp-blade-top-main" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0;flex:1;">
                         <span class="jp-blade-status" style="color:${barColor};">STATUS: ${statusTxt}</span>
                         <div class="jp-blade-meta" style="margin-top:0;">${metaParts.join(' <span class="jp-blade-sep">|</span> ')}</div>
                       </div>
-                      <div style="display:flex;align-items:center;gap:10px;flex-shrink:0;">
+                      <div class="jp-blade-trackbar" style="display:flex;align-items:center;gap:10px;flex-shrink:0;">
                         ${p.tracking_no ? `
                           <span class="jp-blade-rtrack" onclick="event.stopPropagation()">
                             <span class="jp-blade-ch">${routeCode} //</span>
