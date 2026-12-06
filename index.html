@@ -764,27 +764,28 @@
   .inv-blade-flag-amber { color: var(--amber); font-weight: 600; }
   .inv-blade-flag-ok { color: var(--green); font-weight: 600; }
   .inv-blade-foot {
-    display: flex; justify-content: space-between; align-items: center; gap: 8px;
-    margin-top: auto; padding-top: 4px;
+    display: flex; justify-content: flex-end; align-items: center; gap: 6px;
+    margin-top: auto; padding-top: 2px;
   }
   .inv-blade-loc {
-    flex: 1; min-width: 0;
+    width: 100%;
     padding: 4px 8px; background: #08070C;
     border: 1px solid transparent; border-top: 1px solid rgba(255, 255, 255, 0.04);
-    font-family: var(--font-mono); font-size: 10.5px; color: var(--muted);
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    cursor: pointer; transition: border-color 0.14s ease, color 0.14s ease, background 0.14s ease;
+    font-family: var(--font-mono); font-size: 10.5px; color: var(--ink); opacity: 0.85;
+    white-space: normal; word-break: break-word; line-height: 1.4;
+    cursor: pointer; transition: border-color 0.14s ease, color 0.14s ease, background 0.14s ease, opacity 0.14s ease;
   }
   .inv-blade-loc:hover {
-    background: #0E0C16; border: 1px dashed rgba(0, 240, 255, 0.5); color: var(--ink);
+    background: #0E0C16; border: 1px dashed rgba(0, 240, 255, 0.5); color: var(--cyan); opacity: 1;
   }
-  .inv-blade-loc.empty { opacity: 0.48; }
+  .inv-blade-loc.empty { color: var(--muted); opacity: 0.48; }
   .inv-blade-loc.empty:hover { opacity: 0.95; color: var(--cyan); }
   .inv-blade-note {
+    width: 100%;
     padding: 4px 8px; background: #08070C;
     border-top: 1px solid rgba(255, 255, 255, 0.04);
     font-family: var(--font-mono); font-size: 10.5px; color: var(--muted);
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    white-space: normal; word-break: break-word; line-height: 1.4;
   }
   .inv-blade-acts {
     display: inline-flex; align-items: center; gap: 2px; flex-shrink: 0;
@@ -21451,9 +21452,9 @@ function renderInventory() {
           ${it.variant ? `<div class="item-sub">${esc(it.variant)}</div>` : ""}
         </div>
         <div class="inv-blade-status-row">${statusParts.join(' <span class="inv-blade-sep">|</span> ')}</div>
+        <div class="inv-blade-loc ${loc ? '' : 'empty'}" onclick="openLocPopover(event, ${idx})" title="点击快速分配纸箱/仓库">${loc ? `LOC // ${esc(locPath)}` : 'LOC // + 分配位置'}</div>
         ${it.notes ? `<div class="inv-blade-note" title="${esc(it.notes)}">LOG // ${esc(it.notes)}</div>` : ""}
         <div class="inv-blade-foot">
-          <div class="inv-blade-loc ${loc ? '' : 'empty'}" onclick="openLocPopover(event, ${idx})" title="点击快速分配纸箱/仓库">${loc ? `LOC // ${esc(locPath)}` : 'LOC // + 分配位置'}</div>
           <div class="inv-blade-acts" onclick="event.stopPropagation()">
             <button type="button" class="inv-blade-act" onclick="openWishPopover(event, ${idx})" title="转入心愿单">[ →心愿 ]</button>
             <button type="button" class="inv-blade-act is-danger" onclick="quickDeleteItem(${idx})" title="删除此条记录">[ 删除 ]</button>
