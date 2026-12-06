@@ -1862,20 +1862,52 @@
       color: var(--muted);
       letter-spacing: 0.3px;
     }
-    /* 缺件雷达表 (5列) */
-    #view-parts .parts-tbl-radar tbody td:nth-child(1) { grid-column: 1 / -1; border-bottom: 1px solid var(--border-soft) !important; padding-bottom: 6px !important; }
-    #view-parts .parts-tbl-radar tbody td:nth-child(2)::before { content: "配齐状态"; }
-    #view-parts .parts-tbl-radar tbody td:nth-child(4)::before { content: "主机状态 / 策略"; }
-    #view-parts .parts-tbl-radar tbody td:nth-child(3) { grid-column: 1 / -1; }
-    #view-parts .parts-tbl-radar tbody td:nth-child(3)::before { content: "缺件码 & 实时匹配来源"; }
-    #view-parts .parts-tbl-radar tbody td:nth-child(5) { grid-column: 1 / -1; flex-direction: row !important; flex-wrap: wrap; gap: 6px; padding-top: 6px !important; border-top: 1px solid var(--border-soft) !important; }
-    /* 备件库表 (6列) */
-    #view-parts .parts-tbl-spares tbody td:nth-child(1) { grid-column: 1 / -1; border-bottom: 1px solid var(--border-soft) !important; padding-bottom: 6px !important; }
+    /* 缺件雷达表 (5列) — 极致紧凑 4 行卡片 */
+    #view-parts .panel { padding: 8px 10px !important; }
+    #view-parts .panel > div:first-child { gap: 6px !important; margin-bottom: 8px !important; }
+    #view-parts .panel > div:first-child > div:first-child {
+      display: grid !important;
+      grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+      gap: 4px !important;
+      width: 100%;
+    }
+    #view-parts .panel > div:first-child > div:first-child .btn {
+      padding: 4px 2px !important;
+      font-size: 10.5px !important;
+      justify-content: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    #view-parts .panel > div:first-child input[type="search"],
+    #view-parts .panel > div:first-child input[type="text"] {
+      width: 100% !important;
+      padding: 5px 8px !important;
+      height: 32px !important;
+    }
+    #view-parts table.data-table tbody { gap: 7px !important; }
+    #view-parts .parts-tbl-radar tbody tr {
+      grid-template-columns: minmax(0, 1fr) auto !important;
+      gap: 4px 8px !important;
+      padding: 8px 9px !important;
+      align-items: center;
+    }
+    #view-parts .parts-tbl-radar tbody td::before { display: none !important; }
+    #view-parts .parts-tbl-radar tbody td:nth-child(1) { grid-column: 1; grid-row: 1; border: none !important; padding: 0 !important; }
+    #view-parts .parts-tbl-radar tbody td:nth-child(2) { grid-column: 2; grid-row: 1; align-items: flex-end; white-space: nowrap !important; }
+    #view-parts .parts-tbl-radar tbody td:nth-child(3) { grid-column: 1 / -1; grid-row: 2; padding-top: 2px !important; }
+    #view-parts .parts-tbl-radar tbody td:nth-child(4) { grid-column: 1 / -1; grid-row: 3; flex-direction: row !important; flex-wrap: wrap; gap: 6px; align-items: center; }
+    #view-parts .parts-tbl-radar tbody td:nth-child(4) > div { margin-top: 0 !important; }
+    #view-parts .parts-tbl-radar tbody td:nth-child(5) { grid-column: 1 / -1; grid-row: 4; flex-direction: row !important; flex-wrap: wrap; gap: 5px; padding-top: 5px !important; border-top: 1px solid var(--border-soft) !important; }
+    #view-parts .parts-tbl-radar tbody td:nth-child(5) .btn-sm { padding: 3px 8px !important; font-size: 11px !important; }
+    /* 备件库表 (6列) — 紧凑卡片 */
+    #view-parts .parts-tbl-spares tbody tr { gap: 5px 8px !important; padding: 8px 9px !important; }
+    #view-parts .parts-tbl-spares tbody td:nth-child(1) { grid-column: 1 / -1; border-bottom: 1px solid var(--border-soft) !important; padding-bottom: 4px !important; }
     #view-parts .parts-tbl-spares tbody td:nth-child(2)::before { content: "数量"; }
     #view-parts .parts-tbl-spares tbody td:nth-child(3)::before { content: "物流状态"; }
-    #view-parts .parts-tbl-spares tbody td:nth-child(4)::before { content: "配对码 (part_key)"; }
-    #view-parts .parts-tbl-spares tbody td:nth-child(5)::before { content: "绑定归属 (bound_to)"; }
-    #view-parts .parts-tbl-spares tbody td:nth-child(6) { grid-column: 1 / -1; flex-direction: row !important; flex-wrap: wrap; gap: 6px; padding-top: 6px !important; border-top: 1px solid var(--border-soft) !important; }
+    #view-parts .parts-tbl-spares tbody td:nth-child(4)::before { content: "配对码"; }
+    #view-parts .parts-tbl-spares tbody td:nth-child(5)::before { content: "绑定归属"; }
+    #view-parts .parts-tbl-spares tbody td:nth-child(6) { grid-column: 1 / -1; flex-direction: row !important; flex-wrap: wrap; gap: 5px; padding-top: 5px !important; border-top: 1px solid var(--border-soft) !important; }
 
     /* 监控桥接 (#monitorBridgeModal) 4 列 KPI 改为 2x2 */
     #monitorBridgeModal [style*="repeat(4,1fr)"],
