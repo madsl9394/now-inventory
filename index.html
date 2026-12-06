@@ -4244,15 +4244,18 @@ function getWhItemGroupKey(x) {
 function getWhItemCustomsMeta(x) {
   const s = ((x && x.category) || "") + " " + ((x && x.name) || "");
   if (/手表|腕表|香水|化妆品|名酒|威士忌/i.test(s)) return { rate: 0.50, label: "高税档50%" };
+  if (/线控|遥控|耳机|耳塞|电池|电源|适配器|充电|底座|支架|线材|配件|零件|套|包|盒/i.test(s) && !/机|随身听|Walkman|Discman|AM-|MZ-|WM-|D-|DAT|卡座|功放|相机|CCD|DSC|摄像机/i.test(s)) {
+    return { rate: 0.20, label: "配件类20%" };
+  }
   if (/CCD|DSC|相机|Camera|摄像机|DV|Hi-8|HDR|Handycam/i.test(s)) return { rate: 0.13, label: "数码影像13%" };
   if (/DAC|声卡|电脑|笔记本|Mac|iPad|显卡|主板/i.test(s)) return { rate: 0.13, label: "IT数码13%" };
-  if (/黑胶|LP|唱片|专辑|书|杂志|画册|空白磁带|空白MD|录像带/i.test(s) && !/机|卡座|随身听|Walkman|Discman|Player/i.test(s)) {
+  if (/MD|DAT|CD|磁带|随身听|Walkman|Discman|AM-|MZ-|WM-|D-|Player|播放器|卡座|功放|耳放|音箱|收音|收录机|迷你组合|录像机/i.test(s)) {
+    return { rate: 0.13, label: "随身听/播放器13%" };
+  }
+  if (/黑胶|LP|唱片|专辑|书|杂志|画册|录像带/i.test(s)) {
     return { rate: 0.13, label: "音像书刊13%" };
   }
-  if (/MD|DAT|CD|磁带|随身听|Walkman|Discman|卡座|功放|耳放|音箱|收音|收录机|迷你组合|耳机|耳塞|线控|遥控|录像机/i.test(s)) {
-    return { rate: 0.20, label: "影音家电20%" };
-  }
-  return { rate: 0.20, label: "一般物品20%" };
+  return { rate: 0.20, label: "配件/一般物品20%" };
 }
 function estimateDraftCustomsDuty(items, receiver) {
   const fx = getJpFxRate();
