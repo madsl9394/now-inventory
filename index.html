@@ -815,6 +815,15 @@
   .jp-inline-alert-link.is-crit { color: #ff8aa8; }
   .jp-inline-alert-link.is-crit:hover { color: var(--crimson); }
   .jp-inline-alert-link svg { width: 11px; height: 11px; stroke: currentColor; fill: none; stroke-width: 2; opacity: 0.8; }
+  .jp-alert-viewport { flex: 1; min-width: 0; }
+  .jp-alert-track { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+  .jp-alert-group { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+  .jp-alert-group.is-dup, .jp-alert-dup-sep { display: none; }
+  .jp-alert-sep { color: rgba(168, 159, 184, 0.28); }
+  @keyframes jpAlertMarquee {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
 
   /* Layer 3: Tactical HUD navigation tabs + closed-border / chamfered action bar */
   .jp-subnav-bar {
@@ -842,11 +851,23 @@
     .hud-sticky-toolbar .result-meta { margin-bottom: 11px; }
     #jpUrgentBanner { position: sticky; top: var(--hud-h, 80px); z-index: 41; background: #0D0B14; backdrop-filter: none; -webkit-backdrop-filter: none; margin-bottom: 6px; max-width: 100%; }
     .jp-inline-alert {
-      flex-wrap: nowrap; overflow-x: auto; max-width: 100%;
-      -webkit-overflow-scrolling: touch; scrollbar-width: none;
+      flex-wrap: nowrap; overflow: hidden; max-width: 100%; gap: 6px; padding: 5px 8px;
     }
-    .jp-inline-alert::-webkit-scrollbar { display: none; }
-    .jp-inline-alert > * { flex: 0 0 auto; white-space: nowrap; }
+    .jp-alert-viewport {
+      overflow: hidden; flex: 1; min-width: 0;
+      -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 8px, #000 calc(100% - 14px), transparent 100%);
+      mask-image: linear-gradient(90deg, transparent 0, #000 8px, #000 calc(100% - 14px), transparent 100%);
+    }
+    .jp-alert-track {
+      display: inline-flex; flex-wrap: nowrap; gap: 0; width: max-content;
+      animation: jpAlertMarquee var(--marquee-dur, 20s) linear infinite;
+      will-change: transform;
+    }
+    .jp-alert-track:hover, .jp-alert-track:active { animation-play-state: paused; }
+    .jp-alert-group { flex-wrap: nowrap; gap: 10px; padding-right: 10px; white-space: nowrap; }
+    .jp-alert-group.is-dup { display: inline-flex; }
+    .jp-alert-dup-sep { display: inline; }
+    .jp-inline-alert-link { white-space: nowrap; }
 
     /* ===== MOBILE VERTICAL SPACE RECLAIM: header / tabs / subnav ===== */
     .brand-text { display: none; }
@@ -3201,10 +3222,16 @@ function renderJpUrgentAlertBanner(whActive, parcels) {
   banner.style.display = "block";
   const alertIco = `<svg viewBox="0 0 16 16"><path d="M8 2L1.5 13.5h13L8 2z"/><path d="M8 6.5v3.5M8 11.8h.01"/></svg>`;
   const arrowIco = `<svg viewBox="0 0 16 16"><path d="M6 3.5L10.5 8 6 12.5"/></svg>`;
+  const itemsHtml = alerts.map((a, i) => `${i > 0 ? `<span class="jp-alert-sep">/</span>` : ""}<button type="button" class="jp-inline-alert-link ${a.cls === "b-magenta" ? "is-crit" : ""}" onclick="${a.fn}">${esc(a.text)}${arrowIco}</button>`).join("");
   banner.innerHTML = `
     <div class="jp-inline-alert">
       <span class="jp-inline-alert-tag">${alertIco}ALERT //</span>
-      ${alerts.map((a, i) => `${i > 0 ? `<span style="color:rgba(168,159,184,0.28);">/</span>` : ""}<button type="button" class="jp-inline-alert-link ${a.cls === "b-magenta" ? "is-crit" : ""}" onclick="${a.fn}">${esc(a.text)}${arrowIco}</button>`).join("")}
+      <div class="jp-alert-viewport">
+        <div class="jp-alert-track" style="--marquee-dur:${Math.max(14, alerts.length * 6)}s;">
+          <div class="jp-alert-group">${itemsHtml}<span class="jp-alert-sep jp-alert-dup-sep">/</span></div>
+          <div class="jp-alert-group is-dup" aria-hidden="true">${itemsHtml}<span class="jp-alert-sep jp-alert-dup-sep">/</span></div>
+        </div>
+      </div>
     </div>`;
   if (typeof syncStickyOffsets === "function") syncStickyOffsets();
 }
