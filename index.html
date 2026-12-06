@@ -4490,9 +4490,24 @@ function recalcRecDraft(who) {
   renderJpReceivers();
 }
 function setRecDraftRoute(who, route) {
-  if (!jpRecDrafts[who]) return;
-  jpRecDrafts[who].route = route;
-  jpRecDrafts[who].touched = true;
+  const d = jpRecDrafts[who];
+  if (!d) return;
+  if (route === "EMS空运") {
+    const wh = DB.jp_warehouse || [];
+    const hasBat = (d.itemIds || []).some(id => {
+      const it = wh.find(x => x.id === id);
+      return it && Boolean(it.battery_rule);
+    });
+    if (hasBat) {
+      d.route = "海运 / SAL";
+      d.touched = true;
+      showToast("箱内含电池单品，禁走 EMS 空运，已自动调回「海运 / SAL」");
+      renderJpReceivers();
+      return;
+    }
+  }
+  d.route = route;
+  d.touched = true;
   renderJpReceivers();
 }
 function setRecDraftSlotItem(who, slotIdx, newId) {
