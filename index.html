@@ -868,24 +868,27 @@
     }
     .jp-subtabs {
       display: grid !important;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 4px;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 2px;
       width: 100%;
     }
     .jp-subtab {
-      white-space: normal;
-      padding: 8px 9px !important;
+      white-space: nowrap;
+      padding: 7px 4px !important;
       font-size: 11.5px !important;
-      gap: 5px;
-      justify-content: flex-start;
-      text-align: left;
-      min-height: 44px;
-      line-height: 1.3 !important;
+      gap: 3px;
+      justify-content: center;
+      text-align: center;
+      min-height: 36px;
+      line-height: 1 !important;
       margin-bottom: 0 !important;
       min-width: 0;
     }
+    .jp-subtab .hud-ico { width: 12px; height: 12px; }
+    .jp-subtab .lbl-full { display: none !important; }
+    .jp-subtab .lbl-short { display: inline !important; }
     .jp-subtab .hud-code { display: none !important; }
-    .jp-subtab .cnt { margin-left: auto; flex-shrink: 0; }
+    .jp-subtab .cnt { margin-left: 1px; font-size: 12px; flex-shrink: 0; }
     .jp-rec-body { grid-template-columns: minmax(0, 1fr) !important; }
     .jp-rec-meta-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
     .jp-rec-card { max-width: 100%; overflow: hidden; }
@@ -939,6 +942,7 @@
     background: linear-gradient(180deg, rgba(0, 240, 255, 0.08) 0%, transparent 100%);
   }
   .jp-subtab .hud-code { font-family: var(--font-hud); font-size: 12px; color: var(--muted); opacity: 0.65; letter-spacing: 0.05em; padding-top: 2px; line-height: 1; }
+  .jp-subtab .lbl-short { display: none; }
   .jp-subtab.active .hud-code { color: var(--cyan); opacity: 1; }
   .jp-subtab .cnt {
     font-family: var(--font-display); font-size: 13.5px; font-weight: 700; color: inherit;
@@ -1717,10 +1721,10 @@
 
       <div class="jp-subnav-bar">
         <div class="jp-subtabs">
-          <button class="jp-subtab active" data-jptab="receivers" onclick="switchJpSubTab('receivers')"><svg class="hud-ico" viewBox="0 0 16 16"><path d="M8 1.5L2.5 4v4c0 3.4 2.3 5.8 5.5 6.8 3.2-1 5.5-3.4 5.5-6.8V4L8 1.5z"/><path d="M8 5v3.5M8 11h.01"/></svg>收货人风控与调度矩阵 <span class="cnt" id="cntJpRc">7</span><span class="hud-code">// SEC-01</span></button>
-          <button class="jp-subtab" data-jptab="warehouse" onclick="switchJpSubTab('warehouse')"><svg class="hud-ico" viewBox="0 0 16 16"><path d="M2 5l6-3 6 3v6l-6 3-6-3V5z"/><path d="M2 5l6 3 6-3M8 8v6"/></svg>日本仓待发 & 智能合箱 <span class="cnt" id="cntJpWh">0</span><span class="hud-code">// WH-02</span></button>
-          <button class="jp-subtab" data-jptab="transit" onclick="switchJpSubTab('transit')"><svg class="hud-ico" viewBox="0 0 16 16"><path d="M1 11h11l3-4h-4V4H3v7M4 13.5a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM12 13.5a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/></svg>国际追踪 & 双段进度 <span class="cnt" id="cntJpTr">0</span><span class="hud-code">// TRK-03</span></button>
-          <button class="jp-subtab" data-jptab="decldict" onclick="switchJpSubTab('decldict')"><svg class="hud-ico" viewBox="0 0 16 16"><path d="M2.5 3h11v10h-11zM5 6.5h6M5 9.5h4"/></svg>品类英文申报 <span class="cnt" id="cntJpDecl">0</span><span class="hud-code">// DECL-04</span></button>
+          <button class="jp-subtab active" data-jptab="receivers" onclick="switchJpSubTab('receivers')"><svg class="hud-ico" viewBox="0 0 16 16"><path d="M8 1.5L2.5 4v4c0 3.4 2.3 5.8 5.5 6.8 3.2-1 5.5-3.4 5.5-6.8V4L8 1.5z"/><path d="M8 5v3.5M8 11h.01"/></svg><span class="lbl-full">收货人风控与调度矩阵</span><span class="lbl-short">风控</span> <span class="cnt" id="cntJpRc">7</span><span class="hud-code">// SEC-01</span></button>
+          <button class="jp-subtab" data-jptab="warehouse" onclick="switchJpSubTab('warehouse')"><svg class="hud-ico" viewBox="0 0 16 16"><path d="M2 5l6-3 6 3v6l-6 3-6-3V5z"/><path d="M2 5l6 3 6-3M8 8v6"/></svg><span class="lbl-full">日本仓待发 & 智能合箱</span><span class="lbl-short">待发</span> <span class="cnt" id="cntJpWh">0</span><span class="hud-code">// WH-02</span></button>
+          <button class="jp-subtab" data-jptab="transit" onclick="switchJpSubTab('transit')"><svg class="hud-ico" viewBox="0 0 16 16"><path d="M1 11h11l3-4h-4V4H3v7M4 13.5a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM12 13.5a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/></svg><span class="lbl-full">国际追踪 & 双段进度</span><span class="lbl-short">追踪</span> <span class="cnt" id="cntJpTr">0</span><span class="hud-code">// TRK-03</span></button>
+          <button class="jp-subtab" data-jptab="decldict" onclick="switchJpSubTab('decldict')"><svg class="hud-ico" viewBox="0 0 16 16"><path d="M2.5 3h11v10h-11zM5 6.5h6M5 9.5h4"/></svg><span class="lbl-full">品类英文申报</span><span class="lbl-short">申报</span> <span class="cnt" id="cntJpDecl">0</span><span class="hud-code">// DECL-04</span></button>
         </div>
         <div class="jp-nav-actions">
           <button class="jp-keycap-btn" id="jpWebhookNavBtn" onclick="configureJpWebhook()" title="配置或测试「青春补全计划」钉钉 Webhook 推送"><span class="hk-cap"><svg viewBox="0 0 16 16"><path d="M8 2a4 4 0 00-4 4v2.5L2.5 11v1h11v-1L12 8.5V6a4 4 0 00-4-4z"/><path d="M6.5 12.5a1.5 1.5 0 003 0"/></svg></span><span class="hk-lbl" id="jpWebhookNavLbl">推送设置</span></button>
