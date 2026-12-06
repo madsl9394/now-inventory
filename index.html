@@ -2059,21 +2059,19 @@
     <!-- VIEW 5: WISHLIST -->
     <section id="view-wishlist" class="view">
       <div class="hud-sticky-toolbar">
-        <div class="filters" style="grid-template-columns: 2fr 1fr 1fr auto auto;">
-          <div class="search-wrap">
+        <div class="filters" style="display:flex;align-items:center;gap:6px;margin-bottom:0;">
+          <div class="search-wrap" style="flex:1.4;min-width:120px;">
             <input type="search" id="wSearch" placeholder="搜索心愿单型号、品牌、备注..." oninput="renderWishlist()">
           </div>
-          <select id="wCat" onchange="renderWishlist()"><option value="">全部品类</option></select>
-          <select id="wLevel" onchange="renderWishlist()"><option value="">全部定位 / 优先级</option></select>
-          <button class="btn wish-focus-btn" id="wFocusBtn" onclick="toggleWishFocusFilter()"><svg class="hud-ico" style="width:12px;height:12px;" viewBox="0 0 16 16"><path d="M8 1.5l2 4.2 4.6.6-3.3 3.2.8 4.6L8 11.9l-4.1 2.2.8-4.6L1.4 6.3l4.6-.6z"/></svg>重点关注 (0)</button>
-          <button class="btn btn-primary" onclick="addWishPrompt()">＋ 添加心愿</button>
-        </div>
-        <div class="result-meta">
-          <div id="wishSummary">共 0 项心愿目标</div>
-          <div class="view-toggle">
-            <button class="vt-btn" id="wishModeList" onclick="setWishView('list')">☰ 列表视图</button>
-            <button class="vt-btn" id="wishModeCard" onclick="setWishView('card')">▦ 卡片视图</button>
+          <select id="wCat" onchange="renderWishlist()" style="flex:1;min-width:100px;"><option value="">全部品类</option></select>
+          <select id="wLevel" onchange="renderWishlist()" style="flex:1;min-width:110px;"><option value="">全部定位 / 优先级</option></select>
+          <button class="btn wish-focus-btn" id="wFocusBtn" onclick="toggleWishFocusFilter()" style="flex-shrink:0;white-space:nowrap;"><svg class="hud-ico" style="width:12px;height:12px;" viewBox="0 0 16 16"><path d="M8 1.5l2 4.2 4.6.6-3.3 3.2.8 4.6L8 11.9l-4.1 2.2.8-4.6L1.4 6.3l4.6-.6z"/></svg>重点关注 (0)</button>
+          <span id="wishSummary" style="font-family:var(--font-mono);font-size:11px;color:var(--muted);white-space:nowrap;flex-shrink:0;padding:0 4px;">0 项</span>
+          <div class="view-toggle" style="flex-shrink:0;">
+            <button class="vt-btn" id="wishModeList" onclick="setWishView('list')" title="列表视图">☰ 列表</button>
+            <button class="vt-btn" id="wishModeCard" onclick="setWishView('card')" title="卡片视图">▦ 卡片</button>
           </div>
+          <button class="btn btn-primary" onclick="addWishPrompt()" style="flex-shrink:0;white-space:nowrap;">＋ 添加心愿</button>
         </div>
       </div>
       <div id="wishContainer"></div>
@@ -22138,7 +22136,7 @@ function renderWishlist() {
     return true;
   });
   items.sort((a, b) => (b.w.focused ? 1 : 0) - (a.w.focused ? 1 : 0));
-  document.getElementById("wishSummary").textContent = `当前筛选：${items.length} 项待购心愿目标 · 重点关注 ${focusedTotal} 项`;
+  document.getElementById("wishSummary").textContent = `${items.length} 项`;
   const container = document.getElementById("wishContainer");
   if (!items.length) {
     container.innerHTML = `<div class="panel" style="text-align:center;color:var(--muted)">没有匹配的心愿目标</div>`;
