@@ -7675,11 +7675,12 @@ function renderMonitorBridgeModal() {
                 <div style="font-size:13px;font-weight:700;color:var(--ink);">${w.focused ? '<span class="badge b-yellow" style="margin-right:5px;padding:1px 4px;font-size:9.5px;">FOCUS</span>' : ""}${esc(w.brand)} ${esc(w.model)}</div>
                 <div style="font-size:11px;color:var(--muted);margin-top:2px;">${esc(w.cat)} · ${esc(w.level)} ${w.notes ? "· " + esc(w.notes) : ""}</div>
               </div>
-              <div style="display:flex;gap:5px;flex-shrink:0;">
+              <div style="display:flex;gap:5px;flex-shrink:0;flex-wrap:wrap;">
                 ${queued ? `<span class="badge b-yellow">已在队列</span>` : `
                   <button class="btn btn-sm btn-cyan" onclick="queueWishToMonitor(${i},['yahoo','mercari'])">＋雅虎+煤炉</button>
                   <button class="btn btn-sm" onclick="queueWishToMonitor(${i},['yahoo','mercari','rakuma'])">＋全三平台</button>
                 `}
+                <button class="btn btn-sm" style="border-color:var(--green);color:var(--green);" onclick="quickPurchaseWishToJpWh(${i})" title="已拍下，一键转入日本仓待发并移出心愿单">✓ 已拍下→入仓</button>
               </div>
             </div>
           `;
@@ -7759,6 +7760,60 @@ function renderMonitorBridgeModal() {
   }
 
   body.innerHTML = statsHtml + tabsHtml + contentHtml;
+}
+
+async function quickPurchaseWishToJpWh(wishIdx) {
+  const w = (DB.wishlist || [])[wishIdx];
+  if (!w) return;
+  const defName = `${w.brand || ""} ${w.model || ""}`.trim();
+  const res = typeof uiFormSheet === "function"
+    ? await uiFormSheet({
+        title: "PURCHASED_TO_JPWH // 已拍下转日本仓待发",
+        subtitle: `心愿单：${defName}（${w.cat || ""}）`,
+        confirmText: "写入日本仓",
+        fields: [
+          { name: "name", label: "日本仓物品名称", type: "text", value: defName, required: true },
+          { name: "platform", label: "代购平台", type: "select", value: "日淘任意门", options: ["日淘任意门", "乐淘一番"] },
+          { name: "price_jpy", label: "拍下成交价 (JPY，选填)", type: "number", value: "", placeholder: "如 15800" },
+          { name: "weight_g", label: "预估重量 (克 g，留空待称重)", type: "number", value: "", placeholder: "如 850" },
+          { name: "is_box", label: "原箱", type: "checkbox", checkboxLabel: "包含原装盒 (BOX)", value: /box|箱|原箱/i.test(`${w.model || ""} ${w.notes || ""}`) },
+          { name: "remove_wish", label: "移出心愿单", type: "checkbox", checkboxLabel: "入仓后自动从心愿单移除", value: true },
+          { name: "notes", label: "备注 / 拍下链接（选填）", type: "textarea", rows: 2, value: w.notes || "" }
+        ]
+      })
+    : null;
+  if (!res) return;
+  if (!Array.isArray(DB.jp_warehouse)) DB.jp_warehouse = [];
+  const wg = Math.max(0, Number(res.weight_g) || 0);
+  const priceJpy = Math.max(0, Number(res.price_jpy) || 0);
+  DB.jp_warehouse.unshift({
+    id: "JPW-" + String(DB.jp_warehouse.length + 1).padStart(3, "0"),
+    platform: res.platform || "日淘任意门",
+    category: w.cat || "心愿拍下",
+    name: res.name || defName,
+    weight_g: wg,
+    weight_label: wg > 0 ? (wg >= 1000 ? `${(wg / 1000).toFixed(2)}kg` : `${wg}g`) : "待称重",
+    price_jpy: priceJpy || undefined,
+    storage_days: 0,
+    free_limit_days: 90,
+    jp_local_stage: "已入日本仓",
+    status: "未安排",
+    assigned_who: "",
+    is_box: !!res.is_box,
+    reinforce: false,
+    battery_rule: "",
+    notes: [priceJpy ? `拍下价: ¥${priceJpy}` : "", res.notes || ""].filter(Boolean).join(" | "),
+    _updated_at: Date.now()
+  });
+  if (res.remove_wish) {
+    DB.wishlist.splice(wishIdx, 1);
+  }
+  if (typeof persistDB === "function") {
+    persistDB(`已将「${res.name || defName}」转入日本仓待发${res.remove_wish ? "并移出心愿单" : ""}`);
+  }
+  if (typeof renderWishlist === "function") renderWishlist();
+  if (typeof renderJpModule === "function") renderJpModule();
+  if (document.getElementById("monitorBridgeModal")?.classList.contains("open")) renderMonitorBridgeModal();
 }
 
 function queueAllFocusToMonitor() {
@@ -10724,6 +10779,7 @@ function initCloudSync() {
                                 <span style="color:var(--muted);">无货</span>
                                 <a href="${pEsc(yUrl)}" target="_blank" style="font-size:11px;color:var(--cyan);text-decoration:none;">雅虎搜↗</a>
                                 <button class="btn btn-sm" style="padding:1px 6px;font-size:10px;" onclick="queuePartToMonitor(${idx},'${pEsc(d.needKey)}')">＋推雷达</button>
+                                <button class="btn btn-sm" style="padding:1px 6px;font-size:10px;border-color:var(--yellow);color:var(--yellow);" onclick="addMissingPartToWishlist(${idx},'${pEsc(d.needKey)}')" title="将此缺件加入心愿单重点关注">＋心愿</button>
                               </div>`;
                             }).join("")}
                           </div>`
@@ -11392,6 +11448,93 @@ function initCloudSync() {
   };
 
   // ===== 新增缺件主机快速选择器（支持 SKU 或型号关键词）=====
+  // ===== 缺件一键推入心愿单（带主机 SKU 关联与查重）=====
+  window.addMissingPartToWishlist = function (hostIdx, needKey) {
+    const host = (DB.inventory || [])[hostIdx];
+    if (!host || !needKey) return;
+    if (!Array.isArray(DB.wishlist)) DB.wishlist = [];
+    const modelStr = `${host.model || ""} 缺件:${needKey}`.trim();
+    const dup = DB.wishlist.find(w =>
+      (w.model || "").toUpperCase().includes(String(needKey).toUpperCase()) &&
+      (w.notes || "").includes(host.sku || "")
+    );
+    if (dup) {
+      if (typeof showToast === "function") showToast(`心愿单中已有该缺件：${needKey}`, "warn");
+      return;
+    }
+    const nextNum = DB.wishlist.length + 1;
+    DB.wishlist.unshift({
+      wish_id: "W-PART-" + String(nextNum).padStart(3, "0"),
+      cat: host.cat || "配件/耗材",
+      brand: host.brand || "通用",
+      model: modelStr,
+      level: "刚需补件",
+      focused: true,
+      notes: `来自配件雷达 · 主机 [${host.sku}] ${host.brand || ""} ${host.model || ""} · 缺件码: ${needKey}`,
+      _updated_at: Date.now()
+    });
+    if (typeof persistDB === "function") persistDB(`已将缺件 ${needKey} 加入心愿单（重点关注）`);
+    if (typeof renderWishlist === "function") renderWishlist();
+  };
+
+  // ===== 缺件一键推入心愿单（带主机 SKU 关联与查重）=====
+  window.addMissingPartToWishlist = function (hostIdx, needKey) {
+    const host = (DB.inventory || [])[hostIdx];
+    if (!host || !needKey) return;
+    if (!Array.isArray(DB.wishlist)) DB.wishlist = [];
+    const modelStr = `${host.model || ""} 缺件:${needKey}`.trim();
+    const dup = DB.wishlist.find(w =>
+      (w.model || "").toUpperCase().includes(String(needKey).toUpperCase()) &&
+      (w.notes || "").includes(host.sku || "")
+    );
+    if (dup) {
+      if (typeof showToast === "function") showToast(`心愿单中已有该缺件：${needKey}`, "warn");
+      return;
+    }
+    const nextNum = DB.wishlist.length + 1;
+    DB.wishlist.unshift({
+      wish_id: "W-PART-" + String(nextNum).padStart(3, "0"),
+      cat: host.cat || "配件/耗材",
+      brand: host.brand || "通用",
+      model: modelStr,
+      level: "刚需补件",
+      focused: true,
+      notes: `来自配件雷达 · 主机 [${host.sku}] ${host.brand || ""} ${host.model || ""} · 缺件码: ${needKey}`,
+      _updated_at: Date.now()
+    });
+    if (typeof persistDB === "function") persistDB(`已将缺件 ${needKey} 加入心愿单（重点关注）`);
+    if (typeof renderWishlist === "function") renderWishlist();
+  };
+
+  // ===== 缺件一键推入心愿单（带主机 SKU 关联与查重）=====
+  window.addMissingPartToWishlist = function (hostIdx, needKey) {
+    const host = (DB.inventory || [])[hostIdx];
+    if (!host || !needKey) return;
+    if (!Array.isArray(DB.wishlist)) DB.wishlist = [];
+    const modelStr = `${host.model || ""} 缺件:${needKey}`.trim();
+    const dup = DB.wishlist.find(w =>
+      (w.model || "").toUpperCase().includes(String(needKey).toUpperCase()) &&
+      (w.notes || "").includes(host.sku || "")
+    );
+    if (dup) {
+      if (typeof showToast === "function") showToast(`心愿单中已有该缺件：${needKey}`, "warn");
+      return;
+    }
+    const nextNum = DB.wishlist.length + 1;
+    DB.wishlist.unshift({
+      wish_id: "W-PART-" + String(nextNum).padStart(3, "0"),
+      cat: host.cat || "配件/耗材",
+      brand: host.brand || "通用",
+      model: modelStr,
+      level: "刚需补件",
+      focused: true,
+      notes: `来自配件雷达 · 主机 [${host.sku}] ${host.brand || ""} ${host.model || ""} · 缺件码: ${needKey}`,
+      _updated_at: Date.now()
+    });
+    if (typeof persistDB === "function") persistDB(`已将缺件 ${needKey} 加入心愿单（重点关注）`);
+    if (typeof renderWishlist === "function") renderWishlist();
+  };
+
   window.openAddNeedHostPicker = async function () {
     const inv = DB.inventory || [];
     const candidates = inv
@@ -13761,6 +13904,7 @@ function renderRwQueueTab() {
             <div class="rw-card-title">${esc(t.model)}</div>
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;flex-shrink:0;">
+            ${t.status !== "已完成" ? `<button class="btn btn-sm btn-primary" onclick="completeRepairTicketFlow(${i})" title="完修结单：同步记入财务维修费并更新设备成色">✓ 完修结单</button>` : ""}
             <button class="btn btn-sm" onclick="promoteTicketToKb(${i})" title="将该机型的故障、配件与链接沉淀进维修信息库">${RW_ICO.book} 沉淀知识库</button>
             <button class="btn btn-sm" onclick="linkSkuToTicket(${i})">关联SKU</button>
             <button class="btn btn-sm btn-cyan" onclick="openRepairTicketModal(${i})">编辑</button>
@@ -13817,13 +13961,86 @@ function renderRwQueueTab() {
   }).join("")}</div>`;
 }
 
-function promoteTicketToKb(i) {
+async function completeRepairTicketFlow(i) {
+  const t = (DB.repair_tickets || [])[i];
+  if (!t) return;
+  const linkedSkus = Array.isArray(t.linked_skus) ? t.linked_skus.filter(Boolean) : [];
+  const skuLabel = linkedSkus.length ? `已关联设备：${linkedSkus.join(", ")}` : "未关联库存 SKU（仅更新工单状态）";
+  const res = typeof uiFormSheet === "function"
+    ? await uiFormSheet({
+        title: `COMPLETE_TICKET // ${t.tid || ""} 完修结单`,
+        subtitle: `${t.model || ""} · ${skuLabel}`,
+        confirmText: "确认结单并同步",
+        fields: [
+          { name: "repair_cny", label: "本次维修/补件费用 (CNY，0 则不入账)", type: "number", value: "", placeholder: "如 180（自动累加到关联设备成本账本）" },
+          { name: "new_cond", label: "同步更新关联设备成色", type: "select", value: linkedSkus.length ? "正常/可用" : "", options: [
+            { value: "", label: "保持设备原成色不变" },
+            { value: "正常/可用", label: "正常/可用" },
+            { value: "待打理/保养", label: "待打理/保养" }
+          ]},
+          { name: "note", label: "完修记录 / 更换部件说明（选填）", type: "textarea", rows: 2, placeholder: "如：已换皮带+清洗磁头，录放测试正常" },
+          { name: "to_kb", label: "沉淀知识库", type: "checkbox", checkboxLabel: "结单后自动打开维修知识库沉淀经验", value: false }
+        ]
+      })
+    : null;
+  if (!res) return;
+
+  t.status = "已完成";
+  t._updated_at = Date.now();
+  const cost = Math.max(0, Number(res.repair_cny) || 0);
+  const stamp = new Date().toISOString().slice(0, 10);
+  if (res.note) {
+    t.action = t.action ? `${t.action}；[完修 ${stamp}] ${res.note}` : `[完修 ${stamp}] ${res.note}`;
+  }
+
+  let updatedHosts = 0;
+  let ledgerSynced = 0;
+  if (linkedSkus.length && Array.isArray(DB.inventory)) {
+    const perHostCost = cost > 0 ? Math.round((cost / linkedSkus.length) * 100) / 100 : 0;
+    linkedSkus.forEach(sku => {
+      const host = DB.inventory.find(x => (x.sku || "").toLowerCase() === String(sku).toLowerCase());
+      if (!host) return;
+      updatedHosts++;
+      if (res.new_cond) host.cond = res.new_cond;
+      if (perHostCost > 0) {
+        if (!host.finance || typeof host.finance !== "object") host.finance = {};
+        host.finance.repair_cny = Math.round(((Number(host.finance.repair_cny) || 0) + perHostCost) * 100) / 100;
+        ledgerSynced++;
+      }
+      if (res.note) {
+        const tag = `[完修 ${stamp}: ${res.note}${perHostCost > 0 ? ` · 维修费¥${perHostCost}` : ""}]`;
+        host.notes = host.notes ? `${host.notes}；${tag}` : tag;
+      }
+      host._updated_at = Date.now();
+    });
+  }
+
+  const partsMsg = [
+    `工单 ${t.tid || ""} 已结单`,
+    updatedHosts && res.new_cond ? `${updatedHosts} 台设备成色→${res.new_cond}` : "",
+    ledgerSynced ? `已记入账本维修费 ¥${cost}` : ""
+  ].filter(Boolean).join(" · ");
+  if (typeof persistDB === "function") persistDB(partsMsg);
+  if (typeof renderRepairWorkbenchModule === "function") renderRepairWorkbenchModule();
+  if (typeof renderFinanceModule === "function") renderFinanceModule();
+  if (res.to_kb) promoteTicketToKb(i);
+}
+
+async function promoteTicketToKb(i) {
   const t = DB.repair_tickets[i];
   if (!t) return;
   if (!Array.isArray(DB.repair_kb)) DB.repair_kb = [];
   const exists = DB.repair_kb.find(k => (k.model || "").toLowerCase() === (t.model || "").toLowerCase());
   if (exists) {
-    if (!confirm(`知识库中已有「${exists.model}」，是否仍要新建一份独立档案？`)) {
+    const ok = typeof uiConfirm === "function"
+      ? await uiConfirm({
+          title: "KB_EXISTS // 知识库已有该机型",
+          message: `知识库中已有「${exists.model}」，是否仍要新建一份独立档案？`,
+          confirmText: "新建档案",
+          cancelText: "查看已有档案"
+        })
+      : false;
+    if (!ok) {
       rwSubTab = "kb";
       rwKbSearch = (t.model || "").toLowerCase();
       renderRepairWorkbenchModule();
@@ -13959,9 +14176,13 @@ function exportRepairKbJson() {
   if (typeof showToast === "function") showToast("已导出维修信息库 JSON（可直接用于网站/App）");
 }
 
-function deleteRepairKb(idx) {
+async function deleteRepairKb(idx) {
   const k = DB.repair_kb[idx];
-  if (!k || !confirm(`确定删除维修档案「${k.model}」吗？`)) return;
+  if (!k) return;
+  const ok = typeof uiConfirm === "function"
+    ? await uiConfirm({ title: "DELETE_KB // 删除维修档案", message: `确定删除维修档案「${k.model}」吗？`, confirmText: "确认删除", danger: true })
+    : false;
+  if (!ok) return;
   DB.repair_kb.splice(idx, 1);
   persistDB("已删除维修档案");
 }
@@ -14131,9 +14352,13 @@ function renderRwBenchTab() {
   `;
 }
 
-function deleteBenchTool(idx) {
+async function deleteBenchTool(idx) {
   const tl = DB.repair_bench.tools[idx];
-  if (!tl || !confirm(`确定删除工具/耗材「${tl.name}」吗？`)) return;
+  if (!tl) return;
+  const ok = typeof uiConfirm === "function"
+    ? await uiConfirm({ title: "DELETE_TOOL // 删除工具/耗材", message: `确定删除工具/耗材「${tl.name}」吗？`, confirmText: "确认删除", danger: true })
+    : false;
+  if (!ok) return;
   DB.repair_bench.tools.splice(idx, 1);
   persistDB("已删除工作台配置项");
 }
@@ -14282,7 +14507,7 @@ function openRepairTicketModal(idx, defaultTier) {
 
 function saveRepairTicketModal() {
   const model = document.getElementById("rwTktModel").value.trim();
-  if (!model) { alert("请填写涉及设备型号"); return; }
+  if (!model) { if (typeof showToast === "function") showToast("请填写涉及设备型号", "warn"); return; }
   const partsList = parsePipeLines(document.getElementById("rwTktParts").value, false);
   const links = parsePipeLines(document.getElementById("rwTktLinks").value, true);
   const isNew = rwEditingTicketIdx < 0 || !DB.repair_tickets[rwEditingTicketIdx];
@@ -14329,7 +14554,7 @@ function openRepairKbModal(idx) {
 
 function saveRepairKbModal() {
   const model = document.getElementById("rwKbModel").value.trim();
-  if (!model) { alert("请填写机型或系列名称"); return; }
+  if (!model) { if (typeof showToast === "function") showToast("请填写机型或系列名称", "warn"); return; }
   const isNew = rwEditingKbIdx < 0 || !DB.repair_kb[rwEditingKbIdx];
   const prev = isNew ? {} : DB.repair_kb[rwEditingKbIdx];
   const obj = {
@@ -14369,7 +14594,7 @@ function openBenchToolModal(idx, defaultCat) {
 
 function saveBenchToolModal() {
   const name = document.getElementById("rwTlName").value.trim();
-  if (!name) { alert("请填写工具或耗材名称"); return; }
+  if (!name) { if (typeof showToast === "function") showToast("请填写工具或耗材名称", "warn"); return; }
   const isNew = rwEditingToolIdx < 0 || !DB.repair_bench.tools[rwEditingToolIdx];
   const prev = isNew ? {} : DB.repair_bench.tools[rwEditingToolIdx];
   const obj = {
