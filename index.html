@@ -6097,8 +6097,9 @@ function toggleRecDraftMode(who) {
   if (!r) return;
   const cur = jpRecDrafts[who];
   const nextMode = cur && cur.mode === "heavy" ? "bundle" : "heavy";
-  jpRecDrafts[who] = buildAutoRecDraft(r, nextMode, new Set());
-  jpRecDrafts[who].touched = true;
+  const curRoute = cur && cur.route === "EMS空运" ? "EMS空运" : null;
+  const rebuilt = buildAutoRecDraft(r, nextMode, new Set(), curRoute);
+  jpRecDrafts[who] = { ...rebuilt, touched: true, forceOpen: cur ? cur.forceOpen : false };
   renderJpReceivers();
   showToast(`已切换为「${nextMode === "heavy" ? "单发重物" : "智能合单"}」并自动匹配日本仓单品`);
 }
@@ -6254,6 +6255,10 @@ function confirmRecDraftParcel(who) {
   if (isReceiverBlockedForPlatform(who, plats[0])) { if (typeof showToast === "function") showToast(`收货人「${who}」没有「${plats[0]}」实名地址信息，请更换单品或收货人`, "error"); return; }
   const totalG = selected.reduce((s, x) => s + (Number(x.weight_g) || 0), 0);
   const route = d.route || "海运 / SAL";
+  if (route === "EMS空运" && selected.some(isWhItemBattery)) {
+    if (typeof showToast === "function") showToast("箱内包含带电池单品，禁走 EMS 空运，请切换为「海运 / SAL」或重新匹配", "warn");
+    return;
+  }
   const catStr = [...new Set(selected.map(x => x.category))].slice(0, 2).join(" + ") || "合箱包裹";
   const declEnStr = [...new Set(selected.map(x => sanitizeEnDecl(x.decl_en || resolveEnDeclForCat(x.category)).trim()).filter(Boolean))].slice(0, 2).join(" / ") || resolveEnDeclForCat(catStr);
   const newPkg = {
@@ -6416,7 +6421,7 @@ function renderJpReceivers() {
     const draftItems = draft.itemIds.map(id => whAvail.find(x => x.id === id)).filter(Boolean);
     const draftTotalG = draftItems.reduce((s, x) => s + (Number(x.weight_g) || 0), 0);
     const draftPlats = [...new Set(draftItems.map(x => x.platform))];
-    const hasBatInDraft = draftItems.some(x => Boolean(x.battery_rule));
+    const hasBatInDraft = draftItems.some(isWhItemBattery);
     const emsBatWarn = draft.route === "EMS空运" && hasBatInDraft;
     const emsWtWarn = draft.route === "EMS空运" && draftTotalG > 2000;
     const platMixWarn = draftPlats.length > 1;
@@ -6600,7 +6605,7 @@ function renderJpReceivers() {
                           whIdx >= 0 ? (pJpy > 0 ? `<span class="jp-price-edit" onclick="event.stopPropagation();editJpInlinePrice(this,'wh',${whIdx})" title="点击直接编辑日元价格（≈¥${pCny.toLocaleString()} CNY）" style="color:${pCny > 2000 ? "var(--crimson)" : "var(--amber)"};font-weight:700;">¥${Math.round(pJpy).toLocaleString()}</span>` : `<span class="jp-price-edit" onclick="event.stopPropagation();editJpInlinePrice(this,'wh',${whIdx})" title="点击直接填写日元价格" style="color:var(--muted);opacity:0.75;">[ + ¥ ]</span>`) : "",
                           formatWeight(it.weight_g, it.weight_label),
                           sd != null ? `${sd}D${isUrg ? ` <b style="color:${remD <= 30 ? "var(--crimson)" : "var(--amber)"};">剩${remD}D</b>` : ""}` : "",
-                          it.battery_rule ? `<b style="color:#ff8c1a;">含电</b>` : ""
+                          isWhItemBattery(it) ? `<b style="color:#ff8c1a;">含电</b>` : ""
                         ].filter(Boolean).join(" · ")}</span>
                       </div>
                       <div class="jp-auto-row-acts">
@@ -6612,12 +6617,13 @@ function renderJpReceivers() {
                             const otherCny = isBundle ? draftItems.reduce((s, o, oi) => oi === sIdx ? s : s + (o.price_jpy ? Math.round(Number(o.price_jpy) * fx) : 0), 0) : 0;
                             return whAvail.filter(opt => {
                               if (isReceiverBlockedForPlatform(r.who, opt.platform)) return false;
+                              if (draft.route === "EMS空运" && opt.id !== it.id && isWhItemBattery(opt)) return false;
                               if (isBundle && !r.hk_capable && opt.id !== it.id) {
                                 const optCny = opt.price_jpy ? Math.round(Number(opt.price_jpy) * fx) : 0;
                                 if (otherCny + optCny > 2000) return false;
                               }
                               return true;
-                            }).map(opt => `<option value="${esc(opt.id)}" ${opt.id === it.id ? "selected" : ""}>${esc(opt.name)} (${formatWeight(opt.weight_g, opt.weight_label)})</option>`).join("");
+                            }).map(opt => `<option value="${esc(opt.id)}" ${opt.id === it.id ? "selected" : ""}>${esc(opt.name)} (${formatWeight(opt.weight_g, opt.weight_label)})${isWhItemBattery(opt) ? " [含电]" : ""}</option>`).join("");
                           })()}
                         </select>
                         ${draftItems.length > 1 ? `<button type="button" class="jp-auto-btn" onclick="removeRecDraftSlot('${esc(r.who)}',${sIdx})" title="移除此商品">×</button>` : ""}
