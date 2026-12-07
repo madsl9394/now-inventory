@@ -748,20 +748,24 @@
   }
 
   .inv-chip-strip {
-    display: flex; align-items: center; gap: 5px;
-    flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden;
-    -webkit-overflow-scrolling: touch; scrollbar-width: none; padding-bottom: 1px;
+    display: flex; align-items: center; gap: 6px;
+    flex-wrap: wrap; overflow: visible;
   }
-  .inv-chip-strip::-webkit-scrollbar { display: none; }
   .inv-chip-strip > * { flex: 0 0 auto; white-space: nowrap; }
-  .inv-chip-sep { width: 1px; height: 15px; background: var(--border); margin: 0 2px; flex-shrink: 0; }
-  .inv-chip-strip .jp-chip-btn {
-    height: 26px; padding: 0 8px; font-size: 11px; gap: 4px;
-    display: inline-flex; align-items: center; line-height: 1;
+  .inv-adv-field-full { grid-column: 1 / -1; }
+  .inv-form-pills {
+    display: flex; align-items: center; gap: 5px; flex-wrap: wrap;
   }
-  .inv-chip-strip .jp-chip-btn svg { width: 11px; height: 11px; flex-shrink: 0; }
+  .inv-chip-strip .jp-chip-btn,
+  .inv-form-pills .jp-chip-btn {
+    height: 26px; padding: 0 8px; font-size: 11px; gap: 4px;
+    display: inline-flex; align-items: center; justify-content: center; line-height: 1;
+  }
+  .inv-chip-strip .jp-chip-btn svg,
+  .inv-form-pills .jp-chip-btn svg { width: 11px; height: 11px; flex-shrink: 0; }
   .inv-chip-cnt { font-family: var(--font-mono); font-size: 10px; opacity: 0.68; }
-  .inv-chip-strip .jp-chip-btn.active .inv-chip-cnt { opacity: 0.95; }
+  .inv-chip-strip .jp-chip-btn.active .inv-chip-cnt,
+  .inv-form-pills .jp-chip-btn.active .inv-chip-cnt { opacity: 0.95; }
   .inv-chip-strip .jp-chip-btn.preset-warn.active {
     border-color: var(--crimson); color: var(--crimson); background: rgba(255, 0, 60, 0.14);
   }
@@ -813,6 +817,12 @@
     .inv-search-box, .inv-sel, .inv-fbtn { height: 40px; min-height: 40px; touch-action: manipulation; }
     .inv-sel { font-size: 13px !important; padding: 0 22px 0 9px; background-position: right 6px center; }
     .inv-fbtn { padding: 0 10px; font-size: 12px; }
+    .inv-chip-strip {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px;
+    }
+    .inv-chip-strip .jp-chip-btn {
+      width: 100%; height: 30px; padding: 0 4px; font-size: 11px; gap: 3px;
+    }
     .inv-search-box input { font-size: 16px !important; padding: 0 34px 0 28px !important; touch-action: manipulation; }
     .inv-search-clear { width: 32px; height: 32px; right: 2px; font-size: 15px; touch-action: manipulation; }
     .inv-adv-drawer { grid-template-columns: 1fr; padding: 8px; gap: 6px; }
@@ -2899,6 +2909,10 @@
             <div class="inv-adv-field">
               <span class="inv-adv-lbl">箱号 / 位置</span>
               <select id="fLoc" class="inv-sel" onchange="renderInventory()"><option value="">全部箱号/位置</option></select>
+            </div>
+            <div class="inv-adv-field inv-adv-field-full">
+              <span class="inv-adv-lbl">设备形态（可多选）</span>
+              <div id="invFormPills" class="inv-form-pills"></div>
             </div>
           </div>
           <div id="invSubPills" class="inv-chip-strip"></div>
@@ -23122,10 +23136,14 @@ function renderInvSubPills(baseItems, presetCounts, state) {
     <button type="button" class="jp-chip-btn preset-yellow ${bigOn ? 'active' : ''}" onclick="toggleInvPreset('big')" title="一键多选：台式卡座 + 功放 + 收录机">
       <span>大件</span> <span class="inv-chip-cnt">${bigCnt}</span>
     </button>
-    <span class="inv-chip-sep"></span>
-    <button type="button" class="jp-chip-btn ${invSubPills.size === 0 ? 'active' : ''}" onclick="toggleInvSubPill('__ALL__')">全部形态</button>
-    ${subBtns}
   `;
+  const formEl = document.getElementById("invFormPills");
+  if (formEl) {
+    formEl.innerHTML = `
+      <button type="button" class="jp-chip-btn ${invSubPills.size === 0 ? 'active' : ''}" onclick="toggleInvSubPill('__ALL__')">全部形态</button>
+      ${subBtns}
+    `;
+  }
 }
 
 function syncInvFilterUI(state) {
@@ -23136,7 +23154,7 @@ function syncInvFilterUI(state) {
     if (el) el.classList.toggle("is-active", !!val);
   });
 
-  const advCnt = [state.fcd, state.fst, state.floc].filter(Boolean).length;
+  const advCnt = [state.fcd, state.fst, state.floc].filter(Boolean).length + (invSubPills.size > 0 ? 1 : 0);
   const advBtn = document.getElementById("invAdvToggleBtn");
   const advBadge = document.getElementById("invAdvBadge");
   if (advBtn) advBtn.classList.toggle("has-active", advCnt > 0);
