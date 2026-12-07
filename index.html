@@ -6445,6 +6445,7 @@ function renderJpReceivers() {
     const draftTotalG = draftItems.reduce((s, x) => s + (Number(x.weight_g) || 0), 0);
     const draftPlats = [...new Set(draftItems.map(x => x.platform))];
     const batCntInDraft = draftItems.filter(isWhItemBattery).length;
+    const totalBatQtyInDraft = draftItems.reduce((s, x) => s + (isWhItemBattery(x) ? Math.max(1, Number(x.battery_qty) || 0) : 0), 0);
     const hasBatInDraft = batCntInDraft > 0;
     const emsBatWarn = draft.route === "EMS空运" && hasBatInDraft;
     const emsWtWarn = draft.route === "EMS空运" && draftTotalG > 2000;
@@ -6670,7 +6671,7 @@ function renderJpReceivers() {
                     return `<div class="jp-auto-sum">
                     预估: <b>${draftItems.length}件</b> · <b>${formatWeight(draftTotalG)}</b>${draftTotalJpy > 0 ? ` · <b style="color:${draftTotalCny > 2000 || (draftItems.length > 1 && draftTotalCny > 1800 && !r.hk_capable) ? "var(--crimson)" : "var(--amber)"};">¥${Math.round(draftTotalJpy).toLocaleString()} (≈¥${draftTotalCny.toLocaleString()})</b>${estDutyHtml}` : ` · <span style="color:var(--muted);">总价未录入</span>${dutyEst.isHk ? estDutyHtml : ""}`}${draftPlats[0] ? ` · ${esc(draftPlats[0])}` : ""}
                     ${draft.mode === "bundle" && draftItems.length < 4 ? `<button type="button" class="jp-auto-btn" style="margin-left:6px;" onclick="addRecDraftSlot('${esc(r.who)}')" title="自动追加1件同平台单品">+ 加1件</button>` : ""}
-                    ${batCntInDraft >= 2 ? `<span style="color:var(--crimson);margin-left:6px;font-weight:700;">⚠ 箱内含${batCntInDraft}件带电单品，存在退运风险</span>` : hasBatInDraft ? `<span style="color:#ff8c1a;margin-left:6px;font-weight:700;">⚠ 含电件建议走海运</span>` : ""}
+                    ${totalBatQtyInDraft > 2 ? `<span style="color:var(--crimson);margin-left:6px;font-weight:700;">⚠ 箱内共${totalBatQtyInDraft}块电池（超2块上限），需跟平台申请丢电池服务，或申请纸飞机（费用高）</span>` : batCntInDraft >= 2 ? `<span style="color:var(--crimson);margin-left:6px;font-weight:700;">⚠ 箱内含${batCntInDraft}件带电单品，存在退运风险</span>` : hasBatInDraft ? `<span style="color:#ff8c1a;margin-left:6px;font-weight:700;">⚠ 含电件建议走海运</span>` : ""}
                     ${draftTotalCny > 2000 ? `<span style="color:var(--crimson);margin-left:6px;">⚠ 超RMB 2,000报关红线</span>` : draftItems.length > 1 && draftTotalCny > 1800 && !r.hk_capable ? `<span style="color:var(--crimson);margin-left:6px;">⚠ 超¥1,800安全线（临近¥2,000红线）</span>` : platMixWarn ? `<span style="color:var(--crimson);margin-left:6px;">⚠ 跨平台不可物理合箱</span>` : dupCatWarn ? `<span style="color:var(--amber);margin-left:6px;">⚠ 同类主机混装易被认定非自用</span>` : emsWtWarn ? `<span style="color:var(--amber);margin-left:6px;">⚠ 超2kg走EMS性价比低</span>` : draftTotalG > 4500 && draft.mode === "bundle" ? `<span style="color:var(--amber);margin-left:6px;">⚠ 合箱超4.5kg</span>` : ""}
                     ${dutyFormulaHtml}
                   </div>`;
