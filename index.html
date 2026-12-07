@@ -12126,6 +12126,8 @@ function injectAvSystemsStyles() {
       .av-set-panel { padding: 8px 9px; margin-bottom: 8px; }
       .av-set-chips { display: flex; flex-wrap: wrap; overflow-x: visible; gap: 5px; }
       .av-set-chip { flex: 0 1 auto; white-space: normal; }
+      .av-drag-handle { display: none !important; }
+      .av-ord-btn { min-width: 34px !important; min-height: 32px !important; font-size: 14px !important; touch-action: manipulation; }
     }
   `;
   document.head.appendChild(st);
@@ -12907,16 +12909,26 @@ function toggleAvEntryReady(cid, field, idx) {
   persistDB(`已更新就绪状态：${c[field][idx].name}`);
 }
 
-function quickAddAvInline(cid, field) {
+async function quickAddAvInline(cid, field) {
   const c = (DB.audio_chains || []).find(x => x.cid === cid);
   if (!c) return;
   const isAcc = field === "accessories";
-  const name = prompt(isAcc ? "输入连接的配件 / 线材名称（例如：光纤线 Toslink / 原装遥控器 / 100V变压器）：" : "输入相关技术耗材名称（例如：DAT 120分磁带 / 135胶卷 / 磁头清洗带）：");
-  if (!name || !name.trim()) return;
-  const spec = prompt("规格 / 备注（可选，直接回车跳过）：") || "";
+  const res = typeof uiFormSheet === "function"
+    ? await uiFormSheet({
+        title: isAcc ? "ADD_ACCESSORY // 添加配件 / 线材" : "ADD_CONSUMABLE // 添加技术耗材",
+        subtitle: `所属方案：${c.cid} · ${c.name}`,
+        confirmText: "添加",
+        fields: [
+          { name: "name", label: isAcc ? "配件 / 线材名称" : "耗材名称", type: "text", required: true, placeholder: isAcc ? "如：光纤线 Toslink / 原装遥控器 / 100V变压器" : "如：DAT 120分磁带 / 135胶卷 / 磁头清洗带" },
+          { name: "spec", label: "规格 / 备注（选填）", type: "text", placeholder: "如：1.5米 / 已备齐" },
+          { name: "qty", label: "数量", type: "text", value: "1", placeholder: "1" }
+        ]
+      })
+    : null;
+  if (!res || !res.name) return;
   if (!Array.isArray(c[field])) c[field] = [];
-  c[field].push({ name: name.trim(), spec: spec.trim(), qty: "1", ready: false });
-  persistDB(`已添加${isAcc ? "配件/线材" : "耗材"}：${name.trim()}`);
+  c[field].push({ name: res.name, spec: res.spec || "", qty: res.qty || "1", ready: false });
+  persistDB(`已添加${isAcc ? "配件/线材" : "耗材"}：${res.name}`);
 }
 
 function duplicateAvSolution(cid) {
@@ -12931,11 +12943,19 @@ function duplicateAvSolution(cid) {
   persistDB(`已复制方案：${copy.name}`);
 }
 
-function deleteAvSolutionByCid(cid) {
+async function deleteAvSolutionByCid(cid) {
   const idx = (DB.audio_chains || []).findIndex(x => x.cid === cid);
   if (idx < 0) return;
   const c = DB.audio_chains[idx];
-  if (!confirm(`确定删除方案「${c.cid} · ${c.name}」吗？（不会删除库存里的原始设备）`)) return;
+  const ok = typeof uiConfirm === "function"
+    ? await uiConfirm({
+        title: "DELETE_SOLUTION // 删除影音方案",
+        message: `确定删除方案「${c.cid} · ${c.name}」吗？（不会删除库存里的原始设备）`,
+        confirmText: "确认删除",
+        danger: true
+      })
+    : false;
+  if (!ok) return;
   if (c.lead_sku) {
     if (!Array.isArray(DB._dismissedComboSkus)) DB._dismissedComboSkus = [];
     if (!DB._dismissedComboSkus.includes(c.lead_sku)) DB._dismissedComboSkus.push(c.lead_sku);
@@ -13151,7 +13171,7 @@ function closeAvEditModal() {
 
 function saveAvEditModal() {
   const name = document.getElementById("avName").value.trim();
-  if (!name) { alert("请填写方案名称"); return; }
+  if (!name) { if (typeof showToast === "function") showToast("请填写方案名称", "warn"); return; }
   const domain = document.getElementById("avDomain").value;
   const sub_module = document.getElementById("avSubModule").value;
   const cid = document.getElementById("avCid").value.trim() || generateNextAvCid(domain, sub_module);
@@ -13319,16 +13339,26 @@ function toggleAvPickerSku(sku) {
   renderAvPickerList();
 }
 
-function addCustomFromPicker() {
+async function addCustomFromPicker() {
   const c = (DB.audio_chains || []).find(x => x.cid === avPickerCid);
   if (!c) return;
   if (avPickerTab === "wishlist") {
-    const brand = prompt("输入待采购设备的品牌（例如：Contax / Leica / Sony）：");
-    if (!brand || !brand.trim()) return;
-    const model = prompt("输入具体型号（例如：Contax T2 / CDP-X5000）：");
-    if (!model || !model.trim()) return;
-    const isFocused = confirm("设为「FOCUS // 重点关注」？（点「确定」= 重点关注，点「取消」= Maybe 备选）");
-    const notes = prompt("备注（可选，直接回车跳过）：") || "";
+    const res = typeof uiFormSheet === "function"
+      ? await uiFormSheet({
+          title: "ADD_WISH_TO_SOLUTION // 新增待采购心愿并关联方案",
+          subtitle: `关联至方案：${c.cid} · ${c.name}`,
+          confirmText: "新增并关联",
+          fields: [
+            { name: "brand", label: "品牌", type: "text", required: true, placeholder: "如：Contax / Leica / Sony" },
+            { name: "model", label: "具体型号", type: "text", required: true, placeholder: "如：Contax T2 / CDP-X5000" },
+            { name: "ref_price", label: "参考预算价（选填）", type: "text", placeholder: "如：¥3000" },
+            { name: "focused", label: "重点关注", type: "checkbox", checkboxLabel: "设为「FOCUS // 重点关注」", value: true },
+            { name: "notes", label: "备注（选填）", type: "textarea", rows: 2, placeholder: "成色要求、目标渠道等" }
+          ]
+        })
+      : null;
+    if (!res || !res.brand || !res.model) return;
+    const isFocused = !!res.focused;
     if (!Array.isArray(DB.wishlist)) DB.wishlist = [];
     const usedIds = new Set(DB.wishlist.map(w => w && w.wish_id).filter(Boolean));
     let n = DB.wishlist.length + 1;
@@ -13337,28 +13367,38 @@ function addCustomFromPicker() {
     DB.wishlist.unshift({
       wish_id: wid,
       cat: c.domain === "photo" ? "复古影像 / CCD" : c.domain === "video" ? "复古影像 / CCD" : "迷你组合 / 一体机",
-      brand: brand.trim(),
-      model: model.trim(),
+      brand: res.brand,
+      model: res.model,
       level: isFocused ? "重点关注" : "maybe/someday",
-      ref_price: "",
-      notes: notes.trim(),
+      ref_price: res.ref_price || "",
+      notes: res.notes || "",
       source: `方案新增(${c.cid})`,
-      focused: isFocused
+      focused: isFocused,
+      _updated_at: Date.now()
     });
     avPickerSelectedSkus.add(wid);
     if (!Array.isArray(c.wish_ids)) c.wish_ids = [];
     if (!c.wish_ids.includes(wid)) c.wish_ids.push(wid);
-    persistDB(`已新增心愿「${brand.trim()} ${model.trim()}」并关联至本方案`);
+    persistDB(`已新增心愿「${res.brand} ${res.model}」并关联至本方案`);
     renderAvPickerList();
     return;
   }
   if (avPickerTab === "devices") {
-    const name = prompt("输入未入库/规划中的设备名称（例如：Sony CDP-X5000 / Onkyo D-412EX音箱）：");
-    if (!name || !name.trim()) return;
-    const note = prompt("备注（例如：心愿单待补 / 借用中，可选）：") || "";
+    const res = typeof uiFormSheet === "function"
+      ? await uiFormSheet({
+          title: "ADD_PLANNED_DEVICE // 添加未入库规划设备",
+          subtitle: `所属方案：${c.cid} · ${c.name}`,
+          confirmText: "添加",
+          fields: [
+            { name: "name", label: "设备名称", type: "text", required: true, placeholder: "如：Sony CDP-X5000 / Onkyo D-412EX音箱" },
+            { name: "note", label: "备注（选填）", type: "text", placeholder: "如：心愿单待补 / 借用中" }
+          ]
+        })
+      : null;
+    if (!res || !res.name) return;
     if (!Array.isArray(c.custom_devices)) c.custom_devices = [];
-    c.custom_devices.push({ name: name.trim(), note: note.trim(), ready: false });
-    persistDB(`已添加规划设备：${name.trim()}`);
+    c.custom_devices.push({ name: res.name, note: res.note || "", ready: false });
+    persistDB(`已添加规划设备：${res.name}`);
   } else {
     quickAddAvInline(avPickerCid, avPickerTab);
   }
@@ -23237,17 +23277,23 @@ function quickDeleteItem(idx) {
   DB.inventory.splice(idx, 1);
   persistDB("设备已删除");
 }
-function deleteTicket(i) {
+async function deleteTicket(i) {
   const t = DB.repair_tickets[i];
   if (!t) return;
-  if (!confirm(`确定删除工单「${t.tid} · ${t.model}」吗？`)) return;
+  const ok = typeof uiConfirm === "function"
+    ? await uiConfirm({ title: "DELETE_TICKET // 删除维修工单", message: `确定删除工单「${t.tid} · ${t.model}」吗？`, confirmText: "确认删除", danger: true })
+    : false;
+  if (!ok) return;
   DB.repair_tickets.splice(i, 1);
   persistDB("工单已删除");
 }
-function deleteWishItem(i) {
+async function deleteWishItem(i) {
   const w = DB.wishlist[i];
   if (!w) return;
-  if (!confirm(`确定从心愿单删除「${w.brand} ${w.model}」吗？`)) return;
+  const ok = typeof uiConfirm === "function"
+    ? await uiConfirm({ title: "DELETE_WISH // 删除心愿单条目", message: `确定从心愿单删除「${w.brand} ${w.model}」吗？`, confirmText: "确认删除", danger: true })
+    : false;
+  if (!ok) return;
   DB.wishlist.splice(i, 1);
   persistDB("心愿已删除");
 }
@@ -24079,7 +24125,7 @@ function renderWishlist() {
       <td style="color:${w.focused ? "var(--yellow)" : "var(--muted)"};font-size:12px;">${esc(w.level)}</td>
       <td style="font-family:var(--font-mono);font-size:12px;color:${w.focused ? "var(--amber)" : "var(--muted)"};white-space:nowrap;">${typeof getWishAutoRefPriceHtml === "function" ? getWishAutoRefPriceHtml(w) : esc(w.ref_price || "—")}</td>
       <td class="col-note" title="${esc(w.notes || "")}">${esc(w.notes || "—")}</td>
-      <td style="white-space:nowrap;"><div style="display:inline-flex;gap:5px;flex-wrap:nowrap;align-items:center;"><button class="btn btn-sm wish-focus-btn ${w.focused ? "active" : ""}" style="padding:4px 7px;" onclick="toggleWishFocus(${i})" title="切换重点关注">${starSvg(w.focused)}<span>${w.focused ? "已关注" : "关注"}</span></button><button class="btn btn-sm btn-primary" style="padding:4px 8px;" onclick="moveWishToInventory(${i})">已买到→入库</button><button class="btn btn-sm btn-danger" style="padding:4px 7px;" onclick="deleteWishItem(${i})">删除</button></div></td>
+      <td style="white-space:nowrap;"><div style="display:inline-flex;gap:5px;flex-wrap:nowrap;align-items:center;"><button class="btn btn-sm wish-focus-btn ${w.focused ? "active" : ""}" style="padding:4px 7px;" onclick="toggleWishFocus(${i})" title="切换重点关注">${starSvg(w.focused)}<span>${w.focused ? "已关注" : "关注"}</span></button><button class="btn btn-sm btn-cyan" style="padding:4px 7px;" onclick="quickPurchaseWishToJpWh(${i})" title="已拍下，一键转入日本仓待发">拍下→日仓</button><button class="btn btn-sm btn-primary" style="padding:4px 8px;" onclick="moveWishToInventory(${i})">已买到→入库</button><button class="btn btn-sm btn-danger" style="padding:4px 7px;" onclick="deleteWishItem(${i})">删除</button></div></td>
     </tr>
   `;
   };
@@ -24091,7 +24137,7 @@ function renderWishlist() {
       </div>
       <div class="item-sub">参考价：${typeof getWishAutoRefPriceHtml === "function" ? getWishAutoRefPriceHtml(w) : esc(w.ref_price || "—")}</div>
       ${w.notes ? `<div class="item-note">${esc(w.notes)}</div>` : ""}
-      <div class="item-foot"><span>${esc(w.source)}</span><div style="display:flex;gap:6px;flex-wrap:wrap;"><button class="btn btn-sm wish-focus-btn ${w.focused ? "active" : ""}" onclick="toggleWishFocus(${i})">${starSvg(w.focused)}${w.focused ? "已关注" : "重点关注"}</button><button class="btn btn-sm btn-primary" onclick="moveWishToInventory(${i})">已买到 → 转入库存</button><button class="btn btn-sm btn-danger" onclick="deleteWishItem(${i})">删除</button></div></div>
+      <div class="item-foot"><span>${esc(w.source)}</span><div style="display:flex;gap:6px;flex-wrap:wrap;"><button class="btn btn-sm wish-focus-btn ${w.focused ? "active" : ""}" onclick="toggleWishFocus(${i})">${starSvg(w.focused)}${w.focused ? "已关注" : "重点关注"}</button><button class="btn btn-sm btn-cyan" onclick="quickPurchaseWishToJpWh(${i})">已拍下 → 日本仓</button><button class="btn btn-sm btn-primary" onclick="moveWishToInventory(${i})">已买到 → 转入库存</button><button class="btn btn-sm btn-danger" onclick="deleteWishItem(${i})">删除</button></div></div>
     </div>
   `;
   if (wishViewMode === "list" && !isMobileCardOnly()) {
@@ -24124,10 +24170,13 @@ function renderWishlist() {
   }
 }
 
-function moveWishToInventory(i) {
+async function moveWishToInventory(i) {
   const w = DB.wishlist[i];
   if (!w) return;
-  if (!confirm(`确认将「${w.brand} ${w.model}」从心愿单移入实物库存？`)) return;
+  const ok = typeof uiConfirm === "function"
+    ? await uiConfirm({ title: "WISH_TO_INVENTORY // 转入实物库存", message: `确认将「${w.brand} ${w.model}」从心愿单移入实物库存？关联方案会自动升级为正式 SKU。`, confirmText: "确认入库" })
+    : false;
+  if (!ok) return;
   const usedSkus = new Set((DB.inventory || []).map(x => x && x.sku));
   let n = (DB.inventory || []).length + 1;
   let newSku = "NEW-" + String(n++).padStart(3, "0");
@@ -24153,18 +24202,42 @@ function moveWishToInventory(i) {
   persistDB(`已转入实物库存 [${newSku}]（方案关联已自动升级）`);
 }
 
-function addWishPrompt() {
-  const brand = prompt("品牌：");
-  if (!brand) return;
-  const model = prompt("目标型号：");
-  if (!model) return;
-  const cat = document.getElementById("wCat").value || "DAT";
-  const notes = prompt("备注：") || "";
+async function addWishPrompt() {
+  const defaultCat = document.getElementById("wCat")?.value || "DAT";
+  const catOpts = Array.from(new Set([defaultCat, "DAT", "MD / Hi-MD", "磁带 (Cassette)", "CD / SACD", "迷你组合 / 一体机", "功放 / 解码 / 音箱", "复古影像 / CCD", "配件/耗材"]));
+  const res = typeof uiFormSheet === "function"
+    ? await uiFormSheet({
+        title: "NEW_WISH // 新增采购心愿目标",
+        confirmText: "加入心愿单",
+        fields: [
+          { name: "brand", label: "品牌", type: "text", required: true, placeholder: "如：Sony / TASCAM / Contax" },
+          { name: "model", label: "目标型号", type: "text", required: true, placeholder: "如：DTC-1500ES / CDP-X5000" },
+          { name: "cat", label: "品类", type: "select", value: defaultCat, options: catOpts },
+          { name: "level", label: "定位 / 优先级", type: "select", value: "重点关注", options: ["重点关注", "刚需补件", "镇店收藏", "maybe/someday"] },
+          { name: "ref_price", label: "参考预算价（选填）", type: "text", placeholder: "如：¥2500 / 35000 JPY" },
+          { name: "focused", label: "重点关注", type: "checkbox", checkboxLabel: "标为 FOCUS 重点关注（置顶高亮）", value: true },
+          { name: "notes", label: "备注（选填）", type: "textarea", rows: 2, placeholder: "成色要求、版本、原箱偏好..." }
+        ]
+      })
+    : null;
+  if (!res || !res.brand || !res.model) return;
+  const usedIds = new Set((DB.wishlist || []).map(w => w && w.wish_id).filter(Boolean));
+  let n = (DB.wishlist || []).length + 1;
+  let wid = "WISH-" + String(n++).padStart(3, "0");
+  while (usedIds.has(wid)) wid = "WISH-" + String(n++).padStart(3, "0");
   DB.wishlist.unshift({
-    wish_id: "WISH-" + String(DB.wishlist.length + 1).padStart(3, "0"),
-    cat, brand, model, level: "心愿新增", ref_price: "", notes, source: "看板新增"
+    wish_id: wid,
+    cat: res.cat || defaultCat,
+    brand: res.brand,
+    model: res.model,
+    level: res.level || (res.focused ? "重点关注" : "maybe/someday"),
+    ref_price: res.ref_price || "",
+    notes: res.notes || "",
+    source: "看板新增",
+    focused: !!res.focused,
+    _updated_at: Date.now()
   });
-  persistDB("已加入心愿单");
+  persistDB(`已加入心愿单：${res.brand} ${res.model}`);
 }
 
 function exportJSON() {
