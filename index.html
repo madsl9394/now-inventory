@@ -1326,7 +1326,7 @@
     /* Filter bar: single scrollable row (override 900px wrap rule) */
     .filters { flex-wrap: nowrap !important; overflow-x: auto; overflow-y: hidden !important; touch-action: pan-x; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
     /* 仅对真正需要单行横滑的导航/筛选条启用 pan-x，避免阻塞竖版 KPI 区域的上下滑屏 */
-    .nav-tabs, #view-jppackages .jp-subtabs, .jp-rec-head, .jp-pill-filter, .inv-chip-strip, .jp-rec-jumpbar, .jp-dict-filters,
+    .nav-tabs, .jp-rec-head, .jp-pill-filter, .inv-chip-strip, .jp-dict-filters,
     .ml-cond-chips, .ov-cmd-actions {
       overflow-y: hidden !important; touch-action: pan-x;
     }
@@ -1401,12 +1401,14 @@
       touch-action: manipulation;
     }
 
-    /* 1. 通用子导航栏（CD馆藏 / 录音室 / 财务台账）：仅第1行子Tab吸顶，主栏与抽屉静态不挡屏 */
+    /* 1. 通用子导航栏（日本包裹 / CD馆藏 / 录音室 / 财务台账）：仅第1行子Tab吸顶，主栏与抽屉静态不挡屏 */
+    #view-jppackages .jp-subnav-bar,
     #view-music .jp-subnav-bar,
     #view-recording .jp-subnav-bar,
     #view-finance .jp-subnav-bar {
       display: contents !important;
     }
+    #view-jppackages .jp-subtabs,
     #view-music .jp-subtabs,
     #view-recording .jp-subtabs,
     #view-finance .jp-subtabs {
@@ -1418,12 +1420,14 @@
       margin-bottom: 6px !important;
       border-bottom: 1px solid rgba(0, 240, 255, 0.16);
     }
+    #view-jppackages .mob-compact-bar,
     #view-music .mob-compact-bar,
     #view-recording .mob-compact-bar,
     #view-finance .mob-compact-bar,
     #view-systems .mob-compact-bar {
       margin-bottom: 8px;
     }
+    #view-jppackages .jp-subtabs,
     #view-music .jp-subtabs {
       display: grid !important;
       grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
@@ -1441,6 +1445,7 @@
       touch-action: auto !important;
       width: 100% !important;
     }
+    #view-jppackages .jp-subtab,
     #view-music .jp-subtab,
     #view-recording .jp-subtab,
     #view-finance .jp-subtab {
@@ -1458,6 +1463,7 @@
       gap: 2px !important;
       touch-action: manipulation !important;
     }
+    #view-jppackages .jp-subtab.active,
     #view-music .jp-subtab.active,
     #view-recording .jp-subtab.active,
     #view-finance .jp-subtab.active {
@@ -1465,19 +1471,23 @@
       background: rgba(0, 240, 255, 0.1) !important;
       color: var(--cyan) !important;
     }
+    #view-jppackages .jp-subtab .hud-code,
     #view-music .jp-subtab .hud-code,
     #view-recording .jp-subtab .hud-code,
     #view-finance .jp-subtab .hud-code,
     #view-systems .av-dtab .hud-code,
     #view-tickets .rw-tab .hud-code,
+    #view-jppackages .jp-subtab .hud-ico,
     #view-music .jp-subtab .hud-ico,
     #view-recording .jp-subtab .hud-ico,
     #view-finance .jp-subtab .hud-ico { display: none !important; }
+    #view-jppackages .jp-subtab .cnt,
     #view-music .jp-subtab .cnt,
     #view-recording .jp-subtab .cnt,
     #view-finance .jp-subtab .cnt { font-size: 10.5px !important; padding-left: 1px !important; }
 
     /* 默认折叠低频操作栏与筛选栏，点开 .mob-drawer-open 才展开 */
+    #view-jppackages:not(.mob-drawer-open) .jp-nav-actions,
     #view-music:not(.mob-drawer-open) .jp-nav-actions,
     #view-music:not(.mob-drawer-open) .filters,
     #view-recording:not(.mob-drawer-open) .jp-nav-actions,
@@ -1487,6 +1497,7 @@
       display: none !important;
     }
 
+    #view-jppackages .jp-nav-actions,
     #view-music .jp-nav-actions,
     #view-recording .jp-nav-actions,
     #view-finance .jp-subnav-bar > div:last-child {
@@ -1494,12 +1505,16 @@
       flex-wrap: wrap !important;
       width: 100% !important;
       margin-left: 0 !important;
+      margin-bottom: 8px !important;
       gap: 6px !important;
       overflow: visible !important;
       justify-content: stretch !important;
     }
+    #view-jppackages .jp-nav-actions .hk-lbl,
     #view-music .jp-nav-actions .hk-lbl,
     #view-recording .jp-nav-actions .hk-lbl { display: inline !important; font-size: 11.5px !important; }
+    #view-jppackages .jp-nav-actions .jp-keycap-btn,
+    #view-jppackages .jp-nav-actions .jp-primary-btn,
     #view-music .jp-nav-actions .jp-keycap-btn,
     #view-recording .jp-nav-actions .jp-keycap-btn,
     #view-music .jp-nav-actions .jp-primary-btn,
@@ -3150,6 +3165,10 @@
           <button class="jp-subtab" data-jptab="transit" onclick="switchJpSubTab('transit')"><svg class="hud-ico" viewBox="0 0 16 16"><path d="M1 11h11l3-4h-4V4H3v7M4 13.5a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM12 13.5a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/></svg><span class="lbl-full">国际追踪 & 双段进度</span><span class="lbl-short">追踪</span> <span class="cnt" id="cntJpTr">0</span><span class="hud-code">// TRK-03</span></button>
           <button class="jp-subtab" data-jptab="decldict" onclick="switchJpSubTab('decldict')"><svg class="hud-ico" viewBox="0 0 16 16"><path d="M2.5 3h11v10h-11zM5 6.5h6M5 9.5h4"/></svg><span class="lbl-full">品类英文申报</span><span class="lbl-short">申报</span> <span class="cnt" id="cntJpDecl">0</span><span class="hud-code">// DECL-04</span></button>
         </div>
+        <div class="mob-compact-bar">
+          <button type="button" class="btn mob-drawer-toggle" onclick="toggleMobDrawer('view-jppackages', this, '工具 / 推送')">工具 / 推送 ▾</button>
+          <button type="button" class="btn btn-primary mob-primary-cta" onclick="openJpWhModal(-1)">＋ 日本仓单品</button>
+        </div>
         <div class="jp-nav-actions">
           <button class="jp-keycap-btn" id="jpWebhookNavBtn" onclick="configureJpWebhook()" title="配置或测试「青春补全计划」钉钉 Webhook 推送"><span class="hk-cap"><svg viewBox="0 0 16 16"><path d="M8 2a4 4 0 00-4 4v2.5L2.5 11v1h11v-1L12 8.5V6a4 4 0 00-4-4z"/><path d="M6.5 12.5a1.5 1.5 0 003 0"/></svg></span><span class="hk-lbl" id="jpWebhookNavLbl">推送设置</span></button>
           <button class="jp-keycap-btn" onclick="exportJpCSV()"><span class="hk-cap"><svg viewBox="0 0 16 16"><path d="M8 2v8M5 7l3 3 3-3M2.5 11.5v2h11v-2"/></svg></span><span class="hk-lbl">Export CSV</span></button>
@@ -4436,8 +4455,11 @@ function injectJpTrackStackStyles() {
       #jp-sub-transit .jp-sticky-bar .filters > div:last-child .btn{height:28px;min-height:28px;padding:0 7px;font-size:10px;white-space:nowrap;}
       .jp-pill-filter{gap:4px;}
       .jp-chip-btn{padding:2px 6px!important;font-size:10px!important;min-height:24px!important;}
-      .jp-rec-jumpbar{position:sticky;top:calc(var(--hud-h, 80px) + var(--jp-subnav-h, 38px));z-index:25;background:#0D0B14;backdrop-filter:none;-webkit-backdrop-filter:none;padding:4px 7px;margin-bottom:6px;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;max-width:100%;}
-      .jp-rec-card{scroll-margin-top:calc(var(--hud-h, 80px) + var(--jp-subnav-h, 38px) + 46px);}
+      .jp-rec-jumpbar{position:sticky;top:calc(var(--hud-h, 80px) + var(--jp-subnav-h, 45px));z-index:25;background:#0D0B14;backdrop-filter:none;-webkit-backdrop-filter:none;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;padding:4px;margin-bottom:6px;overflow:visible;touch-action:auto;max-width:100%;}
+      .jp-rec-jump-lbl,.jp-rec-jump-top{display:none!important;}
+      .jp-rec-jump-btn{width:100%;min-width:0;flex-direction:column;justify-content:center;align-items:center;gap:1px;padding:3px 1px 2px;font-size:9.5px;letter-spacing:0;line-height:1.05;white-space:nowrap;overflow:hidden;}
+      .jp-rec-jump-cnt{font-size:12px;padding-top:0;line-height:1;}
+      .jp-rec-card{scroll-margin-top:calc(var(--hud-h, 80px) + var(--jp-subnav-h, 45px) + 46px);}
       .jp-mob-cart-bar.is-active{
         display:flex;align-items:center;justify-content:space-between;gap:8px;
         position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom, 0px));z-index:82;
@@ -6336,7 +6358,7 @@ function renderJpReceivers() {
         <span>${esc(r.who)}</span>
         <span class="jp-rec-jump-cnt">${actCnt}</span>
       </button>`;
-    }).join("") + `<button type="button" class="jp-rec-jump-btn" style="margin-left:auto;color:var(--muted);" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="返回顶部">↑ TOP</button>`;
+    }).join("") + `<button type="button" class="jp-rec-jump-btn jp-rec-jump-top" style="margin-left:auto;color:var(--muted);" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="返回顶部">↑ TOP</button>`;
   }
 
   grid.innerHTML = sortedRecs.map(({ r, idx, livePol }) => {
@@ -24777,8 +24799,10 @@ function exportCSV() {
     const alertEl = document.getElementById("jpUrgentBanner");
     const alertH = (!isMob && alertEl && alertEl.style.display !== "none") ? alertEl.offsetHeight : 0;
     root.style.setProperty("--jp-alert-h", alertH + "px");
-    const subnavEl = document.querySelector(".view.active .jp-subnav-bar") || document.querySelector("#view-jppackages .jp-subnav-bar");
-    const subnavH = (subnavEl && subnavEl.offsetHeight) ? subnavEl.offsetHeight : (isMob ? 38 : 66);
+    const subnavEl = isMob
+      ? (document.querySelector(".view.active .jp-subtabs") || document.querySelector("#view-jppackages .jp-subtabs"))
+      : (document.querySelector(".view.active .jp-subnav-bar") || document.querySelector("#view-jppackages .jp-subnav-bar"));
+    const subnavH = (subnavEl && subnavEl.offsetHeight) ? subnavEl.offsetHeight : (isMob ? 45 : 66);
     root.style.setProperty("--jp-subnav-h", subnavH + "px");
   };
   window.syncStickyOffsets = update;
