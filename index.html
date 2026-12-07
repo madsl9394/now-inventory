@@ -3771,6 +3771,36 @@ function saveJpTrColOrder(cols) {
   }
 }
 
+function getJpTrHiddenCols() {
+  let raw = null;
+  if (typeof DB !== "undefined" && DB && DB.ui_prefs && Array.isArray(DB.ui_prefs.jp_tr_hidden_cols)) {
+    raw = DB.ui_prefs.jp_tr_hidden_cols;
+  } else if (typeof localStorage !== "undefined") {
+    try {
+      const s = localStorage.getItem("NOW_JP_TR_HIDDEN_COLS");
+      if (s) raw = JSON.parse(s);
+    } catch (e) {}
+  }
+  if (!Array.isArray(raw)) return new Set();
+  return new Set(raw.filter(k => JP_TR_COL_DEFS[k]));
+}
+
+function saveJpTrHiddenCols(hiddenSet) {
+  const arr = [...hiddenSet].filter(k => JP_TR_COL_DEFS[k]);
+  try { localStorage.setItem("NOW_JP_TR_HIDDEN_COLS", JSON.stringify(arr)); } catch (e) {}
+  if (typeof DB !== "undefined" && DB) {
+    if (!DB.ui_prefs || typeof DB.ui_prefs !== "object") DB.ui_prefs = {};
+    DB.ui_prefs.jp_tr_hidden_cols = arr;
+  }
+}
+
+function getJpTrVisibleCols() {
+  const cols = getJpTrColOrder();
+  const hidden = getJpTrHiddenCols();
+  const vis = cols.filter(k => !hidden.has(k) || (jpTrReorderMode && k === "acts"));
+  return vis.length ? vis : [cols[0]];
+}
+
 function resetJpTrFilters() {
   jpTrStageFilter = "";
   jpTrQuickFilter = "";
@@ -4752,6 +4782,10 @@ function injectJpTrackStackStyles() {
     .jp-tr-colchip:active{cursor:grabbing;}
     .jp-tr-colchip.is-dragging{opacity:0.4;border-style:dashed;}
     .jp-tr-colchip.is-drag-over{border-color:var(--yellow);box-shadow:inset 2px 0 0 var(--yellow);}
+    .jp-tr-colchip.is-hidden{opacity:0.46;border-style:dashed;border-color:var(--border);}
+    .jp-tr-colchip.is-hidden .jp-tr-colvis-lbl{text-decoration:line-through;color:var(--muted);}
+    .jp-tr-colvis{display:inline-flex;align-items:center;gap:4px;cursor:pointer;padding:0 2px;}
+    .jp-tr-colvis input{width:12px!important;height:12px!important;margin:0;accent-color:var(--cyan);cursor:pointer;}
     .jp-tr-colbtn{appearance:none;background:transparent;border:0;color:var(--cyan);font-family:var(--font-mono);font-size:10.5px;padding:0 2px;cursor:pointer;line-height:1;}
     .jp-tr-colbtn:hover{color:var(--yellow);}
     .jp-tr-colbtn:disabled{opacity:0.25;cursor:default;pointer-events:none;}
@@ -7198,7 +7232,7 @@ function renderJpTransitCompactRow(p, idx) {
     ? `draggable="true" ondragstart="onJpTrDragStart(event,'${esc(p.id)}')" ondragover="onJpTrDragOver(event)" ondragleave="onJpTrDragLeave(event)" ondrop="onJpTrDrop(event,'${esc(p.id)}')" ondragend="onJpTrDragEnd(event)"`
     : "";
 
-  const cols = getJpTrColOrder();
+  const cols = getJpTrVisibleCols();
   const colsCss = cols.map(k => JP_TR_COL_DEFS[k].track).join(" ");
   const colsMdCss = cols.map(k => JP_TR_COL_DEFS[k].trackMd).join(" ");
 
@@ -7272,9 +7306,26 @@ function moveJpTrCol(key, dir) {
   renderJpTransit();
 }
 
+function toggleJpTrColVis(key) {
+  const hidden = getJpTrHiddenCols();
+  if (hidden.has(key)) {
+    hidden.delete(key);
+  } else {
+    const allCols = getJpTrColOrder();
+    if (allCols.length - hidden.size <= 1) {
+      if (typeof showToast === "function") showToast("至少保留 1 列显示");
+      return;
+    }
+    hidden.add(key);
+  }
+  saveJpTrHiddenCols(hidden);
+  renderJpTransit();
+}
+
 function resetJpTrColOrder() {
   saveJpTrColOrder(JP_TR_DEFAULT_COLS.slice());
-  persistDB("已恢复默认列顺序");
+  saveJpTrHiddenCols(new Set());
+  persistDB("已恢复默认列顺序与显示");
 }
 
 function onJpTrColDragStart(e, key) {
@@ -7627,20 +7678,26 @@ function renderJpTransit() {
   const whoSortMark = sortBy === "who" ? " ↓" : "";
   const routeSortMark = sortBy === "route" ? " ↓" : "";
   const daysSortMark = sortBy === "days_desc" ? " ↓" : sortBy === "days_asc" ? " ↑" : "";
-  const cols = getJpTrColOrder();
+  const allCols = getJpTrColOrder();
+  const hiddenCols = getJpTrHiddenCols();
+  const cols = getJpTrVisibleCols();
   const colsCss = cols.map(k => JP_TR_COL_DEFS[k].track).join(" ");
   const colsMdCss = cols.map(k => JP_TR_COL_DEFS[k].trackMd).join(" ");
 
   const colEditBarHtml = jpTrColEditMode
     ? `<div class="jp-tr-colbar">
         <div class="jp-tr-colchips">
-          <span class="jp-tr-qlbl" style="color:var(--cyan);">列顺序（拖拽或点箭头）：</span>
-          ${cols.map((k, ci) => {
+          <span class="jp-tr-qlbl" style="color:var(--cyan);">列显示与顺序（勾选显隐 · 拖拽/箭头调序）：</span>
+          ${allCols.map((k, ci) => {
             const def = JP_TR_COL_DEFS[k];
-            return `<span class="jp-tr-colchip" draggable="true" ondragstart="onJpTrColDragStart(event,'${k}')" ondragover="onJpTrColDragOver(event)" ondragleave="onJpTrColDragLeave(event)" ondrop="onJpTrColDrop(event,'${k}')" ondragend="onJpTrColDragEnd()">
+            const isHidden = hiddenCols.has(k);
+            return `<span class="jp-tr-colchip ${isHidden ? "is-hidden" : ""}" draggable="true" ondragstart="onJpTrColDragStart(event,'${k}')" ondragover="onJpTrColDragOver(event)" ondragleave="onJpTrColDragLeave(event)" ondrop="onJpTrColDrop(event,'${k}')" ondragend="onJpTrColDragEnd()">
               <button type="button" class="jp-tr-colbtn" ${ci === 0 ? "disabled" : ""} onclick="moveJpTrCol('${k}',-1)" title="左移">←</button>
-              <span>${def.short}</span>
-              <button type="button" class="jp-tr-colbtn" ${ci === cols.length - 1 ? "disabled" : ""} onclick="moveJpTrCol('${k}',1)" title="右移">→</button>
+              <label class="jp-tr-colvis" onclick="event.stopPropagation()" title="${isHidden ? "点击恢复显示此列" : "点击隐藏此列"}">
+                <input type="checkbox" ${isHidden ? "" : "checked"} onchange="toggleJpTrColVis('${k}')">
+                <span class="jp-tr-colvis-lbl">${def.short}</span>
+              </label>
+              <button type="button" class="jp-tr-colbtn" ${ci === allCols.length - 1 ? "disabled" : ""} onclick="moveJpTrCol('${k}',1)" title="右移">→</button>
             </span>`;
           }).join("")}
         </div>
