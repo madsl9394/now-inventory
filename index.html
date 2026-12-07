@@ -6032,7 +6032,7 @@ function buildAutoRecDraft(r, forceMode, excludeIds, forceRoute) {
         const jpy = Number(it.price_jpy) || 0;
         const grp = getWhItemGroupKey(it);
         if (picked.length > 0 && sumG + w > 4500) continue;
-        if (picked.length > 0 && Math.round((sumJpy + jpy) * fx) > 2000) continue;
+        if (picked.length > 0 && !r.hk_capable && Math.round((sumJpy + jpy) * fx) > 1800) continue;
         // Avoid bundling 2+ hardware devices of the same category (customs personal-use rule)
         if (grp !== "MEDIA_ACC" && usedGroups.has(grp)) continue;
         picked.push(it);
@@ -6246,7 +6246,7 @@ function addRecDraftSlot(who) {
   const ideal = sortByRem(samePlatPool.filter(x =>
     !isWhItemHeavy(x) &&
     !usedGroups.has(getWhItemGroupKey(x)) &&
-    (isHkRec || Math.round((curSumJpy + (Number(x.price_jpy) || 0)) * fx) <= 2000)
+    (isHkRec || Math.round((curSumJpy + (Number(x.price_jpy) || 0)) * fx) <= 1800)
   ));
   const picked = ideal.length ? ideal[0] : sortByRem(samePlatPool)[0];
   d.itemIds.push(picked.id);
@@ -6661,10 +6661,10 @@ function renderJpReceivers() {
                       ? `<div class="jp-duty-formula" style="display:none;margin-top:4px;padding:4px 8px;background:rgba(255,140,26,0.08);border-left:2px solid ${dutyColor};font-size:10.5px;color:var(--ink);line-height:1.45;">${esc(dutyEst.detail)}</div>`
                       : "";
                     return `<div class="jp-auto-sum">
-                    预估: <b>${draftItems.length}件</b> · <b>${formatWeight(draftTotalG)}</b>${draftTotalJpy > 0 ? ` · <b style="color:${draftTotalCny > 2000 ? "var(--crimson)" : "var(--amber)"};">¥${Math.round(draftTotalJpy).toLocaleString()} (≈¥${draftTotalCny.toLocaleString()})</b>${estDutyHtml}` : ` · <span style="color:var(--muted);">总价未录入</span>${dutyEst.isHk ? estDutyHtml : ""}`}${draftPlats[0] ? ` · ${esc(draftPlats[0])}` : ""}
+                    预估: <b>${draftItems.length}件</b> · <b>${formatWeight(draftTotalG)}</b>${draftTotalJpy > 0 ? ` · <b style="color:${draftTotalCny > 2000 || (draftTotalCny > 1800 && !r.hk_capable) ? "var(--crimson)" : "var(--amber)"};">¥${Math.round(draftTotalJpy).toLocaleString()} (≈¥${draftTotalCny.toLocaleString()})</b>${estDutyHtml}` : ` · <span style="color:var(--muted);">总价未录入</span>${dutyEst.isHk ? estDutyHtml : ""}`}${draftPlats[0] ? ` · ${esc(draftPlats[0])}` : ""}
                     ${draft.mode === "bundle" && draftItems.length < 4 ? `<button type="button" class="jp-auto-btn" style="margin-left:6px;" onclick="addRecDraftSlot('${esc(r.who)}')" title="自动追加1件同平台单品">+ 加1件</button>` : ""}
                     ${hasBatInDraft ? `<span style="color:#ff8c1a;margin-left:6px;font-weight:700;">⚠ 含电件建议走海运</span>` : ""}
-                    ${draftTotalCny > 2000 ? `<span style="color:var(--crimson);margin-left:6px;">⚠ 超RMB 2,000报关红线</span>` : platMixWarn ? `<span style="color:var(--crimson);margin-left:6px;">⚠ 跨平台不可物理合箱</span>` : dupCatWarn ? `<span style="color:var(--amber);margin-left:6px;">⚠ 同类主机混装易被认定非自用</span>` : emsWtWarn ? `<span style="color:var(--amber);margin-left:6px;">⚠ 超2kg走EMS性价比低</span>` : draftTotalG > 4500 && draft.mode === "bundle" ? `<span style="color:var(--amber);margin-left:6px;">⚠ 合箱超4.5kg</span>` : ""}
+                    ${draftTotalCny > 2000 ? `<span style="color:var(--crimson);margin-left:6px;">⚠ 超RMB 2,000报关红线</span>` : draftTotalCny > 1800 && !r.hk_capable ? `<span style="color:var(--crimson);margin-left:6px;">⚠ 超¥1,800安全线（临近¥2,000红线）</span>` : platMixWarn ? `<span style="color:var(--crimson);margin-left:6px;">⚠ 跨平台不可物理合箱</span>` : dupCatWarn ? `<span style="color:var(--amber);margin-left:6px;">⚠ 同类主机混装易被认定非自用</span>` : emsWtWarn ? `<span style="color:var(--amber);margin-left:6px;">⚠ 超2kg走EMS性价比低</span>` : draftTotalG > 4500 && draft.mode === "bundle" ? `<span style="color:var(--amber);margin-left:6px;">⚠ 合箱超4.5kg</span>` : ""}
                     ${dutyFormulaHtml}
                   </div>`;
                   })()}
