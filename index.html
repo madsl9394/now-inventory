@@ -4355,8 +4355,9 @@ function injectJpTrackStackStyles() {
     .jp-blade-wh .jp-wh-cb{margin-top:3px;flex-shrink:0;}
     .jp-blade-main{flex:1;min-width:0;}
     .jp-blade-acts{display:inline-flex;align-items:center;gap:6px;flex-shrink:0;}
-    .jp-blade-sign{padding:1px 5px;border:0;background:transparent;font-family:var(--font-mono);font-size:10.5px;color:var(--green);cursor:pointer;opacity:0.85;transition:opacity .14s ease;}
-    .jp-blade-sign:hover{opacity:1;}
+    .jp-blade-sign{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border:1px solid rgba(255,255,255,0.16);border-radius:2px;background:rgba(255,255,255,0.03);font-family:var(--font-mono);font-size:10.5px;color:var(--muted);line-height:1.2;cursor:pointer;transition:transform .12s ease,filter .14s ease,border-color .14s ease,color .14s ease,background .14s ease;}
+    .jp-blade-sign svg{width:10px;height:10px;stroke:currentColor;fill:none;stroke-width:1.8;flex-shrink:0;}
+    .jp-blade-sign:hover{color:var(--cyan);border-color:var(--cyan);background:rgba(0,240,255,0.1);transform:translateY(-0.5px);}
     .jp-blade-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;}
     .jp-blade-status{font-family:var(--font-mono);font-size:10px;font-weight:600;letter-spacing:0.05em;line-height:1.2;}
     .jp-blade-rtrack{display:inline-flex;align-items:center;gap:4px;font-family:var(--font-mono);font-size:11px;color:var(--ink);}
@@ -6974,7 +6975,7 @@ function renderJpTransitCard(p, idx, pIdx) {
           ${!isShipped ? `<button type="button" class="jp-blade-edit" style="color:var(--cyan);" onclick="pushExistingParcelToWebhook(${idx})" title="立即推送此包裹发货指令到青春补全 Webhook">[ 推送 ]</button>` : ""}
           ${items.length > 1 && jpParcelSubSel[p.id] && jpParcelSubSel[p.id].size > 0 && jpParcelSubSel[p.id].size < items.length ? `<button type="button" class="jp-blade-edit" style="color:var(--yellow);" onclick="splitSelectedSubItems(${idx})" title="将选中的商品拆分为独立包裹">[ 拆分包裹 ]</button>` : ""}
           <button type="button" class="jp-blade-edit" onclick="openJpParcelModal(${idx})" title="更新物流轨迹或编辑包裹">[ 编辑 ]</button>
-          ${p.status !== "DONE" ? `<button type="button" class="jp-blade-sign" onclick="markParcelDone(${idx})" title="标记为已签收并同步入库">[ ✓ 签收 ]</button>` : ""}
+          ${p.status !== "DONE" ? `<button type="button" class="jp-blade-sign" onclick="markParcelDone(${idx})" title="确认签收并同步入库"><svg viewBox="0 0 16 16"><path d="M8 2v7.5M5 6.8L8 9.8l3-3"/><path d="M2.5 10.5v2.5h11v-2.5"/></svg><span>签收</span></button>` : ""}
           ${jpTrDensity === "compact" ? `<button type="button" class="jp-blade-edit" style="color:var(--yellow);" onclick="toggleJpTrRowExpand('${esc(p.id)}')" title="收起为紧凑行">[ 收起 ]</button>` : ""}
         </div>
       </div>
@@ -7058,7 +7059,7 @@ function renderJpTransitCompactRow(p, idx) {
         <span class="jp-tr-row-latest" title="${esc(latestOneLine)}">${esc(latestOneLine || (p.notes ? "备注: " + p.notes : "暂无轨迹"))}</span>
       </div>
       <div class="jp-tr-row-acts" onclick="event.stopPropagation()">
-        ${p.status !== "DONE" ? `<button type="button" class="jp-blade-sign" style="padding:1px 4px;font-size:10px;" onclick="markParcelDone(${idx})" title="签收并入库">✓签收</button>` : ""}
+        ${p.status !== "DONE" ? `<button type="button" class="jp-blade-sign" style="padding:1px 6px;font-size:10px;" onclick="markParcelDone(${idx})" title="确认签收并同步入库"><svg viewBox="0 0 16 16"><path d="M8 2v7.5M5 6.8L8 9.8l3-3"/><path d="M2.5 10.5v2.5h11v-2.5"/></svg><span>签收</span></button>` : ""}
         <button type="button" class="jp-tr-row-expbtn" onclick="openJpParcelModal(${idx})" title="编辑包裹">编</button>
         <button type="button" class="jp-tr-row-expbtn" onclick="toggleJpTrRowExpand('${esc(p.id)}')" title="展开完整卡片">▾</button>
       </div>
