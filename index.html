@@ -1468,6 +1468,8 @@
     #view-music .jp-subtab .hud-code,
     #view-recording .jp-subtab .hud-code,
     #view-finance .jp-subtab .hud-code,
+    #view-systems .av-dtab .hud-code,
+    #view-tickets .rw-tab .hud-code,
     #view-music .jp-subtab .hud-ico,
     #view-recording .jp-subtab .hud-ico,
     #view-finance .jp-subtab .hud-ico { display: none !important; }
@@ -12210,24 +12212,30 @@ function injectAvSystemsStyles() {
     .av-set-chip.ok { border-color: rgba(0,255,159,0.45); color: var(--green); background: rgba(0,255,159,0.06); }
     .av-set-chip.transit { border-color: rgba(255,179,0,0.45); color: var(--amber); background: rgba(255,179,0,0.07); }
     .av-set-chip.missing { border-color: rgba(255,0,60,0.45); color: var(--crimson); background: rgba(255,0,60,0.07); }
-    .av-domain-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .av-domain-tabs {
+      display: flex; flex-wrap: wrap; gap: 4px; align-items: stretch;
+      margin-bottom: 10px; border-bottom: 1px solid rgba(0, 240, 255, 0.16);
+    }
     .av-dtab {
-      --b-border: var(--border); --b-bg: var(--chassis); --b-bar: var(--muted);
-      position: relative; isolation: isolate; border: none;
-      background: var(--b-border); color: var(--muted);
-      padding: 8px 14px 8px 16px; font-family: var(--font-mono); font-size: 12px; font-weight: 600;
-      cursor: pointer; clip-path: var(--chamfer-sm); transition: all 0.14s;
-      display: inline-flex; align-items: center; gap: 7px;
+      position: relative; border: 0; border-bottom: 2px solid transparent;
+      background: transparent; color: var(--muted);
+      padding: 9px 14px 10px; margin-bottom: -1px;
+      font-family: var(--font-sans); font-size: 13px; font-weight: 600;
+      cursor: pointer; transition: transform 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+      display: inline-flex; align-items: center; gap: 5px; line-height: 1;
     }
-    .av-dtab::before {
-      content: ""; position: absolute; inset: 1px; z-index: -1;
-      background: linear-gradient(var(--b-bar), var(--b-bar)) 0 0 / 3px 100% no-repeat, var(--b-bg);
-      clip-path: var(--chamfer-sm-in); pointer-events: none;
+    .av-dtab:hover { color: var(--ink); }
+    .av-dtab.active {
+      color: var(--ink); border-bottom-color: var(--cyan);
+      background: linear-gradient(180deg, rgba(0, 240, 255, 0.08) 0%, transparent 100%);
     }
-    .av-dtab:hover { --b-border: var(--cyan); --b-bar: var(--cyan); --b-bg: #13212a; color: var(--cyan); }
-    .av-dtab.active { --b-border: var(--crimson); --b-bar: var(--crimson); --b-bg: #26121b; color: var(--ink); }
-    .av-dtab .cnt { color: var(--cyan); font-size: 11px; padding: 0 4px; background: rgba(0,240,255,0.08); border: 1px solid rgba(0,240,255,0.25); }
-    .av-dtab.active .cnt { color: var(--yellow); background: rgba(252,238,10,0.12); border-color: rgba(252,238,10,0.35); }
+    .av-dtab .hud-code { font-family: var(--font-hud); font-size: 12px; color: var(--muted); opacity: 0.65; letter-spacing: 0.05em; padding-top: 2px; line-height: 1; }
+    .av-dtab.active .hud-code { color: var(--cyan); opacity: 1; }
+    .av-dtab .cnt {
+      font-family: var(--font-display); font-size: 13.5px; font-weight: 700; color: inherit;
+      padding: 0 0 0 2px; line-height: 1; background: transparent; border: none; border-radius: 0;
+    }
+    .av-dtab.active .cnt { color: inherit; background: transparent; }
 
     .av-domain-block { margin-bottom: 24px; }
     .av-domain-banner {
@@ -13024,11 +13032,11 @@ function renderAvSystemsModule() {
 
     <div class="hud-sticky-toolbar">
       <div class="av-domain-tabs">
-        <button class="av-dtab ${avDomainFilter === "all" ? "active" : ""}" onclick="setAvDomainFilter('all')">ALL // 全部方案 <span class="cnt">${all.length}</span></button>
-        <button class="av-dtab ${avDomainFilter === "acoustic" ? "active" : ""}" onclick="setAvDomainFilter('acoustic')">01 // 声学相关 <span class="cnt">${cntAc}</span></button>
-        <button class="av-dtab ${avDomainFilter === "combos" ? "active" : ""}" onclick="setAvDomainFilter('combos')">02 // 组合音响 <span class="cnt">${cntComb}</span></button>
-        <button class="av-dtab ${avDomainFilter === "video" ? "active" : ""}" onclick="setAvDomainFilter('video')">03 // 影像相关 <span class="cnt">${cntVid}</span></button>
-        <button class="av-dtab ${avDomainFilter === "photo" ? "active" : ""}" onclick="setAvDomainFilter('photo')">04 // 拍照相关 <span class="cnt">${cntPho}</span></button>
+        <button class="av-dtab ${avDomainFilter === "all" ? "active" : ""}" onclick="setAvDomainFilter('all')">全部方案 <span class="cnt">${all.length}</span><span class="hud-code">// ALL</span></button>
+        <button class="av-dtab ${avDomainFilter === "acoustic" ? "active" : ""}" onclick="setAvDomainFilter('acoustic')">声学相关 <span class="cnt">${cntAc}</span><span class="hud-code">// AV-01</span></button>
+        <button class="av-dtab ${avDomainFilter === "combos" ? "active" : ""}" onclick="setAvDomainFilter('combos')">组合音响 <span class="cnt">${cntComb}</span><span class="hud-code">// AV-02</span></button>
+        <button class="av-dtab ${avDomainFilter === "video" ? "active" : ""}" onclick="setAvDomainFilter('video')">影像相关 <span class="cnt">${cntVid}</span><span class="hud-code">// AV-03</span></button>
+        <button class="av-dtab ${avDomainFilter === "photo" ? "active" : ""}" onclick="setAvDomainFilter('photo')">拍照相关 <span class="cnt">${cntPho}</span><span class="hud-code">// AV-04</span></button>
       </div>
       <div class="mob-compact-bar">
         <button type="button" class="btn mob-drawer-toggle" onclick="toggleMobDrawer('view-systems', this, '搜索 / 子模块')">搜索 / 子模块 ▾</button>
@@ -13888,25 +13896,32 @@ function injectRepairWorkbenchStyles() {
   st.textContent = `
     .rw-kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; background: transparent; border: 0; margin-bottom: 10px; }
     @media (max-width: 1024px) { .rw-kpi-grid { grid-template-columns: repeat(2, 1fr); } }
-    .rw-subnav { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
-    .rw-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+    .rw-subnav {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px 12px;
+      flex-wrap: wrap; margin-bottom: 10px; padding: 2px 0 0;
+      border-bottom: 1px solid rgba(0, 240, 255, 0.16);
+    }
+    .rw-tabs { display: flex; flex-wrap: wrap; gap: 4px; align-items: stretch; }
     .rw-tab {
-      --t-border: var(--border); --t-bg: var(--chassis); --t-bar: var(--muted);
-      position: relative; isolation: isolate; border: none;
-      background: var(--t-border); color: var(--muted);
-      padding: 7px 12px 7px 14px; font-family: var(--font-mono); font-size: 12px; font-weight: 600;
-      cursor: pointer; clip-path: var(--chamfer-sm); transition: all 0.14s;
-      display: inline-flex; align-items: center; gap: 6px;
+      position: relative; border: 0; border-bottom: 2px solid transparent;
+      background: transparent; color: var(--muted);
+      padding: 9px 14px 10px; margin-bottom: -1px;
+      font-family: var(--font-sans); font-size: 13px; font-weight: 600;
+      cursor: pointer; transition: transform 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+      display: inline-flex; align-items: center; gap: 5px; line-height: 1;
     }
-    .rw-tab::before {
-      content: ""; position: absolute; inset: 1px; z-index: -1;
-      background: linear-gradient(var(--t-bar), var(--t-bar)) 0 0 / 3px 100% no-repeat, var(--t-bg);
-      clip-path: var(--chamfer-sm-in); pointer-events: none;
+    .rw-tab:hover { color: var(--ink); }
+    .rw-tab.active {
+      color: var(--ink); border-bottom-color: var(--cyan);
+      background: linear-gradient(180deg, rgba(0, 240, 255, 0.08) 0%, transparent 100%);
     }
-    .rw-tab:hover { --t-border: var(--cyan); --t-bar: var(--cyan); --t-bg: #13212a; color: var(--cyan); }
-    .rw-tab.active { --t-border: var(--crimson); --t-bar: var(--crimson); --t-bg: #26121b; color: var(--ink); }
-    .rw-tab .cnt { color: var(--cyan); font-family: var(--font-hud); font-size: 12.5px; font-weight: 700; opacity: 0.9; padding-top: 1px; }
-    .rw-tab.active .cnt { color: var(--yellow); opacity: 1; }
+    .rw-tab .hud-code { font-family: var(--font-hud); font-size: 12px; color: var(--muted); opacity: 0.65; letter-spacing: 0.05em; padding-top: 2px; line-height: 1; }
+    .rw-tab.active .hud-code { color: var(--cyan); opacity: 1; }
+    .rw-tab .cnt {
+      font-family: var(--font-display); font-size: 13.5px; font-weight: 700; color: inherit;
+      padding: 0 0 0 2px; line-height: 1; background: transparent; border: none; border-radius: 0;
+    }
+    .rw-tab.active .cnt { color: inherit; background: transparent; }
     .rw-tab-short { display: none; }
     .rw-filter-bar { display: grid; grid-template-columns: minmax(200px, 2fr) auto auto; gap: 8px; margin-bottom: 8px; align-items: center; }
     .rw-filter-bar select { min-width: 110px; }
@@ -14108,9 +14123,9 @@ function renderRepairWorkbenchModule() {
     <div class="hud-sticky-toolbar">
       <div class="rw-subnav">
         <div class="rw-tabs">
-          <button class="rw-tab ${rwSubTab === "queue" ? "active" : ""}" onclick="rwSubTab='queue';renderRepairWorkbenchModule();">${RW_ICO.wrench}<span class="rw-tab-full">QUEUE // 维修工单队列</span><span class="rw-tab-short">工单队列</span><span class="cnt">${openAll.length}/${tickets.length}</span></button>
-          <button class="rw-tab ${rwSubTab === "kb" ? "active" : ""}" onclick="rwSubTab='kb';renderRepairWorkbenchModule();">${RW_ICO.book}<span class="rw-tab-full">KB // 维修信息库</span><span class="rw-tab-short">信息库</span><span class="cnt">${kbList.length}</span></button>
-          <button class="rw-tab ${rwSubTab === "bench" ? "active" : ""}" onclick="rwSubTab='bench';renderRepairWorkbenchModule();">${RW_ICO.bench}<span class="rw-tab-full">BENCH // 工作台量化与 Music Support</span><span class="rw-tab-short">工作台</span><span class="cnt">${stations}</span></button>
+          <button class="rw-tab ${rwSubTab === "queue" ? "active" : ""}" onclick="rwSubTab='queue';renderRepairWorkbenchModule();">${RW_ICO.wrench}<span class="rw-tab-full">维修工单队列</span><span class="rw-tab-short">工单队列</span> <span class="cnt">${openAll.length}/${tickets.length}</span><span class="hud-code">// QUEUE</span></button>
+          <button class="rw-tab ${rwSubTab === "kb" ? "active" : ""}" onclick="rwSubTab='kb';renderRepairWorkbenchModule();">${RW_ICO.book}<span class="rw-tab-full">维修信息库</span><span class="rw-tab-short">信息库</span> <span class="cnt">${kbList.length}</span><span class="hud-code">// KB</span></button>
+          <button class="rw-tab ${rwSubTab === "bench" ? "active" : ""}" onclick="rwSubTab='bench';renderRepairWorkbenchModule();">${RW_ICO.bench}<span class="rw-tab-full">工作台量化与 Music Support</span><span class="rw-tab-short">工作台</span> <span class="cnt">${stations}</span><span class="hud-code">// BENCH</span></button>
         </div>
         <div class="rw-subnav-actions" style="display:flex;gap:7px;flex-wrap:wrap;">
           ${rwSubTab === "queue" ? `<button class="btn btn-primary btn-sm" onclick="openRepairTicketModal(-1)">＋ 新增工单</button>` : ""}
