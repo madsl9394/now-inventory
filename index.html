@@ -10766,12 +10766,26 @@ function initCloudSync() {
     }
   ];
 
+  function isMediaStorageBox(it) {
+    if (!it) return false;
+    const s = `${it.brand || ""} ${it.model || ""} ${it.notes || ""}`;
+    return /收纳盒|收纳架/i.test(s);
+  }
+
+  function isDisplayOrDecorItem(it) {
+    if (!it) return false;
+    if (String(it.part_key || "").trim() || String(it.bound_to || "").trim()) return false;
+    const s = `${it.brand || ""} ${it.model || ""} ${it.notes || ""}`;
+    return /展示架|价格架|名牌|木头支架|木架|手办|太阳镜|太阳眼镜|装饰摆件|橱窗与柜台陈列/i.test(s);
+  }
+
   const MEDIA_GROUPS_DEF = [
-    { key: "DAT", label: "DAT 空白磁带", unit: "本", warnBelow: 20, match: it => /DAT/i.test(`${it.model} ${it.tags}`) },
-    { key: "MD", label: "MD / ES 碟片", unit: "张", warnBelow: 30, match: it => /\bMD\b/i.test(`${it.model} ${it.tags}`) },
-    { key: "HI8", label: "Hi-8 / 8mm 录像带", unit: "本", warnBelow: 25, match: it => /Hi-8|8mm/i.test(`${it.model} ${it.tags}`) },
-    { key: "EDBETA", label: "ED Beta / Beta 录像带", unit: "本", warnBelow: 25, match: it => /Beta/i.test(`${it.model} ${it.tags}`) && !/原版Beta演唱会/.test(it.model || "") },
-    { key: "CD", label: "CD 实体唱片", unit: "张", warnBelow: 20, match: it => /\bCD\b/i.test(`${it.model} ${it.tags}`) }
+    { key: "DAT", label: "DAT 空白磁带", unit: "本", warnBelow: 20, match: it => !isMediaStorageBox(it) && /DAT/i.test(`${it.model} ${it.tags}`) },
+    { key: "MD", label: "MD / ES 碟片", unit: "张", warnBelow: 30, match: it => !isMediaStorageBox(it) && /\bMD\b/i.test(`${it.model} ${it.tags}`) },
+    { key: "HI8", label: "Hi-8 / 8mm 录像带", unit: "本", warnBelow: 25, match: it => !isMediaStorageBox(it) && /Hi-8|8mm/i.test(`${it.model} ${it.tags}`) },
+    { key: "EDBETA", label: "ED Beta / Beta 录像带", unit: "本", warnBelow: 25, match: it => !isMediaStorageBox(it) && /Beta/i.test(`${it.model} ${it.tags}`) && !/原版Beta演唱会/.test(it.model || "") },
+    { key: "CD", label: "CD 实体唱片", unit: "张", warnBelow: 20, match: it => !isMediaStorageBox(it) && /\bCD\b/i.test(`${it.model} ${it.tags}`) },
+    { key: "STORAGE_BOX", label: "耗材收纳盒 / 收纳架", unit: "个", warnBelow: 2, match: it => isMediaStorageBox(it) }
   ];
 
   function pEsc(s) {
@@ -10798,7 +10812,7 @@ function initCloudSync() {
   }
 
   function isSpareCategory(it) {
-    return it && it.cat === "配件 / 周边";
+    return Boolean(it && it.cat === "配件 / 周边" && !isMediaStorageBox(it) && !isDisplayOrDecorItem(it));
   }
 
   function isSetLeadHost(it) {
@@ -10924,7 +10938,7 @@ function initCloudSync() {
 
   function computeMediaLevels() {
     const inv = (DB && DB.inventory) ? DB.inventory : [];
-    const mediaItems = inv.filter(it => it.cat === "实体媒介 / 耗材" && it.inv_status !== "已售出");
+    const mediaItems = inv.filter(it => (it.cat === "实体媒介 / 耗材" || isMediaStorageBox(it)) && it.inv_status !== "已售出");
     return MEDIA_GROUPS_DEF.map(g => {
       const matched = mediaItems.filter(g.match);
       let inStock = 0, inTransit = 0, jpWh = 0;
