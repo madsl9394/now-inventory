@@ -3722,6 +3722,8 @@ function resetJpWhFilters() {
 
 let jpTrStageFilter = "";
 let jpTrGroupMode = (typeof localStorage !== "undefined" && localStorage.getItem("NOW_JP_TR_GROUP_MODE")) || "stage";
+let jpTrDensity = (typeof localStorage !== "undefined" && localStorage.getItem("NOW_JP_TR_DENSITY")) || "compact";
+let jpTrExpandedIds = new Set();
 
 function resetJpTrFilters() {
   jpTrStageFilter = "";
@@ -4637,9 +4639,54 @@ function injectJpTrackStackStyles() {
     .jp-tr-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}
     .jp-tr-specs{display:flex;align-items:center;gap:5px 8px;flex-wrap:wrap;font-family:var(--font-mono);font-size:10.5px;color:var(--muted);}
 
+    /* 高密度紧凑对比视图：一屏纵览 12+ 单包裹进度 */
+    .jp-tr-vsep{width:1px;height:14px;background:rgba(255,255,255,0.14);margin:0 3px;display:inline-block;}
+    .jp-tr-vbtn.is-cyan.is-active{color:#091016;background:var(--cyan);border-color:var(--cyan);font-weight:700;}
+    .jp-tr-list-compact{display:flex;flex-direction:column;gap:3px;}
+    .jp-tr-group.is-compact{gap:3px;margin-bottom:9px;}
+    .jp-tr-group.is-compact .jp-tr-group-hd{padding:3px 9px;}
+    .jp-tr-compact-hd{display:grid;grid-template-columns:58px 82px 172px 76px minmax(150px,1.25fr) minmax(150px,1.15fr) 118px;align-items:center;gap:8px;padding:4px 10px;font-family:var(--font-mono);font-size:10px;color:var(--muted);letter-spacing:0.04em;border-bottom:1px solid rgba(255,255,255,0.08);margin-bottom:2px;}
+    .jp-tr-row{display:grid;grid-template-columns:58px 82px 172px 76px minmax(150px,1.25fr) minmax(150px,1.15fr) 118px;align-items:center;gap:8px;padding:5px 10px;background:#0D0B14;border:1px solid var(--border);border-left:3px solid var(--blade-bar,var(--muted));cursor:pointer;transition:background .12s ease,border-color .12s ease;}
+    .jp-tr-row:hover{background:#141120;border-color:rgba(0,240,255,0.45);border-left-color:var(--blade-bar,var(--cyan));}
+    .jp-tr-row.is-done{opacity:0.65;}
+    .jp-tr-row.is-done:hover{opacity:1;}
+    .jp-tr-row-who{display:inline-flex;align-items:center;justify-content:center;padding:1px 5px;background:rgba(0,240,255,0.1);border:1px solid rgba(0,240,255,0.3);border-radius:2px;color:var(--cyan);font-family:var(--font-mono);font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .jp-tr-row-route{display:inline-flex;align-items:center;gap:4px;font-family:var(--font-mono);font-size:11px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .jp-tr-row-prog{display:flex;flex-direction:column;gap:3px;min-width:0;}
+    .jp-tr-row-stage{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:var(--st-c,var(--cyan));white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.15;}
+    .jp-tr-row-stage.is-clickable:hover{filter:brightness(1.25);}
+    .jp-tr-mini-bars{display:grid;grid-template-columns:repeat(6,1fr);gap:2px;height:4px;}
+    .jp-tr-mini-seg{background:rgba(255,255,255,0.09);border-radius:1px;}
+    .jp-tr-mini-seg.is-done{background:var(--step-c,var(--cyan));opacity:0.65;}
+    .jp-tr-mini-seg.is-cur{background:var(--step-c,var(--cyan));box-shadow:0 0 6px var(--step-c,var(--cyan));opacity:1;}
+    .jp-tr-row-days{text-align:center;}
+    .jp-tr-row-days .jp-tr-days-pill{width:100%;justify-content:center;padding:2px 4px;font-size:10.5px;}
+    .jp-tr-row-items{display:flex;align-items:center;gap:5px;min-width:0;}
+    .jp-tr-row-title{font-size:12px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1;}
+    .jp-tr-row-meta{font-family:var(--font-mono);font-size:10px;color:var(--muted);white-space:nowrap;flex-shrink:0;}
+    .jp-tr-row-track{display:flex;flex-direction:column;gap:1px;min-width:0;}
+    .jp-tr-row-tno{display:inline-flex;align-items:center;gap:3px;font-family:var(--font-mono);font-size:10.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .jp-tr-row-latest{font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .jp-tr-row-acts{display:flex;align-items:center;justify-content:flex-end;gap:4px;flex-shrink:0;}
+    .jp-tr-row-expbtn{appearance:none;background:transparent;border:1px solid var(--border);border-radius:2px;color:var(--muted);font-family:var(--font-mono);font-size:10px;padding:1px 6px;cursor:pointer;line-height:1.4;transition:color .12s ease,border-color .12s ease;}
+    .jp-tr-row-expbtn:hover{color:var(--cyan);border-color:var(--cyan);}
+
+    @media (max-width: 1120px) {
+      .jp-tr-compact-hd{grid-template-columns:52px 72px 148px 68px minmax(120px,1.2fr) minmax(110px,1fr) 96px;gap:6px;}
+      .jp-tr-row{grid-template-columns:52px 72px 148px 68px minmax(120px,1.2fr) minmax(110px,1fr) 96px;gap:6px;padding:5px 8px;}
+    }
     @media (max-width: 960px) {
       .jp-tr-pipe-grid{grid-template-columns:repeat(3,minmax(0,1fr));}
       .jp-tr-body{grid-template-columns:1fr;gap:6px;}
+      .jp-tr-compact-hd{display:none;}
+      .jp-tr-row{grid-template-columns:auto auto 1fr auto;grid-template-areas:"who route prog days" "items items items acts" "track track track acts";gap:4px 7px;padding:6px 8px;}
+      .jp-tr-row-who{grid-area:who;}
+      .jp-tr-row-route{grid-area:route;}
+      .jp-tr-row-prog{grid-area:prog;}
+      .jp-tr-row-days{grid-area:days;}
+      .jp-tr-row-items{grid-area:items;}
+      .jp-tr-row-track{grid-area:track;}
+      .jp-tr-row-acts{grid-area:acts;align-self:end;}
     }
     @media (max-width: 768px) {
       .jp-tr-pipeline{position:sticky;top:calc(var(--hud-h, 80px) + var(--jp-alert-h, 0px) + var(--jp-subnav-h, 45px));z-index:27;background:#0D0B14;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:0 6px 16px rgba(0,0,0,0.72);padding:6px 7px;margin-bottom:7px;}
@@ -6928,10 +6975,102 @@ function renderJpTransitCard(p, idx, pIdx) {
           ${items.length > 1 && jpParcelSubSel[p.id] && jpParcelSubSel[p.id].size > 0 && jpParcelSubSel[p.id].size < items.length ? `<button type="button" class="jp-blade-edit" style="color:var(--yellow);" onclick="splitSelectedSubItems(${idx})" title="将选中的商品拆分为独立包裹">[ 拆分包裹 ]</button>` : ""}
           <button type="button" class="jp-blade-edit" onclick="openJpParcelModal(${idx})" title="更新物流轨迹或编辑包裹">[ 编辑 ]</button>
           ${p.status !== "DONE" ? `<button type="button" class="jp-blade-sign" onclick="markParcelDone(${idx})" title="标记为已签收并同步入库">[ ✓ 签收 ]</button>` : ""}
+          ${jpTrDensity === "compact" ? `<button type="button" class="jp-blade-edit" style="color:var(--yellow);" onclick="toggleJpTrRowExpand('${esc(p.id)}')" title="收起为紧凑行">[ 收起 ]</button>` : ""}
         </div>
       </div>
     </div>
   `;
+}
+
+function setJpTrDensity(mode) {
+  jpTrDensity = mode === "card" ? "card" : "compact";
+  try { localStorage.setItem("NOW_JP_TR_DENSITY", jpTrDensity); } catch (e) {}
+  if (jpTrDensity === "compact") jpTrExpandedIds.clear();
+  renderJpTransit();
+}
+
+function toggleJpTrRowExpand(pkgId) {
+  if (!pkgId) return;
+  if (jpTrExpandedIds.has(pkgId)) jpTrExpandedIds.delete(pkgId);
+  else jpTrExpandedIds.add(pkgId);
+  renderJpTransit();
+}
+
+function renderJpTransitCompactRow(p, idx) {
+  const days = getLiveTransitDays(p);
+  const rm = getRouteMeta(p.route);
+  const sla = getParcelRouteSla(p.route);
+  const items = getParcelItems(p.name);
+  const isAbn = isParcelAbnormal(p);
+  const isCust = p.status !== "DONE" && isCustomsStage(p.intl_stage);
+  const needsAct = isParcelNeedsAction(p);
+  const isShipped = isParcelShipped(p);
+  const isAct = p.status !== "DONE" && isShipped && !isAbn && (isCust || needsAct);
+  const isRel = p.status !== "DONE" && isShipped && !isAbn && !isAct && isReleasedStage(p);
+  const barColor = p.status === "DONE" ? "var(--green)" : isAbn ? "var(--crimson)" : !isShipped ? (needsAct ? "var(--amber)" : "#94A3B8") : isAct ? "var(--amber)" : isRel ? "var(--green)" : rm.color;
+
+  const statusZh = getParcelChineseStatus(p);
+  const stepper = getParcelStepperState(p);
+  const isLocalPending = p.status !== "DONE" && !["已完成出库", "已移交国际承运"].includes(p.jp_local_stage || "");
+  const stageFn = isLocalPending ? `cycleLocalStageQuick(${idx})` : `cycleIntlStageQuick(${idx})`;
+
+  let daysCls = "is-pre";
+  let daysTxt = "未发出";
+  if (p.status === "DONE") {
+    daysCls = "is-ok";
+    daysTxt = days > 0 ? `${days}天` : "已签收";
+  } else if (days > 0) {
+    if (days >= sla.over) { daysCls = "is-over"; daysTxt = `${days}天·超期`; }
+    else if (days >= sla.warn) { daysCls = "is-warn"; daysTxt = `${days}天·关注`; }
+    else { daysCls = "is-ok"; daysTxt = `${days}天`; }
+  }
+
+  const firstItem = items[0] || p.name || "未命名包裹";
+  const metaBits = [];
+  if (items.length > 1) metaBits.push(`${items.length}件`);
+  if (p.weight_label) metaBits.push(p.weight_label);
+  const latestOneLine = (p.latest_progress || "").replace(/\s+/g, " ").trim();
+
+  return `
+    <div class="jp-tr-row ${p.status === "DONE" ? "is-done" : ""}" style="--blade-bar:${barColor};" onclick="toggleJpTrRowExpand('${esc(p.id)}')" title="点击展开完整详情卡片">
+      <span class="jp-tr-row-who" title="收货人">${esc(p.who || "未指派")}</span>
+      <span class="jp-tr-row-route" style="color:${rm.color};" title="${esc(p.route || "")} · ${esc(p.platform || "")}">${rm.icon}<span>${esc(sla.short)}</span></span>
+      <div class="jp-tr-row-prog" style="--st-c:${barColor};--step-c:${stepper.tone};">
+        ${p.status !== "DONE"
+          ? `<span class="jp-tr-row-stage is-clickable" onclick="event.stopPropagation();${stageFn}" title="点击快速推进阶段">${esc(statusZh)} <span style="opacity:0.65;">↻</span></span>`
+          : `<span class="jp-tr-row-stage">${esc(statusZh)}</span>`}
+        <div class="jp-tr-mini-bars" title="${esc(stepper.steps.map((s, i) => (i === stepper.activeIdx ? "[" + s.label + "]" : s.label)).join(" → "))}">
+          ${stepper.steps.map((st, sIdx) => {
+            const cls = sIdx < stepper.activeIdx ? "is-done" : sIdx === stepper.activeIdx ? "is-cur" : "";
+            return `<span class="jp-tr-mini-seg ${cls}"></span>`;
+          }).join("")}
+        </div>
+      </div>
+      <div class="jp-tr-row-days"><span class="jp-tr-days-pill ${daysCls}">${daysTxt}</span></div>
+      <div class="jp-tr-row-items" title="${esc(items.join("\n"))}">
+        <span class="jp-tr-row-title">${esc(firstItem)}</span>
+        ${metaBits.length ? `<span class="jp-tr-row-meta">${esc(metaBits.join("·"))}</span>` : ""}
+      </div>
+      <div class="jp-tr-row-track" onclick="event.stopPropagation()">
+        ${p.tracking_no
+          ? `<button type="button" class="jp-blade-copy" style="padding:0;font-size:10.5px;justify-content:flex-start;" onclick="copyTrackWithFeedback(this,'${esc(p.tracking_no)}')" title="点击复制单号">${esc(p.tracking_no)}</button>`
+          : `<button type="button" class="jp-track-empty" style="height:17px;padding:0 5px;font-size:9.5px;width:fit-content;" onclick="openJpParcelModal(${idx},'jpTrack')">+ 单号</button>`}
+        <span class="jp-tr-row-latest" title="${esc(latestOneLine)}">${esc(latestOneLine || (p.notes ? "备注: " + p.notes : "暂无轨迹"))}</span>
+      </div>
+      <div class="jp-tr-row-acts" onclick="event.stopPropagation()">
+        ${p.status !== "DONE" ? `<button type="button" class="jp-blade-sign" style="padding:1px 4px;font-size:10px;" onclick="markParcelDone(${idx})" title="签收并入库">✓签收</button>` : ""}
+        <button type="button" class="jp-tr-row-expbtn" onclick="openJpParcelModal(${idx})" title="编辑包裹">编</button>
+        <button type="button" class="jp-tr-row-expbtn" onclick="toggleJpTrRowExpand('${esc(p.id)}')" title="展开完整卡片">▾</button>
+      </div>
+    </div>
+  `;
+}
+
+function renderJpTransitItem(p, idx, pIdx) {
+  if (jpTrDensity === "compact" && !jpTrExpandedIds.has(p.id)) {
+    return renderJpTransitCompactRow(p, idx);
+  }
+  return renderJpTransitCard(p, idx, pIdx);
 }
 
 function renderJpTransit() {
@@ -6988,9 +7127,14 @@ function renderJpTransit() {
       { id: "who", label: "按收货人" },
       { id: "flat", label: "平铺列表" }
     ];
+    const densityBtns = `
+      <span class="jp-tr-vsep"></span>
+      <button type="button" class="jp-tr-vbtn is-cyan ${jpTrDensity === "compact" ? "is-active" : ""}" onclick="setJpTrDensity('compact')" title="一屏高密度横向对比全部包裹进度">紧凑对比</button>
+      <button type="button" class="jp-tr-vbtn is-cyan ${jpTrDensity === "card" ? "is-active" : ""}" onclick="setJpTrDensity('card')" title="展开完整大卡片与全部商品明细">详细卡片</button>
+    `;
     swEl.innerHTML = modes.map(m =>
       `<button type="button" class="jp-tr-vbtn ${jpTrGroupMode === m.id ? "is-active" : ""}" onclick="setJpTrGroupMode('${m.id}')">${m.label}</button>`
-    ).join("");
+    ).join("") + densityBtns;
   }
 
   const container = document.getElementById("jpTrList");
@@ -6999,8 +7143,14 @@ function renderJpTransit() {
     return;
   }
 
+  const isCompact = jpTrDensity === "compact";
+  const compactHeadHtml = isCompact
+    ? `<div class="jp-tr-compact-hd"><span>收货人</span><span>路线</span><span>当前阶段 · 6段进度</span><span style="text-align:center;">在途</span><span>商品摘要 / 规格</span><span>单号 / 最新轨迹</span><span style="text-align:right;">操作</span></div>`
+    : "";
+
   if (jpTrGroupMode === "flat" || jpTrStageFilter) {
-    container.innerHTML = list.map(({ p, idx }, pIdx) => renderJpTransitCard(p, idx, pIdx)).join("");
+    const rowsHtml = list.map(({ p, idx }, pIdx) => renderJpTransitItem(p, idx, pIdx)).join("");
+    container.innerHTML = isCompact ? `<div class="jp-tr-list-compact">${compactHeadHtml}${rowsHtml}</div>` : rowsHtml;
     return;
   }
 
@@ -7012,13 +7162,13 @@ function renderJpTransit() {
       byWho.get(k).push(item);
     });
     let globalIdx = 0;
-    container.innerHTML = [...byWho.entries()].map(([who, arr]) => {
+    container.innerHTML = compactHeadHtml + [...byWho.entries()].map(([who, arr]) => {
       const custN = arr.filter(x => isCustomsStage(x.p.intl_stage) || isParcelAbnormal(x.p)).length;
       const maxD = arr.reduce((m, x) => Math.max(m, getLiveTransitDays(x.p)), 0);
       const grpColor = custN > 0 ? "var(--amber)" : "var(--cyan)";
-      const cardsHtml = arr.map(({ p, idx }) => renderJpTransitCard(p, idx, globalIdx++)).join("");
+      const cardsHtml = arr.map(({ p, idx }) => renderJpTransitItem(p, idx, globalIdx++)).join("");
       return `
-        <div class="jp-tr-group">
+        <div class="jp-tr-group ${isCompact ? "is-compact" : ""}">
           <div class="jp-tr-group-hd" style="--grp-c:${grpColor};">
             <div class="jp-tr-group-title">
               <span>收货人：${esc(who)}</span>
@@ -7052,15 +7202,15 @@ function renderJpTransit() {
   });
 
   let globalIdx = 0;
-  container.innerHTML = stageDefs
+  container.innerHTML = compactHeadHtml + stageDefs
     .filter(s => grouped[s.key] && grouped[s.key].length > 0)
     .map(s => {
       const arr = grouped[s.key];
       const maxD = arr.reduce((m, x) => Math.max(m, getLiveTransitDays(x.p)), 0);
       const whos = [...new Set(arr.map(x => x.p.who).filter(Boolean))].join(" · ");
-      const cardsHtml = arr.map(({ p, idx }) => renderJpTransitCard(p, idx, globalIdx++)).join("");
+      const cardsHtml = arr.map(({ p, idx }) => renderJpTransitItem(p, idx, globalIdx++)).join("");
       return `
-        <div class="jp-tr-group">
+        <div class="jp-tr-group ${isCompact ? "is-compact" : ""}">
           <div class="jp-tr-group-hd" style="--grp-c:${s.color};">
             <div class="jp-tr-group-title">
               <span>${s.title}</span>
