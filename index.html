@@ -7208,12 +7208,6 @@ function renderJpTrQuickPills(allParcels) {
     else if (p.platform === "乐淘一番") ltCnt++;
   });
 
-  const whoHtml = whoList.length
-    ? `<div class="jp-tr-qgrp"><span class="jp-tr-qlbl">收货人</span>${whoList.map(([w, c]) =>
-        `<button type="button" class="jp-tr-qpill ${fw === w ? "is-active" : ""}" onclick="toggleJpTrQuickWho('${esc(w)}')"><span>${esc(w)}</span><b>${c}</b></button>`
-      ).join("")}</div>`
-    : "";
-
   const quickItems = [
     { id: "no_track", label: "待录单号", cnt: noTrackCnt, warn: noTrackCnt > 0 },
     { id: "warn", label: "超期/关注", cnt: warnCnt, warn: warnCnt > 0 },
@@ -7223,7 +7217,7 @@ function renderJpTrQuickPills(allParcels) {
   ].filter(x => x.cnt > 0 || jpTrQuickFilter === x.id);
 
   const quickHtml = quickItems.length
-    ? `<span class="jp-tr-qsep"></span><div class="jp-tr-qgrp"><span class="jp-tr-qlbl">快捷</span>${quickItems.map(x =>
+    ? `<div class="jp-tr-qgrp"><span class="jp-tr-qlbl">快捷</span>${quickItems.map(x =>
         `<button type="button" class="jp-tr-qpill ${x.warn ? "is-warn" : ""} ${jpTrQuickFilter === x.id ? "is-active" : ""}" onclick="toggleJpTrQuickFilter('${x.id}')"><span>${x.label}</span><b>${x.cnt}</b></button>`
       ).join("")}</div>`
     : "";
@@ -7234,12 +7228,12 @@ function renderJpTrQuickPills(allParcels) {
   ].filter(x => x.cnt > 0 || fp === x.val);
 
   const platHtml = platItems.length
-    ? `<span class="jp-tr-qsep"></span><div class="jp-tr-qgrp"><span class="jp-tr-qlbl">平台</span>${platItems.map(x =>
+    ? `${quickHtml ? `<span class="jp-tr-qsep"></span>` : ""}<div class="jp-tr-qgrp"><span class="jp-tr-qlbl">平台</span>${platItems.map(x =>
         `<button type="button" class="jp-tr-qpill ${fp === x.val ? "is-active" : ""}" onclick="toggleJpTrQuickPlat('${x.val}')"><span>${x.label}</span><b>${x.cnt}</b></button>`
       ).join("")}</div>`
     : "";
 
-  host.innerHTML = whoHtml + quickHtml + platHtml;
+  host.innerHTML = quickHtml + platHtml;
   host.style.display = host.innerHTML ? "flex" : "none";
 }
 
