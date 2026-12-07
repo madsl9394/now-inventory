@@ -2205,7 +2205,7 @@
     .fin-modal-grid { grid-template-columns: repeat(2, 1fr); }
     .form-grid { grid-template-columns: 1fr; }
 
-    /* 1. 全站顶部 KPI 状态栏统一为 2 列竖版网格（零重叠、零横向滚动、不阻断上下滑屏） */
+    /* 1. 全站顶部 KPI 状态栏在 iOS 端隐藏，最大化首屏内容区 */
     .kpi-grid,
     .jp-kpi-grid,
     .st-kpi-grid,
@@ -2216,13 +2216,7 @@
     .ov-kpi-grid,
     #finKpiGrid,
     #partsKpiGrid {
-      display: grid !important;
-      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-      overflow-x: visible !important;
-      overflow-y: visible !important;
-      touch-action: auto !important;
-      gap: 6px !important;
-      margin-bottom: 8px !important;
+      display: none !important;
     }
     .kpi-grid > *,
     .jp-kpi-grid > *,
