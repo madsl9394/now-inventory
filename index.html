@@ -13680,15 +13680,15 @@ function injectRepairWorkbenchStyles() {
   st.textContent = `
     .rw-kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; background: transparent; border: 0; margin-bottom: 10px; }
     @media (max-width: 1024px) { .rw-kpi-grid { grid-template-columns: repeat(2, 1fr); } }
-    .rw-subnav { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
-    .rw-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+    .rw-subnav { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+    .rw-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
     .rw-tab {
       --t-border: var(--border); --t-bg: var(--chassis); --t-bar: var(--muted);
       position: relative; isolation: isolate; border: none;
       background: var(--t-border); color: var(--muted);
-      padding: 8px 14px 8px 16px; font-family: var(--font-mono); font-size: 12px; font-weight: 600;
+      padding: 7px 12px 7px 14px; font-family: var(--font-mono); font-size: 12px; font-weight: 600;
       cursor: pointer; clip-path: var(--chamfer-sm); transition: all 0.14s;
-      display: inline-flex; align-items: center; gap: 7px;
+      display: inline-flex; align-items: center; gap: 6px;
     }
     .rw-tab::before {
       content: ""; position: absolute; inset: 1px; z-index: -1;
@@ -13697,8 +13697,13 @@ function injectRepairWorkbenchStyles() {
     }
     .rw-tab:hover { --t-border: var(--cyan); --t-bar: var(--cyan); --t-bg: #13212a; color: var(--cyan); }
     .rw-tab.active { --t-border: var(--crimson); --t-bar: var(--crimson); --t-bg: #26121b; color: var(--ink); }
-    .rw-tab .cnt { color: var(--cyan); font-size: 11px; padding: 0 4px; background: rgba(0,240,255,0.08); border: 1px solid rgba(0,240,255,0.25); }
-    .rw-tab.active .cnt { color: var(--yellow); background: rgba(252,238,10,0.12); border-color: rgba(252,238,10,0.35); }
+    .rw-tab .cnt { color: var(--cyan); font-family: var(--font-hud); font-size: 12.5px; font-weight: 700; opacity: 0.9; padding-top: 1px; }
+    .rw-tab.active .cnt { color: var(--yellow); opacity: 1; }
+    .rw-tab-short { display: none; }
+    .rw-filter-bar { display: grid; grid-template-columns: minmax(200px, 2fr) auto auto; gap: 8px; margin-bottom: 8px; align-items: center; }
+    .rw-filter-bar select { min-width: 110px; }
+    .rw-tier-pills { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 0; overflow: visible; }
+    .rw-tier-pills .jp-chip-btn { height: 26px; padding: 0 8px; font-size: 11px; display: inline-flex; align-items: center; gap: 4px; }
 
     .rw-list { display: flex; flex-direction: column; gap: 12px; }
     .rw-card {
@@ -13763,9 +13768,19 @@ function injectRepairWorkbenchStyles() {
     @media (max-width: 1024px) { .rw-svc-grid { grid-template-columns: 1fr; } }
 
     @media (max-width: 768px) {
-      .rw-subnav { gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
-      .rw-tabs { display: flex; flex-wrap: wrap; overflow-x: visible; gap: 4px; width: 100%; }
-      .rw-tab { flex: 1 1 auto; justify-content: center; white-space: nowrap; padding: 6px 8px; font-size: 11.5px; }
+      .rw-kpi-grid { gap: 5px; margin-bottom: 6px; }
+      .rw-subnav { gap: 6px; margin-bottom: 6px; flex-wrap: wrap; }
+      .rw-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; width: 100%; }
+      .rw-tab { width: 100%; justify-content: center; white-space: nowrap; padding: 6px 4px; font-size: 11.5px; gap: 4px; }
+      .rw-tab-full { display: none; }
+      .rw-tab-short { display: inline; }
+      .rw-subnav-actions { width: 100%; display: flex; gap: 6px; }
+      .rw-subnav-actions .btn { flex: 1; justify-content: center; min-height: 32px; padding: 4px 8px; font-size: 11.5px; }
+      .rw-filter-bar { grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 6px; }
+      .rw-filter-bar .search-wrap { grid-column: 1 / -1; }
+      .rw-filter-bar select { min-width: 0; width: 100%; }
+      .rw-tier-pills { gap: 4px; }
+      .rw-tier-pills .jp-chip-btn { flex: 1 1 auto; justify-content: center; height: 26px; padding: 0 7px; font-size: 11px; }
       .rw-card { padding: 9px 10px; gap: 7px; }
       .rw-card-top { flex-direction: column !important; align-items: stretch !important; gap: 6px !important; }
       .rw-card-top .badges { gap: 4px !important; }
@@ -13885,11 +13900,11 @@ function renderRepairWorkbenchModule() {
     <div class="hud-sticky-toolbar">
       <div class="rw-subnav">
         <div class="rw-tabs">
-          <button class="rw-tab ${rwSubTab === "queue" ? "active" : ""}" onclick="rwSubTab='queue';renderRepairWorkbenchModule();">${RW_ICO.wrench} QUEUE // 维修工单队列 <span class="cnt">${openAll.length}/${tickets.length}</span></button>
-          <button class="rw-tab ${rwSubTab === "kb" ? "active" : ""}" onclick="rwSubTab='kb';renderRepairWorkbenchModule();">${RW_ICO.book} KB // 维修信息库 <span class="cnt">${kbList.length}</span></button>
-          <button class="rw-tab ${rwSubTab === "bench" ? "active" : ""}" onclick="rwSubTab='bench';renderRepairWorkbenchModule();">${RW_ICO.bench} BENCH // 工作台量化与 Music Support <span class="cnt">${stations} 工位</span></button>
+          <button class="rw-tab ${rwSubTab === "queue" ? "active" : ""}" onclick="rwSubTab='queue';renderRepairWorkbenchModule();">${RW_ICO.wrench}<span class="rw-tab-full">QUEUE // 维修工单队列</span><span class="rw-tab-short">工单队列</span><span class="cnt">${openAll.length}/${tickets.length}</span></button>
+          <button class="rw-tab ${rwSubTab === "kb" ? "active" : ""}" onclick="rwSubTab='kb';renderRepairWorkbenchModule();">${RW_ICO.book}<span class="rw-tab-full">KB // 维修信息库</span><span class="rw-tab-short">信息库</span><span class="cnt">${kbList.length}</span></button>
+          <button class="rw-tab ${rwSubTab === "bench" ? "active" : ""}" onclick="rwSubTab='bench';renderRepairWorkbenchModule();">${RW_ICO.bench}<span class="rw-tab-full">BENCH // 工作台量化与 Music Support</span><span class="rw-tab-short">工作台</span><span class="cnt">${stations}</span></button>
         </div>
-        <div style="display:flex;gap:7px;flex-wrap:wrap;">
+        <div class="rw-subnav-actions" style="display:flex;gap:7px;flex-wrap:wrap;">
           ${rwSubTab === "queue" ? `<button class="btn btn-primary btn-sm" onclick="openRepairTicketModal(-1)">＋ 新增工单</button>` : ""}
           ${rwSubTab === "kb" ? `<button class="btn btn-sm btn-cyan" onclick="exportRepairKbJson()">${RW_ICO.download} 导出知识库 JSON</button><button class="btn btn-primary btn-sm" onclick="openRepairKbModal(-1)">＋ 新增机型档案</button>` : ""}
           ${rwSubTab === "bench" ? `<button class="btn btn-primary btn-sm" onclick="openBenchToolModal(-1)">＋ 新增工具/耗材</button>` : ""}
@@ -13917,29 +13932,29 @@ function renderRwQueueTab() {
 
   const cntTier = k => tickets.filter(t => t.tier === k).length;
   tb.innerHTML = `
-    <div class="filters" style="grid-template-columns: 2fr auto auto;margin-bottom:8px;">
+    <div class="filters rw-filter-bar">
       <div class="search-wrap">
-        <input type="search" value="${esc(rwSearchQuery)}" placeholder="搜索工单号、设备型号、故障现状、所需配件（皮带/电容/光头）、负责人..." oninput="rwSearchQuery=this.value.trim().toLowerCase();renderRwQueueTab();">
+        <input type="search" value="${esc(rwSearchQuery)}" placeholder="搜索工单号、设备型号、故障现状、配件、负责人..." oninput="rwSearchQuery=this.value.trim().toLowerCase();renderRwQueueTab();">
       </div>
-      <select onchange="rwPrioFilter=this.value;renderRwQueueTab();" style="min-width:110px;">
+      <select onchange="rwPrioFilter=this.value;renderRwQueueTab();">
         <option value="" ${!rwPrioFilter ? "selected" : ""}>全部优先级</option>
         <option value="P0-高优" ${rwPrioFilter === "P0-高优" ? "selected" : ""}>P0-高优</option>
         <option value="P1-中优" ${rwPrioFilter === "P1-中优" ? "selected" : ""}>P1-中优</option>
         <option value="P2-常规" ${rwPrioFilter === "P2-常规" ? "selected" : ""}>P2-常规</option>
       </select>
-      <select onchange="rwStatusFilter=this.value;renderRwQueueTab();" style="min-width:110px;">
+      <select onchange="rwStatusFilter=this.value;renderRwQueueTab();">
         <option value="" ${!rwStatusFilter ? "selected" : ""}>全部状态</option>
         <option value="待处理" ${rwStatusFilter === "待处理" ? "selected" : ""}>待处理</option>
         <option value="进行中" ${rwStatusFilter === "进行中" ? "selected" : ""}>进行中</option>
         <option value="已完成" ${rwStatusFilter === "已完成" ? "selected" : ""}>已完成</option>
       </select>
     </div>
-    <div class="jp-pill-filter" style="margin-bottom:0;">
-      <button class="jp-chip-btn ${rwTierFilter === "all" ? "active" : ""}" onclick="rwTierFilter='all';renderRwQueueTab();">全部工单 (${tickets.length})</button>
-      <button class="jp-chip-btn ${rwTierFilter === "light" ? "active" : ""}" onclick="rwTierFilter='light';renderRwQueueTab();">轻量化优先·随身听/便携 (${cntTier("light")})</button>
-      <button class="jp-chip-btn ${rwTierFilter === "heavy" ? "active" : ""}" onclick="rwTierFilter='heavy';renderRwQueueTab();">重型暂缓·卡座/组合 (${cntTier("heavy")})</button>
+    <div class="rw-tier-pills">
+      <button class="jp-chip-btn ${rwTierFilter === "all" ? "active" : ""}" onclick="rwTierFilter='all';renderRwQueueTab();">全部 (${tickets.length})</button>
+      <button class="jp-chip-btn ${rwTierFilter === "light" ? "active" : ""}" onclick="rwTierFilter='light';renderRwQueueTab();">便携优先 (${cntTier("light")})</button>
+      <button class="jp-chip-btn ${rwTierFilter === "heavy" ? "active" : ""}" onclick="rwTierFilter='heavy';renderRwQueueTab();">重型暂缓 (${cntTier("heavy")})</button>
       <button class="jp-chip-btn ${rwTierFilter === "outsource" ? "active" : ""}" onclick="rwTierFilter='outsource';renderRwQueueTab();">外发技师 (${cntTier("outsource")})</button>
-      <button class="jp-chip-btn ${rwTierFilter === "support" ? "active" : ""}" onclick="rwTierFilter='support';renderRwQueueTab();">To B/C Music Support (${cntTier("support")})</button>
+      <button class="jp-chip-btn ${rwTierFilter === "support" ? "active" : ""}" onclick="rwTierFilter='support';renderRwQueueTab();">Music Support (${cntTier("support")})</button>
     </div>
   `;
 
