@@ -1,0 +1,492 @@
+name: JP Parcel Auto Tracking
+
+on:
+  schedule:
+    # 每天北京时间 08:30 / 14:30 / 20:30 自动抓取日本邮政在途包裹轨迹并同步回 Gist
+    - cron: "30 0,6,12 * * *"
+  workflow_dispatch:
+    inputs:
+      notify_mode:
+        description: "钉钉通知模式：changes(仅变更通知) / all(始终汇总) / none(静默)"
+        required: false
+        default: "changes"
+        type: choice
+        options:
+          - changes
+          - all
+          - none
+      dry_run:
+        description: "仅测试抓取与解析，不写回 Gist"
+        required: false
+        default: false
+        type: boolean
+
+jobs:
+  track-and-sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fetch Japan Post Tracking & Update Gist DB
+        env:
+          NOW_GIST_ID: ${{ secrets.NOW_GIST_ID }}
+          NOW_GIST_TOKEN: ${{ secrets.NOW_GIST_TOKEN }}
+          DINGTALK_WEBHOOK_URL: ${{ secrets.DINGTALK_WEBHOOK_URL }}
+          NOTIFY_MODE: ${{ github.event.inputs.notify_mode || 'changes' }}
+          DRY_RUN: ${{ github.event.inputs.dry_run || 'false' }}
+        run: |
+          python3 - <<'PY'
+          import datetime
+          import html
+          import json
+          import os
+          import re
+          import sys
+          import time
+          import urllib.error
+          import urllib.parse
+          import urllib.request
+          from html.parser import HTMLParser
+
+          gist_id = (os.environ.get("NOW_GIST_ID") or "").strip()
+          gist_token = (os.environ.get("NOW_GIST_TOKEN") or "").strip()
+          webhook_url = (os.environ.get("DINGTALK_WEBHOOK_URL") or "").strip()
+          notify_mode = (os.environ.get("NOTIFY_MODE") or "changes").strip().lower()
+          dry_run = (os.environ.get("DRY_RUN") or "").strip().lower() == "true"
+
+          missing = [
+              name for name, val in [
+                  ("NOW_GIST_ID", gist_id),
+                  ("NOW_GIST_TOKEN", gist_token),
+              ]
+              if not val
+          ]
+          if missing:
+              print(f"ERROR: Missing repository secret(s): {', '.join(missing)}", file=sys.stderr)
+              sys.exit(1)
+
+          JP_TRACK_RE = re.compile(r"^[A-Z]{2}\d{9}JP$")
+          DATE_RE = re.compile(r"^(\d{2}/\d{2}/\d{4}|\d{4}/\d{2}/\d{2})(?:\s+(\d{2}:\d{2}))?$")
+
+          STAGE_ORDER = {
+              "待发出": 0,
+              "离开日本出口互换局": 1,
+              "抵达中国互换局": 2,
+              "海关查验/待申报": 3,
+              "海关申报：待补充申报": 3,
+              "海关申请：已补充申报，等待平台反馈": 4,
+              "海关申报：等待用户缴税": 5,
+              "已放行/派送中": 6,
+              "已签收 DONE": 7,
+          }
+
+          STATUS_ZH_MAP = [
+              ("final delivery", "已妥投签收"),
+              ("delivered", "已妥投签收"),
+              ("processing at delivery post office", "到达投递局，准备派送"),
+              ("out for delivery", "正在派送中"),
+              ("absence", "投递未妥投（收件人不在/待二次派送）"),
+              ("departure from inward office of exchange", "海关放行，离开中国进口互换局"),
+              ("returned from customs", "海关放行"),
+              ("held by import customs", "海关查验/待申报"),
+              ("retention", "邮局留存/待处理"),
+              ("presented to import customs", "已送交进口海关查验"),
+              ("arrival at inward office of exchange", "抵达中国进口互换局"),
+              ("dispatch from outward office of exchange", "离开日本出口互换局"),
+              ("arrival at outward office of exchange", "到达日本出口互换局"),
+              ("posting/collection", "日本邮政已收寄"),
+              ("en route", "运输中"),
+          ]
+
+          class TableExtractor(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.tables = []
+                  self._in_table = 0
+                  self._cur_table = None
+                  self._cur_row = None
+                  self._in_cell = False
+                  self._cell_buf = []
+
+              def handle_starttag(self, tag, attrs):
+                  t = tag.lower()
+                  if t == "table":
+                      self._in_table += 1
+                      if self._in_table == 1:
+                          self._cur_table = []
+                  elif t == "tr" and self._in_table == 1:
+                      self._cur_row = []
+                  elif t in ("td", "th") and self._in_table == 1 and self._cur_row is not None:
+                      self._in_cell = True
+                      self._cell_buf = []
+                  elif t == "br" and self._in_cell:
+                      self._cell_buf.append(" ")
+
+              def handle_endtag(self, tag):
+                  t = tag.lower()
+                  if t in ("td", "th") and self._in_cell:
+                      self._in_cell = False
+                      text = html.unescape("".join(self._cell_buf))
+                      text = re.sub(r"\s+", " ", text).strip()
+                      self._cur_row.append(text)
+                  elif t == "tr" and self._in_table == 1 and self._cur_row is not None:
+                      if any(c for c in self._cur_row):
+                          self._cur_table.append(self._cur_row)
+                      self._cur_row = None
+                  elif t == "table" and self._in_table > 0:
+                      if self._in_table == 1 and self._cur_table is not None:
+                          self.tables.append(self._cur_table)
+                          self._cur_table = None
+                      self._in_table -= 1
+
+              def handle_data(self, data):
+                  if self._in_cell:
+                      self._cell_buf.append(data)
+
+          def normalize_jp_date(raw: str):
+              s = (raw or "").strip()
+              m = DATE_RE.match(s)
+              if not m:
+                  return None, None
+              d_part, t_part = m.group(1), m.group(2) or ""
+              try:
+                  if d_part[4] == "/":
+                      dt = datetime.datetime.strptime(d_part, "%Y/%m/%d").date()
+                  else:
+                      dt = datetime.datetime.strptime(d_part, "%m/%d/%Y").date()
+              except ValueError:
+                  return None, None
+              formatted = f"{dt.isoformat()} {t_part}".strip()
+              return dt, formatted
+
+          def fetch_japan_post_events(tracking_no: str):
+              qs = urllib.parse.urlencode({"reqCodeNo1": tracking_no, "locale": "en"})
+              url = f"https://trackings.post.japanpost.jp/services/srv/search/direct?{qs}"
+              req = urllib.request.Request(
+                  url,
+                  headers={
+                      "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+                      "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+                      "Accept-Language": "en-US,en;q=0.9",
+                  },
+              )
+              last_err = None
+              raw_html = ""
+              for attempt in range(2):
+                  try:
+                      with urllib.request.urlopen(req, timeout=25) as resp:
+                          raw_html = resp.read().decode("utf-8", errors="replace")
+                      break
+                  except Exception as e:
+                      last_err = e
+                      time.sleep(1.5)
+              if not raw_html:
+                  raise RuntimeError(f"HTTP fetch failed: {last_err}")
+
+              parser = TableExtractor()
+              parser.feed(raw_html)
+
+              events = []
+              for tbl in parser.tables:
+                  for row in tbl:
+                      if len(row) < 2:
+                          continue
+                      dt_obj, dt_str = normalize_jp_date(row[0])
+                      if not dt_obj:
+                          continue
+                      status_en = row[1].strip() if len(row) > 1 else ""
+                      details = row[2].strip() if len(row) > 2 else ""
+                      office = row[3].strip() if len(row) > 3 else ""
+                      pref = row[4].strip() if len(row) > 4 else ""
+                      if not status_en:
+                          continue
+                      events.append({
+                          "date": dt_obj,
+                          "datetime_str": dt_str,
+                          "status_en": status_en,
+                          "details": details,
+                          "office": office,
+                          "pref": pref,
+                      })
+              return events
+
+          def translate_status(status_en: str, details: str):
+              low = f"{status_en} {details}".lower()
+              for key, zh in STATUS_ZH_MAP:
+                  if key in low:
+                      return zh
+              return status_en
+
+          def infer_stage(event: dict, cur_stage: str):
+              low = f"{event['status_en']} {event['details']}".lower()
+              cur_stage = (cur_stage or "").strip()
+
+              if "final delivery" in low or "delivered" in low:
+                  return "已签收 DONE", "DONE", False
+
+              if (
+                  "departure from inward office of exchange" in low
+                  or "processing at delivery post office" in low
+                  or "out for delivery" in low
+                  or "returned from customs" in low
+                  or "absence" in low
+              ):
+                  return "已放行/派送中", "运输中", False
+
+              if (
+                  "held by import customs" in low
+                  or "presented to import customs" in low
+                  or "customs" in low
+                  or "retention" in low
+              ):
+                  # 如果用户已在看板手动推进到“已补充申报”或“等待缴税”，不要覆盖回退
+                  if cur_stage in ("海关申请：已补充申报，等待平台反馈", "海关申报：等待用户缴税"):
+                      return cur_stage, "运输中", True
+                  return "海关申报：待补充申报", "运输中", True
+
+              if "arrival at inward office of exchange" in low:
+                  if STAGE_ORDER.get(cur_stage, 0) < STAGE_ORDER["抵达中国互换局"]:
+                      return "抵达中国互换局", "运输中", False
+                  return cur_stage, "运输中", None
+
+              if (
+                  "dispatch from outward office of exchange" in low
+                  or "arrival at outward office of exchange" in low
+                  or "posting/collection" in low
+              ):
+                  if STAGE_ORDER.get(cur_stage, 0) < STAGE_ORDER["离开日本出口互换局"]:
+                      return "离开日本出口互换局", "运输中", False
+                  return cur_stage, "运输中", None
+
+              return cur_stage, None, None
+
+          def format_progress(ev: dict):
+              zh = translate_status(ev["status_en"], ev["details"])
+              loc_parts = []
+              if ev["office"]:
+                  loc_parts.append(ev["office"])
+              if ev["pref"] and ev["pref"].upper() not in (ev["office"] or "").upper():
+                  loc_parts.append(ev["pref"])
+              loc = " · ".join(loc_parts)
+              detail = ev["details"].strip()
+              if detail and detail.lower() not in ev["status_en"].lower():
+                  line2 = f"{zh}（{detail}）" + (f" · {loc}" if loc else "")
+              else:
+                  line2 = zh + (f" · {loc}" if loc else "")
+              return f"{ev['datetime_str']}\n{line2}"
+
+          def fetch_gist_root(gid: str, token: str):
+              req = urllib.request.Request(
+                  f"https://api.github.com/gists/{gid}",
+                  headers={
+                      "Authorization": f"token {token}",
+                      "Accept": "application/vnd.github.v3+json",
+                      "User-Agent": "NOW-JP-Parcel-Tracker",
+                  },
+              )
+              with urllib.request.urlopen(req, timeout=20) as resp:
+                  gist = json.loads(resp.read().decode("utf-8"))
+              files = gist.get("files") or {}
+              filename = "now_inventory_db.json" if "now_inventory_db.json" in files else next(iter(files.keys()), None)
+              if not filename:
+                  raise RuntimeError("Gist 中未找到数据文件")
+              file_obj = files[filename]
+              if file_obj.get("truncated") and file_obj.get("raw_url"):
+                  raw_req = urllib.request.Request(
+                      file_obj["raw_url"],
+                      headers={"Authorization": f"token {token}", "User-Agent": "NOW-JP-Parcel-Tracker"},
+                  )
+                  with urllib.request.urlopen(raw_req, timeout=20) as raw_resp:
+                      raw_text = raw_resp.read().decode("utf-8")
+              else:
+                  raw_text = file_obj.get("content") or "{}"
+              return filename, json.loads(raw_text)
+
+          def patch_gist_root(gid: str, token: str, filename: str, root: dict):
+              payload = json.dumps(
+                  {"files": {filename: {"content": json.dumps(root, ensure_ascii=False)}}},
+                  ensure_ascii=False,
+              ).encode("utf-8")
+              req = urllib.request.Request(
+                  f"https://api.github.com/gists/{gid}",
+                  data=payload,
+                  headers={
+                      "Authorization": f"token {token}",
+                      "Accept": "application/vnd.github.v3+json",
+                      "Content-Type": "application/json; charset=utf-8",
+                      "User-Agent": "NOW-JP-Parcel-Tracker",
+                  },
+                  method="PATCH",
+              )
+              with urllib.request.urlopen(req, timeout=25) as resp:
+                  if resp.status not in (200, 201):
+                      raise RuntimeError(f"Gist PATCH HTTP {resp.status}")
+
+          def send_dingtalk(url: str, content: str):
+              payload = json.dumps(
+                  {"msgtype": "text", "text": {"content": content}},
+                  ensure_ascii=False,
+              ).encode("utf-8")
+              req = urllib.request.Request(
+                  url,
+                  data=payload,
+                  headers={"Content-Type": "application/json; charset=utf-8"},
+                  method="POST",
+              )
+              with urllib.request.urlopen(req, timeout=15) as resp:
+                  data = json.loads(resp.read().decode("utf-8", errors="replace"))
+              if data.get("errcode", 0) != 0:
+                  raise RuntimeError(f"DingTalk error: {data.get('errcode')} {data.get('errmsg')}")
+
+          tz_cn = datetime.timezone(datetime.timedelta(hours=8))
+          now_dt = datetime.datetime.now(tz_cn)
+          today = now_dt.date()
+          today_str = today.isoformat()
+          now_ms = int(time.time() * 1000)
+
+          try:
+              filename, root = fetch_gist_root(gist_id, gist_token)
+          except Exception as e:
+              print(f"ERROR: Failed to fetch Gist DB: {e}", file=sys.stderr)
+              sys.exit(1)
+
+          is_v2 = isinstance(root, dict) and isinstance(root.get("db"), dict)
+          db = root["db"] if is_v2 else root
+          parcels = db.get("jp_parcels") or []
+
+          checked = 0
+          skipped = 0
+          failed = []
+          changes = []
+
+          for p in parcels:
+              if not isinstance(p, dict):
+                  continue
+              if str(p.get("status") or "").strip().upper() == "DONE":
+                  continue
+              raw_no = re.sub(r"\s+", "", str(p.get("tracking_no") or "")).upper()
+              if not raw_no or not JP_TRACK_RE.match(raw_no):
+                  skipped += 1
+                  continue
+
+              checked += 1
+              try:
+                  events = fetch_japan_post_events(raw_no)
+              except Exception as e:
+                  print(f"[WARN] {raw_no} ({p.get('id')}) fetch failed: {e}")
+                  failed.append((raw_no, str(e)))
+                  time.sleep(0.8)
+                  continue
+
+              if not events:
+                  print(f"[INFO] {raw_no} ({p.get('id')}): 暂无轨迹记录")
+                  time.sleep(0.8)
+                  continue
+
+              first_ev = events[0]
+              latest_ev = events[-1]
+              new_progress = format_progress(latest_ev)
+              old_progress = str(p.get("latest_progress") or "").strip()
+              old_stage = str(p.get("intl_stage") or "").strip()
+              old_status = str(p.get("status") or "").strip()
+
+              new_stage, new_status, new_needs_action = infer_stage(latest_ev, old_stage)
+              calc_days = max(1, (today - first_ev["date"]).days + 1)
+
+              changed_fields = []
+              if new_progress != old_progress:
+                  p["latest_progress"] = new_progress
+                  changed_fields.append("轨迹")
+
+              if new_stage and new_stage != old_stage:
+                  p["intl_stage"] = new_stage
+                  changed_fields.append(f"阶段:{old_stage or '-'}→{new_stage}")
+
+              if new_status and new_status != old_status:
+                  p["status"] = new_status
+                  changed_fields.append(f"状态:{old_status or '-'}→{new_status}")
+
+              if new_status == "DONE" or (new_stage and STAGE_ORDER.get(new_stage, 0) >= 1):
+                  if str(p.get("jp_local_stage") or "").strip() not in ("已完成出库", "待付国际运费"):
+                      p["jp_local_stage"] = "已完成出库"
+                  elif new_status == "DONE":
+                      p["jp_local_stage"] = "已完成出库"
+
+              if new_needs_action is not None:
+                  p["needs_action"] = new_needs_action
+
+              # 同步精确在途天数（仅在有轨迹时更新锚点，避免无谓写回 Gist）
+              if changed_fields or p.get("transit_days") is None:
+                  p["transit_days"] = calc_days
+                  p["days_anchor"] = today_str
+
+              print(f"[OK] {raw_no} ({p.get('who', '-')}) | {latest_ev['datetime_str']} | {latest_ev['status_en']} | changed={bool(changed_fields)}")
+
+              if changed_fields:
+                  p["_updated_at"] = now_ms
+                  changes.append({
+                      "id": p.get("id") or "-",
+                      "who": p.get("who") or "-",
+                      "tracking_no": raw_no,
+                      "name": str(p.get("name") or "").splitlines()[0][:28],
+                      "old_stage": old_stage,
+                      "new_stage": p.get("intl_stage") or "",
+                      "latest_progress": new_progress.replace("\n", " · "),
+                      "days": calc_days,
+                      "changed_fields": changed_fields,
+                  })
+
+              time.sleep(0.8)
+
+          print(f"[{today_str}] Checked JP parcels: {checked}, skipped(non-JP/empty): {skipped}, changed: {len(changes)}, failed: {len(failed)}")
+
+          if changes and not dry_run:
+              db["_cloud_updated_at"] = now_ms
+              db["_cloud_synced_at"] = now_ms
+              if is_v2:
+                  root["updatedAt"] = now_ms
+                  root["device"] = "GitHub-Actions"
+              try:
+                  patch_gist_root(gist_id, gist_token, filename, root)
+                  print(f"Gist updated successfully ({len(changes)} parcel(s) updated).")
+              except Exception as e:
+                  print(f"ERROR: Failed to patch Gist: {e}", file=sys.stderr)
+                  sys.exit(1)
+          elif dry_run:
+              print("Dry run enabled: skipped Gist write.")
+          else:
+              print("No parcel changes detected: skipped Gist write.")
+
+          should_notify = (
+              webhook_url
+              and notify_mode != "none"
+              and (bool(changes) or notify_mode == "all")
+          )
+          if should_notify:
+              if not changes:
+                  content = "\n".join([
+                      f"[青春补全] 日本邮政物流巡检 · {now_dt.strftime('%Y-%m-%d %H:%M')}",
+                      "──────────",
+                      f"已巡检 {checked} 单日本邮政在途包裹，暂无新轨迹变动。" + (f"（抓取失败 {len(failed)} 单）" if failed else ""),
+                  ])
+              else:
+                  lines = [
+                      f"[青春补全] 日本邮政物流更新 · {now_dt.strftime('%Y-%m-%d %H:%M')}",
+                      f"本次巡检 {checked} 单，共 {len(changes)} 单有新进度" + ("（测试模式未写入）" if dry_run else "（已同步云端看板）"),
+                      "──────────",
+                  ]
+                  for idx, c in enumerate(changes, 1):
+                      stage_tag = f"{c['old_stage']} → {c['new_stage']}" if c["old_stage"] != c["new_stage"] else c["new_stage"]
+                      lines.append(f"{idx}. [{c['who']}] {c['tracking_no']} · {stage_tag} (第{c['days']}天)")
+                      if c["name"]:
+                          lines.append(f"   物品: {c['name']}")
+                      lines.append(f"   最新: {c['latest_progress']}")
+                  if failed:
+                      lines.append("──────────")
+                      lines.append(f"抓取失败 {len(failed)} 单: " + ", ".join(x[0] for x in failed))
+                  content = "\n".join(lines)
+              try:
+                  send_dingtalk(webhook_url, content)
+                  print("DingTalk parcel tracking notification sent.")
+              except Exception as e:
+                  print(f"[WARN] DingTalk notify failed: {e}", file=sys.stderr)
+          PY

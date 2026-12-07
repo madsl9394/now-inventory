@@ -3272,6 +3272,7 @@
             <option value="route">按物流线路</option>
           </select>
           <div style="display:flex;gap:6px;">
+            <button id="jpCloudTrackBtn" class="btn" style="border-color:var(--green);color:var(--green);" onclick="triggerJpCloudTrackSync()" title="触发 GitHub Actions 立即抓取日本邮政最新轨迹并同步到云端">[ 云端抓物流 ]</button>
             <button class="btn" style="border-color:var(--cyan);color:var(--cyan);" onclick="openJpBatchModal()" title="批量更新包裹进度">[ 批量更新 ]</button>
             <button class="btn" onclick="resetJpTrFilters()">[ 重置 ]</button>
           </div>
@@ -3966,6 +3967,61 @@ async function sendViaGhActions(content) {
     return { ok: false, error: rawMsg };
   } catch (e) {
     return { ok: false, error: e && e.message ? e.message : "网络请求失败" };
+  }
+}
+
+let jpCloudTrackBusy = false;
+async function triggerJpCloudTrackSync() {
+  if (jpCloudTrackBusy) {
+    showToast("正在触发云端抓取，请稍候...");
+    return;
+  }
+  const gh = getJpGhPushCfg();
+  if (!gh.token || !gh.repo) {
+    showToast("请先在「云端同步」中配置 GitHub Token（需含 workflow 权限）");
+    if (typeof openCloudSyncModal === "function") openCloudSyncModal();
+    return;
+  }
+  const btn = document.getElementById("jpCloudTrackBtn");
+  jpCloudTrackBusy = true;
+  if (btn) { btn.disabled = true; btn.textContent = "[ 云端抓取中... ]"; }
+  try {
+    const url = `https://api.github.com/repos/${gh.repo}/actions/workflows/jp-parcel-track.yml/dispatches`;
+    const res = await fetch(url, {
+      method: "POST",
+      headers: {
+        "Authorization": `Bearer ${gh.token}`,
+        "Accept": "application/vnd.github+json",
+        "Content-Type": "application/json",
+        "X-GitHub-Api-Version": "2022-11-28"
+      },
+      body: JSON.stringify({
+        ref: gh.branch || "main",
+        inputs: { notify_mode: "changes", dry_run: false }
+      })
+    });
+    if (res.status === 204 || res.ok) {
+      showToast("已触发 GitHub Actions 抓取日本邮政物流，约 25 秒后自动拉取最新进度...");
+      setTimeout(() => {
+        if (typeof cloudPullNow === "function") {
+          cloudPullNow(false).catch(() => {});
+        }
+      }, 28000);
+    } else {
+      const errJson = await res.json().catch(() => ({}));
+      const msg = res.status === 401 ? "GitHub Token 无效或已过期"
+        : res.status === 403 ? "Token 缺少 workflow 权限，请在 GitHub 勾选 workflow"
+        : res.status === 404 ? "未找到 jp-parcel-track.yml，请先推送云端部署仓库到 GitHub"
+        : (errJson.message || `HTTP ${res.status}`);
+      showToast("触发失败：" + msg);
+    }
+  } catch (e) {
+    showToast("触发失败：" + (e && e.message ? e.message : "网络异常"));
+  } finally {
+    setTimeout(() => {
+      jpCloudTrackBusy = false;
+      if (btn) { btn.disabled = false; btn.textContent = "[ 云端抓物流 ]"; }
+    }, 3000);
   }
 }
 
