@@ -2959,6 +2959,7 @@
         <button class="domain-sub-btn" data-tab="systems"><svg class="hud-ico" viewBox="0 0 16 16"><path d="M2.5 10V6M5.2 12V4M8 13.5V2.5M10.8 11V5M13.5 9.5v-3"/></svg>AV系统 <span class="cnt" id="cntSys">0</span></button>
         <button class="domain-sub-btn" data-tab="music"><svg class="hud-ico" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><circle cx="8" cy="8" r="2"/><path d="M8 2v2M14 8h-2"/></svg>实体音乐库 <span class="cnt" id="cntMusic">0</span></button>
         <button class="domain-sub-btn" data-tab="recording"><svg class="hud-ico" viewBox="0 0 16 16"><rect x="1.5" y="3.5" width="13" height="9"/><circle cx="5.2" cy="8" r="1.5"/><circle cx="10.8" cy="8" r="1.5"/><path d="M5.2 9.5h5.6"/></svg>录音工坊 <span class="cnt" id="cntRec">0</span></button>
+        <button class="domain-sub-btn" data-tab="display"><svg class="hud-ico" viewBox="0 0 16 16"><path d="M2 13h12M3.5 13V4h9v9M6 7h4M6 9.5h4"/></svg>展陈道具 <span class="cnt" id="cntDisplay">0</span></button>
       </div>
       <div class="domain-sub-group" data-sub-group="plan">
         <span class="domain-sub-prefix">PLAN &amp; FIN //</span>
@@ -3298,6 +3299,8 @@
     <section id="view-music" class="view"></section>
     <!-- RECORDING STUDIO & MEMORY BOOKSTORE VIEW -->
     <section id="view-recording" class="view"></section>
+    <!-- STORE DISPLAY PROPS VIEW -->
+    <section id="view-display" class="view"></section>
   </main>
 </div>
 
@@ -12377,6 +12380,179 @@ function initCloudSync() {
     persistDB(`已为 ${it.sku} 生成联动工单 ${tid}`);
   };
 
+  // ===== 05 STUDIO 门店 // 展陈道具模块 (展示架 / 价格架 / 实木名牌 / 木头支架 / 空间摆件) =====
+  let displayPropStatusFilter = "all"; // all | ready | wood_fix | transit
+  let displayPropTypeFilter = "all"; // all | stand | wood | decor
+  let displayPropSearch = "";
+
+  function classifyDisplayPropType(it) {
+    const s = `${it.brand || ""} ${it.model || ""} ${it.notes || ""}`;
+    if (/木头支架|木架/i.test(s)) return "wood";
+    if (/展示架|价格架|名牌/i.test(s)) return "stand";
+    return "decor";
+  }
+
+  function isDisplayPropNeedFix(it) {
+    return it.cond === "需维修/故障" || /修复|加固|搬回|木作/i.test(it.notes || "");
+  }
+
+  function renderDisplayPropsView() {
+    const inv = (DB && DB.inventory) ? DB.inventory : [];
+    const props = inv
+      .map((it, idx) => ({ it, idx }))
+      .filter(({ it }) => it.inv_status !== "已售出" && isDisplayOrDecorItem(it))
+      .map(x => ({
+        ...x,
+        pType: classifyDisplayPropType(x.it),
+        needFix: isDisplayPropNeedFix(x.it)
+      }));
+
+    const cntEl = document.getElementById("cntDisplay");
+    if (cntEl) cntEl.textContent = props.length;
+
+    const root = document.getElementById("view-display");
+    if (!root) return;
+
+    const cntAll = props.length;
+    const cntReady = props.filter(x => x.it.inv_status === "在库" && !x.needFix).length;
+    const cntFix = props.filter(x => x.needFix).length;
+    const cntTransit = props.filter(x => x.it.inv_status === "日本仓待发" || x.it.inv_status === "国际在途").length;
+
+    const cntStand = props.filter(x => x.pType === "stand").length;
+    const cntWood = props.filter(x => x.pType === "wood").length;
+    const cntDecor = props.filter(x => x.pType === "decor").length;
+
+    const q = String(displayPropSearch || "").trim().toLowerCase();
+    const filtered = props.filter(x => {
+      if (displayPropStatusFilter === "ready" && !(x.it.inv_status === "在库" && !x.needFix)) return false;
+      if (displayPropStatusFilter === "wood_fix" && !x.needFix) return false;
+      if (displayPropStatusFilter === "transit" && !(x.it.inv_status === "日本仓待发" || x.it.inv_status === "国际在途")) return false;
+      if (displayPropTypeFilter !== "all" && x.pType !== displayPropTypeFilter) return false;
+      if (q) {
+        const hay = `${x.it.brand || ""} ${x.it.model || ""} ${x.it.sku || ""} ${x.it.location || ""} ${x.it.notes || ""}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    const presetZones = ["橱窗展示区", "Walkman 柜台", "ED Beta 展角", "AIWA 展台", "Station 空间角", "仓库待摆"];
+    const chainZones = (DB && Array.isArray(DB.audio_chains) ? DB.audio_chains : []).map(c => c.zone).filter(Boolean);
+    const allZones = [...new Set([...presetZones, ...chainZones])];
+
+    const pillBtn = (active, label, cnt, onclickExpr, accent) => {
+      const style = active
+        ? `background:${accent || "var(--cyan)"};color:#0a0d12;border-color:${accent || "var(--cyan)"};font-weight:700;`
+        : `background:transparent;color:var(--ink);border-color:var(--border);`;
+      return `<button type="button" class="btn btn-sm" style="padding:3px 9px;font-size:11px;font-family:var(--font-mono);${style}" onclick="${onclickExpr}">${label}${cnt != null ? ` <span style="opacity:0.8;">${cnt}</span>` : ""}</button>`;
+    };
+
+    const typeLabel = t => t === "stand" ? "展架/名牌" : t === "wood" ? "木作支架" : "空间摆件";
+
+    root.innerHTML = `
+      <datalist id="displayPropZoneList">
+        ${allZones.map(z => `<option value="${pEsc(z)}"></option>`).join("")}
+      </datalist>
+      <div class="panel p-yellow" style="padding:14px 16px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+          <div style="font-family:var(--font-mono);font-size:12px;color:var(--yellow);font-weight:700;">
+            DISPLAY PROPS // 门店展陈道具与空间摆件（自动同步总库存，不混入配件池）
+          </div>
+          <span style="font-family:var(--font-mono);font-size:11px;color:var(--muted);">
+            当前显示 ${filtered.length} / ${cntAll} 件 · 可直接指定门店展区
+          </span>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;padding:10px 12px;background:rgba(0,240,255,0.03);border-left:2px solid var(--cyan);">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              ${pillBtn(displayPropStatusFilter === "all", "全部", cntAll, "setDisplayPropStatusFilter('all')", "var(--cyan)")}
+              ${pillBtn(displayPropStatusFilter === "ready", "在库就位", cntReady, "setDisplayPropStatusFilter('ready')", "var(--green)")}
+              ${pillBtn(displayPropStatusFilter === "wood_fix", "木作/待修", cntFix, "setDisplayPropStatusFilter('wood_fix')", "var(--yellow)")}
+              ${pillBtn(displayPropStatusFilter === "transit", "在途/日本仓", cntTransit, "setDisplayPropStatusFilter('transit')", "var(--cyan)")}
+            </div>
+            <input type="text" value="${pEsc(displayPropSearch)}" placeholder="搜道具名称 / SKU / 展区 / 备注..."
+              oninput="setDisplayPropSearch(this.value)"
+              style="width:220px;max-width:100%;background:var(--void);border:1px solid var(--border);color:var(--ink);padding:4px 9px;font-family:var(--font-mono);font-size:11.5px;">
+          </div>
+          <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+            <span style="font-family:var(--font-mono);font-size:10.5px;color:var(--muted);margin-right:2px;">分类:</span>
+            ${pillBtn(displayPropTypeFilter === "all", "全部", null, "setDisplayPropTypeFilter('all')", "var(--cyan)")}
+            ${pillBtn(displayPropTypeFilter === "stand", "展架/价格架/名牌", cntStand, "setDisplayPropTypeFilter('stand')", "var(--cyan)")}
+            ${pillBtn(displayPropTypeFilter === "wood", "木作支架", cntWood, "setDisplayPropTypeFilter('wood')", "var(--yellow)")}
+            ${pillBtn(displayPropTypeFilter === "decor", "空间摆件", cntDecor, "setDisplayPropTypeFilter('decor')", "var(--cyan)")}
+          </div>
+        </div>
+
+        <div class="table-wrap" style="overflow-x:auto;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="min-width:210px;">道具名称 / SKU</th>
+                <th style="width:95px;">分类</th>
+                <th style="width:95px;">物流状态</th>
+                <th style="min-width:180px;">归属展区 (location)</th>
+                <th style="min-width:180px;">状态 / 备注</th>
+                <th style="width:85px;text-align:center;">操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${filtered.length ? filtered.map(({ it, idx, pType, needFix }) => `
+                <tr>
+                  <td>
+                    <div style="font-weight:700;color:var(--ink);">${pEsc(it.brand)} ${pEsc(it.model)}</div>
+                    <div style="font-family:var(--font-mono);font-size:11px;color:var(--muted);">${pEsc(it.sku)} · ${it.qty || 1}${pEsc(it.unit || "个")}</div>
+                  </td>
+                  <td><span class="badge ${pType === "wood" ? "b-yellow" : "b-cyan"}">${typeLabel(pType)}</span></td>
+                  <td><span class="badge ${it.inv_status === "在库" ? "b-green" : it.inv_status === "日本仓待发" ? "b-yellow" : "b-cyan"}">${pEsc(it.inv_status)}</span></td>
+                  <td>
+                    <input type="text" list="displayPropZoneList" value="${pEsc(it.location || "")}" placeholder="选择或输入展区..."
+                      onchange="onDisplayPropZoneChange(${idx}, this.value)"
+                      style="width:100%;background:var(--void);border:1px solid var(--border);color:var(--cyan);padding:4px 8px;font-family:var(--font-mono);font-size:12px;">
+                  </td>
+                  <td>
+                    ${needFix ? `<span class="badge b-yellow" style="margin-right:4px;">木作/待修</span>` : ""}
+                    <span style="font-size:11.5px;color:var(--muted);">${pEsc(it.notes || "—")}</span>
+                  </td>
+                  <td style="text-align:center;">
+                    <button class="btn btn-sm" onclick="openEditModal(${idx})">编辑</button>
+                  </td>
+                </tr>
+              `).join("") : `
+                <tr><td colspan="6" style="text-align:center;padding:24px;color:var(--muted);font-family:var(--font-mono);">当前筛选条件下暂无展陈道具</td></tr>
+              `}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  }
+
+  window.onDisplayPropZoneChange = function (idx, val) {
+    const it = DB.inventory[idx];
+    if (!it) return;
+    it.location = String(val || "").trim();
+    persistDB(`${it.sku} 归属展区已更新为 ${it.location || "未指定"}`);
+  };
+  window.setDisplayPropStatusFilter = function (f) {
+    displayPropStatusFilter = f || "all";
+    renderDisplayPropsView();
+  };
+  window.setDisplayPropTypeFilter = function (t) {
+    displayPropTypeFilter = t || "all";
+    renderDisplayPropsView();
+  };
+  window.setDisplayPropSearch = function (val) {
+    displayPropSearch = String(val || "");
+    renderDisplayPropsView();
+    const inp = document.querySelector('#view-display input[placeholder*="展区"]');
+    if (inp) {
+      inp.focus();
+      const len = inp.value.length;
+      inp.setSelectionRange(len, len);
+    }
+  };
+
+  window.renderDisplayPropsModule = renderDisplayPropsView;
   window.renderPartsMatcherModule = renderPartsMatcherView;
 })();
 
@@ -22915,7 +23091,7 @@ const NAV_DOMAIN_GROUPS = {
   jppackages: ["jppackages"],
   vault: ["inventory", "storage"],
   workbench: ["tickets", "parts"],
-  studio: ["systems", "music", "recording"],
+  studio: ["systems", "music", "recording", "display"],
   plan: ["wishlist", "finance"]
 };
 const navDomainLastTab = {
@@ -23174,6 +23350,7 @@ function renderAll() {
   if (typeof renderPartsMatcherModule === "function") renderPartsMatcherModule();
   if (typeof renderMusicLibraryModule === "function") renderMusicLibraryModule();
   if (typeof renderRecordingStudioModule === "function") renderRecordingStudioModule();
+  if (typeof renderDisplayPropsModule === "function") renderDisplayPropsModule();
   if (typeof updateMonitorHeaderBadge === "function") updateMonitorHeaderBadge();
 }
 
