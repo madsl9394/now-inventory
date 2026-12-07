@@ -3761,7 +3761,7 @@ function getJpWebhookCfg() {
   return { url: "", keyword: "[", gh_enabled: true, gh_repo: "madsl9394/now-inventory", gh_workflow: "push-dingtalk.yml", gh_branch: "main" };
 }
 
-function configureJpWebhook() {
+async function configureJpWebhook() {
   const testPkg = {
     id: "TEST-001", who: "测试通道", platform: "日淘任意门", route: "EMS空运",
     weight_label: "1.20kg", price_jpy: 18500, decl_en: "Used Audio Cassette Player",
@@ -3770,48 +3770,60 @@ function configureJpWebhook() {
   const testItems = [{ name: "Sony WM-EX9 (测试单品)", weight_g: 1200, price_jpy: 18500 }];
 
   if (isExtBridgeOnline() && isExtYouthWebhookReady()) {
-    if (confirm("已检测到「网页上新提醒」插件直连（无需开终端），且已自动读取「青春补全计划」Webhook！\n\n是否立即发送一条测试消息到手机？")) {
-      pushParcelToYouthWebhook(testPkg, testItems, "插件直连测试");
-    }
+    const ok = typeof uiConfirm === "function"
+      ? await uiConfirm({
+          title: "WEBHOOK_TEST // 插件直连推送已就绪",
+          message: "已检测到「网页上新提醒」插件直连，且已自动读取「青春补全计划」Webhook。是否立即发送一条测试消息到手机？",
+          confirmText: "发送测试"
+        })
+      : false;
+    if (ok) pushParcelToYouthWebhook(testPkg, testItems, "插件直连测试");
     return;
   }
 
   const gh = getJpGhPushCfg();
   if (isGhActionsPushReady()) {
     const tokenSrc = gh.hasDedicatedToken ? "专用 Token" : "复用云端同步 Token";
-    if (confirm(`已就绪【GitHub Actions 云端直推】（iPhone / Mac 通用）\n仓库：${gh.repo}\n凭证：${tokenSrc}\n\n点「确定」立即发送一条测试消息到钉钉（约 10~20 秒送达）；\n点「取消」可修改云端推送或安全关键字配置。`)) {
+    const sendTest = typeof uiConfirm === "function"
+      ? await uiConfirm({
+          title: "GH_PUSH_READY // GitHub Actions 云端直推已就绪",
+          message: `仓库：${gh.repo}\n凭证：${tokenSrc}\n\n点「发送测试」立即发一条测试消息到钉钉；点「修改配置」编辑仓库/Token/关键字。`,
+          confirmText: "发送测试",
+          cancelText: "修改配置"
+        })
+      : false;
+    if (sendTest) {
       pushParcelToYouthWebhook(testPkg, testItems, "云端Actions测试");
       return;
     }
   }
 
   const cur = getJpWebhookCfg();
-  const repoInp = prompt(
-    "【GitHub Actions 云端直推设置（iPhone/云端版推荐）】\n请输入 GitHub 仓库（格式 owner/repo），留空则仅用本地桥接：",
-    cur.gh_repo || "madsl9394/now-inventory"
-  );
-  if (repoInp === null) return;
-  const cleanRepo = repoInp.trim();
-
   let cleanDedicatedToken = "";
   try { cleanDedicatedToken = (localStorage.getItem(NOW_JP_GH_TOKEN_KEY) || "").trim(); } catch (e) {}
+  const hasSyncTk = typeof getCloudSyncCfg === "function" && Boolean((getCloudSyncCfg().token || "").trim());
+  const res = typeof uiFormSheet === "function"
+    ? await uiFormSheet({
+        title: "WEBHOOK_CFG // 钉钉与云端直推配置",
+        subtitle: hasSyncTk ? "专用 Token 留空将自动复用云端同步 Token（需具备 workflow 权限）" : "Token 仅保存在本机，不会上传云端",
+        confirmText: "保存配置",
+        fields: [
+          { name: "repo", label: "GitHub 仓库（owner/repo，留空仅用本地桥接）", type: "text", value: cur.gh_repo || "madsl9394/now-inventory", placeholder: "madsl9394/now-inventory" },
+          { name: "token", label: "专用 GitHub Token（选填）", type: "password", value: cleanDedicatedToken, placeholder: hasSyncTk ? "留空复用云端同步 Token" : "ghp_..." },
+          { name: "keyword", label: "钉钉安全关键字", type: "text", value: cur.keyword || "[", placeholder: "[" },
+          { name: "send_test", label: "测试推送", type: "checkbox", checkboxLabel: "保存后立即发送一条测试消息到钉钉", value: false }
+        ]
+      })
+    : null;
+  if (!res) return;
+  const cleanRepo = (res.repo || "").trim();
   if (cleanRepo) {
-    const hasSyncTk = typeof getCloudSyncCfg === "function" && Boolean((getCloudSyncCfg().token || "").trim());
-    const tkTip = hasSyncTk
-      ? "可选：输入具备 workflow 权限的 GitHub Token。\n直接留空将自动复用「云端同步」已保存的 Token（推荐，只需确保该 Token 勾选了 workflow 权限）："
-      : "请输入具备 workflow / Actions 写入权限的 GitHub Token（仅保存在当前设备本地，不上传 Gist）：";
-    const tkInp = prompt(tkTip, cleanDedicatedToken);
-    if (tkInp === null) return;
     try {
-      if (tkInp.trim()) localStorage.setItem(NOW_JP_GH_TOKEN_KEY, tkInp.trim());
+      if ((res.token || "").trim()) localStorage.setItem(NOW_JP_GH_TOKEN_KEY, res.token.trim());
       else localStorage.removeItem(NOW_JP_GH_TOKEN_KEY);
     } catch (e) {}
   }
-
-  const kwInp = prompt("请输入钉钉机器人的安全关键字（默认 [ ）：", cur.keyword || "[");
-  if (kwInp === null) return;
-  const kw = kwInp || "[";
-
+  const kw = res.keyword || "[";
   const cfg = {
     ...cur,
     keyword: kw,
@@ -3825,7 +3837,7 @@ function configureJpWebhook() {
   updateJpWebhookNavBtn();
   persistDB(cleanRepo ? "✓ 云端 GitHub Actions 推送配置已保存" : "✓ 推送配置已更新");
 
-  if (isGhActionsPushReady() && confirm("是否立即发送一条测试消息到钉钉（约 10~20 秒送达）？")) {
+  if (res.send_test && isGhActionsPushReady()) {
     pushParcelToYouthWebhook(testPkg, testItems, "云端Actions测试");
   }
 }
@@ -4800,9 +4812,9 @@ function confirmConsolidate() {
   const selected = (DB.jp_warehouse || []).filter(x => jpSelectedWhIds.has(x.id) && x.status !== "已合箱发出");
   if (!selected.length) return;
   const plats = [...new Set(selected.map(x => x.platform))];
-  if (plats.length > 1) { alert("不同平台的商品不能物理合箱，请只勾选同一平台的单品。"); return; }
+  if (plats.length > 1) { if (typeof showToast === "function") showToast("不同平台的商品不能物理合箱，请只勾选同一平台的单品", "warn"); return; }
   const who = jpWbReceiver || "XY";
-  if (isReceiverBlockedForPlatform(who, plats[0])) { alert(`收货人「${who}」没有「${plats[0]}」实名地址信息，无法发货，请更换其他收货人。`); return; }
+  if (isReceiverBlockedForPlatform(who, plats[0])) { if (typeof showToast === "function") showToast(`收货人「${who}」没有「${plats[0]}」实名地址信息，请更换收货人`, "error"); return; }
   const route = document.getElementById("wbRoute").value;
   const track = (document.getElementById("wbTrack").value || "").trim();
   const note = (document.getElementById("wbNote").value || "").trim();
@@ -5983,8 +5995,8 @@ function confirmRecDraftParcel(who) {
   const selected = d.itemIds.map(id => (DB.jp_warehouse || []).find(x => x.id === id && x.status !== "已合箱发出")).filter(Boolean);
   if (!selected.length) { showToast("所选单品已发出，请重算推荐"); return; }
   const plats = [...new Set(selected.map(x => x.platform))];
-  if (plats.length > 1) { alert("不同平台的商品不能物理合箱，请切换为同一平台的单品。"); return; }
-  if (isReceiverBlockedForPlatform(who, plats[0])) { alert(`收货人「${who}」没有「${plats[0]}」实名地址信息，无法发货，请更换其他平台单品或收货人。`); return; }
+  if (plats.length > 1) { if (typeof showToast === "function") showToast("不同平台的商品不能物理合箱，请切换为同一平台的单品", "warn"); return; }
+  if (isReceiverBlockedForPlatform(who, plats[0])) { if (typeof showToast === "function") showToast(`收货人「${who}」没有「${plats[0]}」实名地址信息，请更换单品或收货人`, "error"); return; }
   const totalG = selected.reduce((s, x) => s + (Number(x.weight_g) || 0), 0);
   const route = d.route || "海运 / SAL";
   const catStr = [...new Set(selected.map(x => x.category))].slice(0, 2).join(" + ") || "合箱包裹";
@@ -6559,7 +6571,7 @@ function autoFillDeclEn(catInputId, declInputId, force) {
 function savePairToDeclDict(catInputId, declInputId) {
   const cat = (document.getElementById(catInputId)?.value || "").trim();
   const en = sanitizeEnDecl(document.getElementById(declInputId)?.value || "").trim();
-  if (!cat || !en) { alert("请先填写品类和英文申报品名"); return; }
+  if (!cat || !en) { if (typeof showToast === "function") showToast("请先填写品类和英文申报品名", "warn"); return; }
   DB.jp_cat_dict = getJpCatDict();
   DB.jp_cat_dict[cat] = en;
   persistDB(`✓ 已将「${cat} → ${en}」存入申报词典`);
@@ -6760,7 +6772,7 @@ function addJpDictPageRow() {
   const syncInv = Boolean(document.getElementById("jpPageSyncInv")?.checked);
   const cat = (cEl?.value || "").trim();
   const en = sanitizeEnDecl(eEl?.value || "").trim();
-  if (!cat || !en) { alert("请填写品类名称和英文申报品名"); return; }
+  if (!cat || !en) { if (typeof showToast === "function") showToast("请填写品类名称和英文申报品名", "warn"); return; }
   DB.jp_cat_hidden = (DB.jp_cat_hidden || []).filter(x => x !== cat);
   DB.jp_cat_dict = getJpCatDict();
   DB.jp_cat_dict[cat] = en;
@@ -6772,8 +6784,11 @@ function addJpDictPageRow() {
   eEl.value = "";
   persistDB(`✓ 已添加「${cat} → ${en}」${syncInv ? "并同步至库存品类" : ""}`);
 }
-function deleteJpDictPageRow(cat) {
-  if (!confirm(`确定删除「${cat}」的申报词典条目吗？`)) return;
+async function deleteJpDictPageRow(cat) {
+  const ok = typeof uiConfirm === "function"
+    ? await uiConfirm({ title: "DELETE_DICT // 删除申报词典", message: `确定删除「${cat}」的申报词典条目吗？`, confirmText: "确认删除", danger: true })
+    : false;
+  if (!ok) return;
   DB.jp_cat_hidden = [...new Set([...(DB.jp_cat_hidden || []), cat])];
   DB.jp_cat_dict = getJpCatDict();
   delete DB.jp_cat_dict[cat];
@@ -6783,8 +6798,11 @@ function deleteJpDictPageRow(cat) {
   }
   persistDB(`已删除「${cat}」`);
 }
-function resetJpDictPageDefaults() {
-  if (!confirm("确定恢复默认品类英文申报词典吗？（不会删除你已自定义的其他品类）")) return;
+async function resetJpDictPageDefaults() {
+  const ok = typeof uiConfirm === "function"
+    ? await uiConfirm({ title: "RESET_DICT // 恢复默认词典", message: "确定恢复默认品类英文申报词典吗？（不会删除你已自定义的其他品类）", confirmText: "确认恢复" })
+    : false;
+  if (!ok) return;
   DB.jp_cat_hidden = [];
   DB.jp_cat_dict = { ...getJpCatDict(), ...DEFAULT_JP_CAT_DICT };
   persistDB("✓ 已恢复默认品类英文申报词典");
@@ -6892,11 +6910,11 @@ function editJpInlineNote(el, type, idx) {
 
 function saveJpWhItem() {
   const name = document.getElementById("jwName").value.trim();
-  if (!name) { alert("请填写物品名称"); return; }
+  if (!name) { if (typeof showToast === "function") showToast("请填写物品名称", "warn"); return; }
   const plat = document.getElementById("jwPlat").value;
   const assignedWho = document.getElementById("jwWho").value;
   if (isReceiverBlockedForPlatform(assignedWho, plat)) {
-    alert(`收货人「${assignedWho}」没有「${plat}」实名地址信息，无法分配，请更换其他收货人。`);
+    if (typeof showToast === "function") showToast(`收货人「${assignedWho}」没有「${plat}」实名地址信息，请更换收货人`, "error");
     return;
   }
   const wg = parseInt(document.getElementById("jwWeightG").value, 10) || 0;
@@ -6929,9 +6947,12 @@ function saveJpWhItem() {
   closeJpWhModal();
   persistDB("日本仓单品已保存");
 }
-function deleteJpWhItem() {
+async function deleteJpWhItem() {
   if (editingJpWhIdx < 0) return;
-  if (!confirm(`确定删除「${DB.jp_warehouse[editingJpWhIdx].name}」吗？`)) return;
+  const ok = typeof uiConfirm === "function"
+    ? await uiConfirm({ title: "DELETE_JP_ITEM // 删除日本仓单品", message: `确定删除「${DB.jp_warehouse[editingJpWhIdx].name}」吗？`, confirmText: "确认删除", danger: true })
+    : false;
+  if (!ok) return;
   jpSelectedWhIds.delete(DB.jp_warehouse[editingJpWhIdx].id);
   DB.jp_warehouse.splice(editingJpWhIdx, 1);
   closeJpWhModal();
@@ -6975,11 +6996,11 @@ function openJpParcelModal(idx, focusId) {
 function closeJpParcelModal() { document.getElementById("jpParcelModal").classList.remove("open"); }
 function saveJpParcel() {
   const name = document.getElementById("jpName").value.trim();
-  if (!name) { alert("请填写包裹物品明细"); return; }
+  if (!name) { if (typeof showToast === "function") showToast("请填写包裹物品明细", "warn"); return; }
   const who = document.getElementById("jpWho").value;
   const plat = document.getElementById("jpPlat").value;
   if (isReceiverBlockedForPlatform(who, plat)) {
-    alert(`收货人「${who}」没有「${plat}」实名地址信息，无法发货，请更换其他收货人。`);
+    if (typeof showToast === "function") showToast(`收货人「${who}」没有「${plat}」实名地址信息，请更换收货人`, "error");
     return;
   }
   const st = document.getElementById("jpStatus").value;
@@ -7008,9 +7029,12 @@ function saveJpParcel() {
   closeJpParcelModal();
   persistDB("国际包裹已更新");
 }
-function deleteJpParcel() {
+async function deleteJpParcel() {
   if (editingJpParcelIdx < 0) return;
-  if (!confirm(`确定删除包裹「${DB.jp_parcels[editingJpParcelIdx].id}」吗？`)) return;
+  const ok = typeof uiConfirm === "function"
+    ? await uiConfirm({ title: "DELETE_PARCEL // 删除国际包裹", message: `确定删除包裹「${DB.jp_parcels[editingJpParcelIdx].id}」吗？`, confirmText: "确认删除", danger: true })
+    : false;
+  if (!ok) return;
   DB.jp_parcels.splice(editingJpParcelIdx, 1);
   closeJpParcelModal();
   persistDB("包裹已删除");
@@ -7049,7 +7073,7 @@ function findParcelWarehouseItems(p) {
   }
   return matched;
 }
-function revertJpParcelToWarehouse() {
+async function revertJpParcelToWarehouse() {
   if (editingJpParcelIdx < 0) return;
   const p = DB.jp_parcels[editingJpParcelIdx];
   if (!p) return;
@@ -7057,7 +7081,10 @@ function revertJpParcelToWarehouse() {
   const msg = matched.length
     ? `确定将包裹「${p.id}」撤回至日本仓吗？\n\n将删除该包裹记录，并将以下 ${matched.length} 件单品恢复为「未安排」：\n• ${matched.map(x => x.name).join("\n• ")}`
     : `未在日本仓库存中匹配到「${p.id}」的已合箱单品，是否仍删除该包裹记录？`;
-  if (!confirm(msg)) return;
+  const ok = typeof uiConfirm === "function"
+    ? await uiConfirm({ title: "REVERT_PARCEL // 撤回包裹至日本仓", message: msg, confirmText: "确认撤回", danger: true })
+    : false;
+  if (!ok) return;
   matched.forEach(x => {
     x.status = "未安排";
     x.jp_local_stage = "已入日本仓";
@@ -16016,13 +16043,18 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     try { return (localStorage.getItem("NOW_DISCOGS_TOKEN") || "").trim(); } catch (e) { return ""; }
   }
 
-  window.mlConfigDiscogsToken = function () {
+  window.mlConfigDiscogsToken = async function () {
     const cur = getDiscogsToken();
-    const val = prompt(
-      "配置 Discogs Personal Access Token（用于直接按唱片编号抓地下盘/日版原版封面）：\n" +
-      "免费获取：登录 discogs.com/settings/developers -> 点击 Generate new token 复制粘贴到下方（留空则清除）。",
-      cur
-    );
+    const val = typeof uiPrompt === "function"
+      ? await uiPrompt({
+          title: "DISCOGS_TOKEN // 配置 Discogs 访问令牌",
+          message: "用于直接按唱片编号抓取原版封面（登录 discogs.com/settings/developers 生成；留空保存则清除）：",
+          defaultValue: cur,
+          placeholder: "粘贴 Personal Access Token...",
+          pasteable: true,
+          confirmText: "保存 Token"
+        })
+      : null;
     if (val === null) return;
     try {
       const cleaned = val.trim();
@@ -17074,7 +17106,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
       renderMlModalCoverPreview();
       if (typeof showToast === "function") showToast("已压缩载入封面图，点击「保存修改」生效");
     } catch (e) {
-      alert("图片处理失败：" + e.message);
+      if (typeof showToast === "function") showToast("图片处理失败：" + e.message, "error");
     }
   }
 
@@ -17116,7 +17148,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     const catNo = (document.getElementById("mlFCatNo").value || "").trim();
     const box = document.getElementById("mlModalCoverCands");
     if (!artist && !album) {
-      alert("请先填写艺人或专辑名称。");
+      if (typeof showToast === "function") showToast("请先填写艺人或专辑名称", "warn");
       return;
     }
     if (box) box.innerHTML = `<div style="font-family:var(--font-mono);font-size:11px;color:var(--cyan);padding-top:6px;">SEARCHING // 正在多源检索 iTunes (US/JP/GB) + Deezer + MusicBrainz...</div>`;
@@ -17228,19 +17260,33 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     else renderMusicLibraryModule();
   };
 
-  window.markMlSold = function (idx) {
+  window.markMlSold = async function (idx) {
     const list = ensureMusicLibraryData();
     const it = list[idx];
     if (!it) return;
     const defPrice = it.ask_price || it.price_avg || "";
-    const raw = prompt(`标记《${it.album}》为已售出，请输入实际回血净额 (¥)：`, String(defPrice));
-    if (raw === null) return;
-    const num = Number(raw);
+    const today = new Date().toISOString().slice(0, 10);
+    const res = typeof uiFormSheet === "function"
+      ? await uiFormSheet({
+          title: `MARK_SOLD // 标记《${it.album}》已售回血`,
+          subtitle: `${it.id} · ${it.artist || ""}`,
+          confirmText: "确认售出",
+          fields: [
+            { name: "sold_price", label: "实际回血净额 (CNY ¥)", type: "number", value: String(defPrice), required: true, placeholder: "如 120" },
+            { name: "sold_channel", label: "出售渠道", type: "select", value: it.sold_channel || "闲鱼", options: ["闲鱼", "门店线下", "Discogs", "发烧友群", "其他"] },
+            { name: "sold_date", label: "售出日期", type: "date", value: it.sold_date || today }
+          ]
+        })
+      : null;
+    if (!res) return;
+    const num = Number(res.sold_price);
     it.action = "已售出";
     it.sold_status = "已售出";
     if (Number.isFinite(num) && num >= 0) it.sold_price = num;
+    if (res.sold_channel) it.sold_channel = res.sold_channel;
+    if (res.sold_date) it.sold_date = res.sold_date;
     it._updated_at = Date.now();
-    if (typeof persistDB === "function") persistDB(`CD 已回血售出: ${it.id} (¥${it.sold_price || 0})`);
+    if (typeof persistDB === "function") persistDB(`CD 已回血售出: ${it.id} (¥${it.sold_price || 0} · ${it.sold_channel || ""})`);
     else renderMusicLibraryModule();
   };
 
@@ -17270,7 +17316,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
   window.mlApplyCalcToCd = function () {
     const list = ensureMusicLibraryData();
     if (mlCalcState.idx < 0 || !list[mlCalcState.idx]) {
-      alert("请先在计算器左侧下拉框选择一张 CD 唱片。");
+      if (typeof showToast === "function") showToast("请先在计算器左侧下拉框选择一张 CD 唱片", "warn");
       return;
     }
     const it = list[mlCalcState.idx];
@@ -17295,7 +17341,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
         if (typeof showToast === "function") showToast("已复制闲鱼/Discogs 成色评级文案");
       });
     } else {
-      prompt("请复制以下成色评级文案：", txt);
+      if (typeof uiPrompt === "function") uiPrompt({ title: "COPY_LISTING // 复制成色评级文案", defaultValue: txt, multiline: true, readonly: true, copyable: true, confirmText: "完成" });
     }
   };
 
@@ -17332,7 +17378,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
         if (typeof showToast === "function") showToast("已复制此 CD 成色评级文案");
       });
     } else {
-      prompt("请复制：", txt);
+      if (typeof uiPrompt === "function") uiPrompt({ title: "COPY_LISTING // 复制成色评级文案", defaultValue: txt, multiline: true, readonly: true, copyable: true, confirmText: "完成" });
     }
   };
 
@@ -17412,7 +17458,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     const artist = document.getElementById("mlFArtist").value.trim();
     const album = document.getElementById("mlFAlbum").value.trim();
     if (!artist || !album) {
-      alert("请至少填写「艺人 / 乐队」和「专辑名称」。");
+      if (typeof showToast === "function") showToast("请至少填写「艺人 / 乐队」和「专辑名称」", "warn");
       return;
     }
     const low = Number(document.getElementById("mlFLow").value) || 0;
@@ -17467,11 +17513,14 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     else renderMusicLibraryModule();
   };
 
-  window.deleteMlItem = function () {
+  window.deleteMlItem = async function () {
     const list = ensureMusicLibraryData();
     if (mlEditingIdx < 0 || !list[mlEditingIdx]) return;
     const it = list[mlEditingIdx];
-    if (!confirm(`确定删除 ${it.id} 《${it.album}》？`)) return;
+    const ok = typeof uiConfirm === "function"
+      ? await uiConfirm({ title: "DELETE_CD // 删除唱片记录", message: `确定删除 ${it.id} 《${it.album}》？`, confirmText: "确认删除", danger: true })
+      : false;
+    if (!ok) return;
     list.splice(mlEditingIdx, 1);
     closeMlModal();
     if (typeof persistDB === "function") persistDB(`实体音乐库已删除: ${it.id}`);
@@ -21404,21 +21453,29 @@ async function handleModalPhotoFiles(event) {
       break;
     }
     try { modalDraftPhotos.push(await compressImageFile(file)); }
-    catch (e) { alert("图片处理失败：" + e.message); }
+    catch (e) { showToast("图片处理失败：" + e.message, "error"); }
   }
   renderEditModalPhotos();
 }
 
-function addModalPhotoUrl() {
+async function addModalPhotoUrl() {
   if (modalDraftPhotos.length >= NOW_PHOTO_MAX_COUNT) {
-    alert(`每台设备最多挂接 ${NOW_PHOTO_MAX_COUNT} 张图片。`);
+    showToast(`每台设备最多挂接 ${NOW_PHOTO_MAX_COUNT} 张图片`, "warn");
     return;
   }
-  const url = prompt("粘贴云相册 / 图床图片直链 (https://...)：");
+  const url = await uiPrompt({
+    title: "ADD_PHOTO_URL // 粘贴图片外链",
+    message: "粘贴云相册或图床图片直链 (https://...)：",
+    placeholder: "https://...",
+    inputType: "url",
+    pasteable: true,
+    required: true,
+    confirmText: "添加图片"
+  });
   if (!url) return;
   const trimmed = url.trim();
   if (!/^https?:\/\//i.test(trimmed)) {
-    alert("请输入有效的 http:// 或 https:// 图片链接。");
+    showToast("请输入有效的 http:// 或 https:// 图片链接", "error");
     return;
   }
   modalDraftPhotos.push(trimmed);
@@ -21608,7 +21665,12 @@ function jumpAuditBySearch() {
 }
 
 function triggerAuditQrScan() {
-  alert("扫码直达用法：在云端页面打印设备二维码后，直接用 iPhone 原生「相机」扫标签，点击顶部横幅即可自动打开该设备的盘点卡片；也可在上方输入框输入 SKU 或型号快速跳转。");
+  uiConfirm({
+    title: "QR_SCAN_GUIDE // 扫码直达说明",
+    message: "在云端页面打印设备二维码后，直接用 iPhone 原生「相机」扫标签，点击顶部横幅即可自动打开该设备的盘点卡片；也可在上方输入框输入 SKU 或型号快速跳转。",
+    confirmText: "知道了",
+    cancelText: "关闭"
+  });
 }
 
 function renderFieldAuditCard() {
@@ -21702,7 +21764,7 @@ async function handleAuditPhotoFile(event, invIdx) {
       persistDB(`已添加实拍图: ${it.sku}`);
       renderFieldAuditCard();
     }
-  } catch (e) { alert("拍照压缩失败：" + e.message); }
+  } catch (e) { showToast("拍照压缩失败：" + e.message, "error"); }
 }
 
 function removeAuditPhoto(invIdx, photoIdx) {
@@ -22673,10 +22735,11 @@ function moveInventoryItemsToWishlist(indices, focused) {
   persistDB(`已将 ${list.length} 项转入心愿单「${label}」（已同步更新方案关联）`);
 }
 
-function batchMoveToWishlist(focused) {
-  if (!invSelectedSkus.size) { showToast("请先勾选需要转入心愿单的设备"); return; }
+async function batchMoveToWishlist(focused) {
+  if (!invSelectedSkus.size) { showToast("请先勾选需要转入心愿单的设备", "warn"); return; }
   const label = focused ? "重点关注" : "Maybe";
-  if (!confirm(`确认将已选的 ${invSelectedSkus.size} 项从库存移入心愿单「${label}」吗？`)) return;
+  const ok = await uiConfirm({ title: "BATCH_TO_WISH // 批量转入心愿单", message: `确认将已选的 ${invSelectedSkus.size} 项从库存移入心愿单「${label}」吗？`, confirmText: "确认移入" });
+  if (!ok) return;
   const indices = [];
   DB.inventory.forEach((it, idx) => { if (invSelectedSkus.has(it.sku)) indices.push(idx); });
   moveInventoryItemsToWishlist(indices, focused);
@@ -23352,7 +23415,7 @@ function saveCurrentItem() {
     source: editingIdx >= 0 ? (DB.inventory[editingIdx].source || "手动编辑") : "看板新增",
     _updated_at: Date.now()
   };
-  if (!obj.model) { alert("请填写型号名称"); return; }
+  if (!obj.model) { showToast("请填写型号名称", "warn"); return; }
   if (typeof readEditModalPhotos === "function") {
     const ph = readEditModalPhotos();
     if (ph.length) obj.photos = ph;
@@ -23379,17 +23442,19 @@ function saveCurrentItem() {
   persistDB("设备已保存");
 }
 
-function deleteCurrentItem() {
+async function deleteCurrentItem() {
   if (editingIdx < 0) return;
-  if (!confirm(`确定删除 ${DB.inventory[editingIdx].brand} ${DB.inventory[editingIdx].model} 吗？`)) return;
+  const ok = await uiConfirm({ title: "DELETE_UNIT // 删除设备", message: `确定删除 ${DB.inventory[editingIdx].brand} ${DB.inventory[editingIdx].model} 吗？`, confirmText: "确认删除", danger: true });
+  if (!ok) return;
   DB.inventory.splice(editingIdx, 1);
   closeModal();
   persistDB("设备已删除");
 }
-function quickDeleteItem(idx) {
+async function quickDeleteItem(idx) {
   const it = DB.inventory[idx];
   if (!it) return;
-  if (!confirm(`确定删除「${it.brand} ${it.model}」(${it.sku}) 吗？`)) return;
+  const ok = await uiConfirm({ title: "DELETE_UNIT // 删除设备", message: `确定删除「${it.brand} ${it.model}」(${it.sku}) 吗？`, confirmText: "确认删除", danger: true });
+  if (!ok) return;
   DB.inventory.splice(idx, 1);
   persistDB("设备已删除");
 }
@@ -23477,14 +23542,21 @@ function renderLinkedSkuChips(skus) {
   }).join("") + `</div>`;
 }
 
-function linkSkuToTicket(i) {
+async function linkSkuToTicket(i) {
   const t = DB.repair_tickets[i];
   if (!t) return;
   const cur = Array.isArray(t.skus) ? t.skus.join(", ") : "";
-  const raw = prompt(`输入要关联到工单 ${t.tid} 的 SKU（多个用逗号分隔）：`, cur);
+  const raw = await uiPrompt({
+    title: `LINK_SKU // 关联 SKU 到工单 ${t.tid}`,
+    message: "输入要关联的 SKU（多个用逗号或空格分隔）：",
+    defaultValue: cur,
+    placeholder: "如：DAT-PRO-001, MD-DK-002",
+    confirmText: "保存关联"
+  });
   if (raw === null) return;
   const arr = raw.split(/[,，\s]+/).map(s => s.trim()).filter(Boolean);
   t.skus = arr;
+  t.linked_skus = arr;
   persistDB(`已更新工单 ${t.tid} 的关联 SKU`);
 }
 
@@ -23492,34 +23564,47 @@ function renderTickets() {
   if (typeof renderRepairWorkbenchModule === "function") return renderRepairWorkbenchModule();
 }
 
-function cycleTicketStatus(i) {
+async function cycleTicketStatus(i) {
   const order = ["待处理", "进行中", "已完成"];
   const t = DB.repair_tickets[i];
   const nextStatus = order[(order.indexOf(t.status) + 1) % order.length];
   t.status = nextStatus;
   if (nextStatus === "已完成" && Array.isArray(t.skus) && t.skus.length) {
     const needSync = t.skus.map(s => DB.inventory.find(x => x.sku === s)).filter(x => x && (x.cond !== "正常/可用" || x.inv_status === "外发维修中"));
-    if (needSync.length && confirm(`工单 ${t.tid} 已标记完成！\n\n是否同步将关联设备（${needSync.map(x => x.sku).join("、")}）的成色更新为「正常/可用」并设为「在库」？`)) {
-      needSync.forEach(x => {
-        x.cond = "正常/可用";
-        if (x.inv_status === "外发维修中" || x.inv_status === "待确认") x.inv_status = "在库";
-        x._updated_at = Date.now();
+    if (needSync.length) {
+      const ok = await uiConfirm({
+        title: `TICKET_DONE // 工单 ${t.tid} 已完成`,
+        message: `是否同步将关联设备（${needSync.map(x => x.sku).join("、")}）的成色更新为「正常/可用」并设为「在库」？`,
+        confirmText: "同步更新"
       });
+      if (ok) {
+        needSync.forEach(x => {
+          x.cond = "正常/可用";
+          if (x.inv_status === "外发维修中" || x.inv_status === "待确认") x.inv_status = "在库";
+          x._updated_at = Date.now();
+        });
+      }
     }
   }
   persistDB("工单状态已更新");
 }
 
-function addTicketPrompt() {
+async function addTicketPrompt() {
   if (typeof openRepairTicketModal === "function") return openRepairTicketModal(-1);
-  const model = prompt("涉及设备型号：");
-  if (!model) return;
-  const action = prompt("下一步维修/打理行动：") || "";
-  const priority = prompt("优先级（P0-高优 / P1-中优 / P2-常规）：", "P1-中优") || "P1-中优";
+  const res = await uiFormSheet({
+    title: "NEW_TICKET // 新增维修工单",
+    confirmText: "创建工单",
+    fields: [
+      { name: "model", label: "涉及设备型号", type: "text", required: true, placeholder: "如：Sony DTC-ZA5ES" },
+      { name: "action", label: "下一步维修/打理行动", type: "text", placeholder: "如：更换皮带、清洗磁头" },
+      { name: "priority", label: "优先级", type: "select", value: "P1-中优", options: ["P0-高优", "P1-中优", "P2-常规"] }
+    ]
+  });
+  if (!res || !res.model) return;
   DB.repair_tickets.unshift({
     tid: "REP-" + String(DB.repair_tickets.length + 1).padStart(3, "0"),
-    priority, category: "自定义工单", model, issue: "看板新增",
-    action, owner: "自理", tools: "", status: "待处理"
+    priority: res.priority || "P1-中优", category: "自定义工单", model: res.model, issue: "看板新增",
+    action: res.action || "", owner: "自理", tools: "", status: "待处理"
   });
   persistDB("已新增工单");
 }
@@ -23962,8 +24047,15 @@ function quickAddStorageLoc(zoneKey) {
   persistDB(`已新增「${name}」`);
 }
 
-function promptNewStorageLoc() {
-  const name = (prompt("请输入新的仓库 / 货架 / 纸箱名称（例如：纸箱4、货架4、仓库3）：") || "").trim();
+async function promptNewStorageLoc() {
+  const raw = await uiPrompt({
+    title: "NEW_STORAGE // 新建库位",
+    message: "输入新的仓库 / 货架 / 纸箱名称（如：纸箱4、货架4、仓库3）：",
+    placeholder: "例如：纸箱4",
+    required: true,
+    confirmText: "新建库位"
+  });
+  const name = (raw || "").trim();
   if (!name) return;
   addLocationPreset(name);
   persistDB(`已新建库位「${name}」`);
@@ -23975,8 +24067,15 @@ function restoreDefaultStorageLocs() {
   persistDB("已恢复全部默认仓库、货架与纸箱");
 }
 
-function renameStorageLoc(oldLoc) {
-  const next = (prompt(`重命名库位「${oldLoc}」为：`, oldLoc) || "").trim();
+async function renameStorageLoc(oldLoc) {
+  const raw = await uiPrompt({
+    title: "RENAME_STORAGE // 重命名库位",
+    message: `将库位「${oldLoc}」重命名为：`,
+    defaultValue: oldLoc,
+    required: true,
+    confirmText: "保存新名称"
+  });
+  const next = (raw || "").trim();
   if (!next || next === oldLoc) return;
   const oldType = classifyStorageLoc(oldLoc);
   if (!DB.location_types || typeof DB.location_types !== "object") DB.location_types = {};
@@ -24009,8 +24108,9 @@ function renameStorageLoc(oldLoc) {
   persistDB(`已将「${oldLoc}」重命名为「${next}」`);
 }
 
-function removeEmptyStorageLoc(loc) {
-  if (!confirm(`确定移除空库位「${loc}」吗？`)) return;
+async function removeEmptyStorageLoc(loc) {
+  const ok = await uiConfirm({ title: "REMOVE_STORAGE // 移除空库位", message: `确定移除空库位「${loc}」吗？`, confirmText: "确认移除", danger: true });
+  if (!ok) return;
   if (Array.isArray(DB.location_presets)) {
     DB.location_presets = DB.location_presets.filter(p => p !== loc);
   }
@@ -24375,7 +24475,7 @@ function importJSON(e) {
       if (!Array.isArray(parsed.inventory)) throw new Error("格式不正确");
       DB = parsed;
       persistDB("JSON 数据库已导入");
-    } catch (err) { alert("导入失败：" + err.message); }
+    } catch (err) { showToast("导入失败：" + err.message, "error"); }
   };
   reader.readAsText(file);
   e.target.value = "";
