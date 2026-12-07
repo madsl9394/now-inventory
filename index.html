@@ -19589,32 +19589,61 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
       return;
     }
     box.innerHTML = matched.map(cd => `
-      <div class="rec-track-row" style="cursor:pointer;" onclick="recAddTrackFromCd('${rEsc(cd.id)}')">
+      <div class="rec-track-row">
         <span class="t-sku" style="width:62px;">${rEsc(cd.id)}</span>
         <div class="rec-track-main">
           <div class="rec-track-title">${rEsc(cd.album)}</div>
           <div class="rec-track-sub">${rEsc(cd.artist)} · ${rEsc(cd.genre || "")} · ${rEsc(cd.cat_no || "")}</div>
         </div>
-        <button type="button" class="btn btn-sm btn-cyan">+ 入轨</button>
+        <div style="display:flex;gap:5px;flex-shrink:0;">
+          <button type="button" class="btn btn-sm btn-primary" onclick="recQuickAddCdTrack('${rEsc(cd.id)}')" title="一键加入并保持选曲面板打开，方便连续多选">+ 速加</button>
+          <button type="button" class="btn btn-sm btn-cyan" onclick="recAddTrackFromCd('${rEsc(cd.id)}')" title="自定义曲名与时长后加入">改名入轨</button>
+        </div>
       </div>
     `).join("");
   };
 
-  window.recAddTrackFromCd = function (cdId) {
+  window.recQuickAddCdTrack = function (cdId) {
     const sess = getActiveSession();
     const cds = (typeof window.getMusicLibraryList === "function") ? window.getMusicLibraryList() : ((DB && DB.music_library) || []);
     const cd = cds.find(c => c.id === cdId);
     if (!sess || !cd) return;
-    const customTitle = prompt(`从《${cd.album}》添加曲目到 ${recCdPickSide} 面，请输入具体曲名：`, cd.album);
-    if (customTitle === null) return;
-    const durStr = prompt("请输入曲目时长 (MM:SS)：", "04:15");
-    if (durStr === null) return;
     sess.tracks.push({
       side: recCdPickSide,
-      title: customTitle.trim() || cd.album,
+      title: cd.album,
       artist: cd.artist || "",
       source_work: `馆藏CD ${cd.id}`,
-      dur_sec: parseDurToSec(durStr),
+      dur_sec: parseDurToSec("04:15"),
+      cd_id: cd.id
+    });
+    sess._updated_at = Date.now();
+    if (typeof persistDB === "function") persistDB(`已速加《${cd.album}》到 ${recCdPickSide} 面（可继续连选）`);
+    else renderRecordingStudioModule();
+  };
+
+  window.recAddTrackFromCd = async function (cdId) {
+    const sess = getActiveSession();
+    const cds = (typeof window.getMusicLibraryList === "function") ? window.getMusicLibraryList() : ((DB && DB.music_library) || []);
+    const cd = cds.find(c => c.id === cdId);
+    if (!sess || !cd) return;
+    const res = typeof uiFormSheet === "function"
+      ? await uiFormSheet({
+          title: `ADD_TRACK // 从馆藏 ${cd.id} 入轨`,
+          subtitle: `目标面：${recCdPickSide} 面 · 专辑《${cd.album}》`,
+          confirmText: "加入轨道",
+          fields: [
+            { name: "title", label: "曲目名称", type: "text", value: cd.album, required: true },
+            { name: "dur", label: "曲目时长 (MM:SS)", type: "text", value: "04:15", placeholder: "04:15" }
+          ]
+        })
+      : null;
+    if (!res) return;
+    sess.tracks.push({
+      side: recCdPickSide,
+      title: res.title || cd.album,
+      artist: cd.artist || "",
+      source_work: `馆藏CD ${cd.id}`,
+      dur_sec: parseDurToSec(res.dur || "04:15"),
       cd_id: cd.id
     });
     sess._updated_at = Date.now();
@@ -19768,7 +19797,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
 
   /* ==================== STAGE 2 ACTIONS: CONSUME, ORDERS, BLANKS, DECK MAINT ==================== */
 
-  window.recCompleteAndConsume = function (sessId, blankId) {
+  window.recCompleteAndConsume = async function (sessId, blankId) {
     const list = ensureRecordingSessions();
     const sess = list.find(x => x.id === sessId);
     if (!sess || sess.blank_deducted) return;
@@ -19777,7 +19806,10 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     const blank = blanks.find(b => b.id === targetBlankId);
     if (blank) {
       if ((Number(blank.qty) || 0) <= 0) {
-        if (!confirm(`空白介质「${blank.name}」当前库存为 0，仍要继续标记完成并记录 0 库存？`)) return;
+        const ok = typeof uiConfirm === "function"
+          ? await uiConfirm({ title: "ZERO_STOCK // 耗材库存为 0", message: `空白介质「${blank.name}」当前库存为 0，仍要继续标记完成并记录 0 库存？`, confirmText: "继续完成" })
+          : false;
+        if (!ok) return;
       }
       blank.qty = Math.max(0, (Number(blank.qty) || 0) - 1);
       blank._updated_at = Date.now();
@@ -19822,11 +19854,14 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     else renderRecordingStudioModule();
   };
 
-  window.recUndoConsume = function (sessId) {
+  window.recUndoConsume = async function (sessId) {
     const list = ensureRecordingSessions();
     const sess = list.find(x => x.id === sessId);
     if (!sess || !sess.blank_deducted) return;
-    if (!confirm(`撤销 ${sess.id} 的耗材扣减与机时统计？`)) return;
+    const ok = typeof uiConfirm === "function"
+      ? await uiConfirm({ title: "UNDO_CONSUME // 撤销耗材扣减", message: `撤销 ${sess.id} 的耗材扣减与机时统计？`, confirmText: "确认撤销", danger: true })
+      : false;
+    if (!ok) return;
     if (sess.blank_id) {
       const blank = ensureRecordingBlanks().find(b => b.id === sess.blank_id);
       if (blank) {
@@ -19877,13 +19912,23 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     else renderRecordingStudioModule();
   };
 
-  window.recRestockBlank = function (blankId) {
+  window.recRestockBlank = async function (blankId) {
     const b = ensureRecordingBlanks().find(x => x.id === blankId);
     if (!b) return;
-    const addStr = prompt(`为「${b.name}」补货入库，请输入新增数量（当前 ${b.qty}）：`, "10");
+    const addStr = typeof uiPrompt === "function"
+      ? await uiPrompt({
+          title: "RESTOCK // 空白介质补货入库",
+          message: `介质：${b.name}（当前库存 ${b.qty}）`,
+          label: "新增入库数量",
+          inputType: "number",
+          defaultValue: "10",
+          required: true,
+          confirmText: "确认入库"
+        })
+      : null;
     if (addStr === null) return;
     const n = parseInt(addStr, 10);
-    if (!n || n <= 0) return;
+    if (!n || n <= 0) { if (typeof showToast === "function") showToast("请输入大于 0 的数量", "warn"); return; }
     b.qty = (Number(b.qty) || 0) + n;
     b._updated_at = Date.now();
     if (typeof persistDB === "function") persistDB(`${b.name} 补货 +${n}，当前库存 ${b.qty}`);
@@ -19914,7 +19959,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
 
   window.recSaveBlankModal = function () {
     const name = (document.getElementById("blkName").value || "").trim();
-    if (!name) { alert("请填写空白介质品牌与型号。"); return; }
+    if (!name) { if (typeof showToast === "function") showToast("请填写空白介质品牌与型号", "warn"); return; }
     const list = ensureRecordingBlanks();
     const payload = {
       name,
@@ -19940,11 +19985,14 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     else renderRecordingStudioModule();
   };
 
-  window.recDeleteBlank = function (blankId) {
+  window.recDeleteBlank = async function (blankId) {
     const list = ensureRecordingBlanks();
     const idx = list.findIndex(x => x.id === blankId);
     if (idx < 0) return;
-    if (!confirm(`确定删除空白介质「${list[idx].name}」？`)) return;
+    const ok = typeof uiConfirm === "function"
+      ? await uiConfirm({ title: "DELETE_BLANK // 删除空白介质", message: `确定删除空白介质「${list[idx].name}」？`, confirmText: "确认删除", danger: true })
+      : false;
+    if (!ok) return;
     const removed = list.splice(idx, 1)[0];
     if (typeof persistDB === "function") persistDB(`已删除空白介质：${removed.name}`);
     else renderRecordingStudioModule();
@@ -19968,11 +20016,14 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     else renderRecordingStudioModule();
   };
 
-  window.recMarkDeckCleaned = function (key) {
+  window.recMarkDeckCleaned = async function (key) {
     const map = ensureDeckUsage();
     const d = map[key];
     if (!d) return;
-    if (!confirm(`确认已完成「${d.label}」的磁头清洁 / 消磁保养，并将保养计时归零？`)) return;
+    const ok = typeof uiConfirm === "function"
+      ? await uiConfirm({ title: "DECK_CLEANED // 磁头保养归零", message: `确认已完成「${d.label}」的磁头清洁 / 消磁保养，并将保养计时归零？`, confirmText: "确认归零" })
+      : false;
+    if (!ok) return;
     d.minutes_since_clean = 0;
     d.sessions_since_clean = 0;
     d.last_cleaned_at = new Date().toISOString().slice(0, 10);
@@ -19980,14 +20031,24 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     else renderRecordingStudioModule();
   };
 
-  window.recEditDeckThreshold = function (key) {
+  window.recEditDeckThreshold = async function (key) {
     const map = ensureDeckUsage();
     const d = map[key];
     if (!d) return;
-    const val = prompt(`设置「${d.label}」的磁头清洁/消磁提醒阈值（分钟，默认 600 分钟 = 10 小时）：`, String(d.threshold_min || 600));
+    const val = typeof uiPrompt === "function"
+      ? await uiPrompt({
+          title: "CLEAN_THRESHOLD // 设置磁头保养阈值",
+          message: `设备：${d.label}（默认 600 分钟 = 10 小时）`,
+          label: "提醒阈值（分钟，不少于 60）",
+          inputType: "number",
+          defaultValue: String(d.threshold_min || 600),
+          required: true,
+          confirmText: "保存阈值"
+        })
+      : null;
     if (val === null) return;
     const n = parseInt(val, 10);
-    if (!n || n < 60) { alert("阈值需不少于 60 分钟。"); return; }
+    if (!n || n < 60) { if (typeof showToast === "function") showToast("阈值需不少于 60 分钟", "warn"); return; }
     d.threshold_min = n;
     if (typeof persistDB === "function") persistDB(`已更新「${d.label}」保养阈值为 ${n} 分钟`);
     else renderRecordingStudioModule();
@@ -20014,19 +20075,28 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     else renderRecordingStudioModule();
   };
 
-  window.recSaveCurrentAsPreset = function () {
+  window.recSaveCurrentAsPreset = async function () {
     const sess = getActiveSession();
     if (!sess) return;
     const defaultName = `${sess.media_id} · ${sess.recorder_label || "自定义配方"}`;
-    const name = prompt("将当前右侧链路与媒介参数保存为自定义录制配方，请输入配方名称：", defaultName);
-    if (!name || !name.trim()) return;
-    const tag = prompt("可选：输入简短副标题（如：金属带 / 光纤直录 / 24bit）：", sess.media_sub || sess.media_id);
+    const res = typeof uiFormSheet === "function"
+      ? await uiFormSheet({
+          title: "SAVE_PRESET // 保存为自定义录制配方",
+          subtitle: "将当前右侧链路与媒介参数保存为可复用配方",
+          confirmText: "保存配方",
+          fields: [
+            { name: "name", label: "配方名称", type: "text", value: defaultName, required: true },
+            { name: "tag", label: "简短副标题（选填）", type: "text", value: sess.media_sub || sess.media_id || "", placeholder: "如：金属带 / 光纤直录 / 24bit" }
+          ]
+        })
+      : null;
+    if (!res || !res.name) return;
     const list = ensureRecordingPresets();
     const newId = "PRE-USR-" + Date.now().toString(36).toUpperCase();
     const item = {
       id: newId,
-      name: name.trim(),
-      tag: (tag || sess.media_id || "").trim(),
+      name: res.name,
+      tag: res.tag || sess.media_id || "",
       media_id: sess.media_id,
       media_sub: sess.media_sub || "",
       nr_mode: sess.nr_mode || "",
@@ -20047,12 +20117,15 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     else renderRecordingStudioModule();
   };
 
-  window.recDeleteCustomPreset = function (presetId, evt) {
+  window.recDeleteCustomPreset = async function (presetId, evt) {
     if (evt) { evt.stopPropagation(); evt.preventDefault(); }
     const list = ensureRecordingPresets();
     const idx = list.findIndex(p => p.id === presetId);
     if (idx < 0) return;
-    if (!confirm(`确定删除预设配方「${list[idx].name}」？（可在「管理」中随时恢复默认配方）`)) return;
+    const ok = typeof uiConfirm === "function"
+      ? await uiConfirm({ title: "DELETE_PRESET // 删除预设配方", message: `确定删除预设配方「${list[idx].name}」？（可在「管理」中随时恢复默认配方）`, confirmText: "确认删除", danger: true })
+      : false;
+    if (!ok) return;
     const removed = list.splice(idx, 1)[0];
     const sess = getActiveSession();
     if (sess && sess.preset_id === presetId) sess.preset_id = "";
@@ -20295,7 +20368,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
   window.recPmSave = function (alsoApply) {
     const data = recPmReadForm();
     if (!data.name) {
-      alert("请填写配方名称。");
+      if (typeof showToast === "function") showToast("请填写配方名称", "warn");
       return;
     }
     if (!data.tag) data.tag = data.media_id;
@@ -20345,8 +20418,11 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     recRenderPresetManager();
   };
 
-  window.recPmRestoreDefaults = function () {
-    if (!confirm("恢复默认 10 套配方？（不会删除你新建的自定义配方，仅补回或重置默认 10 套）")) return;
+  window.recPmRestoreDefaults = async function () {
+    const ok = typeof uiConfirm === "function"
+      ? await uiConfirm({ title: "RESTORE_PRESETS // 恢复默认配方", message: "恢复默认 10 套配方？（不会删除你新建的自定义配方，仅补回或重置默认 10 套）", confirmText: "确认恢复" })
+      : false;
+    if (!ok) return;
     const list = ensureRecordingPresets();
     const defaultIds = new Set(REC_DEFAULT_PRESETS.map(p => p.id));
     const customs = list.filter(p => !defaultIds.has(p.id));
@@ -20411,7 +20487,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     const sideEl = document.getElementById("recNewTrSide");
     const side = sideEl ? sideEl.value : "A";
     if (!title) {
-      alert("请至少填写歌曲名称。");
+      if (typeof showToast === "function") showToast("请至少填写歌曲名称", "warn");
       return;
     }
     sess.tracks.push({
@@ -20490,11 +20566,14 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     else renderRecordingStudioModule();
   };
 
-  window.recDeleteSession = function (id) {
+  window.recDeleteSession = async function (id) {
     const list = ensureRecordingSessions();
     const idx = list.findIndex(x => x.id === id);
     if (idx < 0) return;
-    if (!confirm(`确定删除录制企划 ${id} 《${list[idx].title}》？`)) return;
+    const ok = typeof uiConfirm === "function"
+      ? await uiConfirm({ title: "DELETE_SESSION // 删除录制企划", message: `确定删除录制企划 ${id} 《${list[idx].title}》？`, confirmText: "确认删除", danger: true })
+      : false;
+    if (!ok) return;
     list.splice(idx, 1);
     recActiveId = list.length ? list[0].id : "";
     if (typeof persistDB === "function") persistDB(`已删除录制企划 ${id}`);
@@ -20523,8 +20602,18 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     if (typeof persistDB === "function") persistDB(`已导出记忆配方 ${sess.id}（已自动脱敏私密路径）`);
   };
 
-  window.recImportRecipePrompt = function () {
-    const raw = prompt("粘贴朋友分享的 NOW_MEMORY_RECIPE_V1 JSON 内容，一键导入录音室：");
+  window.recImportRecipePrompt = async function () {
+    const raw = typeof uiPrompt === "function"
+      ? await uiPrompt({
+          title: "IMPORT_RECIPE // 导入记忆配方 JSON",
+          message: "粘贴朋友分享的 NOW_MEMORY_RECIPE_V1 JSON 内容，一键导入录音室：",
+          placeholder: '{ "schema": "NOW_MEMORY_RECIPE_V1", ... }',
+          multiline: true,
+          pasteable: true,
+          required: true,
+          confirmText: "导入配方"
+        })
+      : null;
     if (!raw) return;
     try {
       const parsed = JSON.parse(raw);
@@ -20543,7 +20632,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
       if (typeof persistDB === "function") persistDB(`已导入外部记忆配方 -> ${newId}`);
       else renderRecordingStudioModule();
     } catch (e) {
-      alert("导入配方失败：" + e.message);
+      if (typeof showToast === "function") showToast("导入配方失败：" + e.message, "error");
     }
   };
 
@@ -20636,9 +20725,16 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     };
   }
 
-  window.recEnterKioskMode = function () {
+  window.recEnterKioskMode = async function () {
     const curPin = getKioskPin();
-    if (!confirm(`即将进入「门店 iPad 访客前台模式」：\n\n• 自动隐藏库存成本、进货价、日本包裹与维修后台\n• 客人可自助逛记忆书店墙、选媒介配方、排歌单并提交录制单\n• 退出前台模式需要输入主理人 PIN 码（当前默认：${curPin}）\n\n确认立即切换？`)) return;
+    const ok = typeof uiConfirm === "function"
+      ? await uiConfirm({
+          title: "KIOSK_MODE // 切换门店访客前台模式",
+          message: `• 自动隐藏库存成本、进货价、日本包裹与维修后台\n• 客人可自助逛记忆书店墙、选媒介配方、排歌单并提交录制单\n• 退出前台模式需输入主理人 PIN 码（当前：${curPin}）`,
+          confirmText: "进入前台模式"
+        })
+      : false;
+    if (!ok) return;
     try { sessionStorage.setItem(KIOSK_ACTIVE_KEY, "1"); } catch (e) {}
     kioskStep = "wall";
     kioskLastTicket = null;
@@ -20647,11 +20743,20 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     renderRecordingStudioModule();
   };
 
-  window.recExitKioskMode = function () {
-    const pin = prompt("请输入主理人 PIN 码以退出门店前台模式（默认 0000）：");
+  window.recExitKioskMode = async function () {
+    const pin = typeof uiPrompt === "function"
+      ? await uiPrompt({
+          title: "EXIT_KIOSK // 退出门店前台模式",
+          message: "请输入主理人 PIN 码（默认 0000）：",
+          inputType: "password",
+          placeholder: "4 位 PIN 码",
+          required: true,
+          confirmText: "解锁后台"
+        })
+      : null;
     if (pin === null) return;
     if (pin.trim() !== getKioskPin()) {
-      alert("PIN 码不正确。");
+      if (typeof showToast === "function") showToast("PIN 码不正确", "error");
       return;
     }
     try { sessionStorage.removeItem(KIOSK_ACTIVE_KEY); } catch (e) {}
@@ -20660,13 +20765,24 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     if (typeof showToast === "function") showToast("已切回主理人后台控制台");
   };
 
-  window.recChangeKioskPin = function () {
-    const cur = prompt("请输入当前 PIN 码（默认 0000）：");
-    if (cur === null || cur.trim() !== getKioskPin()) { alert("当前 PIN 码不正确。"); return; }
-    const next = prompt("请输入新的 4 位主理人 PIN 码：", "");
-    if (!next || !next.trim()) return;
-    try { localStorage.setItem(KIOSK_PIN_KEY, next.trim()); } catch (e) {}
-    if (typeof showToast === "function") showToast("主理人退出 PIN 码已更新");
+  window.recChangeKioskPin = async function () {
+    const res = typeof uiFormSheet === "function"
+      ? await uiFormSheet({
+          title: "CHANGE_PIN // 修改主理人退出 PIN 码",
+          confirmText: "更新 PIN 码",
+          fields: [
+            { name: "cur", label: "当前 PIN 码（默认 0000）", type: "password", required: true, placeholder: "输入当前 PIN 码" },
+            { name: "next", label: "新的 4 位主理人 PIN 码", type: "password", required: true, placeholder: "输入新 PIN 码" }
+          ]
+        })
+      : null;
+    if (!res) return;
+    if (res.cur !== getKioskPin()) {
+      if (typeof showToast === "function") showToast("当前 PIN 码不正确", "error");
+      return;
+    }
+    try { localStorage.setItem(KIOSK_PIN_KEY, res.next); } catch (e) {}
+    if (typeof showToast === "function") showToast("主理人退出 PIN 码已更新", "ok");
   };
 
   function renderKioskApp(list) {
@@ -20887,7 +21003,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
   window.kioskAddTrack = function () {
     if (!kioskDraft) initKioskDraft();
     const title = (document.getElementById("kTrTitle")?.value || "").trim();
-    if (!title) { alert("请输入歌曲名称。"); return; }
+    if (!title) { if (typeof showToast === "function") showToast("请输入歌曲名称", "warn"); return; }
     const artist = (document.getElementById("kTrArtist")?.value || "").trim();
     const work = (document.getElementById("kTrWork")?.value || "").trim();
     const durStr = (document.getElementById("kTrDur")?.value || "04:00").trim();
@@ -20907,8 +21023,8 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     const title = (document.getElementById("kTitle")?.value || kioskDraft.title || "").trim();
     const customer = (document.getElementById("kCustomer")?.value || kioskDraft.order_customer || "").trim();
     const contact = (document.getElementById("kContact")?.value || kioskDraft.order_contact || "").trim();
-    if (!title) { alert("请给这盘实体音乐起个名字。"); return; }
-    if (!customer) { alert("请填写你的称呼或留名。"); return; }
+    if (!title) { if (typeof showToast === "function") showToast("请给这盘实体音乐起个名字", "warn"); return; }
+    if (!customer) { if (typeof showToast === "function") showToast("请填写你的称呼或留名", "warn"); return; }
     const list = ensureRecordingSessions();
     const newId = "REC-" + String(list.length + 1).padStart(3, "0");
     const tm = calcSessionTiming(kioskDraft);
