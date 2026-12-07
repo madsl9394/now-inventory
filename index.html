@@ -5979,12 +5979,16 @@ function getWhItemRemainingDays(x) {
   if (d == null) return 999;
   return (Number(x.free_limit_days) || 90) - d;
 }
-function buildAutoRecDraft(r, forceMode, excludeIds) {
+function isWhItemBattery(x) {
+  return Boolean(x && (x.battery_rule || x.has_battery || x.battery_type));
+}
+function buildAutoRecDraft(r, forceMode, excludeIds, forceRoute) {
   const poolAll = getWhAvailablePool(r.who);
   const excl = excludeIds || new Set();
   const avail = poolAll.filter(x => !excl.has(x.id));
-  const srcPool = avail.length ? avail : poolAll;
-  if (!srcPool.length) return { mode: forceMode || "bundle", route: "海运 / SAL", itemIds: [], touched: false };
+  const basePool = avail.length ? avail : poolAll;
+  const srcPool = forceRoute === "EMS空运" ? basePool.filter(x => !isWhItemBattery(x)) : basePool;
+  if (!srcPool.length) return { mode: forceMode || "bundle", route: forceRoute || "海运 / SAL", itemIds: [], touched: Boolean(forceMode || forceRoute) };
 
   const sortPriority = (arr) => [...arr].sort((a, b) => {
     const aRem = getWhItemRemainingDays(a);
@@ -6004,7 +6008,7 @@ function buildAutoRecDraft(r, forceMode, excludeIds) {
 
   if (preferHeavy && heavyList.length) {
     const pick = heavyList[0];
-    return { mode: "heavy", route: "海运 / SAL", itemIds: [pick.id], touched: !!forceMode };
+    return { mode: "heavy", route: forceRoute === "EMS空运" ? "EMS空运" : "海运 / SAL", itemIds: [pick.id], touched: Boolean(forceMode || forceRoute) };
   }
 
   const baseList = lightList.length ? lightList : heavyList;
@@ -6015,8 +6019,8 @@ function buildAutoRecDraft(r, forceMode, excludeIds) {
 
   platforms.forEach(plat => {
     const platItems = baseList.filter(x => x.platform === plat);
-    const noBat = platItems.filter(x => !x.battery_rule);
-    const trySubsets = [noBat, platItems].filter(arr => arr.length > 0);
+    const noBat = platItems.filter(x => !isWhItemBattery(x));
+    const trySubsets = (forceRoute === "EMS空运" ? [noBat] : [noBat, platItems]).filter(arr => arr.length > 0);
     trySubsets.forEach(arr => {
       const picked = [];
       const usedGroups = new Set();
@@ -6058,9 +6062,9 @@ function buildAutoRecDraft(r, forceMode, excludeIds) {
 
   return {
     mode: "bundle",
-    route: bestRoute,
+    route: forceRoute === "EMS空运" ? "EMS空运" : bestRoute,
     itemIds: bestGroup.map(x => x.id),
-    touched: !!forceMode
+    touched: Boolean(forceMode || forceRoute)
   };
 }
 function ensureRecDraft(r, usedAutoIds) {
@@ -6101,9 +6105,11 @@ function toggleRecDraftMode(who) {
 function recalcRecDraft(who) {
   const r = (DB.jp_receivers || []).find(x => x.who === who);
   if (!r) return;
-  const curMode = jpRecDrafts[who] ? jpRecDrafts[who].mode : null;
-  jpRecDrafts[who] = buildAutoRecDraft(r, curMode, new Set());
-  jpRecDrafts[who].touched = true;
+  const cur = jpRecDrafts[who];
+  const curMode = cur ? cur.mode : null;
+  const curRoute = cur && cur.route === "EMS空运" ? "EMS空运" : null;
+  const rebuilt = buildAutoRecDraft(r, curMode, new Set(), curRoute);
+  jpRecDrafts[who] = { ...rebuilt, touched: true, forceOpen: cur ? cur.forceOpen : false };
   renderJpReceivers();
 }
 function setRecDraftRoute(who, route) {
@@ -6113,12 +6119,20 @@ function setRecDraftRoute(who, route) {
     const wh = DB.jp_warehouse || [];
     const hasBat = (d.itemIds || []).some(id => {
       const it = wh.find(x => x.id === id);
-      return it && Boolean(it.battery_rule);
+      return isWhItemBattery(it);
     });
-    if (hasBat) {
+    if (hasBat || !(d.itemIds && d.itemIds.length)) {
+      const r = (DB.jp_receivers || []).find(x => x.who === who);
+      const rebuilt = r ? buildAutoRecDraft(r, d.mode, new Set(), "EMS空运") : null;
+      if (rebuilt && rebuilt.itemIds.length) {
+        jpRecDrafts[who] = { ...rebuilt, route: "EMS空运", touched: true, forceOpen: d.forceOpen };
+        showToast("已切换 EMS 空运，自动匹配不含电池的单品");
+        renderJpReceivers();
+        return;
+      }
       d.route = "海运 / SAL";
       d.touched = true;
-      showToast("箱内含电池单品，禁走 EMS 空运，已自动调回「海运 / SAL」");
+      showToast("日本仓暂无不含电池的可发单品，已保持「海运 / SAL」");
       renderJpReceivers();
       return;
     }
@@ -6164,6 +6178,7 @@ function cycleRecDraftSimilar(who, slotIdx) {
   }, 0) : 0;
   const candidates = wh.filter(x => {
     if (x.id === curId || usedInDraft.has(x.id) || isReceiverBlockedForPlatform(who, x.platform)) return false;
+    if (d.route === "EMS空运" && isWhItemBattery(x)) return false;
     if (mustSamePlat && x.platform !== curItem.platform) return false;
     if (mustSamePlat && !isHkRec) {
       const optCny = x.price_jpy ? Math.round(Number(x.price_jpy) * fx) : 0;
@@ -6201,7 +6216,7 @@ function addRecDraftSlot(who) {
   const usedGroups = new Set(d.itemIds.map(id => getWhItemGroupKey(wh.find(x => x.id === id))).filter(g => g !== "MEDIA_ACC"));
   const curSumJpy = d.itemIds.reduce((s, id) => s + (Number((wh.find(x => x.id === id) || {}).price_jpy) || 0), 0);
   const fx = getJpFxRate();
-  const baseCand = wh.filter(x => !used.has(x.id) && !isReceiverBlockedForPlatform(who, x.platform) && (!first || x.platform === first.platform) && !isWhItemHeavy(x) && !usedGroups.has(getWhItemGroupKey(x)));
+  const baseCand = wh.filter(x => !used.has(x.id) && !isReceiverBlockedForPlatform(who, x.platform) && (!first || x.platform === first.platform) && !isWhItemHeavy(x) && !usedGroups.has(getWhItemGroupKey(x)) && (d.route !== "EMS空运" || !isWhItemBattery(x)));
   const cand = baseCand.filter(x => Math.round((curSumJpy + (Number(x.price_jpy) || 0)) * fx) <= 2000)
     .sort((a, b) => getWhItemRemainingDays(a) - getWhItemRemainingDays(b));
   if (!cand.length) { showToast(baseCand.length ? "追加后将超出 RMB 2,000 报关红线，已拦截" : "同平台已无更多轻量单品可加"); return; }
