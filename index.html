@@ -5848,6 +5848,20 @@ function getWhItemCustomsMeta(x) {
   }
   return { rate: 0.20, label: "配件/一般物品20%" };
 }
+function isWhItemAvAccessory(x) {
+  if (!x) return false;
+  const meta = getWhItemCustomsMeta(x);
+  const s = ((x.category || x.cat || "") + " " + (x.name || "")).trim();
+  const isAccText = /线控|遥控|耳机|耳塞|电池|电源|适配器|充电|底座|支架|线材|配件|零件|套|包|盒/i.test(s) && !/机|随身听|Walkman|Discman|AM-|MZ-|WM-|D-|DAT|卡座|功放|相机|CCD|DSC|摄像机/i.test(s);
+  return isAccText || meta.rate >= 0.20;
+}
+function isWhItemAvProduct(x) {
+  if (!x || isWhItemAvAccessory(x)) return false;
+  const s = ((x.category || x.cat || "") + " " + (x.name || "")).trim();
+  const grp = getWhItemGroupKey(x);
+  return grp === "PORTABLE_AUDIO" || grp === "CD_PLAYER" || grp === "DECK_HEAVY" || grp === "CAMERA" || grp === "CAMCORDER"
+    || /MD|DAT|CD|磁带|随身听|Walkman|Discman|AM-|MZ-|WM-|D-|Player|播放器|卡座|功放|耳放|音箱|收音|收录机|迷你组合|录像机|黑胶|LP|DAC|声卡|CCD|DSC|相机|摄像机|DV|Hi-8|HDR|录像带|碟/i.test(s);
+}
 function formatJpParcelDutyHtml(p, valJpy) {
   if (!p || typeof estimateDraftCustomsDuty !== "function") return "";
   const recObj = (typeof DB !== "undefined" && DB && Array.isArray(DB.jp_receivers))
@@ -6036,6 +6050,8 @@ function buildAutoRecDraft(r, forceMode, excludeIds, forceRoute) {
         if (picked.length > 0 && sumG + w > 4500) continue;
         if (picked.length > 0 && !r.hk_capable && Math.round((sumJpy + jpy) * fx) > 1800) continue;
         if (picked.length > 0 && isBat && batCnt >= 1) continue;
+        // Avoid pairing 20% high-tax AV accessories when the first item is an AV product (mainland customs)
+        if (picked.length > 0 && !r.hk_capable && isWhItemAvProduct(picked[0]) && isWhItemAvAccessory(it)) continue;
         // Avoid bundling 2+ hardware devices of the same category (customs personal-use rule)
         if (grp !== "MEDIA_ACC" && usedGroups.has(grp)) continue;
         picked.push(it);
@@ -6252,6 +6268,7 @@ function addRecDraftSlot(who) {
     !isWhItemHeavy(x) &&
     !usedGroups.has(getWhItemGroupKey(x)) &&
     !(curBatCnt >= 1 && isWhItemBattery(x)) &&
+    !(first && !isHkRec && isWhItemAvProduct(first) && isWhItemAvAccessory(x)) &&
     (isHkRec || Math.round((curSumJpy + (Number(x.price_jpy) || 0)) * fx) <= 1800)
   ));
   const picked = ideal.length ? ideal[0] : sortByRem(samePlatPool)[0];
@@ -6452,6 +6469,7 @@ function renderJpReceivers() {
     const platMixWarn = draftPlats.length > 1;
     const devGroups = draftItems.map(getWhItemGroupKey).filter(g => g !== "MEDIA_ACC");
     const dupCatWarn = new Set(devGroups).size < devGroups.length;
+    const avAccMixWarn = !r.hk_capable && draftItems.length > 1 && isWhItemAvProduct(draftItems[0]) && draftItems.some((x, i) => i > 0 && isWhItemAvAccessory(x));
 
     return `
       <div class="jp-rec-card ${rCls}" id="jpRecCard-${encodeURIComponent(r.who)}">
@@ -6672,7 +6690,7 @@ function renderJpReceivers() {
                     预估: <b>${draftItems.length}件</b> · <b>${formatWeight(draftTotalG)}</b>${draftTotalJpy > 0 ? ` · <b style="color:${draftTotalCny > 2000 || (draftItems.length > 1 && draftTotalCny > 1800 && !r.hk_capable) ? "var(--crimson)" : "var(--amber)"};">¥${Math.round(draftTotalJpy).toLocaleString()} (≈¥${draftTotalCny.toLocaleString()})</b>${estDutyHtml}` : ` · <span style="color:var(--muted);">总价未录入</span>${dutyEst.isHk ? estDutyHtml : ""}`}${draftPlats[0] ? ` · ${esc(draftPlats[0])}` : ""}
                     ${draft.mode === "bundle" && draftItems.length < 4 ? `<button type="button" class="jp-auto-btn" style="margin-left:6px;" onclick="addRecDraftSlot('${esc(r.who)}')" title="自动追加1件同平台单品">+ 加1件</button>` : ""}
                     ${totalBatQtyInDraft > 2 ? `<span style="color:var(--crimson);margin-left:6px;font-weight:700;">⚠ 箱内共${totalBatQtyInDraft}块电池（超2块上限），需跟平台申请丢电池服务，或申请纸飞机（费用高）</span>` : batCntInDraft >= 2 ? `<span style="color:var(--crimson);margin-left:6px;font-weight:700;">⚠ 箱内含${batCntInDraft}件带电单品，存在退运风险</span>` : hasBatInDraft ? `<span style="color:#ff8c1a;margin-left:6px;font-weight:700;">⚠ 含电件建议走海运</span>` : ""}
-                    ${draftTotalCny > 2000 ? `<span style="color:var(--crimson);margin-left:6px;">⚠ 超RMB 2,000报关红线</span>` : draftItems.length > 1 && draftTotalCny > 1800 && !r.hk_capable ? `<span style="color:var(--crimson);margin-left:6px;">⚠ 超¥1,800安全线（临近¥2,000红线）</span>` : platMixWarn ? `<span style="color:var(--crimson);margin-left:6px;">⚠ 跨平台不可物理合箱</span>` : dupCatWarn ? `<span style="color:var(--amber);margin-left:6px;">⚠ 同类主机混装易被认定非自用</span>` : emsWtWarn ? `<span style="color:var(--amber);margin-left:6px;">⚠ 超2kg走EMS性价比低</span>` : draftTotalG > 4500 && draft.mode === "bundle" ? `<span style="color:var(--amber);margin-left:6px;">⚠ 合箱超4.5kg</span>` : ""}
+                    ${draftTotalCny > 2000 ? `<span style="color:var(--crimson);margin-left:6px;">⚠ 超RMB 2,000报关红线</span>` : draftItems.length > 1 && draftTotalCny > 1800 && !r.hk_capable ? `<span style="color:var(--crimson);margin-left:6px;">⚠ 超¥1,800安全线（临近¥2,000红线）</span>` : platMixWarn ? `<span style="color:var(--crimson);margin-left:6px;">⚠ 跨平台不可物理合箱</span>` : dupCatWarn ? `<span style="color:var(--amber);margin-left:6px;">⚠ 同类主机混装易被认定非自用</span>` : avAccMixWarn ? `<span style="color:var(--amber);margin-left:6px;">⚠ 影音产品混装20%高税配件，建议拆箱</span>` : emsWtWarn ? `<span style="color:var(--amber);margin-left:6px;">⚠ 超2kg走EMS性价比低</span>` : draftTotalG > 4500 && draft.mode === "bundle" ? `<span style="color:var(--amber);margin-left:6px;">⚠ 合箱超4.5kg</span>` : ""}
                     ${dutyFormulaHtml}
                   </div>`;
                   })()}
