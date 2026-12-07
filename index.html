@@ -3235,12 +3235,13 @@
       </div>
 
       <div id="jp-sub-transit" style="display:none">
+        <div id="jpTrPipeline" class="jp-tr-pipeline"></div>
         <div class="jp-sticky-bar">
           <div class="filters" style="grid-template-columns: 1.6fr repeat(4, 1fr) auto; margin-bottom: 0;">
           <div class="search-wrap">
-            <input type="search" id="jpTrSearch" placeholder="SEARCH_ID: INPUT_TRACKING / ITEM / LOG / NOTE..." oninput="renderJpTransit()">
+            <input type="search" id="jpTrSearch" placeholder="搜单号 / 商品 / 收货人 / 物流轨迹 / 备注..." oninput="renderJpTransit()">
           </div>
-          <select id="jpTrStatus" onchange="renderJpTransit()">
+          <select id="jpTrStatus" onchange="jpTrStageFilter='';renderJpTransit()">
             <option value="active">全部在途/待办</option>
             <option value="customs">海关申报/缴税</option>
             <option value="action">需人工介入</option>
@@ -3270,14 +3271,14 @@
             <option value="route">按物流线路</option>
           </select>
           <div style="display:flex;gap:6px;">
-            <button class="btn" style="border-color:var(--cyan);color:var(--cyan);" onclick="openJpBatchModal()" title="批量更新包裹进度">[ BATCH ]</button>
-            <button class="btn" onclick="resetJpTrFilters()">[ RESET ]</button>
+            <button class="btn" style="border-color:var(--cyan);color:var(--cyan);" onclick="openJpBatchModal()" title="批量更新包裹进度">[ 批量更新 ]</button>
+            <button class="btn" onclick="resetJpTrFilters()">[ 重置 ]</button>
           </div>
         </div>
         </div>
-        <div class="result-meta">
-          <div id="jpTrSummary">ACTIVE_LIST: 0 PARCELS</div>
-          <div style="color:var(--muted)">CLICK_TRK_TO_COPY // CLICK [ EDIT ] TO UPDATE_LOG</div>
+        <div class="result-meta jp-tr-metabar">
+          <div id="jpTrSummary">在途包裹：0 单</div>
+          <div id="jpTrViewSwitch" class="jp-tr-vswitch"></div>
         </div>
         <div id="jpTrList"></div>
       </div>
@@ -3719,7 +3720,11 @@ function resetJpWhFilters() {
   renderJpWarehouse();
 }
 
+let jpTrStageFilter = "";
+let jpTrGroupMode = (typeof localStorage !== "undefined" && localStorage.getItem("NOW_JP_TR_GROUP_MODE")) || "stage";
+
 function resetJpTrFilters() {
+  jpTrStageFilter = "";
   document.getElementById("jpTrSearch").value = "";
   document.getElementById("jpTrStatus").value = "active";
   document.getElementById("jpTrWho").value = "";
@@ -4551,6 +4556,103 @@ function injectJpTrackStackStyles() {
       .jp-dict-card .jp-auto-btn{height:22px;padding:0 5px!important;font-size:10px!important;white-space:nowrap;}
       .jp-right-stack{align-items:flex-start;margin-top:4px;width:100%;}
       .jp-route-track{justify-content:flex-start;}
+    }
+
+    /* === TRK-03 直观双段进度总览与卡片升级 === */
+    .jp-tr-pipeline{margin-bottom:10px;background:rgba(13,11,20,0.92);border:1px solid var(--border);padding:10px 12px;}
+    .jp-tr-pipe-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:9px;}
+    .jp-tr-pipe-title{display:inline-flex;align-items:center;gap:6px;font-family:var(--font-mono);font-size:11.5px;font-weight:700;letter-spacing:0.05em;color:var(--ink);}
+    .jp-tr-pipe-stats{display:inline-flex;align-items:center;gap:12px;flex-wrap:wrap;font-family:var(--font-mono);font-size:11px;color:var(--muted);}
+    .jp-tr-pipe-stats b{color:var(--ink);font-weight:700;}
+    .jp-tr-pipe-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;}
+    .jp-tr-pipe-node{position:relative;appearance:none;text-align:left;background:#0A0911;border:1px solid rgba(255,255,255,0.08);border-top:2px solid var(--st-c,var(--muted));padding:8px 10px 10px;cursor:pointer;display:flex;flex-direction:column;gap:4px;transition:transform .14s ease,filter .14s ease,opacity .14s ease;}
+    .jp-tr-pipe-node:hover{transform:translateY(-1px);filter:brightness(1.16);border-color:var(--st-c,var(--cyan));}
+    .jp-tr-pipe-node.is-active{background:rgba(0,240,255,0.08);border-color:var(--st-c,var(--cyan));box-shadow:inset 0 0 0 1px var(--st-c,var(--cyan));}
+    .jp-tr-pipe-node.is-zero{opacity:0.46;}
+    .jp-tr-pipe-node.is-zero:hover{opacity:0.85;}
+    .jp-tr-pipe-top{display:flex;align-items:center;justify-content:space-between;gap:4px;}
+    .jp-tr-pipe-lbl{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;color:var(--ink);line-height:1.1;white-space:nowrap;}
+    .jp-tr-pipe-cnt{font-family:var(--font-mono);font-size:20px;font-weight:800;line-height:1;color:var(--st-c,var(--ink));font-variant-numeric:tabular-nums;}
+    .jp-tr-pipe-sub{font-family:var(--font-mono);font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:14px;}
+    .jp-tr-pipe-bar{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,0.05);overflow:hidden;}
+    .jp-tr-pipe-fill{height:100%;background:var(--st-c,var(--cyan));opacity:0.85;}
+    .jp-tr-pipe-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:8px;padding-top:7px;border-top:1px dashed rgba(255,255,255,0.07);font-family:var(--font-mono);font-size:10.5px;color:var(--muted);}
+    .jp-tr-pipe-done-btn{appearance:none;background:transparent;border:1px solid rgba(42,245,152,0.28);color:var(--green);font-family:var(--font-mono);font-size:10.5px;padding:2px 8px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:filter .14s ease;}
+    .jp-tr-pipe-done-btn:hover,.jp-tr-pipe-done-btn.is-active{background:rgba(42,245,152,0.12);border-color:var(--green);}
+    .jp-tr-metabar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}
+    .jp-tr-vswitch{display:inline-flex;align-items:center;gap:4px;}
+    .jp-tr-vbtn{appearance:none;background:transparent;border:1px solid var(--border);color:var(--muted);font-family:var(--font-mono);font-size:10.5px;padding:2px 9px;cursor:pointer;display:inline-flex;align-items:center;gap:4px;transition:filter .14s ease;}
+    .jp-tr-vbtn:hover{color:var(--ink);border-color:rgba(0,240,255,0.45);}
+    .jp-tr-vbtn.is-active{color:#120D05;background:var(--yellow);border-color:var(--yellow);font-weight:700;}
+    .jp-tr-group{display:flex;flex-direction:column;gap:7px;margin-bottom:14px;}
+    .jp-tr-group:last-child{margin-bottom:0;}
+    .jp-tr-group-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:5px 10px;background:rgba(255,255,255,0.025);border-left:3px solid var(--grp-c,var(--cyan));}
+    .jp-tr-group-title{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:700;color:var(--ink);}
+    .jp-tr-group-cnt{font-family:var(--font-mono);font-size:11px;font-weight:700;color:var(--grp-c,var(--cyan));}
+    .jp-tr-group-meta{font-family:var(--font-mono);font-size:10.5px;color:var(--muted);}
+
+    .jp-tr-card{position:relative;background:#0D0B14;border:1px solid var(--border);border-left:3px solid var(--blade-bar,var(--muted));padding:10px 12px;cursor:pointer;display:flex;flex-direction:column;gap:7px;transition:transform .12s ease,filter .12s ease;}
+    .jp-tr-card:hover{border-color:rgba(0,240,255,0.45);border-left-color:var(--blade-bar,var(--cyan));background:#12101B;}
+    .jp-tr-card.is-done{opacity:0.68;}
+    .jp-tr-card.is-done:hover{opacity:1;}
+    .jp-tr-card-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+    .jp-tr-hd-left{display:flex;align-items:center;gap:7px;flex-wrap:wrap;min-width:0;flex:1;}
+    .jp-tr-hd-right{display:flex;align-items:center;gap:8px;flex-shrink:0;flex-wrap:wrap;}
+    .jp-tr-stage-pill{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;background:rgba(255,255,255,0.04);border-left:2px solid var(--st-c,var(--cyan));color:var(--st-c,var(--cyan));font-size:11.5px;font-weight:700;line-height:1.25;cursor:pointer;transition:filter .12s ease;}
+    .jp-tr-stage-pill:hover{filter:brightness(1.25);background:rgba(255,255,255,0.08);}
+    .jp-tr-who-pill{display:inline-flex;align-items:center;padding:1px 7px;background:rgba(0,240,255,0.1);border:1px solid rgba(0,240,255,0.32);border-radius:2px;color:var(--cyan);font-family:var(--font-mono);font-size:11px;font-weight:700;line-height:1.3;}
+    .jp-tr-route-pill{display:inline-flex;align-items:center;gap:4px;font-family:var(--font-mono);font-size:11px;font-weight:600;color:var(--ink);opacity:0.9;}
+    .jp-tr-plat-txt{font-size:11px;color:var(--muted);}
+    .jp-tr-days-pill{display:inline-flex;align-items:center;gap:4px;padding:1px 7px;border-radius:2px;font-family:var(--font-mono);font-size:11px;font-weight:700;line-height:1.3;white-space:nowrap;}
+    .jp-tr-days-pill.is-ok{color:var(--cyan);background:rgba(0,240,255,0.08);}
+    .jp-tr-days-pill.is-warn{color:var(--amber);background:rgba(250,204,21,0.12);}
+    .jp-tr-days-pill.is-over{color:var(--crimson);background:rgba(255,59,78,0.14);}
+    .jp-tr-days-pill.is-pre{color:var(--muted);background:rgba(255,255,255,0.04);}
+
+    /* 可视化双段 6 节点进度轨道 */
+    .jp-tr-stepper{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-items:start;gap:0;padding:6px 4px 4px;background:rgba(8,7,13,0.72);border-top:1px solid rgba(255,255,255,0.04);border-bottom:1px solid rgba(255,255,255,0.04);}
+    .jp-tr-step{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:2px 2px;cursor:pointer;user-select:none;}
+    .jp-tr-step::before,.jp-tr-step::after{content:"";position:absolute;top:8px;height:2px;z-index:0;}
+    .jp-tr-step::before{left:0;right:50%;background:rgba(255,255,255,0.1);}
+    .jp-tr-step::after{left:50%;right:0;background:rgba(255,255,255,0.1);}
+    .jp-tr-step:first-child::before{display:none;}
+    .jp-tr-step:last-child::after{display:none;}
+    .jp-tr-step.is-done::before,.jp-tr-step.is-done::after{background:var(--step-c,var(--cyan));opacity:0.78;}
+    .jp-tr-step.is-cur::before{background:var(--step-c,var(--cyan));opacity:0.85;}
+    .jp-tr-step-dot{position:relative;z-index:1;width:10px;height:10px;border-radius:50%;background:#181624;border:2px solid rgba(255,255,255,0.22);transition:transform .12s ease;}
+    .jp-tr-step:hover .jp-tr-step-dot{transform:scale(1.25);border-color:var(--cyan);}
+    .jp-tr-step.is-done .jp-tr-step-dot{background:var(--step-c,var(--cyan));border-color:var(--step-c,var(--cyan));}
+    .jp-tr-step.is-cur .jp-tr-step-dot{background:var(--step-c,var(--cyan));border-color:#fff;box-shadow:0 0 0 3px rgba(0,240,255,0.2),0 0 10px var(--step-c,var(--cyan));transform:scale(1.18);}
+    .jp-tr-step-lbl{font-size:10.5px;line-height:1.15;color:var(--muted);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;}
+    .jp-tr-step.is-done .jp-tr-step-lbl{color:rgba(232,234,246,0.72);}
+    .jp-tr-step.is-cur .jp-tr-step-lbl{color:var(--step-c,var(--cyan));font-weight:700;}
+    .jp-tr-step-tag{position:absolute;top:-2px;right:6px;font-family:var(--font-mono);font-size:8.5px;color:rgba(255,255,255,0.28);pointer-events:none;}
+
+    .jp-tr-body{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px;align-items:start;}
+    .jp-tr-latest{background:#090810;border-left:2px solid var(--st-c,rgba(0,240,255,0.4));padding:5px 9px;font-size:11.5px;line-height:1.45;color:rgba(232,234,246,0.88);display:flex;flex-direction:column;gap:2px;}
+    .jp-tr-latest.is-empty{color:var(--muted);opacity:0.55;border-left-color:rgba(255,255,255,0.12);}
+    .jp-tr-latest-time{font-family:var(--font-mono);font-size:10px;color:var(--st-c,var(--cyan));font-weight:600;}
+    .jp-tr-latest-txt{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word;}
+    .jp-tr-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}
+    .jp-tr-specs{display:flex;align-items:center;gap:5px 8px;flex-wrap:wrap;font-family:var(--font-mono);font-size:10.5px;color:var(--muted);}
+
+    @media (max-width: 960px) {
+      .jp-tr-pipe-grid{grid-template-columns:repeat(3,minmax(0,1fr));}
+      .jp-tr-body{grid-template-columns:1fr;gap:6px;}
+    }
+    @media (max-width: 768px) {
+      .jp-tr-pipeline{padding:7px 8px;margin-bottom:7px;}
+      .jp-tr-pipe-hd{margin-bottom:6px;gap:4px;}
+      .jp-tr-pipe-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;}
+      .jp-tr-pipe-node{padding:6px 7px 8px;gap:2px;}
+      .jp-tr-pipe-lbl{font-size:10.5px;}
+      .jp-tr-pipe-cnt{font-size:16px;}
+      .jp-tr-pipe-sub{font-size:9.5px;}
+      .jp-tr-card{padding:8px 9px;gap:6px;}
+      .jp-tr-step-lbl{font-size:9.5px;}
+      .jp-tr-step-tag{display:none;}
+      .jp-tr-latest{padding:4px 7px;font-size:11px;}
+      .jp-tr-vbtn{padding:2px 7px;font-size:10px;}
     }
   `;
   document.head.appendChild(st);
@@ -5558,7 +5660,390 @@ function splitSelectedSubItems(pkgIdx) {
   persistDB(`✓ 已拆分 ${picked.length} 件为独立包裹 ${newPkg.id}`);
 }
 
+function isParcelShipped(p) {
+  return Boolean(p && (p.tracking_no || p.status === "运输中" || p.status === "DONE" || p.jp_local_stage === "已完成出库" || p.jp_local_stage === "已移交国际承运"));
+}
+
+function getParcelStageBucket(p) {
+  if (!p) return "pre";
+  if (p.status === "DONE") return "done";
+  if (isParcelAbnormal(p)) return "abnormal";
+  if (isCustomsStage(p.intl_stage)) return "customs";
+  if (isReleasedStage(p)) return "released";
+  if (!isParcelShipped(p)) return "pre";
+  if (p.intl_stage === "抵达中国互换局") return "arrived_cn";
+  return "departed";
+}
+
+function getParcelRouteSla(route) {
+  const r = route || "";
+  if (/EMS/i.test(r)) return { warn: 8, over: 14, short: "EMS" };
+  if (/航空|竹蜻蜓|专线/.test(r)) return { warn: 12, over: 18, short: "含税/航空" };
+  if (/香港/.test(r)) return { warn: 10, over: 16, short: "香港自提" };
+  if (/海运|SAL/i.test(r)) return { warn: 28, over: 40, short: "海运/SAL" };
+  return { warn: 20, over: 32, short: JP_ROUTE_SHORT_MAP[r] || r || "待选线路" };
+}
+
+function getParcelChineseStatus(p) {
+  if (p.status === "DONE") return "已签收归档";
+  if (isParcelAbnormal(p)) return `异常警报 · ${p.intl_stage || p.status || "待排查"}`;
+  if (isCustomsStage(p.intl_stage)) {
+    if (p.intl_stage === "海关申报：待补充申报" || p.intl_stage === "海关查验/待申报") return "海关 · 待补充申报";
+    if (p.intl_stage === "海关申请：已补充申报，等待平台反馈") return "海关 · 已申报等反馈";
+    if (p.intl_stage === "海关申报：等待用户缴税") return "海关 · 等待缴税";
+    return p.intl_stage;
+  }
+  if (isReleasedStage(p)) return "已放行 · 国内派送中";
+  if (!isParcelShipped(p)) {
+    return `日本仓 · ${p.jp_local_stage || p.status || "待出库"}`;
+  }
+  if (isParcelNeedsAction(p)) {
+    return `${p.intl_stage || "国际在途"} · ${getActionReason(p)}`;
+  }
+  return p.intl_stage || "国际运输中";
+}
+
+function getParcelStepperState(p) {
+  const isAbn = isParcelAbnormal(p);
+  const isCust = p.status !== "DONE" && isCustomsStage(p.intl_stage);
+  const isRel = p.status !== "DONE" && isReleasedStage(p);
+  const shipped = isParcelShipped(p);
+  const needsAct = isParcelNeedsAction(p);
+
+  const jpLbl = !shipped
+    ? (p.jp_local_stage === "平台审核中" ? "审核中"
+      : p.jp_local_stage === "待付国际运费" ? "待付运费"
+      : p.jp_local_stage === "合箱打包中" || p.jp_local_stage === "拣货打包中" ? "打包中"
+      : p.jp_local_stage === "预留暂存" ? "预留中" : "日本仓")
+    : "日本仓";
+
+  const custLbl = (p.intl_stage === "海关申报：待补充申报" || p.intl_stage === "海关查验/待申报") ? "待申报"
+    : p.intl_stage === "海关申请：已补充申报，等待平台反馈" ? "等反馈"
+    : p.intl_stage === "海关申报：等待用户缴税" ? "待缴税"
+    : "清关";
+
+  const finalLbl = p.status === "DONE" ? "已签收" : isRel ? "派送中" : "放行/签收";
+
+  let activeIdx = 0;
+  if (p.status === "DONE") activeIdx = 5;
+  else if (isRel) activeIdx = 5;
+  else if (isCust) activeIdx = 4;
+  else if (p.intl_stage === "抵达中国互换局") activeIdx = 3;
+  else if (p.intl_stage === "离开日本出口互换局") activeIdx = 2;
+  else if (shipped) activeIdx = 1;
+  else activeIdx = 0;
+
+  const tone = p.status === "DONE" ? "var(--green)"
+    : isAbn ? "var(--crimson)"
+    : (isCust || needsAct) ? "var(--amber)"
+    : isRel ? "var(--green)"
+    : !shipped ? "#94A3B8"
+    : "var(--cyan)";
+
+  const steps = [
+    { key: "jp_wh", label: jpLbl, tag: "JP", title: "点击设为：日本仓待出库（合箱/打包）" },
+    { key: "jp_out", label: "已出库", tag: "JP", title: "点击设为：已完成出库（待发国际）" },
+    { key: "departed", label: "离日", tag: "INTL", title: "点击设为：离开日本出口互换局" },
+    { key: "arrived_cn", label: "抵华", tag: "INTL", title: "点击设为：抵达中国互换局" },
+    { key: "customs", label: custLbl, tag: "CUST", title: "点击设为：海关申报（待补充申报）" },
+    { key: "released", label: finalLbl, tag: "END", title: "点击设为：已放行/派送中" }
+  ];
+  return { steps, activeIdx, tone };
+}
+
+function jumpParcelStageStep(idx, stepKey) {
+  const p = DB.jp_parcels[idx];
+  if (!p) return;
+  if (stepKey === "jp_wh") {
+    p.jp_local_stage = "合箱打包中";
+    p.intl_stage = "待发出";
+    p.status = "预留";
+    p.needs_action = false;
+    persistDB(`已切换至：日本仓打包中`);
+  } else if (stepKey === "jp_out") {
+    p.jp_local_stage = "已完成出库";
+    p.intl_stage = "待发出";
+    p.status = "运输中";
+    p.needs_action = false;
+    persistDB(`已切换至：已完成出库`);
+  } else if (stepKey === "departed") {
+    p.jp_local_stage = "已完成出库";
+    p.intl_stage = "离开日本出口互换局";
+    p.status = "运输中";
+    p.needs_action = isParcelAbnormal(p);
+    persistDB(`已切换至：离开日本出口互换局`);
+  } else if (stepKey === "arrived_cn") {
+    p.jp_local_stage = "已完成出库";
+    p.intl_stage = "抵达中国互换局";
+    p.status = "运输中";
+    p.needs_action = isParcelAbnormal(p);
+    persistDB(`已切换至：抵达中国互换局`);
+  } else if (stepKey === "customs") {
+    p.jp_local_stage = "已完成出库";
+    const cSeq = ["海关申报：待补充申报", "海关申请：已补充申报，等待平台反馈", "海关申报：等待用户缴税"];
+    const ci = cSeq.indexOf(p.intl_stage);
+    p.intl_stage = cSeq[(ci + 1) % cSeq.length];
+    p.status = "运输中";
+    p.needs_action = true;
+    persistDB(`已切换至：${p.intl_stage}`);
+  } else if (stepKey === "released") {
+    if (p.intl_stage === "已放行/派送中" && p.status !== "DONE") {
+      markParcelDone(idx);
+      return;
+    }
+    p.jp_local_stage = "已完成出库";
+    p.intl_stage = "已放行/派送中";
+    p.status = "运输中";
+    p.needs_action = false;
+    persistDB(`已切换至：已放行/派送中`);
+  }
+}
+
+function toggleJpTrStageFilter(stageKey) {
+  if (stageKey === "done") {
+    const stEl = document.getElementById("jpTrStatus");
+    if (stEl) stEl.value = stEl.value === "DONE" ? "active" : "DONE";
+    jpTrStageFilter = "";
+    renderJpTransit();
+    return;
+  }
+  jpTrStageFilter = jpTrStageFilter === stageKey ? "" : stageKey;
+  const stEl = document.getElementById("jpTrStatus");
+  if (stEl && stEl.value === "DONE") stEl.value = "active";
+  renderJpTransit();
+}
+
+function setJpTrGroupMode(mode) {
+  jpTrGroupMode = mode;
+  try { localStorage.setItem("NOW_JP_TR_GROUP_MODE", mode); } catch (e) {}
+  renderJpTransit();
+}
+
+function formatLatestProgressHtml(raw, color) {
+  const txt = (raw || "").trim();
+  if (!txt) {
+    return `<div class="jp-tr-latest is-empty"><span class="jp-tr-latest-txt">暂无物流轨迹 · 点击卡片更新</span></div>`;
+  }
+  const lines = txt.split(/\n+/).map(s => s.trim()).filter(Boolean);
+  let timePart = "";
+  let bodyPart = txt.replace(/\s*\n+\s*/g, " · ");
+  const m = lines[0].match(/^(\d{4}-\d{2}-\d{2}(?:\s+\d{2}:\d{2})?|\d{2}-\d{2}\s+\d{2}:\d{2})/);
+  if (m) {
+    timePart = m[1].replace(/^\d{4}-/, "");
+    const restFirst = lines[0].slice(m[0].length).trim();
+    bodyPart = [restFirst, ...lines.slice(1)].filter(Boolean).join(" · ");
+  }
+  return `
+    <div class="jp-tr-latest" style="--st-c:${color};" title="${esc(txt)}">
+      ${timePart ? `<span class="jp-tr-latest-time">${esc(timePart)}</span>` : ""}
+      <span class="jp-tr-latest-txt">${esc(bodyPart || txt)}</span>
+    </div>
+  `;
+}
+
+function renderJpTransitPipeline(allParcels) {
+  const host = document.getElementById("jpTrPipeline");
+  if (!host) return;
+  const active = allParcels.filter(p => p.status !== "DONE");
+  const doneCnt = allParcels.length - active.length;
+  const buckets = { pre: [], departed: [], arrived_cn: [], customs: [], released: [], abnormal: [] };
+  let overdueCnt = 0;
+  let actionCnt = 0;
+  let shippedDaysSum = 0;
+  let shippedCnt = 0;
+
+  active.forEach(p => {
+    const b = getParcelStageBucket(p);
+    if (buckets[b]) buckets[b].push(p);
+    if (isParcelNeedsAction(p) || isCustomsStage(p.intl_stage) || isParcelAbnormal(p)) actionCnt++;
+    const d = getLiveTransitDays(p);
+    if (d > 0) {
+      shippedDaysSum += d;
+      shippedCnt++;
+      const sla = getParcelRouteSla(p.route);
+      if (d >= sla.over) overdueCnt++;
+    }
+  });
+
+  const avgDays = shippedCnt ? Math.round(shippedDaysSum / shippedCnt) : 0;
+  const totalActive = Math.max(1, active.length);
+  const stVal = (document.getElementById("jpTrStatus") || {}).value || "active";
+
+  const nodes = [
+    { key: "pre", label: "日本仓待发", color: "#94A3B8", ico: '<svg class="hud-ico" viewBox="0 0 16 16"><path d="M2 5l6-3 6 3v6l-6 3-6-3V5z"/><path d="M2 5l6 3 6-3M8 8v6"/></svg>' },
+    { key: "departed", label: "离日国际在途", color: "var(--cyan)", ico: '<svg class="hud-ico" viewBox="0 0 16 16"><path d="M14.5 2.5L2 7.5l4.5 2 2 4.5 6-11.5zM6.5 9.5l3-3"/></svg>' },
+    { key: "arrived_cn", label: "抵华互换局", color: "#6EB5FF", ico: '<svg class="hud-ico" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M2.5 8h11M8 2.5a8 8 0 010 11M8 2.5a8 8 0 000 11"/></svg>' },
+    { key: "customs", label: "海关申报/缴税", color: "var(--amber)", ico: '<svg class="hud-ico" viewBox="0 0 16 16"><path d="M8 1.5L2.5 4v4c0 3.4 2.3 5.8 5.5 6.8 3.2-1 5.5-3.4 5.5-6.8V4L8 1.5z"/><path d="M8 5.5v3M8 11h.01"/></svg>' },
+    { key: "released", label: "已放行派送中", color: "var(--green)", ico: '<svg class="hud-ico" viewBox="0 0 16 16"><path d="M1 11h11l3-4h-4V4H3v7M4 13.5a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM12 13.5a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/></svg>' },
+    { key: "abnormal", label: "异常警报", color: "var(--crimson)", ico: '<svg class="hud-ico" viewBox="0 0 16 16"><path d="M8 2L1.5 13.5h13L8 2z"/><path d="M8 6.5v3.2M8 11.5h.01"/></svg>' }
+  ];
+
+  host.innerHTML = `
+    <div class="jp-tr-pipe-hd">
+      <div class="jp-tr-pipe-title">
+        <svg class="hud-ico" style="color:var(--cyan);" viewBox="0 0 16 16"><path d="M2 8h12M10 4l4 4-4 4"/></svg>
+        <span>全局包裹双段进度总览</span>
+        <span style="color:var(--muted);font-weight:400;">// 点击任意阶段一键筛选</span>
+      </div>
+      <div class="jp-tr-pipe-stats">
+        <span>在途总计 <b>${active.length}</b> 单</span>
+        ${actionCnt > 0 ? `<span style="color:var(--amber);">待处理 <b style="color:var(--amber);">${actionCnt}</b> 单</span>` : `<span style="color:var(--green);">待处理 0</span>`}
+        ${overdueCnt > 0 ? `<span style="color:var(--crimson);">超期 <b style="color:var(--crimson);">${overdueCnt}</b> 单</span>` : ""}
+        <span>平均在途 <b>${avgDays}</b> 天</span>
+      </div>
+    </div>
+    <div class="jp-tr-pipe-grid">
+      ${nodes.map(n => {
+        const arr = buckets[n.key] || [];
+        const pct = Math.round((arr.length / totalActive) * 100);
+        const whos = [...new Set(arr.map(x => x.who).filter(Boolean))];
+        const subTxt = arr.length ? whos.slice(0, 4).join(" · ") + (whos.length > 4 ? ` +${whos.length - 4}` : "") : "暂无包裹";
+        const isActive = jpTrStageFilter === n.key;
+        return `
+          <button type="button" class="jp-tr-pipe-node ${isActive ? "is-active" : ""} ${arr.length === 0 ? "is-zero" : ""}" style="--st-c:${n.color};" onclick="toggleJpTrStageFilter('${n.key}')" title="点击筛选「${n.label}」阶段包裹">
+            <div class="jp-tr-pipe-top">
+              <span class="jp-tr-pipe-lbl">${n.ico}<span>${n.label}</span></span>
+              <span class="jp-tr-pipe-cnt">${arr.length}</span>
+            </div>
+            <div class="jp-tr-pipe-sub">${esc(subTxt)}</div>
+            <div class="jp-tr-pipe-bar"><div class="jp-tr-pipe-fill" style="width:${arr.length ? Math.max(8, pct) : 0}%;"></div></div>
+          </button>
+        `;
+      }).join("")}
+    </div>
+    <div class="jp-tr-pipe-foot">
+      <span>${jpTrStageFilter ? `当前阶段筛选：<b style="color:var(--cyan);">${(nodes.find(x => x.key === jpTrStageFilter) || {}).label || jpTrStageFilter}</b> <button type="button" class="jp-blade-edit" style="color:var(--yellow);" onclick="toggleJpTrStageFilter('${jpTrStageFilter}')">[ 取消筛选 ]</button>` : "提示：点击包裹上的进度节点可直接跳转阶段，点击单号可一键复制"}</span>
+      <button type="button" class="jp-tr-pipe-done-btn ${stVal === "DONE" ? "is-active" : ""}" onclick="toggleJpTrStageFilter('done')">
+        <span>已签收归档</span><b>${doneCnt}</b>
+      </button>
+    </div>
+  `;
+}
+
+function renderJpTransitCard(p, idx, pIdx) {
+  const days = getLiveTransitDays(p);
+  const rm = getRouteMeta(p.route);
+  const sla = getParcelRouteSla(p.route);
+  const items = getParcelItems(p.name);
+  const isAbn = isParcelAbnormal(p);
+  const isCust = p.status !== "DONE" && isCustomsStage(p.intl_stage);
+  const needsAct = isParcelNeedsAction(p);
+  const isShipped = isParcelShipped(p);
+  const isAct = p.status !== "DONE" && isShipped && !isAbn && (isCust || needsAct);
+  const isRel = p.status !== "DONE" && isShipped && !isAbn && !isAct && isReleasedStage(p);
+  const barColor = p.status === "DONE" ? "var(--green)" : isAbn ? "var(--crimson)" : !isShipped ? (needsAct ? "var(--amber)" : "#94A3B8") : isAct ? "var(--amber)" : isRel ? "var(--green)" : rm.color;
+
+  const statusZh = getParcelChineseStatus(p);
+  const stepper = getParcelStepperState(p);
+  const declEn = sanitizeEnDecl(p.decl_en || resolveEnDeclForCat(p.category)).trim();
+  const valJpy = getJpParcelJpy(p);
+  const valCny = Math.round(valJpy * getJpFxRate());
+  const taxBadgeHtml = formatJpParcelDutyHtml(p, valJpy);
+  const platShort = p.platform === "日淘任意门" ? "任意门" : p.platform === "乐淘一番" ? "乐淘" : (p.platform || "代购");
+
+  let daysCls = "is-pre";
+  let daysTxt = "未发出";
+  if (p.status === "DONE") {
+    daysCls = "is-ok";
+    daysTxt = days > 0 ? `耗时 ${days}天` : "已签收";
+  } else if (days > 0) {
+    if (days >= sla.over) { daysCls = "is-over"; daysTxt = `${days}天 · 超期`; }
+    else if (days >= sla.warn) { daysCls = "is-warn"; daysTxt = `${days}天 · 关注`; }
+    else { daysCls = "is-ok"; daysTxt = `在途 ${days}天`; }
+  }
+
+  const isLocalPending = p.status !== "DONE" && !["已完成出库", "已移交国际承运"].includes(p.jp_local_stage || "");
+  const stageFn = isLocalPending ? `cycleLocalStageQuick(${idx})` : `cycleIntlStageQuick(${idx})`;
+  const stageTitle = isLocalPending ? "点击快速推进日本端进度（到达「已完成出库」后自动切入国际物流）" : "点击快速切换国际物流/海关节点";
+  const noteTxt = (p.notes || "").trim();
+
+  const specParts = [
+    p.weight_label ? `重 ${esc(p.weight_label)}` : "",
+    valJpy > 0
+      ? `<span class="jp-price-edit" onclick="event.stopPropagation();editJpInlinePrice(this,'parcel',${idx})" title="点击直接编辑包裹总价" style="color:${valCny > 2000 ? "var(--crimson)" : "var(--amber)"};font-weight:700;">¥${valJpy.toLocaleString()} (≈¥${valCny})</span>`
+      : `<span class="jp-price-edit" onclick="event.stopPropagation();editJpInlinePrice(this,'parcel',${idx})" title="点击直接填写包裹总价" style="color:var(--muted);opacity:0.75;">+填价值</span>`,
+    taxBadgeHtml,
+    p.is_box ? '<span style="color:var(--green);font-weight:700;">原盒</span>' : "",
+    isJpConsumableItem(p) ? '<span style="color:var(--cyan);font-weight:700;">耗材</span>' : "",
+    items.length > 1 ? `合箱 ${items.length}件` : "",
+    declEn ? `申报: ${esc(declEn)}` : ""
+  ].filter(Boolean);
+
+  return `
+    <div class="jp-tr-card ${p.status === "DONE" ? "is-done" : ""}" style="--blade-bar:${barColor};" onclick="openJpParcelModal(${idx})" title="点击编辑或更新此包裹详情">
+      <div class="jp-tr-card-hd">
+        <div class="jp-tr-hd-left">
+          ${p.status !== "DONE"
+            ? `<span class="jp-tr-stage-pill" style="--st-c:${barColor};" onclick="event.stopPropagation();${stageFn}" title="${stageTitle}">${esc(statusZh)} <span style="opacity:0.75;">↻</span></span>`
+            : `<span class="jp-tr-stage-pill" style="--st-c:${barColor};cursor:default;">${esc(statusZh)}</span>`}
+          <span class="jp-tr-who-pill" title="收货人">${esc(p.who || "未指派")}</span>
+          <span class="jp-tr-route-pill" style="color:${rm.color};">${rm.icon}<span>${esc(sla.short)}</span></span>
+          <span class="jp-tr-plat-txt">${esc(platShort)}</span>
+        </div>
+        <div class="jp-tr-hd-right">
+          ${p.tracking_no ? `
+            <span class="jp-blade-rtrack" onclick="event.stopPropagation()">
+              <button type="button" class="jp-blade-copy" onclick="copyTrackWithFeedback(this,'${esc(p.tracking_no)}')" title="点击一键复制单号"><svg class="hud-ico" style="width:10px;height:10px;opacity:0.75;" viewBox="0 0 16 16"><rect x="5" y="5" width="8.5" height="8.5"/><path d="M3 11V3h8"/></svg><span>${esc(p.tracking_no)}</span></button>
+            </span>
+          ` : `<button type="button" class="jp-track-empty" style="height:20px;padding:0 6px;font-size:10px;" onclick="event.stopPropagation();openJpParcelModal(${idx},'jpTrack')" title="点击快速录入快递单号">+ 录入单号</button>`}
+          <span class="jp-tr-days-pill ${daysCls}">${daysTxt}</span>
+        </div>
+      </div>
+
+      <div class="jp-tr-stepper" onclick="event.stopPropagation()" style="--step-c:${stepper.tone};">
+        ${stepper.steps.map((st, sIdx) => {
+          const cls = sIdx < stepper.activeIdx ? "is-done" : sIdx === stepper.activeIdx ? "is-cur" : "";
+          return `
+            <div class="jp-tr-step ${cls}" onclick="jumpParcelStageStep(${idx},'${st.key}')" title="${st.title}">
+              <span class="jp-tr-step-dot"></span>
+              <span class="jp-tr-step-lbl">${esc(st.label)}</span>
+              <span class="jp-tr-step-tag">${st.tag}</span>
+            </div>
+          `;
+        }).join("")}
+      </div>
+
+      <div class="jp-tr-body">
+        <div>
+          ${items.length > 1
+            ? `<div class="jp-blade-items">${items.map((it, i) => {
+                const isSubSel = Boolean(jpParcelSubSel[p.id] && jpParcelSubSel[p.id].has(i));
+                return `<div class="jp-blade-item ${isSubSel ? "is-sub-sel" : ""}" onclick="event.stopPropagation()">
+                  <span class="jp-blade-idx" style="cursor:pointer;" onclick="toggleParcelSubItem('${esc(p.id)}',${i})" title="点击单独选中此商品">[${String(i+1).padStart(2,"0")}]</span>
+                  <span class="jp-sub-name" onclick="editParcelSubItemInline(this,${idx},${i})" title="点击快速编辑商品名称">${esc(it)}</span>
+                  <button type="button" class="jp-sub-edit-btn" onclick="openJpParcelModal(${idx})" title="编辑包裹本身">[ 编辑 ]</button>
+                </div>`;
+              }).join("")}</div>`
+            : `<div class="jp-blade-item ${jpParcelSubSel[p.id] && jpParcelSubSel[p.id].has(0) ? "is-sub-sel" : ""}" onclick="event.stopPropagation()">
+                <span class="jp-blade-idx" style="cursor:pointer;" onclick="toggleParcelSubItem('${esc(p.id)}',0)" title="点击选中此商品">[${String(pIdx + 1).padStart(2,"0")}]</span>
+                <span class="jp-sub-name" onclick="editParcelSubItemInline(this,${idx},0)" title="点击快速编辑商品名称">${esc(p.name)}</span>
+                <button type="button" class="jp-sub-edit-btn" onclick="openJpParcelModal(${idx})" title="编辑包裹本身">[ 编辑 ]</button>
+              </div>`}
+        </div>
+        ${formatLatestProgressHtml(p.latest_progress, barColor)}
+      </div>
+
+      <div class="jp-tr-foot">
+        <div class="jp-tr-specs">${specParts.join(' <span class="jp-blade-sep">·</span> ')}</div>
+      </div>
+
+      <div class="jp-blade-log-row" style="margin-top:0;">
+        <div class="jp-blade-log is-editable ${noteTxt ? "" : "is-empty"}" onclick="event.stopPropagation();editJpInlineNote(this,'parcel',${idx})" title="点击快速编辑备注">${noteTxt ? `备注 // ${esc(noteTxt)}` : "备注 // + 点击添加"}</div>
+        <div class="jp-blade-acts" onclick="event.stopPropagation()">
+          ${!isShipped ? `<button type="button" class="jp-blade-edit" style="color:var(--cyan);" onclick="pushExistingParcelToWebhook(${idx})" title="立即推送此包裹发货指令到青春补全 Webhook">[ 推送 ]</button>` : ""}
+          ${items.length > 1 && jpParcelSubSel[p.id] && jpParcelSubSel[p.id].size > 0 && jpParcelSubSel[p.id].size < items.length ? `<button type="button" class="jp-blade-edit" style="color:var(--yellow);" onclick="splitSelectedSubItems(${idx})" title="将选中的商品拆分为独立包裹">[ 拆分包裹 ]</button>` : ""}
+          <button type="button" class="jp-blade-edit" onclick="openJpParcelModal(${idx})" title="更新物流轨迹或编辑包裹">[ 编辑 ]</button>
+          ${p.status !== "DONE" ? `<button type="button" class="jp-blade-sign" onclick="markParcelDone(${idx})" title="标记为已签收并同步入库">[ ✓ 签收 ]</button>` : ""}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
 function renderJpTransit() {
+  const allParcels = DB.jp_parcels || [];
+  renderJpTransitPipeline(allParcels);
+
   const q = (document.getElementById("jpTrSearch").value || "").trim().toLowerCase();
   const fs = document.getElementById("jpTrStatus").value;
   const fw = document.getElementById("jpTrWho").value;
@@ -5566,11 +6051,15 @@ function renderJpTransit() {
   const sortBy = (document.getElementById("jpTrSort") || {}).value || "priority";
 
   const list = [];
-  (DB.jp_parcels || []).forEach((p, idx) => {
-    if (fs === "active" && p.status === "DONE") return;
-    else if (fs === "customs" && (!isCustomsStage(p.intl_stage) || p.status === "DONE")) return;
-    else if (fs === "action" && !isParcelNeedsAction(p)) return;
-    else if (fs !== "active" && fs !== "customs" && fs !== "action" && fs !== "all" && p.status !== fs) return;
+  allParcels.forEach((p, idx) => {
+    if (jpTrStageFilter) {
+      if (getParcelStageBucket(p) !== jpTrStageFilter) return;
+    } else {
+      if (fs === "active" && p.status === "DONE") return;
+      else if (fs === "customs" && (!isCustomsStage(p.intl_stage) || p.status === "DONE")) return;
+      else if (fs === "action" && !isParcelNeedsAction(p)) return;
+      else if (fs !== "active" && fs !== "customs" && fs !== "action" && fs !== "all" && p.status !== fs) return;
+    }
     if (fw && p.who !== fw) return;
     if (fp && p.platform !== fp) return;
     if (q) {
@@ -5589,114 +6078,110 @@ function renderJpTransit() {
     if (sortBy === "days_asc") return getLiveTransitDays(a.p) - getLiveTransitDays(b.p);
     if (sortBy === "who") return (a.p.who || "").localeCompare(b.p.who || "") || (getLiveTransitDays(b.p) - getLiveTransitDays(a.p));
     if (sortBy === "route") return routeRank(a.p.route) - routeRank(b.p.route) || (getLiveTransitDays(b.p) - getLiveTransitDays(a.p));
-    const aAct = a.p.needs_action ? 0 : 1;
-    const bAct = b.p.needs_action ? 0 : 1;
+    const aAct = (isParcelAbnormal(a.p) || isCustomsStage(a.p.intl_stage) || isParcelNeedsAction(a.p)) ? 0 : 1;
+    const bAct = (isParcelAbnormal(b.p) || isCustomsStage(b.p.intl_stage) || isParcelNeedsAction(b.p)) ? 0 : 1;
     if (aAct !== bAct) return aAct - bAct;
     return getLiveTransitDays(b.p) - getLiveTransitDays(a.p);
   });
 
-  document.getElementById("jpTrSummary").textContent = `ACTIVE_LIST: ${list.length} PARCELS`;
+  const sumEl = document.getElementById("jpTrSummary");
+  if (sumEl) sumEl.textContent = `当前显示：${list.length} 单包裹`;
+
+  const swEl = document.getElementById("jpTrViewSwitch");
+  if (swEl) {
+    const modes = [
+      { id: "stage", label: "按阶段分组" },
+      { id: "who", label: "按收货人" },
+      { id: "flat", label: "平铺列表" }
+    ];
+    swEl.innerHTML = modes.map(m =>
+      `<button type="button" class="jp-tr-vbtn ${jpTrGroupMode === m.id ? "is-active" : ""}" onclick="setJpTrGroupMode('${m.id}')">${m.label}</button>`
+    ).join("");
+  }
+
   const container = document.getElementById("jpTrList");
   if (!list.length) {
-    container.innerHTML = `<div class="panel" style="text-align:center;color:var(--muted);font-family:var(--font-mono);font-size:11.5px;">NO_MATCHING_PARCELS</div>`;
+    container.innerHTML = `<div class="panel" style="text-align:center;color:var(--muted);font-family:var(--font-mono);font-size:12px;">当前筛选条件下暂无包裹</div>`;
     return;
   }
 
-  container.innerHTML = list.map(({ p, idx }, pIdx) => {
-    const days = getLiveTransitDays(p);
-    const rm = getRouteMeta(p.route);
-    const items = getParcelItems(p.name);
-    const isAbn = isParcelAbnormal(p);
-    const isCust = p.status !== "DONE" && isCustomsStage(p.intl_stage);
-    const needsAct = isParcelNeedsAction(p);
-    const isShipped = Boolean(p.tracking_no || p.status === "运输中" || p.status === "DONE" || p.jp_local_stage === "已完成出库" || p.jp_local_stage === "已移交国际承运");
-    const isAct = p.status !== "DONE" && isShipped && !isAbn && (isCust || needsAct);
-    const isRel = p.status !== "DONE" && isShipped && !isAbn && !isAct && isReleasedStage(p);
-    const barColor = p.status === "DONE" ? "var(--green)" : isAbn ? "var(--crimson)" : !isShipped ? "var(--muted)" : isAct ? "var(--amber)" : isRel ? "var(--green)" : rm.color;
-    const statusTxt = p.status === "DONE"
-      ? "SIGNED_DONE"
-      : isAbn ? `ABNORMAL_ALERT // ${toTermCode(p.intl_stage || p.status)}`
-      : !isShipped ? `PRE_DISPATCH // ${toTermCode(p.jp_local_stage, "WH_HOLD")}`
-      : isCust ? toTermCode(p.intl_stage, "CUSTOMS_HOLD")
-      : isAct ? `ACTION_REQD // ${toTermCode(getActionReason(p))}`
-      : isRel ? "CUSTOMS_CLEARED // OUT_FOR_DELIVERY"
-      : toTermCode(p.intl_stage || p.status, "IN_TRANSIT");
-    const routeCode = toTermCode(p.route, "JP_POST");
-    const declEn = sanitizeEnDecl(p.decl_en || resolveEnDeclForCat(p.category)).trim();
-    const valJpy = getJpParcelJpy(p);
-    const valCny = Math.round(valJpy * getJpFxRate());
-    const taxBadgeHtml = formatJpParcelDutyHtml(p, valJpy);
-    const metaParts = [
-      `<span class="jp-k">RCV: </span>${esc(p.who)}`,
-      `<span class="jp-k">SRC: </span>${toTermCode(p.platform, "JP_PROXY")}`,
-      jpRouteMetaHtml(p.route, "JP_POST"),
-      declEn ? `<span class="jp-k">DECL: </span>${esc(declEn)}` : "",
-      p.weight_label ? `<span class="jp-k">WT: </span>${p.is_heavy && !String(p.weight_label).includes("重物") ? '<span class="jp-v-full">HEAVY </span>' : ""}${esc(p.weight_label)}` : "",
-      valJpy > 0
-        ? `<span class="jp-price-edit" onclick="event.stopPropagation();editJpInlinePrice(this,'parcel',${idx})" title="点击直接编辑包裹总价" style="color:${valCny > 2000 ? "var(--crimson)" : "var(--amber)"};font-weight:700;"><span class="jp-k">VAL: </span>¥${valJpy.toLocaleString()}<span class="jp-v-full"> (≈¥${valCny})</span></span>`
-        : `<span class="jp-price-edit" onclick="event.stopPropagation();editJpInlinePrice(this,'parcel',${idx})" title="点击直接填写包裹总价" style="color:var(--muted);opacity:0.75;"><span class="jp-k">VAL: </span><span class="jp-v-full">[ + ¥ ]</span><span class="jp-v-short">+¥</span></span>`,
-      taxBadgeHtml,
-      p.is_box ? '<span style="color:var(--green);font-weight:700;"><span class="jp-v-full">ORIG_BOX</span><span class="jp-v-short">原盒</span></span>' : "",
-      isJpConsumableItem(p) ? '<span style="color:var(--cyan);font-weight:700;"><span class="jp-k">MEDIA // </span>耗材</span>' : "",
-      items.length > 1 ? `<span class="jp-k">BUNDLE: </span>${items.length}<span class="jp-v-full">U</span><span class="jp-v-short">件</span>` : ""
-    ].filter(Boolean);
-    const etaTxt = days > 0 ? `ETA: ${days}D` : (!isShipped ? "ETA: PRE_DISPATCH" : "");
-    const isLocalPending = p.status !== "DONE" && !["已完成出库", "已移交国际承运"].includes(p.jp_local_stage || "");
-    const stageFn = isLocalPending ? `cycleLocalStageQuick(${idx})` : `cycleIntlStageQuick(${idx})`;
-    const stageTitle = isLocalPending ? "点击快速推进日本端进度（到达「已完成出库」后自动切入国际物流）" : "点击快速切换国际物流/海关节点";
-    const progTxt = (p.latest_progress || "").replace(/\s*\n+\s*/g, " · ").trim();
-    const noteTxt = (p.notes || "").trim();
-    return `
-      <div class="jp-blade ${p.status === "DONE" ? "is-done" : ""}" style="--blade-bar:${barColor};" onclick="openJpParcelModal(${idx})" title="点击编辑或更新此包裹进度">
-        <div class="jp-blade-top">
-          <div class="jp-blade-top-main" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0;flex:1;">
-            ${p.status !== "DONE"
-              ? `<span class="jp-blade-status" style="color:${barColor};cursor:pointer;display:inline-flex;align-items:center;gap:4px;" onclick="event.stopPropagation();${stageFn}" title="${stageTitle}">STATUS: ${statusTxt} <span style="opacity:0.75;">↻</span></span>`
-              : `<span class="jp-blade-status" style="color:${barColor};">STATUS: ${statusTxt}</span>`}
-            <div class="jp-blade-meta" style="margin-top:0;">${metaParts.join(' <span class="jp-blade-sep">|</span> ')}</div>
+  if (jpTrGroupMode === "flat" || jpTrStageFilter) {
+    container.innerHTML = list.map(({ p, idx }, pIdx) => renderJpTransitCard(p, idx, pIdx)).join("");
+    return;
+  }
+
+  if (jpTrGroupMode === "who") {
+    const byWho = new Map();
+    list.forEach(item => {
+      const k = item.p.who || "未指派";
+      if (!byWho.has(k)) byWho.set(k, []);
+      byWho.get(k).push(item);
+    });
+    let globalIdx = 0;
+    container.innerHTML = [...byWho.entries()].map(([who, arr]) => {
+      const custN = arr.filter(x => isCustomsStage(x.p.intl_stage) || isParcelAbnormal(x.p)).length;
+      const maxD = arr.reduce((m, x) => Math.max(m, getLiveTransitDays(x.p)), 0);
+      const grpColor = custN > 0 ? "var(--amber)" : "var(--cyan)";
+      const cardsHtml = arr.map(({ p, idx }) => renderJpTransitCard(p, idx, globalIdx++)).join("");
+      return `
+        <div class="jp-tr-group">
+          <div class="jp-tr-group-hd" style="--grp-c:${grpColor};">
+            <div class="jp-tr-group-title">
+              <span>收货人：${esc(who)}</span>
+              <span class="jp-tr-group-cnt">${arr.length} 单</span>
+            </div>
+            <div class="jp-tr-group-meta">${custN > 0 ? `含待办/海关 ${custN} 单 · ` : ""}${maxD > 0 ? `最长在途 ${maxD} 天` : "均未发出"}</div>
           </div>
-          <div class="jp-blade-trackbar" style="display:flex;align-items:center;gap:10px;flex-shrink:0;">
-            ${p.tracking_no ? `
-              <span class="jp-blade-rtrack" onclick="event.stopPropagation()">
-                <span class="jp-blade-ch">${routeCode} //</span>
-                <button type="button" class="jp-blade-copy" onclick="copyTrackWithFeedback(this,'${esc(p.tracking_no)}')" title="点击一键复制单号"><svg class="hud-ico" style="width:10px;height:10px;opacity:0.75;" viewBox="0 0 16 16"><rect x="5" y="5" width="8.5" height="8.5"/><path d="M3 11V3h8"/></svg><span>${esc(p.tracking_no)}</span></button>
-              </span>
-            ` : `<button type="button" class="jp-track-empty" style="height:18px;padding:0 6px;font-size:10px;" onclick="event.stopPropagation();openJpParcelModal(${idx},'jpTrack')" title="点击快速录入快递单号">[ + ADD_TRK ]</button>`}
-            ${etaTxt ? `<span class="jp-blade-eta">${etaTxt}</span>` : ""}
+          ${cardsHtml}
+        </div>
+      `;
+    }).join("");
+    return;
+  }
+
+  // Default: stage grouping
+  const stageDefs = [
+    { key: "abnormal", title: "异常警报 · 需立即排查", color: "var(--crimson)" },
+    { key: "customs", title: "海关申报 / 缴税待办", color: "var(--amber)" },
+    { key: "released", title: "已放行 · 国内派送中", color: "var(--green)" },
+    { key: "arrived_cn", title: "已抵华 · 等待海关处理", color: "#6EB5FF" },
+    { key: "departed", title: "离日国际运输中", color: "var(--cyan)" },
+    { key: "pre", title: "日本仓待出库 / 预留审核", color: "#94A3B8" },
+    { key: "done", title: "已签收归档", color: "var(--green)" }
+  ];
+  const grouped = {};
+  stageDefs.forEach(s => { grouped[s.key] = []; });
+  list.forEach(item => {
+    const b = getParcelStageBucket(item.p);
+    if (!grouped[b]) grouped[b] = [];
+    grouped[b].push(item);
+  });
+
+  let globalIdx = 0;
+  container.innerHTML = stageDefs
+    .filter(s => grouped[s.key] && grouped[s.key].length > 0)
+    .map(s => {
+      const arr = grouped[s.key];
+      const maxD = arr.reduce((m, x) => Math.max(m, getLiveTransitDays(x.p)), 0);
+      const whos = [...new Set(arr.map(x => x.p.who).filter(Boolean))].join(" · ");
+      const cardsHtml = arr.map(({ p, idx }) => renderJpTransitCard(p, idx, globalIdx++)).join("");
+      return `
+        <div class="jp-tr-group">
+          <div class="jp-tr-group-hd" style="--grp-c:${s.color};">
+            <div class="jp-tr-group-title">
+              <span>${s.title}</span>
+              <span class="jp-tr-group-cnt">${arr.length} 单</span>
+            </div>
+            <div class="jp-tr-group-meta">${whos ? esc(whos) : ""}${maxD > 0 ? ` · 最长 ${maxD} 天` : ""}</div>
           </div>
+          ${cardsHtml}
         </div>
-        <div class="jp-blade-mid">
-          ${items.length > 1
-            ? `<div class="jp-blade-items">${items.map((it, i) => {
-                const isSubSel = Boolean(jpParcelSubSel[p.id] && jpParcelSubSel[p.id].has(i));
-                return `<div class="jp-blade-item ${isSubSel ? "is-sub-sel" : ""}" onclick="event.stopPropagation()">
-                  <span class="jp-blade-idx" style="cursor:pointer;" onclick="toggleParcelSubItem('${esc(p.id)}',${i})" title="点击单独选中此商品">[${String(i+1).padStart(2,"0")}]</span>
-                  <span class="jp-sub-name" onclick="editParcelSubItemInline(this,${idx},${i})" title="点击快速编辑商品名称">${esc(it)}</span>
-                  <button type="button" class="jp-sub-edit-btn" onclick="openJpParcelModal(${idx})" title="编辑包裹本身">[ EDIT ]</button>
-                </div>`;
-              }).join("")}</div>`
-            : `<div class="jp-blade-item ${jpParcelSubSel[p.id] && jpParcelSubSel[p.id].has(0) ? "is-sub-sel" : ""}" onclick="event.stopPropagation()">
-                <span class="jp-blade-idx" style="cursor:pointer;" onclick="toggleParcelSubItem('${esc(p.id)}',0)" title="点击选中此商品">[${String(pIdx + 1).padStart(2,"0")}]</span>
-                <span class="jp-sub-name" onclick="editParcelSubItemInline(this,${idx},0)" title="点击快速编辑商品名称">${esc(p.name)}</span>
-                <button type="button" class="jp-sub-edit-btn" onclick="openJpParcelModal(${idx})" title="编辑包裹本身">[ EDIT ]</button>
-              </div>`}
-          ${progTxt ? `<span class="jp-blade-progress" title="${esc(progTxt)}">${esc(progTxt)}</span>` : ""}
-        </div>
-        <div class="jp-blade-log-row">
-          <div class="jp-blade-log is-editable ${noteTxt ? "" : "is-empty"}" onclick="event.stopPropagation();editJpInlineNote(this,'parcel',${idx})" title="点击快速编辑备注">${noteTxt ? `LOG // ${esc(noteTxt)}` : "LOG // + ADD_NOTE"}</div>
-          <div class="jp-blade-acts" onclick="event.stopPropagation()">
-            ${!isShipped ? `<button type="button" class="jp-blade-edit" style="color:var(--cyan);" onclick="pushExistingParcelToWebhook(${idx})" title="立即推送此包裹发货指令到青春补全 Webhook">[ 推送 ]</button>` : ""}
-            ${items.length > 1 && jpParcelSubSel[p.id] && jpParcelSubSel[p.id].size > 0 && jpParcelSubSel[p.id].size < items.length ? `<button type="button" class="jp-blade-edit" style="color:var(--yellow);" onclick="splitSelectedSubItems(${idx})" title="将选中的商品拆分为独立包裹">[ 拆分包裹 ]</button>` : ""}
-            <button type="button" class="jp-blade-edit" onclick="openJpParcelModal(${idx})" title="更新物流轨迹或编辑包裹">[ EDIT ]</button>
-            ${p.status !== "DONE" ? `<button type="button" class="jp-blade-sign" onclick="markParcelDone(${idx})" title="标记为已签收并同步入库">[ ✓ SIGN ]</button>` : ""}
-          </div>
-        </div>
-      </div>
-    `;
-  }).join("");
+      `;
+    }).join("");
 }
 
 function jumpReceiverParcels(who, statusVal) {
+  jpTrStageFilter = "";
   document.getElementById("jpTrWho").value = who;
   document.getElementById("jpTrStatus").value = statusVal || "all";
   switchJpSubTab("transit");
