@@ -5852,7 +5852,7 @@ function isWhItemAvAccessory(x) {
   if (!x) return false;
   const meta = getWhItemCustomsMeta(x);
   const s = ((x.category || x.cat || "") + " " + (x.name || "")).trim();
-  const isAccText = /线控|遥控|耳机|耳塞|电池|电源|适配器|充电|底座|支架|线材|配件|零件|套|包|盒/i.test(s) && !/机|随身听|Walkman|Discman|AM-|MZ-|WM-|D-|DAT|卡座|功放|相机|CCD|DSC|摄像机/i.test(s);
+  const isAccText = /线控|遥控|耳机|耳塞|电池|电源|适配器|充电|底座|支架|线材|配件|零件|套|包|盒/i.test(s) && !/机|随身听|Walkman|Discman|AM-|MZ-|WM-|D-|DAT|卡座|功放|相机|CCD|DSC|摄像机|MD|CD|磁带|录像带|黑胶|LP|碟/i.test(s);
   return isAccText || meta.rate >= 0.20;
 }
 function isWhItemAvProduct(x) {
@@ -6050,8 +6050,8 @@ function buildAutoRecDraft(r, forceMode, excludeIds, forceRoute) {
         if (picked.length > 0 && sumG + w > 4500) continue;
         if (picked.length > 0 && !r.hk_capable && Math.round((sumJpy + jpy) * fx) > 1800) continue;
         if (picked.length > 0 && isBat && batCnt >= 1) continue;
-        // Avoid pairing 20% high-tax AV accessories when the first item is an AV product (mainland customs)
-        if (picked.length > 0 && !r.hk_capable && isWhItemAvProduct(picked[0]) && isWhItemAvAccessory(it)) continue;
+        // Avoid mixing 13% AV products with 20% high-tax AV accessories (mainland customs, bidirectional)
+        if (picked.length > 0 && !r.hk_capable && ((picked.some(isWhItemAvProduct) && isWhItemAvAccessory(it)) || (picked.some(isWhItemAvAccessory) && isWhItemAvProduct(it)))) continue;
         // Avoid bundling 2+ hardware devices of the same category (customs personal-use rule)
         if (grp !== "MEDIA_ACC" && usedGroups.has(grp)) continue;
         picked.push(it);
@@ -6263,12 +6263,15 @@ function addRecDraftSlot(who) {
     return;
   }
   const sortByRem = arr => [...arr].sort((a, b) => getWhItemRemainingDays(a) - getWhItemRemainingDays(b));
-  const curBatCnt = d.itemIds.filter(id => isWhItemBattery(wh.find(x => x.id === id))).length;
+  const curItems = d.itemIds.map(id => wh.find(x => x.id === id)).filter(Boolean);
+  const curBatCnt = curItems.filter(isWhItemBattery).length;
+  const curHasAvProd = curItems.some(isWhItemAvProduct);
+  const curHasAvAcc = curItems.some(isWhItemAvAccessory);
   const ideal = sortByRem(samePlatPool.filter(x =>
     !isWhItemHeavy(x) &&
     !usedGroups.has(getWhItemGroupKey(x)) &&
     !(curBatCnt >= 1 && isWhItemBattery(x)) &&
-    !(first && !isHkRec && isWhItemAvProduct(first) && isWhItemAvAccessory(x)) &&
+    !(!isHkRec && ((curHasAvProd && isWhItemAvAccessory(x)) || (curHasAvAcc && isWhItemAvProduct(x)))) &&
     (isHkRec || Math.round((curSumJpy + (Number(x.price_jpy) || 0)) * fx) <= 1800)
   ));
   const picked = ideal.length ? ideal[0] : sortByRem(samePlatPool)[0];
@@ -6469,7 +6472,7 @@ function renderJpReceivers() {
     const platMixWarn = draftPlats.length > 1;
     const devGroups = draftItems.map(getWhItemGroupKey).filter(g => g !== "MEDIA_ACC");
     const dupCatWarn = new Set(devGroups).size < devGroups.length;
-    const avAccMixWarn = !r.hk_capable && draftItems.length > 1 && isWhItemAvProduct(draftItems[0]) && draftItems.some((x, i) => i > 0 && isWhItemAvAccessory(x));
+    const avAccMixWarn = !r.hk_capable && draftItems.length > 1 && draftItems.some(isWhItemAvProduct) && draftItems.some(isWhItemAvAccessory);
 
     return `
       <div class="jp-rec-card ${rCls}" id="jpRecCard-${encodeURIComponent(r.who)}">
