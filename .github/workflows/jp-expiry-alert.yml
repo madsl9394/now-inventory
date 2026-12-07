@@ -1,0 +1,238 @@
+name: JP Warehouse Expiry Alert
+
+on:
+  schedule:
+    # 每天北京时间 09:00（UTC 01:00）自动巡检日本仓免仓期
+    - cron: "0 1 * * *"
+  workflow_dispatch:
+    inputs:
+      threshold_days:
+        description: "剩余免仓天数阈值（默认 15 天）"
+        required: false
+        default: "15"
+        type: string
+      force_notify:
+        description: "无临期物品时也发送一条巡检正常通知（用于测试）"
+        required: false
+        default: false
+        type: boolean
+
+jobs:
+  check-and-notify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check JP Warehouse Expiry & Push DingTalk
+        env:
+          DINGTALK_WEBHOOK_URL: ${{ secrets.DINGTALK_WEBHOOK_URL }}
+          NOW_GIST_ID: ${{ secrets.NOW_GIST_ID }}
+          NOW_GIST_TOKEN: ${{ secrets.NOW_GIST_TOKEN }}
+          THRESHOLD_DAYS: ${{ github.event.inputs.threshold_days || '15' }}
+          FORCE_NOTIFY: ${{ github.event.inputs.force_notify || 'false' }}
+        run: |
+          python3 - <<'PY'
+          import datetime
+          import json
+          import os
+          import re
+          import sys
+          import urllib.error
+          import urllib.request
+
+          webhook_url = (os.environ.get("DINGTALK_WEBHOOK_URL") or "").strip()
+          gist_id = (os.environ.get("NOW_GIST_ID") or "").strip()
+          gist_token = (os.environ.get("NOW_GIST_TOKEN") or "").strip()
+          force_notify = (os.environ.get("FORCE_NOTIFY") or "").strip().lower() == "true"
+
+          try:
+              threshold_days = int((os.environ.get("THRESHOLD_DAYS") or "15").strip())
+          except ValueError:
+              threshold_days = 15
+
+          missing = [
+              name for name, val in [
+                  ("DINGTALK_WEBHOOK_URL", webhook_url),
+                  ("NOW_GIST_ID", gist_id),
+                  ("NOW_GIST_TOKEN", gist_token),
+              ]
+              if not val
+          ]
+          if missing:
+              print(f"ERROR: Missing repository secret(s): {', '.join(missing)}", file=sys.stderr)
+              sys.exit(1)
+
+          def fetch_gist_db(gid: str, token: str) -> dict:
+              req = urllib.request.Request(
+                  f"https://api.github.com/gists/{gid}",
+                  headers={
+                      "Authorization": f"token {token}",
+                      "Accept": "application/vnd.github.v3+json",
+                      "User-Agent": "NOW-JP-Expiry-Alert",
+                  },
+              )
+              with urllib.request.urlopen(req, timeout=20) as resp:
+                  gist = json.loads(resp.read().decode("utf-8"))
+              files = gist.get("files") or {}
+              file_obj = files.get("now_inventory_db.json") or next(iter(files.values()), None)
+              if not file_obj:
+                  raise RuntimeError("Gist 中未找到数据文件")
+              if file_obj.get("truncated") and file_obj.get("raw_url"):
+                  raw_req = urllib.request.Request(
+                      file_obj["raw_url"],
+                      headers={"Authorization": f"token {token}", "User-Agent": "NOW-JP-Expiry-Alert"},
+                  )
+                  with urllib.request.urlopen(raw_req, timeout=20) as raw_resp:
+                      raw_text = raw_resp.read().decode("utf-8")
+              else:
+                  raw_text = file_obj.get("content") or "{}"
+              return json.loads(raw_text)
+
+          def parse_ymd(s: str):
+              if not s:
+                  return None
+              try:
+                  return datetime.date.fromisoformat(str(s).strip()[:10])
+              except ValueError:
+                  return None
+
+          def split_parcel_items(name: str):
+              raw = (name or "").strip()
+              if not raw:
+                  return []
+              out = []
+              for line in re.split(r"\n+", raw):
+                  for part in re.split(r"\s+/\s*", line):
+                      p = part.strip()
+                      if p:
+                          out.append(p)
+              return out
+
+          def send_dingtalk(url: str, content: str):
+              payload = json.dumps(
+                  {"msgtype": "text", "text": {"content": content}},
+                  ensure_ascii=False,
+              ).encode("utf-8")
+              req = urllib.request.Request(
+                  url,
+                  data=payload,
+                  headers={"Content-Type": "application/json; charset=utf-8"},
+                  method="POST",
+              )
+              with urllib.request.urlopen(req, timeout=15) as resp:
+                  data = json.loads(resp.read().decode("utf-8", errors="replace"))
+              if data.get("errcode", 0) != 0:
+                  raise RuntimeError(f"DingTalk error: {data.get('errcode')} {data.get('errmsg')}")
+
+          # 北京时间今日日期
+          tz_cn = datetime.timezone(datetime.timedelta(hours=8))
+          today = datetime.datetime.now(tz_cn).date()
+          today_str = today.isoformat()
+
+          try:
+              db = fetch_gist_db(gist_id, gist_token)
+          except Exception as e:
+              print(f"ERROR: Failed to fetch Gist DB: {e}", file=sys.stderr)
+              sys.exit(1)
+
+          parcels = db.get("jp_parcels") or []
+          packed_names = set()
+          for p in parcels:
+              if not isinstance(p, dict):
+                  continue
+              if p.get("status") == "DONE":
+                  continue
+              for nm in split_parcel_items(p.get("name", "")):
+                  packed_names.add(nm.strip().lower())
+
+          wh_list = db.get("jp_warehouse") or []
+          alerts = []
+          active_count = 0
+
+          for it in wh_list:
+              if not isinstance(it, dict):
+                  continue
+              if it.get("status") == "已合箱发出":
+                  continue
+              name = str(it.get("name") or "").strip()
+              if name.lower() in packed_names:
+                  continue
+              active_count += 1
+
+              raw_days = it.get("storage_days")
+              if raw_days is None or raw_days == "":
+                  continue
+              try:
+                  base_days = int(float(raw_days))
+              except (TypeError, ValueError):
+                  continue
+
+              anchor_date = parse_ymd(it.get("days_anchor")) or today
+              delta = max(0, (today - anchor_date).days)
+              live_days = base_days + delta
+
+              try:
+                  limit_days = int(float(it.get("free_limit_days") or 90))
+              except (TypeError, ValueError):
+                  limit_days = 90
+
+              remain = limit_days - live_days
+              if remain <= threshold_days:
+                  alerts.append({
+                      "id": str(it.get("id") or "-").strip(),
+                      "platform": str(it.get("platform") or "日本仓").strip(),
+                      "name": name or "未命名物品",
+                      "weight": str(it.get("weight_label") or (f"{it.get('weight_g')}g" if it.get("weight_g") else "")).strip(),
+                      "who": str(it.get("assigned_who") or "").strip(),
+                      "live_days": live_days,
+                      "limit_days": limit_days,
+                      "remain": remain,
+                  })
+
+          alerts.sort(key=lambda x: (x["remain"], x["platform"], x["id"]))
+          print(f"[{today_str}] Active JP warehouse items: {active_count}, expiring (<= {threshold_days}D): {len(alerts)}")
+
+          if not alerts and not force_notify:
+              print("No expiring items today. Skipping DingTalk push.")
+              sys.exit(0)
+
+          if not alerts:
+              content = "\n".join([
+                  f"[青春补全] 日本仓免仓期巡检 · {today_str}",
+                  "──────────",
+                  f"当前在仓 {active_count} 件，暂无剩余免仓 ≤ {threshold_days} 天的物品。",
+              ])
+          else:
+              overdue_cnt = sum(1 for a in alerts if a["remain"] <= 0)
+              urgent_cnt = sum(1 for a in alerts if 0 < a["remain"] <= 7)
+              lines = [
+                  f"[青春补全] 日本仓免仓期预警 · {today_str}",
+                  f"共 {len(alerts)} 件剩余 ≤ {threshold_days} 天"
+                  + (f"（含已超期 {overdue_cnt} 件）" if overdue_cnt else (f"（含≤7天紧急 {urgent_cnt} 件）" if urgent_cnt else "")),
+                  "──────────",
+              ]
+              for idx, a in enumerate(alerts, 1):
+                  if a["remain"] <= 0:
+                      tag = f"【已超期 {-a['remain']}天】"
+                  elif a["remain"] <= 7:
+                      tag = f"【紧急·余{a['remain']}天】"
+                  else:
+                      tag = f"【临期·余{a['remain']}天】"
+                  meta_parts = [a["platform"]]
+                  if a["weight"]:
+                      meta_parts.append(a["weight"])
+                  if a["who"]:
+                      meta_parts.append(f"归属:{a['who']}")
+                  meta_parts.append(f"已存{a['live_days']}/{a['limit_days']}天")
+                  lines.append(f"{idx}. {tag} {a['name']} ({a['id']})")
+                  lines.append(f"   {' · '.join(meta_parts)}")
+              lines.append("──────────")
+              lines.append("请及时在 NOW 看板安排合箱发货，避免产生超期仓储费。")
+              content = "\n".join(lines)
+
+          try:
+              send_dingtalk(webhook_url, content)
+              print("DingTalk expiry alert sent successfully.")
+          except Exception as e:
+              print(f"ERROR: Failed to send DingTalk alert: {e}", file=sys.stderr)
+              sys.exit(1)
+          PY

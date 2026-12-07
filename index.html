@@ -22564,6 +22564,64 @@ function initApp() {
     DB.wishlist = fresh;
     try { localStorage.setItem("NOW_WISH_SPLIT_V1", "1"); localStorage.setItem(LS_KEY, JSON.stringify(DB)); } catch (e) {}
   }
+  (function migrateSplitSlashAccessories() {
+    if (!Array.isArray(DB.inventory) || !DB.inventory.length) return;
+    const splitParts = (s) => String(s || "").split(/\s*\+\s*/).map(x => x.trim()).filter(Boolean);
+    const hasSlash = (it) => ((it.brand || "").includes("/") || (it.model || "").includes("/"));
+    let changed = false;
+    const nextInv = [];
+    const existingSkus = new Set(DB.inventory.map(x => x.sku));
+    DB.inventory.forEach(it => {
+      if (it.cat === "配件 / 周边" && hasSlash(it)) {
+        const logParts = splitParts(it.logistics);
+        if (it.sku === "ACC-PT-007" && !existingSkus.has("ACC-PT-012")) {
+          nextInv.push({ ...it, brand: "Technics", model: "MC唱头", qty: 1, inv_status: "在库", logistics: logParts[0] || it.logistics || "", notes: "MC唱头已入库", source: "日本包裹(DONE)", part_key: "MC-CARTRIDGE" });
+          nextInv.push({ ...it, sku: "ACC-PT-012", brand: "AIWA", model: "AN-2唱针", qty: 1, inv_status: "国际在途", logistics: logParts[1] || "", notes: "AIWA AN-2唱针在途", source: "日本包裹(运输中)", part_key: "AIWA-AN2", bound_to: "" });
+          changed = true; return;
+        }
+        if (it.sku === "ACC-PT-008" && !existingSkus.has("ACC-PT-013")) {
+          nextInv.push({ ...it, brand: "TEAC", model: "MD 收纳盒", variant: "复古MD收纳架", qty: 1, notes: "TEAC复古MD收纳架" });
+          nextInv.push({ ...it, sku: "ACC-PT-013", brand: "Techpoint", model: "MD 收纳盒", variant: "复古MD收纳架", qty: 1, notes: "Techpoint复古MD收纳架", bound_to: "" });
+          changed = true; return;
+        }
+        if (it.sku === "ACC-PT-009" && !existingSkus.has("ACC-PT-014")) {
+          nextInv.push({ ...it, brand: "Sony", model: "Walkman展示架", qty: 3, inv_status: "在库", logistics: logParts[0] || "", source: "日本包裹(DONE)" });
+          nextInv.push({ ...it, sku: "ACC-PT-014", brand: "Sony", model: "价格架", qty: 2, inv_status: "在库", logistics: logParts[1] || "", source: "日本包裹(DONE)", bound_to: "" });
+          nextInv.push({ ...it, sku: "ACC-PT-015", brand: "Sony", model: "ED Beta实木名牌", qty: 1, inv_status: "国际在途", logistics: logParts[2] || "", source: "日本包裹(运输中)", bound_to: "" });
+          changed = true; return;
+        }
+        if (it.sku === "ACC-PT-010" && !existingSkus.has("ACC-PT-016")) {
+          nextInv.push({ ...it, brand: "FLCL", model: "手办", qty: 1, inv_status: "在库", logistics: logParts[0] || "", source: "日本包裹(DONE)" });
+          nextInv.push({ ...it, sku: "ACC-PT-016", brand: "Ray-Ban", model: "复古太阳镜", qty: 1, inv_status: "日本仓待发", logistics: logParts[1] || "", source: "日本包裹(乐淘待安排)", bound_to: "" });
+          changed = true; return;
+        }
+        if (it.sku === "ACC-PT-011" && !existingSkus.has("ACC-PT-017")) {
+          nextInv.push({ ...it, brand: "AIWA", model: "A-12 木头支架", qty: 1, unit: "个", notes: "[OmniFocus木作] 修复A-12木支架" });
+          nextInv.push({ ...it, sku: "ACC-PT-017", brand: "AIWA", model: "RK-8 木头支架", qty: 1, unit: "个", notes: "[OmniFocus木作] 修复RK-8木支架", bound_to: "" });
+          nextInv.push({ ...it, sku: "ACC-PT-018", brand: "AIWA", model: "BX-12+ 木头支架", qty: 1, unit: "个", notes: "[OmniFocus木作] 搬回BX-12+与木架", bound_to: "" });
+          nextInv.push({ ...it, sku: "ACC-PT-019", brand: "通用", model: "DAT 木收纳盒", qty: 1, unit: "个", notes: "[OmniFocus木作] 加固DAT木收纳盒", bound_to: "" });
+          nextInv.push({ ...it, sku: "ACC-PT-020", brand: "通用", model: "MD 木收纳盒", qty: 1, unit: "个", notes: "[OmniFocus木作] 加固MD木收纳盒", bound_to: "" });
+          changed = true; return;
+        }
+      }
+      nextInv.push(it);
+    });
+    if (changed) {
+      DB.inventory = nextInv;
+      (DB.audio_chains || []).forEach(ch => {
+        if (ch.cid === "AUD-D02") {
+          if (Array.isArray(ch.skus) && ch.skus.includes("ACC-PT-011")) {
+            ["ACC-PT-017", "ACC-PT-018"].forEach(s => { if (!ch.skus.includes(s)) ch.skus.push(s); });
+          }
+          (ch.accessories || []).forEach(a => { if (a.sku === "ACC-PT-007") { a.sku = "ACC-PT-012"; a.name = "AIWA AN-2 唱针"; } });
+        } else if (ch.cid === "VID-EDB01") {
+          (ch.accessories || []).forEach(a => { if (a.sku === "ACC-PT-009") a.sku = "ACC-PT-015"; });
+        }
+      });
+      DB._cloud_updated_at = Date.now();
+      try { localStorage.setItem("NOW_ACC_SPLIT_V1", "1"); localStorage.setItem(LS_KEY, JSON.stringify(DB)); } catch (e) {}
+    }
+  })();
   if (!Array.isArray(DB.jp_parcels)) DB.jp_parcels = JSON.parse(JSON.stringify(EMBEDDED_JP_DATA.jp_parcels || []));
   DB.jp_parcels.forEach(p => { if (p.intl_stage === "海关查验/待申报") p.intl_stage = "海关申报：待补充申报"; });
   if (!Array.isArray(DB.jp_receivers)) DB.jp_receivers = JSON.parse(JSON.stringify(EMBEDDED_JP_DATA.jp_receivers || []));
