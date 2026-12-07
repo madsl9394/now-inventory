@@ -6222,21 +6222,38 @@ function cycleRecDraftSimilar(who, slotIdx) {
 }
 function addRecDraftSlot(who) {
   const d = jpRecDrafts[who];
-  if (!d || d.itemIds.length >= 4) return;
-  const wh = (DB.jp_warehouse || []).filter(x => x.status !== "已合箱发出");
+  if (!d || d.itemIds.length >= 4) { showToast("单箱最多合箱 4 件单品", "warn"); return; }
+  const alreadyInParcel = getActiveParcelItemNames();
+  const wh = (DB.jp_warehouse || []).filter(x => x.status !== "已合箱发出" && !alreadyInParcel.has(String(x.name || "").trim().toLowerCase()));
   const first = wh.find(x => x.id === d.itemIds[0]);
   const used = new Set(d.itemIds);
   const usedGroups = new Set(d.itemIds.map(id => getWhItemGroupKey(wh.find(x => x.id === id))).filter(g => g !== "MEDIA_ACC"));
   const curSumJpy = d.itemIds.reduce((s, id) => s + (Number((wh.find(x => x.id === id) || {}).price_jpy) || 0), 0);
   const fx = getJpFxRate();
-  const baseCand = wh.filter(x => !used.has(x.id) && !isReceiverBlockedForPlatform(who, x.platform) && (!first || x.platform === first.platform) && !isWhItemHeavy(x) && !usedGroups.has(getWhItemGroupKey(x)) && (d.route !== "EMS空运" || !isWhItemBattery(x)));
-  const cand = baseCand.filter(x => Math.round((curSumJpy + (Number(x.price_jpy) || 0)) * fx) <= 2000)
-    .sort((a, b) => getWhItemRemainingDays(a) - getWhItemRemainingDays(b));
-  if (!cand.length) { showToast(baseCand.length ? "追加后将超出 RMB 2,000 报关红线，已拦截" : "同平台已无更多轻量单品可加"); return; }
-  d.itemIds.push(cand[0].id);
+  const recObj = (DB.jp_receivers || []).find(r => r.who === who);
+  const isHkRec = Boolean(recObj && recObj.hk_capable);
+  const samePlatPool = wh.filter(x =>
+    !used.has(x.id) &&
+    !isReceiverBlockedForPlatform(who, x.platform) &&
+    (!first || x.platform === first.platform) &&
+    (d.route !== "EMS空运" || !isWhItemBattery(x))
+  );
+  if (!samePlatPool.length) {
+    showToast(d.route === "EMS空运" ? "EMS 模式下同平台已无更多不含电池的在仓单品" : "同平台已无更多可追加的在仓单品", "warn");
+    return;
+  }
+  const sortByRem = arr => [...arr].sort((a, b) => getWhItemRemainingDays(a) - getWhItemRemainingDays(b));
+  const ideal = sortByRem(samePlatPool.filter(x =>
+    !isWhItemHeavy(x) &&
+    !usedGroups.has(getWhItemGroupKey(x)) &&
+    (isHkRec || Math.round((curSumJpy + (Number(x.price_jpy) || 0)) * fx) <= 2000)
+  ));
+  const picked = ideal.length ? ideal[0] : sortByRem(samePlatPool)[0];
+  d.itemIds.push(picked.id);
   d.mode = "bundle";
   d.touched = true;
   renderJpReceivers();
+  showToast(`已追加：${picked.name}${ideal.length ? "" : "（可在下拉框手动更换）"}`);
 }
 function removeRecDraftSlot(who, slotIdx) {
   const d = jpRecDrafts[who];
