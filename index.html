@@ -10727,6 +10727,10 @@ function initCloudSync() {
   let partsSubTab = "radar"; // radar | sets | spares | tools_media
   let partsRadarFilter = "all"; // all | ready | transit | missing
   let partsSetFilter = "all"; // all | complete | incomplete | need_fix | poor_cond
+  let partsSpareFilter = "all"; // all | no_key | hit | free | bound
+  let partsSpareLoc = "all"; // all | in_stock | jp_wh | transit
+  let partsSpareType = "all"; // all | power | remote | battery | cable_audio | other
+  let partsSpareSearch = "";
   let partsSearch = "";
   let partsBindHostIdx = -1;
   let partsEditNeedsIdx = -1;
@@ -11360,20 +11364,128 @@ function initCloudSync() {
     persistDB(`已解除 [${comp.sku}] ${comp.model} 与西装 ${prev} 的锁定`);
   };
 
+  function classifySpareType(it) {
+    const s = `${it.brand || ""} ${it.model || ""} ${it.part_key || ""} ${it.tags || ""} ${it.notes || ""}`;
+    if (/电源|充电|适配|AC-|DC-|供电|变压器/i.test(s)) return "power";
+    if (/遥控|线控|RMT-|RM-/i.test(s)) return "remote";
+    if (/电池|口香糖|NP-|NH-|BP-|锂电/i.test(s)) return "battery";
+    if (/耳机|耳塞|线材|音频线|光纤|话筒|麦克风|底座|支架/i.test(s)) return "cable_audio";
+    return "other";
+  }
+
   function renderSparesTab(body, model) {
     const invBySku = {};
     (DB.inventory || []).forEach(it => { invBySku[it.sku] = it; });
 
+    // Map each still-unfulfilled needKey -> list of hosts waiting for it
+    const needHostMap = {};
+    const allNeedyHosts = [...(model.hosts || []), ...(model.setHosts || [])];
+    allNeedyHosts.forEach(h => {
+      const details = (h.evalRes && h.evalRes.details) || [];
+      details.forEach(d => {
+        if (d.state === "bound" || d.state === "manual_have") return;
+        const k = d.key;
+        if (!needHostMap[k]) needHostMap[k] = [];
+        if (!needHostMap[k].some(x => x.it.sku === h.it.sku)) needHostMap[k].push(h);
+      });
+    });
+
+    const enriched = model.sparePool.map(sp => {
+      const boundSku = String(sp.it.bound_to || "").trim();
+      const hasKey = sp.keys.length > 0;
+      const matchedHosts = (!boundSku && hasKey)
+        ? sp.keys.reduce((acc, k) => {
+            (needHostMap[k] || []).forEach(h => {
+              if (!acc.some(x => x.it.sku === h.it.sku)) acc.push(h);
+            });
+            return acc;
+          }, [])
+        : [];
+      const spType = classifySpareType(sp.it);
+      return { ...sp, boundSku, hasKey, matchedHosts, spType };
+    });
+
+    const cntAll = enriched.length;
+    const cntNoKey = enriched.filter(x => !x.hasKey).length;
+    const cntHit = enriched.filter(x => x.matchedHosts.length > 0).length;
+    const cntFree = enriched.filter(x => !x.boundSku).length;
+    const cntBound = enriched.filter(x => Boolean(x.boundSku)).length;
+
+    const cntInStock = enriched.filter(x => x.it.inv_status === "在库").length;
+    const cntJpWh = enriched.filter(x => x.it.inv_status === "日本仓待发").length;
+    const cntTransit = enriched.filter(x => x.it.inv_status === "国际在途").length;
+
+    const q = String(partsSpareSearch || "").trim().toLowerCase();
+    const filtered = enriched.filter(x => {
+      if (partsSpareFilter === "no_key" && x.hasKey) return false;
+      if (partsSpareFilter === "hit" && x.matchedHosts.length === 0) return false;
+      if (partsSpareFilter === "free" && x.boundSku) return false;
+      if (partsSpareFilter === "bound" && !x.boundSku) return false;
+
+      if (partsSpareLoc === "in_stock" && x.it.inv_status !== "在库") return false;
+      if (partsSpareLoc === "jp_wh" && x.it.inv_status !== "日本仓待发") return false;
+      if (partsSpareLoc === "transit" && x.it.inv_status !== "国际在途") return false;
+
+      if (partsSpareType !== "all" && x.spType !== partsSpareType) return false;
+
+      if (q) {
+        const hay = `${x.it.brand || ""} ${x.it.model || ""} ${x.it.sku || ""} ${x.it.part_key || ""} ${x.it.bound_to || ""} ${x.it.notes || ""}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    const pillBtn = (active, label, cnt, onclickExpr, accent) => {
+      const style = active
+        ? `background:${accent || "var(--cyan)"};color:#0a0d12;border-color:${accent || "var(--cyan)"};font-weight:700;`
+        : `background:transparent;color:var(--ink);border-color:var(--border);`;
+      return `<button type="button" class="btn btn-sm" style="padding:3px 9px;font-size:11px;font-family:var(--font-mono);${style}" onclick="${onclickExpr}">${label}${cnt != null ? ` <span style="opacity:0.8;">${cnt}</span>` : ""}</button>`;
+    };
+
     body.innerHTML = `
       <div class="panel p-yellow" style="padding:14px 16px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
           <div style="font-family:var(--font-mono);font-size:12px;color:var(--yellow);font-weight:700;">
             SPARE PARTS POOL // 消耗型专属配件池（仅展示「配件 / 周边」，不混入独立西装单机）
           </div>
           <span style="font-family:var(--font-mono);font-size:11px;color:var(--muted);">
-            空绑定 = 闲置可配 · 绑定后自动退出闲置池
+            当前显示 ${filtered.length} / ${cntAll} 件 · 空绑定 = 闲置可配
           </span>
         </div>
+
+        <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;padding:10px 12px;background:rgba(0,240,255,0.03);border-left:2px solid var(--cyan);">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              ${pillBtn(partsSpareFilter === "all", "全部", cntAll, "setPartsSpareFilter('all')", "var(--cyan)")}
+              ${pillBtn(partsSpareFilter === "hit", "命中缺件主机", cntHit, "setPartsSpareFilter('hit')", "var(--yellow)")}
+              ${pillBtn(partsSpareFilter === "no_key", "缺配对码", cntNoKey, "setPartsSpareFilter('no_key')", "var(--crimson)")}
+              ${pillBtn(partsSpareFilter === "free", "闲置可配", cntFree, "setPartsSpareFilter('free')", "var(--green)")}
+              ${pillBtn(partsSpareFilter === "bound", "已绑定", cntBound, "setPartsSpareFilter('bound')", "var(--cyan)")}
+            </div>
+            <input type="text" value="${pEsc(partsSpareSearch)}" placeholder="搜型号 / SKU / part_key / 备注..."
+              oninput="setPartsSpareSearch(this.value)"
+              style="width:220px;max-width:100%;background:var(--void);border:1px solid var(--border);color:var(--ink);padding:4px 9px;font-family:var(--font-mono);font-size:11.5px;">
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+              <span style="font-family:var(--font-mono);font-size:10.5px;color:var(--muted);margin-right:2px;">位置:</span>
+              ${pillBtn(partsSpareLoc === "all", "全部", null, "setPartsSpareLoc('all')", "var(--cyan)")}
+              ${pillBtn(partsSpareLoc === "in_stock", "在库", cntInStock, "setPartsSpareLoc('in_stock')", "var(--green)")}
+              ${pillBtn(partsSpareLoc === "jp_wh", "日本仓待发", cntJpWh, "setPartsSpareLoc('jp_wh')", "var(--yellow)")}
+              ${pillBtn(partsSpareLoc === "transit", "国际在途", cntTransit, "setPartsSpareLoc('transit')", "var(--cyan)")}
+            </div>
+            <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+              <span style="font-family:var(--font-mono);font-size:10.5px;color:var(--muted);margin-right:2px;">类型:</span>
+              ${pillBtn(partsSpareType === "all", "全部", null, "setPartsSpareType('all')", "var(--cyan)")}
+              ${pillBtn(partsSpareType === "power", "电源/充电", null, "setPartsSpareType('power')", "var(--cyan)")}
+              ${pillBtn(partsSpareType === "remote", "遥控/线控", null, "setPartsSpareType('remote')", "var(--cyan)")}
+              ${pillBtn(partsSpareType === "battery", "电池", null, "setPartsSpareType('battery')", "var(--cyan)")}
+              ${pillBtn(partsSpareType === "cable_audio", "耳机/线材", null, "setPartsSpareType('cable_audio')", "var(--cyan)")}
+              ${pillBtn(partsSpareType === "other", "其他", null, "setPartsSpareType('other')", "var(--cyan)")}
+            </div>
+          </div>
+        </div>
+
         <div class="table-wrap" style="overflow-x:auto;">
           <table class="data-table parts-tbl-spares">
             <thead>
@@ -11382,14 +11494,14 @@ function initCloudSync() {
                 <th style="width:80px;">数量</th>
                 <th style="width:105px;">物流状态</th>
                 <th style="min-width:210px;">配对码 (part_key)</th>
-                <th style="min-width:180px;">绑定归属 (bound_to)</th>
-                <th style="width:110px;text-align:center;">操作</th>
+                <th style="min-width:200px;">绑定归属 (bound_to)</th>
+                <th style="width:140px;text-align:center;">操作</th>
               </tr>
             </thead>
             <tbody>
-              ${model.sparePool.map(({ it, idx }) => {
-                const boundSku = String(it.bound_to || "").trim();
+              ${filtered.length ? filtered.map(({ it, idx, boundSku, matchedHosts }) => {
                 const boundHost = boundSku ? invBySku[boundSku] : null;
+                const firstHit = matchedHosts[0] ? matchedHosts[0].it : null;
                 return `
                   <tr>
                     <td>
@@ -11406,18 +11518,24 @@ function initCloudSync() {
                     <td>
                       ${boundSku
                         ? `<span class="badge b-cyan" style="font-family:var(--font-mono);">→ ${pEsc(boundSku)}</span> <span style="font-size:11px;color:var(--muted);">${boundHost ? pEsc(boundHost.model) : ""}</span>`
-                        : `<span class="badge b-green">闲置可配</span>`
+                        : firstHit
+                          ? `<span class="badge b-yellow" style="font-family:var(--font-mono);">命中 → ${pEsc(firstHit.model)}</span>${matchedHosts.length > 1 ? ` <span style="font-size:10.5px;color:var(--muted);">+${matchedHosts.length - 1}</span>` : ""}`
+                          : `<span class="badge b-green">闲置可配</span>`
                       }
                     </td>
                     <td style="text-align:center;white-space:nowrap;">
                       ${boundSku
                         ? `<button class="btn btn-sm" onclick="unbindSparePart(${idx})">解绑</button>`
-                        : `<button class="btn btn-sm" onclick="openEditModal(${idx})">编辑</button>`
+                        : firstHit
+                          ? `<button class="btn btn-sm" style="border-color:var(--yellow);color:var(--yellow);margin-right:4px;" onclick="quickBindSpareToHost(${idx}, '${pEsc(firstHit.sku)}')" title="一键绑定给 ${pEsc(firstHit.brand)} ${pEsc(firstHit.model)}">一键绑定</button><button class="btn btn-sm" onclick="openEditModal(${idx})">编辑</button>`
+                          : `<button class="btn btn-sm" onclick="openEditModal(${idx})">编辑</button>`
                       }
                     </td>
                   </tr>
                 `;
-              }).join("")}
+              }).join("") : `
+                <tr><td colspan="6" style="text-align:center;padding:24px;color:var(--muted);font-family:var(--font-mono);">当前筛选条件下暂无匹配配件</td></tr>
+              `}
             </tbody>
           </table>
         </div>
@@ -12095,6 +12213,36 @@ function initCloudSync() {
     const prev = it.bound_to;
     it.bound_to = "";
     persistDB(`${it.sku} 已从 ${prev} 解绑，重新回到闲置配件池`);
+  };
+
+  window.quickBindSpareToHost = function (idx, hostSku) {
+    const it = DB.inventory[idx];
+    if (!it || !hostSku) return;
+    it.bound_to = hostSku;
+    persistDB(`${it.sku} 已一键绑定给主机 ${hostSku}`);
+  };
+
+  window.setPartsSpareFilter = function (f) {
+    partsSpareFilter = f || "all";
+    renderPartsWorkbench();
+  };
+  window.setPartsSpareLoc = function (loc) {
+    partsSpareLoc = loc || "all";
+    renderPartsWorkbench();
+  };
+  window.setPartsSpareType = function (tp) {
+    partsSpareType = tp || "all";
+    renderPartsWorkbench();
+  };
+  window.setPartsSpareSearch = function (val) {
+    partsSpareSearch = String(val || "");
+    renderPartsWorkbench();
+    const inp = document.querySelector('#partsWorkbenchBody input[placeholder*="part_key"]');
+    if (inp) {
+      inp.focus();
+      const len = inp.value.length;
+      inp.setSelectionRange(len, len);
+    }
   };
 
   // ===== 对接上新监控雷达 =====
