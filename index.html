@@ -1186,7 +1186,7 @@
     .container { padding: 10px 10px calc(48px + env(safe-area-inset-bottom, 0px)); max-width: 100%; }
     .hud-sticky-toolbar { position: static; margin: 0 0 12px; padding: 0; border-bottom: none; background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; }
     .hud-sticky-toolbar .result-meta { margin-bottom: 11px; }
-    #jpUrgentBanner { position: sticky; top: var(--hud-h, 80px); z-index: 41; background: #0D0B14; backdrop-filter: none; -webkit-backdrop-filter: none; margin-bottom: 6px; max-width: 100%; }
+    #jpUrgentBanner { position: static; background: #0D0B14; backdrop-filter: none; -webkit-backdrop-filter: none; margin-bottom: 6px; max-width: 100%; }
     .jp-inline-alert {
       flex-wrap: nowrap; overflow: hidden; max-width: 100%; gap: 6px; padding: 5px 8px;
     }
@@ -1221,7 +1221,7 @@
 
     .jp-subnav-bar {
       position: sticky;
-      top: calc(var(--hud-h, 80px) + var(--jp-alert-h, 0px));
+      top: var(--hud-h, 80px);
       z-index: 40;
       width: 100%;
       padding: 4px 0;
@@ -1332,11 +1332,18 @@
     }
     .filters::-webkit-scrollbar { display: none; }
     .filters > select { flex: 0 0 auto; min-width: 132px; }
-    #view-storage .filters.st-toolbar-row { flex-wrap: wrap !important; overflow-x: visible !important; overflow-y: visible !important; touch-action: auto !important; gap: 6px !important; }
-    #view-storage .filters.st-toolbar-row .search-wrap { order: 1; flex: 0 0 auto; }
-    #view-storage .filters.st-toolbar-row .st-toolbar-acts { order: 2; flex-wrap: nowrap !important; flex: 0 0 auto; margin-left: auto !important; gap: 4px !important; }
-    #view-storage .filters.st-toolbar-row .st-zone-pills { order: 3; flex: 1 0 100%; display: flex; flex-wrap: nowrap !important; overflow: visible !important; gap: 4px !important; }
-    #view-storage .filters.st-toolbar-row .st-zone-pill { flex: 1 1 auto; justify-content: center; padding: 4px 4px !important; font-size: 11px !important; min-width: 0; }
+    #view-storage .hud-sticky-toolbar { display: contents !important; }
+    #view-storage .filters.st-toolbar-row { display: contents !important; }
+    #view-storage .st-toolbar-top { display: flex !important; align-items: center; gap: 6px; width: 100%; margin-bottom: 6px; }
+    #view-storage .st-toolbar-top .search-wrap { flex: 1 1 auto; min-width: 0; }
+    #view-storage .st-toolbar-top .st-toolbar-acts { flex-wrap: nowrap !important; flex: 0 0 auto; margin-left: auto !important; gap: 4px !important; }
+    #view-storage .st-zone-pills {
+      position: sticky; top: var(--hud-h, 80px); z-index: 40;
+      display: flex; flex-wrap: nowrap !important; overflow: visible !important; gap: 4px !important;
+      width: 100%; background: var(--void); padding: 6px 0; margin-bottom: 8px;
+      border-bottom: 1px solid rgba(0, 240, 255, 0.16);
+    }
+    #view-storage .st-zone-pill { flex: 1 1 auto; justify-content: center; padding: 5px 4px !important; font-size: 11px !important; min-width: 0; min-height: 30px; }
     #view-storage #storageKpis { position: static !important; }
     #view-storage .st-unboxed-grid { max-height: none !important; overflow-y: visible !important; }
 
@@ -1394,15 +1401,28 @@
       touch-action: manipulation;
     }
 
-    /* 1. 通用子导航栏（CD馆藏 / 录音室 / 财务台账）：1行紧凑子Tab + 1行主栏 */
+    /* 1. 通用子导航栏（CD馆藏 / 录音室 / 财务台账）：仅第1行子Tab吸顶，主栏与抽屉静态不挡屏 */
     #view-music .jp-subnav-bar,
     #view-recording .jp-subnav-bar,
     #view-finance .jp-subnav-bar {
-      flex-direction: column !important;
-      align-items: stretch !important;
-      gap: 6px !important;
-      overflow: visible !important;
-      padding-bottom: 6px !important;
+      display: contents !important;
+    }
+    #view-music .jp-subtabs,
+    #view-recording .jp-subtabs,
+    #view-finance .jp-subtabs {
+      position: sticky !important;
+      top: var(--hud-h, 80px) !important;
+      z-index: 40;
+      background: var(--void);
+      padding: 6px 0 !important;
+      margin-bottom: 6px !important;
+      border-bottom: 1px solid rgba(0, 240, 255, 0.16);
+    }
+    #view-music .mob-compact-bar,
+    #view-recording .mob-compact-bar,
+    #view-finance .mob-compact-bar,
+    #view-systems .mob-compact-bar {
+      margin-bottom: 8px;
     }
     #view-music .jp-subtabs {
       display: grid !important;
@@ -1493,8 +1513,15 @@
     }
     #view-finance #finGlobalFx { height: 34px !important; font-size: 14px !important; }
 
-    /* 2. 方案/策展（#view-systems）：1行5列分类Tab + 1行主栏 */
+    /* 2. 方案/策展（#view-systems）：仅1行5列分类Tab吸顶，主栏与抽屉静态不挡屏 */
+    #view-systems .hud-sticky-toolbar { display: contents !important; }
     #view-systems .av-domain-tabs {
+      position: sticky !important;
+      top: var(--hud-h, 80px) !important;
+      z-index: 40;
+      background: var(--void);
+      padding: 6px 0 !important;
+      border-bottom: 1px solid rgba(0, 240, 255, 0.16);
       display: grid !important;
       grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
       gap: 3px !important;
@@ -1639,6 +1666,104 @@
     }
     #view-wishlist.mob-drawer-open .view-toggle { display: flex !important; }
     #view-wishlist.mob-drawer-open .view-toggle .vt-btn { flex: 1 1 50% !important; min-height: 34px !important; font-size: 12px !important; }
+
+    /* 4b. 心愿单折叠态单行吸顶，展开抽屉时解除吸顶不挡屏 */
+    #view-wishlist:not(.mob-drawer-open) .hud-sticky-toolbar {
+      position: sticky !important;
+      top: var(--hud-h, 80px) !important;
+      z-index: 40;
+      background: var(--void);
+      padding: 6px 0 !important;
+      margin: 0 0 8px !important;
+      border-bottom: 1px solid rgba(0, 240, 255, 0.16);
+    }
+
+    /* 5. 设备总库（#view-inventory）：默认1行吸顶（搜索 + 更多/重置），展开抽屉解除吸顶；批量快速编辑栏底部悬浮 */
+    #view-inventory .hud-sticky-toolbar,
+    #view-inventory .inv-filter-console {
+      display: contents !important;
+    }
+    #view-inventory .inv-filter-main {
+      position: sticky;
+      top: var(--hud-h, 80px);
+      z-index: 40;
+      background: var(--void);
+      padding: 6px 0;
+      margin-bottom: 6px;
+      border-bottom: 1px solid rgba(0, 240, 255, 0.16);
+    }
+    #view-inventory:not(.inv-adv-open) .inv-filter-main {
+      grid-template-columns: minmax(0, 1fr) auto !important;
+    }
+    #view-inventory:not(.inv-adv-open) .inv-filter-main .inv-search-box {
+      grid-column: 1 / 2 !important;
+      grid-row: 1 !important;
+    }
+    #view-inventory:not(.inv-adv-open) .inv-filter-main .inv-main-actions {
+      grid-column: 2 / 3 !important;
+      grid-row: 1 !important;
+      flex: 0 0 auto;
+    }
+    #view-inventory:not(.inv-adv-open) .inv-filter-main .inv-main-actions .inv-fbtn {
+      flex: 0 0 auto;
+      padding: 0 9px;
+    }
+    #view-inventory:not(.inv-adv-open) .inv-filter-main #fCat,
+    #view-inventory:not(.inv-adv-open) .inv-filter-main #fBrand,
+    #view-inventory:not(.inv-adv-open) .inv-filter-main #fStatus {
+      display: none !important;
+    }
+    #view-inventory.inv-adv-open .inv-filter-main {
+      position: static !important;
+      border-bottom: none;
+    }
+    #view-inventory #invQuickBar.qe-bar {
+      position: fixed;
+      left: 8px;
+      right: 8px;
+      bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+      z-index: 80;
+      margin: 0;
+      max-height: 44vh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      box-shadow: 0 -8px 26px rgba(0, 0, 0, 0.8);
+    }
+
+    /* 6. 维修工单（#view-tickets）：仅3列子Tab吸顶，筛选与操作条静态 */
+    #view-tickets .hud-sticky-toolbar,
+    #view-tickets .rw-subnav {
+      display: contents !important;
+    }
+    #view-tickets .rw-tabs {
+      position: sticky;
+      top: var(--hud-h, 80px);
+      z-index: 40;
+      background: var(--void);
+      padding: 6px 0;
+      margin-bottom: 6px;
+      border-bottom: 1px solid rgba(0, 240, 255, 0.16);
+    }
+    #view-tickets .rw-subnav-actions {
+      margin-bottom: 6px;
+    }
+
+    /* 7. 配件匹配（#view-parts）：仅3列子Tab吸顶，下方按钮条静态不增高 */
+    #view-parts .pm-subnav-bar {
+      display: contents !important;
+    }
+    #view-parts .pm-subnav-bar .jp-subtabs {
+      position: sticky !important;
+      top: var(--hud-h, 80px) !important;
+      z-index: 40;
+      background: var(--void);
+      padding: 6px 0 !important;
+      margin-bottom: 6px !important;
+      border-bottom: 1px solid rgba(0, 240, 255, 0.16);
+    }
+    #view-parts .pm-subnav-bar .jp-nav-actions {
+      margin-bottom: 8px !important;
+    }
   }
   .mob-compact-bar, .mob-drawer-toggle { display: none; }
   .jp-subtabs { display: flex; flex-wrap: wrap; gap: 4px; align-items: stretch; }
@@ -2940,8 +3065,14 @@
       <div class="st-kpi-grid" id="storageKpis"></div>
       <div class="hud-sticky-toolbar">
         <div class="filters st-toolbar-row" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:0;">
-          <div class="search-wrap" style="flex:0 0 auto;">
-            <input type="search" id="stSearch" placeholder="搜索仓库/货架/纸箱名称，或搜索箱内设备 SKU、品牌、型号..." oninput="renderStorage()">
+          <div class="st-toolbar-top" style="display:contents;">
+            <div class="search-wrap" style="flex:0 0 auto;">
+              <input type="search" id="stSearch" placeholder="搜索仓库/货架/纸箱名称，或搜索箱内设备 SKU、品牌、型号..." oninput="renderStorage()">
+            </div>
+            <div class="st-toolbar-acts" style="display:flex;gap:6px;flex-wrap:wrap;margin-left:auto;">
+              <button class="btn" id="stRestoreBtn" style="display:none;" onclick="restoreDefaultStorageLocs()" title="恢复被改名或隐藏的默认仓库/货架/纸箱">↺ 恢复默认库位</button>
+              <button class="btn btn-primary" onclick="promptNewStorageLoc()">＋ 新建仓库/货架/纸箱</button>
+            </div>
           </div>
           <input type="hidden" id="stZoneFilter" value="">
           <div class="st-zone-pills" id="stZonePills" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
@@ -2951,10 +3082,6 @@
             <button type="button" class="btn btn-sm st-zone-pill" data-zone="box" onclick="setStZoneFilter('box')">纸箱</button>
             <button type="button" class="btn btn-sm st-zone-pill" data-zone="station" onclick="setStZoneFilter('station')">工作台</button>
             <button type="button" class="btn btn-sm st-zone-pill" id="stUnboxedPill" data-zone="unboxed" onclick="setStZoneFilter('unboxed')">未装箱</button>
-          </div>
-          <div class="st-toolbar-acts" style="display:flex;gap:6px;flex-wrap:wrap;margin-left:auto;">
-            <button class="btn" id="stRestoreBtn" style="display:none;" onclick="restoreDefaultStorageLocs()" title="恢复被改名或隐藏的默认仓库/货架/纸箱">↺ 恢复默认库位</button>
-            <button class="btn btn-primary" onclick="promptNewStorageLoc()">＋ 新建仓库/货架/纸箱</button>
           </div>
         </div>
       </div>
@@ -4292,9 +4419,10 @@ function injectJpTrackStackStyles() {
     .jp-rec-jump-cnt{font-family:var(--font-hud);font-size:12.5px;line-height:1;padding-top:1px;color:var(--rc,var(--muted));font-weight:700;}
     .jp-rec-card{scroll-margin-top:calc(var(--hud-h, 104px) + var(--jp-alert-h, 0px) + var(--jp-subnav-h, 66px) + 52px);transition:box-shadow .22s ease,border-color .22s ease;}
     .jp-rec-card.is-flash{border-color:var(--cyan)!important;box-shadow:0 0 0 1px var(--cyan),0 0 18px rgba(0,240,255,0.22)!important;}
+    .jp-mob-cart-bar{display:none;}
     @media (max-width:1024px){.jp-strat-stats{grid-template-columns:repeat(2,1fr);}.jp-strat-cols{grid-template-columns:1fr;}}
     @media (max-width:768px){
-      .jp-sticky-bar{position:sticky;top:calc(var(--hud-h, 80px) + var(--jp-alert-h, 0px) + var(--jp-subnav-h, 38px));z-index:26;background:#0D0B14;backdrop-filter:none;-webkit-backdrop-filter:none;padding:5px 7px;margin-bottom:6px;max-width:100%;overflow:hidden;}
+      .jp-sticky-bar{position:static;background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;border:none;border-left:none;box-shadow:none;padding:2px 0 4px;margin-bottom:6px;max-width:100%;overflow:hidden;}
       .jp-sticky-bar .filters{gap:4px;overflow-x:visible;margin-bottom:5px!important;}
       .jp-sticky-bar .search-wrap{flex:0 0 28px;width:28px;min-width:28px;height:28px;}
       .jp-sticky-bar .search-wrap::before{left:7px;top:7px;width:12px;height:12px;}
@@ -4306,7 +4434,16 @@ function injectJpTrackStackStyles() {
       #jp-sub-transit .jp-sticky-bar .filters > div:last-child .btn{height:28px;min-height:28px;padding:0 7px;font-size:10px;white-space:nowrap;}
       .jp-pill-filter{gap:4px;}
       .jp-chip-btn{padding:2px 6px!important;font-size:10px!important;min-height:24px!important;}
-      .jp-rec-jumpbar{position:sticky;top:calc(var(--hud-h, 80px) + var(--jp-alert-h, 0px) + var(--jp-subnav-h, 38px));z-index:25;background:#0D0B14;backdrop-filter:none;-webkit-backdrop-filter:none;padding:4px 7px;margin-bottom:6px;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;max-width:100%;}
+      .jp-rec-jumpbar{position:sticky;top:calc(var(--hud-h, 80px) + var(--jp-subnav-h, 38px));z-index:25;background:#0D0B14;backdrop-filter:none;-webkit-backdrop-filter:none;padding:4px 7px;margin-bottom:6px;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;max-width:100%;}
+      .jp-rec-card{scroll-margin-top:calc(var(--hud-h, 80px) + var(--jp-subnav-h, 38px) + 46px);}
+      .jp-mob-cart-bar.is-active{
+        display:flex;align-items:center;justify-content:space-between;gap:8px;
+        position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom, 0px));z-index:82;
+        background:rgba(16,13,22,0.96);border:1px solid var(--yellow);border-left:3px solid var(--yellow);
+        padding:8px 10px;box-shadow:0 -6px 24px rgba(0,0,0,0.82);
+      }
+      .jp-mob-cart-meta{display:flex;align-items:center;gap:8px;font-family:var(--font-mono);font-size:11.5px;min-width:0;overflow:hidden;white-space:nowrap;}
+      .jp-mob-cart-acts{display:flex;align-items:center;gap:6px;flex-shrink:0;}
       .jp-rec-jumpbar::-webkit-scrollbar{display:none;}
       .jp-rec-jumpbar > *{flex:0 0 auto;white-space:nowrap;}
       .jp-blade{padding:6px 8px;max-width:100%;overflow:hidden;}
@@ -4833,6 +4970,34 @@ function renderJpWorkbench() {
       <button class="btn btn-primary" ${mixedPlat ? "disabled style='opacity:0.45;cursor:not-allowed'" : ""} onclick="confirmConsolidate()">✓ 确认合箱 → 生成国际包裹</button>
     `}
   `;
+
+  const whWrap = document.getElementById("jp-sub-warehouse");
+  if (whWrap) {
+    let mobBar = document.getElementById("jpMobCartBar");
+    if (!mobBar) {
+      mobBar = document.createElement("div");
+      mobBar.id = "jpMobCartBar";
+      mobBar.className = "jp-mob-cart-bar";
+      whWrap.appendChild(mobBar);
+    }
+    if (selected.length > 0) {
+      mobBar.classList.add("is-active");
+      mobBar.innerHTML = `
+        <div class="jp-mob-cart-meta">
+          <strong style="color:var(--yellow)">已选 ${selected.length} 件</strong>
+          <span style="color:${totalG >= 8000 ? "var(--crimson)" : "var(--cyan)"}">${formatWeight(totalG)}</span>
+          ${mixedPlat ? `<span style="color:var(--crimson);font-weight:700;">跨平台!</span>` : ""}
+        </div>
+        <div class="jp-mob-cart-acts">
+          <button type="button" class="btn btn-sm" onclick="clearJpSelection()">清空</button>
+          <button type="button" class="btn btn-sm btn-primary" onclick="document.getElementById('jpWorkbench')?.scrollIntoView({behavior:'smooth',block:'start'})">去合箱 ↓</button>
+        </div>
+      `;
+    } else {
+      mobBar.classList.remove("is-active");
+      mobBar.innerHTML = "";
+    }
+  }
 }
 
 function confirmConsolidate() {
@@ -23108,8 +23273,10 @@ function toggleInvSubPill(key) {
 let invAdvOpen = false;
 function toggleInvAdvDrawer(force) {
   invAdvOpen = typeof force === "boolean" ? force : !invAdvOpen;
+  const sec = document.getElementById("view-inventory");
   const drawer = document.getElementById("invAdvDrawer");
   const btn = document.getElementById("invAdvToggleBtn");
+  if (sec) sec.classList.toggle("inv-adv-open", invAdvOpen);
   if (drawer) drawer.classList.toggle("open", invAdvOpen);
   if (btn) btn.classList.toggle("is-open", invAdvOpen);
 }
@@ -24376,6 +24543,7 @@ function toggleMobDrawer(viewId, btn, label) {
     btn.classList.toggle("is-open", open);
     btn.textContent = open ? `收起${label ? " " + label : ""} ▴` : `${label || "筛选 / 工具"} ▾`;
   }
+  if (typeof syncStickyOffsets === "function") syncStickyOffsets();
 }
 
 function toggleWishFocusFilter() {
@@ -24589,12 +24757,13 @@ function exportCSV() {
   if (!hdr) return;
   const update = () => {
     const root = document.documentElement;
+    const isMob = window.innerWidth <= 768;
     root.style.setProperty("--hud-h", hdr.offsetHeight + "px");
     const alertEl = document.getElementById("jpUrgentBanner");
-    const alertH = (alertEl && alertEl.style.display !== "none") ? alertEl.offsetHeight : 0;
+    const alertH = (!isMob && alertEl && alertEl.style.display !== "none") ? alertEl.offsetHeight : 0;
     root.style.setProperty("--jp-alert-h", alertH + "px");
-    const subnavEl = document.querySelector(".jp-subnav-bar");
-    const subnavH = (subnavEl && subnavEl.offsetHeight) ? subnavEl.offsetHeight : 66;
+    const subnavEl = document.querySelector(".view.active .jp-subnav-bar") || document.querySelector("#view-jppackages .jp-subnav-bar");
+    const subnavH = (subnavEl && subnavEl.offsetHeight) ? subnavEl.offsetHeight : (isMob ? 38 : 66);
     root.style.setProperty("--jp-subnav-h", subnavH + "px");
   };
   window.syncStickyOffsets = update;
@@ -24603,7 +24772,7 @@ function exportCSV() {
   if (window.ResizeObserver) {
     const ro = new ResizeObserver(update);
     ro.observe(hdr);
-    const subnavEl = document.querySelector(".jp-subnav-bar");
+    const subnavEl = document.querySelector("#view-jppackages .jp-subnav-bar");
     if (subnavEl) ro.observe(subnavEl);
   }
 })();
