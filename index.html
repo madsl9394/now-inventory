@@ -4237,6 +4237,15 @@ function toTermCode(val, fallback) {
   const s = (val || "").trim();
   return JP_TERM_MAP[s] || s || fallback || "";
 }
+const JP_ROUTE_SHORT_MAP = {
+  "日本邮政海运/SAL": "海运/SAL", "EMS特快": "EMS", "竹蜻蜓/含税专线": "含税专线",
+  "国际航空小包": "航空小包", "香港自提": "港提", "待选线路": "待选", "日本邮政": "日邮"
+};
+function jpRouteMetaHtml(route, fallback) {
+  const full = toTermCode(route, fallback || "JP_POST");
+  const short = JP_ROUTE_SHORT_MAP[(route || "").trim()] || (route || "").trim() || "日邮";
+  return `<span class="jp-k">RTE: </span><span class="jp-v-full">${esc(full)}</span><span class="jp-v-short">${esc(short)}</span>`;
+}
 
 function getExpiryMeta(days, limit) {
   const lim = Number(limit) || 90;
@@ -4355,6 +4364,7 @@ function injectJpTrackStackStyles() {
     .jp-blade:hover .jp-blade-edit{color:var(--cyan);}
     .jp-blade-edit:hover{color:var(--cyan);border:1px dashed var(--cyan);background:rgba(0,240,255,0.06);}
     .jp-blade-meta{margin-top:5px;font-family:var(--font-mono);font-size:10px;color:var(--muted);display:flex;flex-wrap:wrap;align-items:center;gap:3px 7px;opacity:0.85;}
+    .jp-v-short{display:none;}
     .jp-blade-meta-row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:5px;}
     .jp-blade-meta-row .jp-blade-meta{margin-top:0;flex:1;min-width:0;}
     .jp-blade-eta{font-family:var(--font-mono);font-size:10.5px;font-weight:600;color:var(--cyan);white-space:nowrap;flex-shrink:0;}
@@ -4483,6 +4493,8 @@ function injectJpTrackStackStyles() {
       #jpTrList .jp-blade-log-row,#jp-sub-receivers .jp-blade-log-row{order:5;}
       .jp-blade-status{font-size:9.5px;}
       .jp-blade-meta{font-size:9.5px;gap:2px 5px;}
+      .jp-k,.jp-v-full{display:none!important;}
+      .jp-v-short{display:inline!important;}
       .jp-wh-right{width:100%;margin-left:0!important;justify-content:space-between;flex-wrap:wrap;gap:3px 6px!important;padding-top:3px;border-top:1px dashed rgba(255,255,255,0.08);}
       .jp-wh-weight{min-width:0!important;text-align:left!important;font-size:10.5px!important;}
       .jp-exp-inline{gap:4px;flex-wrap:nowrap;}
@@ -4842,14 +4854,14 @@ function renderJpWarehouse() {
       const statusColor = isCcdBat ? "var(--yellow)" : barColor;
       const statusTxt = `${esc(it.status || "未安排")}${it.jp_local_stage ? ` // ${esc(it.jp_local_stage)}` : ""}`;
       const metaParts = [
-        `SRC: ${toTermCode(it.platform)}`,
-        `CAT: ${esc(it.category)}`,
-        it.assigned_who ? `RSV: ${esc(it.assigned_who)}` : "",
-        it.is_box ? '<span style="color:var(--green);font-weight:700;">ORIG_BOX</span>' : "",
-        isJpConsumableItem(it) ? '<span style="color:var(--cyan);font-weight:700;">MEDIA // 耗材</span>' : "",
-        it.is_heavy ? '<span style="color:var(--crimson);font-weight:700;">HEAVY</span>' : "",
-        it.reinforce ? "REINFORCE" : "",
-        it.battery_rule ? `<span style="color:var(--yellow);font-weight:700;">BAT_SPEC: ${it.battery_qty ? `${it.battery_qty}块 · ` : ""}${esc(it.battery_rule)}</span>` : ""
+        `<span class="jp-k">SRC: </span>${toTermCode(it.platform)}`,
+        `<span class="jp-k">CAT: </span>${esc(it.category)}`,
+        it.assigned_who ? `<span class="jp-k">RSV: </span>${esc(it.assigned_who)}` : "",
+        it.is_box ? '<span style="color:var(--green);font-weight:700;"><span class="jp-v-full">ORIG_BOX</span><span class="jp-v-short">原盒</span></span>' : "",
+        isJpConsumableItem(it) ? '<span style="color:var(--cyan);font-weight:700;"><span class="jp-k">MEDIA // </span>耗材</span>' : "",
+        it.is_heavy ? '<span style="color:var(--crimson);font-weight:700;"><span class="jp-v-full">HEAVY</span><span class="jp-v-short">重物</span></span>' : "",
+        it.reinforce ? '<span class="jp-v-full">REINFORCE</span><span class="jp-v-short">加固</span>' : "",
+        it.battery_rule ? `<span style="color:var(--yellow);font-weight:700;"><span class="jp-k">BAT_SPEC: </span>${it.battery_qty ? `${it.battery_qty}块·` : ""}${esc(it.battery_rule)}</span>` : ""
       ].filter(Boolean);
       return `
         <div class="jp-blade jp-blade-wh" style="--blade-bar:${barColor};${checked ? "background:rgba(0,240,255,0.06);border-color:rgba(0,240,255,0.45);" : diffPlatLocked ? "opacity:0.42;" : ""}">
@@ -5591,18 +5603,18 @@ function renderJpTransit() {
     const valCny = Math.round(valJpy * getJpFxRate());
     const taxBadgeHtml = formatJpParcelDutyHtml(p, valJpy);
     const metaParts = [
-      `RCV: ${esc(p.who)}`,
-      `SRC: ${toTermCode(p.platform, "JP_PROXY")}`,
-      `RTE: ${routeCode}`,
-      declEn ? `DECL: ${esc(declEn)}` : "",
-      p.weight_label ? `WT: ${p.is_heavy && !String(p.weight_label).includes("重物") ? "HEAVY " : ""}${esc(p.weight_label)}` : "",
+      `<span class="jp-k">RCV: </span>${esc(p.who)}`,
+      `<span class="jp-k">SRC: </span>${toTermCode(p.platform, "JP_PROXY")}`,
+      jpRouteMetaHtml(p.route, "JP_POST"),
+      declEn ? `<span class="jp-k">DECL: </span>${esc(declEn)}` : "",
+      p.weight_label ? `<span class="jp-k">WT: </span>${p.is_heavy && !String(p.weight_label).includes("重物") ? '<span class="jp-v-full">HEAVY </span>' : ""}${esc(p.weight_label)}` : "",
       valJpy > 0
-        ? `<span class="jp-price-edit" onclick="event.stopPropagation();editJpInlinePrice(this,'parcel',${idx})" title="点击直接编辑包裹总价" style="color:${valCny > 2000 ? "var(--crimson)" : "var(--amber)"};font-weight:700;">VAL: ¥${valJpy.toLocaleString()} (≈¥${valCny})</span>`
-        : `<span class="jp-price-edit" onclick="event.stopPropagation();editJpInlinePrice(this,'parcel',${idx})" title="点击直接填写包裹总价" style="color:var(--muted);opacity:0.75;">VAL: [ + ¥ ]</span>`,
+        ? `<span class="jp-price-edit" onclick="event.stopPropagation();editJpInlinePrice(this,'parcel',${idx})" title="点击直接编辑包裹总价" style="color:${valCny > 2000 ? "var(--crimson)" : "var(--amber)"};font-weight:700;"><span class="jp-k">VAL: </span>¥${valJpy.toLocaleString()}<span class="jp-v-full"> (≈¥${valCny})</span></span>`
+        : `<span class="jp-price-edit" onclick="event.stopPropagation();editJpInlinePrice(this,'parcel',${idx})" title="点击直接填写包裹总价" style="color:var(--muted);opacity:0.75;"><span class="jp-k">VAL: </span><span class="jp-v-full">[ + ¥ ]</span><span class="jp-v-short">+¥</span></span>`,
       taxBadgeHtml,
-      p.is_box ? '<span style="color:var(--green);font-weight:700;">ORIG_BOX</span>' : "",
-      isJpConsumableItem(p) ? '<span style="color:var(--cyan);font-weight:700;">MEDIA // 耗材</span>' : "",
-      items.length > 1 ? `BUNDLE: ${items.length}U` : ""
+      p.is_box ? '<span style="color:var(--green);font-weight:700;"><span class="jp-v-full">ORIG_BOX</span><span class="jp-v-short">原盒</span></span>' : "",
+      isJpConsumableItem(p) ? '<span style="color:var(--cyan);font-weight:700;"><span class="jp-k">MEDIA // </span>耗材</span>' : "",
+      items.length > 1 ? `<span class="jp-k">BUNDLE: </span>${items.length}<span class="jp-v-full">U</span><span class="jp-v-short">件</span>` : ""
     ].filter(Boolean);
     const etaTxt = days > 0 ? `ETA: ${days}D` : (!isShipped ? "ETA: PRE_DISPATCH" : "");
     const isLocalPending = p.status !== "DONE" && !["已完成出库", "已移交国际承运"].includes(p.jp_local_stage || "");
@@ -6425,14 +6437,14 @@ function renderJpReceivers() {
                   const valCny = Math.round(valJpy * getJpFxRate());
                   const taxBadgeHtml = formatJpParcelDutyHtml(p, valJpy);
                   const metaParts = [
-                    `RTE: ${routeCode}`,
-                    p.weight_label ? `WT: ${esc(p.weight_label)}` : "",
+                    jpRouteMetaHtml(p.route, "ROUTE_TBD"),
+                    p.weight_label ? `<span class="jp-k">WT: </span>${esc(p.weight_label)}` : "",
                     valJpy > 0
-                      ? `<span class="jp-price-edit" onclick="event.stopPropagation();editJpInlinePrice(this,'parcel',${pidx})" title="点击直接编辑包裹总价" style="color:${valCny > 2000 ? "var(--crimson)" : "var(--amber)"};font-weight:700;">VAL: ¥${valJpy.toLocaleString()} (≈¥${valCny.toLocaleString()})</span>`
-                      : `<span class="jp-price-edit" onclick="event.stopPropagation();editJpInlinePrice(this,'parcel',${pidx})" title="点击直接填写包裹总价" style="color:var(--muted);opacity:0.75;">VAL: [ + ¥ ]</span>`,
+                      ? `<span class="jp-price-edit" onclick="event.stopPropagation();editJpInlinePrice(this,'parcel',${pidx})" title="点击直接编辑包裹总价" style="color:${valCny > 2000 ? "var(--crimson)" : "var(--amber)"};font-weight:700;"><span class="jp-k">VAL: </span>¥${valJpy.toLocaleString()}<span class="jp-v-full"> (≈¥${valCny.toLocaleString()})</span></span>`
+                      : `<span class="jp-price-edit" onclick="event.stopPropagation();editJpInlinePrice(this,'parcel',${pidx})" title="点击直接填写包裹总价" style="color:var(--muted);opacity:0.75;"><span class="jp-k">VAL: </span><span class="jp-v-full">[ + ¥ ]</span><span class="jp-v-short">+¥</span></span>`,
                     taxBadgeHtml,
-                    isJpConsumableItem(p) ? '<span style="color:var(--cyan);font-weight:700;">MEDIA // 耗材</span>' : "",
-                    items.length > 1 ? `BUNDLE: ${items.length}U` : ""
+                    isJpConsumableItem(p) ? '<span style="color:var(--cyan);font-weight:700;"><span class="jp-k">MEDIA // </span>耗材</span>' : "",
+                    items.length > 1 ? `<span class="jp-k">BUNDLE: </span>${items.length}<span class="jp-v-full">U</span><span class="jp-v-short">件</span>` : ""
                   ].filter(Boolean);
                   const etaTxt = `ETA: ${days ? `${days}D` : "PRE_DISPATCH"}`;
                   const progTxt = (p.latest_progress || "").replace(/\s*\n+\s*/g, " · ").trim();
