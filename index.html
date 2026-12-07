@@ -3726,7 +3726,8 @@ function resetJpWhFilters() {
 let jpTrStageFilter = "";
 let jpTrQuickFilter = "";
 let jpTrGroupMode = (typeof localStorage !== "undefined" && localStorage.getItem("NOW_JP_TR_GROUP_MODE")) || "stage";
-let jpTrDensity = (typeof localStorage !== "undefined" && localStorage.getItem("NOW_JP_TR_DENSITY")) || "compact";
+let jpTrDensity = (typeof localStorage !== "undefined" && localStorage.getItem("NOW_JP_TR_DENSITY"))
+  || ((typeof window !== "undefined" && window.innerWidth <= 768) ? "card" : "compact");
 let jpTrExpandedIds = new Set();
 let jpTrReorderMode = false;
 let jpTrDragId = "";
@@ -4949,15 +4950,24 @@ function injectJpTrackStackStyles() {
       .jp-tr-qpill{padding:2px 6px;font-size:10px;white-space:nowrap;flex-shrink:0;}
       .jp-tr-metabar{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;gap:6px;margin-bottom:4px!important;padding:2px 0!important;}
       .jp-tr-metabar::-webkit-scrollbar{display:none;}
-      #jpTrSummary{font-size:10px;white-space:nowrap;flex-shrink:0;}
-      .jp-tr-vswitch{flex-wrap:nowrap;flex-shrink:0;gap:3px;}
-      .jp-tr-vbtn{padding:2px 6px;font-size:10px;white-space:nowrap;}
-      .jp-tr-row{padding:5px 7px;gap:3px 6px;}
-      .jp-tr-row-title{font-size:11.5px;}
-      .jp-tr-card{padding:8px 9px;gap:6px;}
+      #jpTrSummary{font-size:10.5px;white-space:nowrap;flex-shrink:0;color:var(--muted);}
+      .jp-tr-vswitch{flex-wrap:nowrap;flex-shrink:0;gap:5px;align-items:center;}
+      .jp-tr-vbtn{padding:4px 9px;font-size:11px;line-height:1.25;white-space:nowrap;border-radius:2px;}
+      .jp-tr-vsep{height:12px;margin:0 1px;}
+      .jp-desk-only{display:none!important;}
+      .jp-tr-row{padding:8px 9px;gap:5px 8px;}
+      .jp-tr-row-title{font-size:12px;line-height:1.35;}
+      .jp-tr-card{padding:10px 10px;gap:7px;}
       .jp-tr-step-lbl{font-size:9.5px;}
       .jp-tr-step-tag{display:none;}
-      .jp-tr-latest{padding:4px 7px;font-size:11px;}
+      .jp-tr-latest{padding:5px 8px;font-size:11.5px;line-height:1.4;}
+      .jp-cf-summary{font-size:11px;padding:7px 9px;gap:4px 8px;line-height:1.45;}
+      .jp-cf-top{padding:8px 10px;gap:6px;}
+      .jp-cf-who-wrap{gap:6px 8px;}
+      .jp-cf-advice-inline{flex-basis:100%;font-size:11px;line-height:1.4;white-space:normal;}
+      .jp-cf-pkg-row{grid-template-columns:1fr auto;gap:5px 8px;padding:8px 10px;border-top:1px solid rgba(255,255,255,0.07);}
+      .jp-cf-pkg-name{white-space:normal;line-height:1.35;font-size:12px;}
+      .jp-cf-pkg-route,.jp-cf-pkg-tax,.jp-cf-pkg-verdict{font-size:10.5px;}
     }
   `;
   document.head.appendChild(st);
@@ -8206,13 +8216,14 @@ function renderJpTransit() {
       { id: "flat", label: "平铺列表", short: "平铺" },
       { id: "conflict", label: "冲突总览", short: "冲突" }
     ];
-    const densityBtns = `
+    const isConflictView = jpTrGroupMode === "conflict" && !jpTrStageFilter;
+    const densityBtns = isConflictView ? "" : `
       <span class="jp-tr-vsep"></span>
       <button type="button" class="jp-tr-vbtn is-cyan ${jpTrDensity === "compact" ? "is-active" : ""}" onclick="setJpTrDensity('compact')" title="一屏高密度横向对比全部包裹进度"><span class="jp-pipe-full">紧凑对比</span><span class="jp-pipe-short">紧凑</span></button>
       <button type="button" class="jp-tr-vbtn is-cyan ${jpTrDensity === "card" ? "is-active" : ""}" onclick="setJpTrDensity('card')" title="展开完整大卡片与全部商品明细"><span class="jp-pipe-full">详细卡片</span><span class="jp-pipe-short">卡片</span></button>
-      <span class="jp-tr-vsep"></span>
-      <button type="button" class="jp-tr-vbtn is-reorder ${jpTrReorderMode ? "is-active" : ""}" onclick="toggleJpTrReorderMode()" title="${jpTrReorderMode ? "完成并保存自定义排序" : "进入手动拖拽 / 上下调序模式"}"><span class="jp-pipe-full">${jpTrReorderMode ? "完成排序" : "编辑排序"}</span><span class="jp-pipe-short">${jpTrReorderMode ? "完成" : "调序"}</span></button>
-      <button type="button" class="jp-tr-vbtn is-cyan ${jpTrColEditMode ? "is-active" : ""}" onclick="toggleJpTrColEdit()" title="自定义紧凑视图各列模块的前后顺序"><span class="jp-pipe-full">${jpTrColEditMode ? "完成列序" : "列顺序"}</span><span class="jp-pipe-short">${jpTrColEditMode ? "存列" : "列序"}</span></button>
+      <span class="jp-tr-vsep jp-desk-only"></span>
+      <button type="button" class="jp-tr-vbtn is-reorder jp-desk-only ${jpTrReorderMode ? "is-active" : ""}" onclick="toggleJpTrReorderMode()" title="${jpTrReorderMode ? "完成并保存自定义排序" : "进入手动拖拽 / 上下调序模式"}"><span class="jp-pipe-full">${jpTrReorderMode ? "完成排序" : "编辑排序"}</span><span class="jp-pipe-short">${jpTrReorderMode ? "完成" : "调序"}</span></button>
+      <button type="button" class="jp-tr-vbtn is-cyan jp-desk-only ${jpTrColEditMode ? "is-active" : ""}" onclick="toggleJpTrColEdit()" title="自定义紧凑视图各列模块的前后顺序"><span class="jp-pipe-full">${jpTrColEditMode ? "完成列序" : "列顺序"}</span><span class="jp-pipe-short">${jpTrColEditMode ? "存列" : "列序"}</span></button>
     `;
     swEl.innerHTML = modes.map(m =>
       `<button type="button" class="jp-tr-vbtn ${jpTrGroupMode === m.id ? "is-active" : ""}" onclick="setJpTrGroupMode('${m.id}')"><span class="jp-pipe-full">${m.label}</span><span class="jp-pipe-short">${m.short}</span></button>`
