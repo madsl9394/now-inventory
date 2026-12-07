@@ -4689,13 +4689,16 @@ function injectJpTrackStackStyles() {
     .jp-tr-row-acts{display:flex;align-items:center;justify-content:flex-end;gap:4px;flex-shrink:0;}
     .jp-tr-row-expbtn{appearance:none;background:transparent;border:1px solid var(--border);border-radius:2px;color:var(--muted);font-family:var(--font-mono);font-size:10px;padding:1px 6px;cursor:pointer;line-height:1.4;transition:color .12s ease,border-color .12s ease;}
     .jp-tr-row-expbtn:hover{color:var(--cyan);border-color:var(--cyan);}
+    .jp-pipe-short{display:none;}
+    .jp-mob-filter-toggle{display:none;appearance:none;background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:2px;color:var(--muted);font-family:var(--font-mono);font-size:10px;padding:1px 7px;cursor:pointer;align-items:center;gap:4px;white-space:nowrap;}
+    .jp-mob-filter-toggle.is-active{color:var(--cyan);border-color:var(--cyan);background:rgba(0,240,255,0.12);}
 
     @media (max-width: 1120px) {
       .jp-tr-compact-hd{grid-template-columns:52px 72px 148px 68px minmax(120px,1.2fr) minmax(110px,1fr) 96px;gap:6px;}
       .jp-tr-row{grid-template-columns:52px 72px 148px 68px minmax(120px,1.2fr) minmax(110px,1fr) 96px;gap:6px;padding:5px 8px;}
     }
     @media (max-width: 960px) {
-      .jp-tr-pipe-grid{grid-template-columns:repeat(3,minmax(0,1fr));}
+      .jp-tr-pipe-grid{grid-template-columns:repeat(4,minmax(0,1fr));}
       .jp-tr-body{grid-template-columns:1fr;gap:6px;}
       .jp-tr-compact-hd{display:none;}
       .jp-tr-row{grid-template-columns:auto auto 1fr auto;grid-template-areas:"who route prog days" "items items items acts" "track track track acts";gap:4px 7px;padding:6px 8px;}
@@ -4708,19 +4711,40 @@ function injectJpTrackStackStyles() {
       .jp-tr-row-acts{grid-area:acts;align-self:end;}
     }
     @media (max-width: 768px) {
-      .jp-tr-pipeline{position:sticky;top:calc(var(--hud-h, 80px) + var(--jp-alert-h, 0px) + var(--jp-subnav-h, 45px));z-index:27;background:#0D0B14;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:0 6px 16px rgba(0,0,0,0.72);padding:6px 7px;margin-bottom:7px;}
-      .jp-tr-pipe-hd{margin-bottom:5px;gap:4px;}
-      .jp-tr-pipe-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;}
-      .jp-tr-pipe-node{padding:5px 6px 7px;gap:2px;}
-      .jp-tr-pipe-lbl{font-size:10.5px;}
-      .jp-tr-pipe-cnt{font-size:16px;}
-      .jp-tr-pipe-sub{font-size:9.5px;}
-      .jp-tr-pipe-foot{margin-top:5px;padding-top:5px;}
+      .jp-tr-pipeline{position:sticky;top:calc(var(--hud-h, 80px) + var(--jp-alert-h, 0px) + var(--jp-subnav-h, 45px));z-index:27;background:#0D0B14;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:0 6px 16px rgba(0,0,0,0.72);padding:4px 5px;margin-bottom:4px;}
+      .jp-tr-pipe-hd{margin-bottom:4px;gap:4px;flex-wrap:nowrap;}
+      .jp-tr-pipe-title{display:none;}
+      .jp-tr-pipe-stats{gap:7px;font-size:10px;flex-wrap:nowrap;overflow:hidden;white-space:nowrap;}
+      .jp-mob-filter-toggle{display:inline-flex;flex-shrink:0;}
+      .jp-tr-pipe-grid{grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;}
+      .jp-tr-pipe-node{padding:3px 1px 5px;gap:1px;align-items:center;text-align:center;}
+      .jp-tr-pipe-top{flex-direction:column-reverse;gap:1px;width:100%;}
+      .jp-tr-pipe-lbl{font-size:9.5px;justify-content:center;}
+      .jp-tr-pipe-lbl svg,.jp-pipe-full{display:none;}
+      .jp-pipe-short{display:inline;}
+      .jp-tr-pipe-cnt{font-size:13.5px;line-height:1.05;}
+      .jp-tr-pipe-sub{display:none;}
+      .jp-tr-pipe-foot{margin-top:4px;padding-top:4px;font-size:10px;}
+      .jp-tr-pipe-foot.is-tip-only{display:none;}
+      #jp-sub-transit .jp-sticky-bar{padding:0!important;margin-bottom:4px!important;}
+      #jp-sub-transit .jp-sticky-bar .filters{display:none!important;margin-bottom:4px!important;}
+      #jp-sub-transit .jp-sticky-bar.is-mob-open .filters{display:flex!important;}
+      .jp-tr-qbar{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;gap:4px;margin-top:0;padding:2px 0;border-top:0;}
+      .jp-tr-qbar::-webkit-scrollbar{display:none;}
+      .jp-tr-qgrp{flex-wrap:nowrap;flex-shrink:0;gap:3px;}
+      .jp-tr-qlbl{display:none;}
+      .jp-tr-qpill{padding:2px 6px;font-size:10px;white-space:nowrap;flex-shrink:0;}
+      .jp-tr-metabar{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;gap:6px;margin-bottom:4px!important;padding:2px 0!important;}
+      .jp-tr-metabar::-webkit-scrollbar{display:none;}
+      #jpTrSummary{font-size:10px;white-space:nowrap;flex-shrink:0;}
+      .jp-tr-vswitch{flex-wrap:nowrap;flex-shrink:0;gap:3px;}
+      .jp-tr-vbtn{padding:2px 6px;font-size:10px;white-space:nowrap;}
+      .jp-tr-row{padding:5px 7px;gap:3px 6px;}
+      .jp-tr-row-title{font-size:11.5px;}
       .jp-tr-card{padding:8px 9px;gap:6px;}
       .jp-tr-step-lbl{font-size:9.5px;}
       .jp-tr-step-tag{display:none;}
       .jp-tr-latest{padding:4px 7px;font-size:11px;}
-      .jp-tr-vbtn{padding:2px 7px;font-size:10px;}
     }
   `;
   document.head.appendChild(st);
@@ -6831,14 +6855,24 @@ function renderJpTransitPipeline(allParcels) {
   const donePct = allParcels.length ? Math.round((doneCnt / allParcels.length) * 100) : 0;
 
   const nodes = [
-    { key: "pre", label: "日本仓待发", color: "#94A3B8", ico: '<svg class="hud-ico" viewBox="0 0 16 16"><path d="M2 5l6-3 6 3v6l-6 3-6-3V5z"/><path d="M2 5l6 3 6-3M8 8v6"/></svg>' },
-    { key: "departed", label: "离日国际在途", color: "var(--cyan)", ico: '<svg class="hud-ico" viewBox="0 0 16 16"><path d="M14.5 2.5L2 7.5l4.5 2 2 4.5 6-11.5zM6.5 9.5l3-3"/></svg>' },
-    { key: "arrived_cn", label: "抵华互换局", color: "#6EB5FF", ico: '<svg class="hud-ico" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M2.5 8h11M8 2.5a8 8 0 010 11M8 2.5a8 8 0 000 11"/></svg>' },
-    { key: "customs", label: "海关申报/缴税", color: "var(--amber)", ico: '<svg class="hud-ico" viewBox="0 0 16 16"><path d="M8 1.5L2.5 4v4c0 3.4 2.3 5.8 5.5 6.8 3.2-1 5.5-3.4 5.5-6.8V4L8 1.5z"/><path d="M8 5.5v3M8 11h.01"/></svg>' },
-    { key: "released", label: "已放行派送中", color: "var(--green)", ico: '<svg class="hud-ico" viewBox="0 0 16 16"><path d="M1 11h11l3-4h-4V4H3v7M4 13.5a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM12 13.5a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/></svg>' },
-    { key: "abnormal", label: "异常警报", color: "var(--crimson)", ico: '<svg class="hud-ico" viewBox="0 0 16 16"><path d="M8 2L1.5 13.5h13L8 2z"/><path d="M8 6.5v3.2M8 11.5h.01"/></svg>' },
-    { key: "done", label: "已签收归档", color: "var(--green)", ico: '<svg class="hud-ico" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M5.2 8.2l2 2 3.8-4.2"/></svg>' }
+    { key: "pre", label: "日本仓待发", short: "待发", color: "#94A3B8", ico: '<svg class="hud-ico" viewBox="0 0 16 16"><path d="M2 5l6-3 6 3v6l-6 3-6-3V5z"/><path d="M2 5l6 3 6-3M8 8v6"/></svg>' },
+    { key: "departed", label: "离日国际在途", short: "在途", color: "var(--cyan)", ico: '<svg class="hud-ico" viewBox="0 0 16 16"><path d="M14.5 2.5L2 7.5l4.5 2 2 4.5 6-11.5zM6.5 9.5l3-3"/></svg>' },
+    { key: "arrived_cn", label: "抵华互换局", short: "抵华", color: "#6EB5FF", ico: '<svg class="hud-ico" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M2.5 8h11M8 2.5a8 8 0 010 11M8 2.5a8 8 0 000 11"/></svg>' },
+    { key: "customs", label: "海关申报/缴税", short: "清关", color: "var(--amber)", ico: '<svg class="hud-ico" viewBox="0 0 16 16"><path d="M8 1.5L2.5 4v4c0 3.4 2.3 5.8 5.5 6.8 3.2-1 5.5-3.4 5.5-6.8V4L8 1.5z"/><path d="M8 5.5v3M8 11h.01"/></svg>' },
+    { key: "released", label: "已放行派送中", short: "派送", color: "var(--green)", ico: '<svg class="hud-ico" viewBox="0 0 16 16"><path d="M1 11h11l3-4h-4V4H3v7M4 13.5a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM12 13.5a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/></svg>' },
+    { key: "abnormal", label: "异常警报", short: "异常", color: "var(--crimson)", ico: '<svg class="hud-ico" viewBox="0 0 16 16"><path d="M8 2L1.5 13.5h13L8 2z"/><path d="M8 6.5v3.2M8 11.5h.01"/></svg>' },
+    { key: "done", label: "已签收归档", short: "归档", color: "var(--green)", ico: '<svg class="hud-ico" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M5.2 8.2l2 2 3.8-4.2"/></svg>' }
   ];
+
+  const stickyBar = document.querySelector("#jp-sub-transit .jp-sticky-bar");
+  const isMobOpen = Boolean(stickyBar && stickyBar.classList.contains("is-mob-open"));
+  const hasAdvFilter = Boolean(
+    ((document.getElementById("jpTrSearch") || {}).value || "").trim() ||
+    ((document.getElementById("jpTrWho") || {}).value || "") ||
+    ((document.getElementById("jpTrPlat") || {}).value || "") ||
+    jpTrQuickFilter
+  );
+  const isTipOnly = !(stVal === "DONE" || jpTrStageFilter);
 
   host.innerHTML = `
     <div class="jp-tr-pipe-hd">
@@ -6848,11 +6882,14 @@ function renderJpTransitPipeline(allParcels) {
         <span style="color:var(--muted);font-weight:400;">// 点击任意阶段一键筛选</span>
       </div>
       <div class="jp-tr-pipe-stats">
-        <span>在途总计 <b>${active.length}</b> 单</span>
-        ${actionCnt > 0 ? `<span style="color:var(--amber);">待处理 <b style="color:var(--amber);">${actionCnt}</b> 单</span>` : `<span style="color:var(--green);">待处理 0</span>`}
-        ${overdueCnt > 0 ? `<span style="color:var(--crimson);">超期 <b style="color:var(--crimson);">${overdueCnt}</b> 单</span>` : ""}
-        <span>平均在途 <b>${avgDays}</b> 天</span>
+        <span>在途 <b>${active.length}</b> 单</span>
+        ${actionCnt > 0 ? `<span style="color:var(--amber);">待办 <b style="color:var(--amber);">${actionCnt}</b></span>` : `<span style="color:var(--green);">待办 0</span>`}
+        ${overdueCnt > 0 ? `<span style="color:var(--crimson);">超期 <b style="color:var(--crimson);">${overdueCnt}</b></span>` : ""}
+        <span>均 <b>${avgDays}</b> 天</span>
       </div>
+      <button type="button" class="jp-mob-filter-toggle ${isMobOpen || hasAdvFilter ? "is-active" : ""}" onclick="toggleJpTrMobFilters()">
+        <span>搜索/筛选</span><span>${isMobOpen ? "▴" : "▾"}</span>
+      </button>
     </div>
     <div class="jp-tr-pipe-grid">
       ${nodes.map(n => {
@@ -6865,7 +6902,7 @@ function renderJpTransitPipeline(allParcels) {
         return `
           <button type="button" class="jp-tr-pipe-node ${isActive ? "is-active" : ""} ${arr.length === 0 ? "is-zero" : ""}" style="--st-c:${n.color};" onclick="toggleJpTrStageFilter('${n.key}')" title="点击筛选「${n.label}」阶段包裹">
             <div class="jp-tr-pipe-top">
-              <span class="jp-tr-pipe-lbl">${n.ico}<span>${n.label}</span></span>
+              <span class="jp-tr-pipe-lbl">${n.ico}<span class="jp-pipe-full">${n.label}</span><span class="jp-pipe-short">${n.short}</span></span>
               <span class="jp-tr-pipe-cnt">${arr.length}</span>
             </div>
             <div class="jp-tr-pipe-sub">${esc(subTxt)}</div>
@@ -6874,10 +6911,23 @@ function renderJpTransitPipeline(allParcels) {
         `;
       }).join("")}
     </div>
-    <div class="jp-tr-pipe-foot">
+    <div class="jp-tr-pipe-foot ${isTipOnly ? "is-tip-only" : ""}">
       <span>${stVal === "DONE" ? `当前查看：<b style="color:var(--green);">已签收归档 (${doneCnt})</b> <button type="button" class="jp-blade-edit" style="color:var(--yellow);" onclick="toggleJpTrStageFilter('done')">[ 返回在途 ]</button>` : (jpTrStageFilter ? `当前阶段筛选：<b style="color:var(--cyan);">${(nodes.find(x => x.key === jpTrStageFilter) || {}).label || jpTrStageFilter}</b> <button type="button" class="jp-blade-edit" style="color:var(--yellow);" onclick="toggleJpTrStageFilter('${jpTrStageFilter}')">[ 取消筛选 ]</button>` : "提示：点击包裹上的进度节点可直接跳转阶段，点击单号可一键复制")}</span>
     </div>
   `;
+}
+
+function toggleJpTrMobFilters() {
+  const bar = document.querySelector("#jp-sub-transit .jp-sticky-bar");
+  if (!bar) return;
+  bar.classList.toggle("is-mob-open");
+  const btn = document.querySelector("#jpTrPipeline .jp-mob-filter-toggle");
+  if (btn) {
+    const isOpen = bar.classList.contains("is-mob-open");
+    btn.classList.toggle("is-active", isOpen);
+    const arrow = btn.querySelector("span:last-child");
+    if (arrow) arrow.textContent = isOpen ? "▴" : "▾";
+  }
 }
 
 function renderJpTransitCard(p, idx, pIdx) {
