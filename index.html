@@ -3801,6 +3801,15 @@ function getJpTrVisibleCols() {
   return vis.length ? vis : [cols[0]];
 }
 
+function getReceiverRiskColor(who) {
+  const r = (typeof DB !== "undefined" && DB && Array.isArray(DB.jp_receivers))
+    ? DB.jp_receivers.find(x => x && x.who === who)
+    : null;
+  if (!r || typeof computeReceiverLivePolicy !== "function") return "var(--border)";
+  const pol = computeReceiverLivePolicy(r, DB.jp_parcels || [], DB.jp_warehouse || []);
+  return pol.riskLevel.includes("低风险") ? "var(--green)" : pol.riskLevel === "中风险" ? "var(--amber)" : "var(--crimson)";
+}
+
 function resetJpTrFilters() {
   jpTrStageFilter = "";
   jpTrQuickFilter = "";
@@ -4656,7 +4665,7 @@ function injectJpTrackStackStyles() {
     .jp-tr-pipe-top{display:flex;align-items:center;justify-content:space-between;gap:4px;}
     .jp-tr-pipe-lbl{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;color:var(--ink);line-height:1.1;white-space:nowrap;}
     .jp-tr-pipe-cnt{font-family:var(--font-mono);font-size:20px;font-weight:800;line-height:1;color:var(--st-c,var(--ink));font-variant-numeric:tabular-nums;}
-    .jp-tr-pipe-sub{font-family:var(--font-mono);font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:14px;}
+    .jp-tr-pipe-sub{font-family:var(--font-mono);font-size:10px;color:var(--muted);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:14px;}
     .jp-tr-pipe-bar{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,0.05);overflow:hidden;}
     .jp-tr-pipe-fill{height:100%;background:var(--st-c,var(--cyan));opacity:0.85;}
     .jp-tr-pipe-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:8px;padding-top:7px;border-top:1px dashed rgba(255,255,255,0.07);font-family:var(--font-mono);font-size:10.5px;color:var(--muted);}
@@ -4683,11 +4692,12 @@ function injectJpTrackStackStyles() {
     .jp-tr-hd-right{display:flex;align-items:center;gap:8px;flex-shrink:0;flex-wrap:wrap;}
     .jp-tr-stage-pill{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;background:rgba(255,255,255,0.04);border-left:2px solid var(--st-c,var(--cyan));color:var(--st-c,var(--cyan));font-size:11.5px;font-weight:700;line-height:1.25;cursor:pointer;transition:filter .12s ease;}
     .jp-tr-stage-pill:hover{filter:brightness(1.25);background:rgba(255,255,255,0.08);}
-    .jp-tr-who-pill{display:inline-flex;align-items:center;padding:1px 7px;background:rgba(0,240,255,0.1);border:1px solid rgba(0,240,255,0.32);border-radius:2px;color:var(--cyan);font-family:var(--font-mono);font-size:11px;font-weight:700;line-height:1.3;}
+    .jp-tr-who-pill{display:inline-flex;align-items:center;justify-content:center;padding:2px 4px;background:transparent;border:0;border-radius:0;color:var(--rc,var(--ink));font-family:var(--font-mono);font-size:11.5px;font-weight:700;letter-spacing:0.05em;text-transform:uppercase;line-height:1.2;}
     .jp-tr-route-pill{display:inline-flex;align-items:center;gap:4px;font-family:var(--font-mono);font-size:11px;font-weight:600;color:var(--ink);opacity:0.9;}
     .jp-tr-plat-txt{font-size:11px;color:var(--muted);}
     .jp-tr-days-pill{display:inline-flex;align-items:center;gap:4px;padding:1px 7px;border-radius:2px;font-family:var(--font-mono);font-size:11px;font-weight:700;line-height:1.3;white-space:nowrap;}
     .jp-tr-days-pill.is-ok{color:var(--cyan);background:rgba(0,240,255,0.08);}
+    .jp-tr-days-pill.is-green{color:var(--green);background:rgba(42,245,152,0.12);}
     .jp-tr-days-pill.is-warn{color:var(--amber);background:rgba(250,204,21,0.12);}
     .jp-tr-days-pill.is-over{color:var(--crimson);background:rgba(255,59,78,0.14);}
     .jp-tr-days-pill.is-pre{color:var(--muted);background:rgba(255,255,255,0.04);}
@@ -4742,8 +4752,8 @@ function injectJpTrackStackStyles() {
     .jp-tr-row:hover{background:#141120;border-color:rgba(0,240,255,0.45);border-left-color:var(--blade-bar,var(--cyan));}
     .jp-tr-row.is-done{opacity:0.65;}
     .jp-tr-row.is-done:hover{opacity:1;}
-    .jp-tr-row-who{display:inline-flex;align-items:center;justify-content:center;padding:1px 5px;background:rgba(0,240,255,0.1);border:1px solid rgba(0,240,255,0.3);border-radius:2px;color:var(--cyan);font-family:var(--font-mono);font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;transition:filter .12s ease,background .12s ease;}
-    .jp-tr-row-who:hover{background:rgba(0,240,255,0.22);filter:brightness(1.15);}
+    .jp-tr-row-who{display:inline-flex;align-items:center;justify-content:center;padding:2px 4px;background:transparent;border:0;border-radius:0;color:var(--rc,var(--ink));font-family:var(--font-mono);font-size:11.5px;font-weight:700;letter-spacing:0.05em;text-transform:uppercase;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;transition:transform .12s ease,opacity .12s ease,filter .12s ease;}
+    .jp-tr-row-who:hover{transform:translateY(-1px);filter:brightness(1.25);color:var(--cyan);}
     .jp-tr-row-route{display:inline-flex;align-items:center;gap:4px;font-family:var(--font-mono);font-size:11px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
     .jp-tr-row-prog{display:flex;flex-direction:column;gap:3px;min-width:0;}
     .jp-tr-row-stage{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:var(--st-c,var(--cyan));white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.15;}
@@ -4789,6 +4799,50 @@ function injectJpTrackStackStyles() {
     .jp-tr-colbtn{appearance:none;background:transparent;border:0;color:var(--cyan);font-family:var(--font-mono);font-size:10.5px;padding:0 2px;cursor:pointer;line-height:1;}
     .jp-tr-colbtn:hover{color:var(--yellow);}
     .jp-tr-colbtn:disabled{opacity:0.25;cursor:default;pointer-events:none;}
+    .jp-cf-summary{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:6px 10px;margin-bottom:6px;background:rgba(0,240,255,0.04);border-left:2px solid var(--cyan);font-family:var(--font-mono);font-size:11px;color:var(--ink);}
+    .jp-cf-tbl-hd{display:grid;grid-template-columns:minmax(220px,1.5fr) 74px minmax(140px,0.9fr) 168px minmax(190px,1fr);align-items:center;gap:10px;padding:4px 10px;font-family:var(--font-mono);font-size:10px;color:var(--muted);letter-spacing:0.04em;border-bottom:1px solid rgba(255,255,255,0.08);margin-bottom:6px;}
+    .jp-cf-grid{display:flex;flex-direction:column;gap:8px;}
+    .jp-cf-card{background:#0D0B14;border:1px solid var(--border);border-left:3px solid var(--cf-c,var(--green));display:flex;flex-direction:column;}
+    .jp-cf-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 10px;background:rgba(255,255,255,0.02);border-bottom:1px solid rgba(255,255,255,0.06);flex-wrap:wrap;}
+    .jp-cf-who-wrap{display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0;flex:1;}
+    .jp-cf-who{appearance:none;background:transparent;border:0;border-radius:0;color:var(--rc,var(--ink));font-family:var(--font-mono);font-size:12px;font-weight:700;letter-spacing:0.05em;text-transform:uppercase;padding:0;line-height:1.2;cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:transform .12s ease,opacity .12s ease,filter .12s ease;flex-shrink:0;}
+    .jp-cf-who:hover{transform:translateY(-1px);filter:brightness(1.25);color:var(--cyan);}
+    .jp-cf-counts{font-family:var(--font-mono);font-size:11px;color:var(--muted);flex-shrink:0;}
+    .jp-cf-counts b{color:var(--ink);}
+    .jp-cf-advice-inline{font-family:var(--font-mono);font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1;}
+    .jp-cf-advice-inline b{color:var(--ink);font-weight:600;}
+    .jp-cf-advice-inline.is-high b{color:var(--crimson);}
+    .jp-cf-advice-inline.is-warn b{color:var(--amber);}
+    .jp-cf-advice-inline.is-ok b{color:var(--green);}
+    .jp-cf-status{font-family:var(--font-mono);font-size:11px;font-weight:700;letter-spacing:0.03em;flex-shrink:0;}
+    .jp-cf-status.is-ok{color:var(--green);}
+    .jp-cf-status.is-warn{color:var(--amber);}
+    .jp-cf-status.is-high{color:var(--crimson);}
+    .jp-cf-auto-btn{appearance:none;background:rgba(0,240,255,0.06);border:1px solid rgba(0,240,255,0.4);border-radius:2px;color:var(--cyan);font-family:var(--font-mono);font-size:10.5px;font-weight:600;padding:2px 8px;line-height:1.35;cursor:pointer;white-space:nowrap;flex-shrink:0;display:inline-flex;align-items:center;gap:4px;transition:transform .12s ease,filter .12s ease,opacity .12s ease;}
+    .jp-cf-auto-btn:hover{transform:translateY(-1px);filter:brightness(1.22);background:rgba(0,240,255,0.14);}
+    .jp-cf-auto-btn.is-muted{background:transparent;border-color:var(--border);color:var(--muted);}
+    .jp-cf-auto-btn.is-muted:hover{color:var(--ink);border-color:rgba(255,255,255,0.28);background:rgba(255,255,255,0.04);}
+    .jp-cf-pkgs{display:flex;flex-direction:column;}
+    .jp-cf-pkg-row{display:grid;grid-template-columns:minmax(220px,1.5fr) 74px minmax(140px,0.9fr) 168px minmax(190px,1fr);align-items:center;gap:10px;padding:6px 10px;border-top:1px solid rgba(255,255,255,0.04);font-size:11.5px;cursor:pointer;transition:background .12s ease;}
+    .jp-cf-pkg-row:first-child{border-top:0;}
+    .jp-cf-pkg-row:hover{background:#141120;}
+    .jp-cf-pkg-name{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink);font-weight:500;}
+    .jp-cf-pkg-cnt{font-family:var(--font-mono);font-size:11px;color:var(--muted);text-align:center;white-space:nowrap;}
+    .jp-cf-pkg-tax{font-family:var(--font-mono);font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .jp-cf-pkg-tax .t20{color:#ff8c1a;font-weight:600;}
+    .jp-cf-pkg-route{font-family:var(--font-mono);font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .jp-cf-pkg-verdict{font-family:var(--font-mono);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .jp-cf-pkg-verdict.is-high{color:var(--crimson);font-weight:700;}
+    .jp-cf-pkg-verdict.is-warn{color:var(--amber);}
+    .jp-cf-pkg-verdict.is-info{color:var(--muted);}
+    .jp-cf-pkg-verdict.is-ok{color:var(--green);}
+    @media (max-width: 960px) {
+      .jp-cf-tbl-hd{display:none;}
+      .jp-cf-pkg-row{grid-template-columns:1fr auto;gap:3px 8px;padding:6px 9px;}
+      .jp-cf-pkg-name{grid-column:1 / -1;}
+      .jp-cf-pkg-cnt{display:none;}
+      .jp-cf-advice-inline{white-space:normal;}
+    }
     .jp-pipe-short{display:none;}
     .jp-alert-mob-cta{display:none;}
     .jp-mob-filter-toggle{display:none;appearance:none;background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:2px;color:var(--muted);font-family:var(--font-mono);font-size:10px;padding:1px 7px;cursor:pointer;align-items:center;gap:4px;white-space:nowrap;}
@@ -6808,9 +6862,9 @@ function getParcelStepperState(p) {
 
   const tone = p.status === "DONE" ? "var(--green)"
     : isAbn ? "var(--crimson)"
+    : !shipped ? "#94A3B8"
     : (isCust || needsAct) ? "var(--amber)"
     : isRel ? "var(--green)"
-    : !shipped ? "#94A3B8"
     : "var(--cyan)";
 
   const steps = [
@@ -7003,7 +7057,7 @@ function renderJpTransitPipeline(allParcels) {
         const isDoneNode = n.key === "done";
         const arr = isDoneNode ? doneList : (buckets[n.key] || []);
         const pct = isDoneNode ? donePct : Math.round((arr.length / totalActive) * 100);
-        const whos = isDoneNode ? doneWhos : [...new Set(arr.map(x => x.who).filter(Boolean))];
+        const whos = isDoneNode ? doneWhos.map(w => w.toUpperCase()) : [...new Set(arr.map(x => (x.who || "").toUpperCase()).filter(Boolean))];
         const subTxt = isDoneNode ? doneSubTxt : (arr.length ? whos.slice(0, 4).join(" · ") + (whos.length > 4 ? ` +${whos.length - 4}` : "") : "暂无包裹");
         const isActive = isDoneNode ? (stVal === "DONE") : (jpTrStageFilter === n.key && stVal !== "DONE");
         return `
@@ -7048,7 +7102,8 @@ function renderJpTransitCard(p, idx, pIdx) {
   const isShipped = isParcelShipped(p);
   const isAct = p.status !== "DONE" && isShipped && !isAbn && (isCust || needsAct);
   const isRel = p.status !== "DONE" && isShipped && !isAbn && !isAct && isReleasedStage(p);
-  const barColor = p.status === "DONE" ? "var(--green)" : isAbn ? "var(--crimson)" : !isShipped ? (needsAct ? "var(--amber)" : "#94A3B8") : isAct ? "var(--amber)" : isRel ? "var(--green)" : rm.color;
+  const stageBucket = getParcelStageBucket(p);
+  const barColor = p.status === "DONE" ? "var(--green)" : isAbn ? "var(--crimson)" : !isShipped ? "#94A3B8" : isAct ? "var(--amber)" : isRel ? "var(--green)" : stageBucket === "arrived_cn" ? "#6EB5FF" : "var(--cyan)";
 
   const statusZh = getParcelChineseStatus(p);
   const stepper = getParcelStepperState(p);
@@ -7093,7 +7148,7 @@ function renderJpTransitCard(p, idx, pIdx) {
           ${p.status !== "DONE"
             ? `<span class="jp-tr-stage-pill" style="--st-c:${barColor};" onclick="event.stopPropagation();${stageFn}" title="${stageTitle}">${esc(statusZh)} <span style="opacity:0.75;">↻</span></span>`
             : `<span class="jp-tr-stage-pill" style="--st-c:${barColor};cursor:default;">${esc(statusZh)}</span>`}
-          <span class="jp-tr-who-pill" title="收货人">${esc(p.who || "未指派")}</span>
+          <span class="jp-tr-who-pill" style="--rc:${getReceiverRiskColor(p.who)};" title="收货人">${esc((p.who || "未指派").toUpperCase())}</span>
           <span class="jp-tr-route-pill" style="color:${rm.color};">${rm.icon}<span>${esc(sla.short)}</span></span>
           <span class="jp-tr-plat-txt">${esc(platShort)}</span>
         </div>
@@ -7183,7 +7238,8 @@ function renderJpTransitCompactRow(p, idx) {
   const isShipped = isParcelShipped(p);
   const isAct = p.status !== "DONE" && isShipped && !isAbn && (isCust || needsAct);
   const isRel = p.status !== "DONE" && isShipped && !isAbn && !isAct && isReleasedStage(p);
-  const barColor = p.status === "DONE" ? "var(--green)" : isAbn ? "var(--crimson)" : !isShipped ? (needsAct ? "var(--amber)" : "#94A3B8") : isAct ? "var(--amber)" : isRel ? "var(--green)" : rm.color;
+  const stageBucket = getParcelStageBucket(p);
+  const barColor = p.status === "DONE" ? "var(--green)" : isAbn ? "var(--crimson)" : !isShipped ? "#94A3B8" : isAct ? "var(--amber)" : isRel ? "var(--green)" : stageBucket === "arrived_cn" ? "#6EB5FF" : "var(--cyan)";
 
   const statusZh = getParcelChineseStatus(p);
   const stepper = getParcelStepperState(p);
@@ -7193,20 +7249,20 @@ function renderJpTransitCompactRow(p, idx) {
   let daysCls = "is-pre";
   let daysTxt = "未发出";
   if (p.status === "DONE") {
-    daysCls = "is-ok";
+    daysCls = "is-green";
     daysTxt = days > 0 ? `已签收 ${days}天` : "已签收";
   } else if (isAbn) {
     daysCls = "is-over";
     daysTxt = days > 0 ? `异常 ${days}天` : "异常";
   } else if (!isShipped) {
     const preLbl = /审|核|付/.test((p.jp_local_stage || "") + (p.status || "")) ? "审核中" : "待出库";
-    daysCls = days >= sla.warn ? "is-warn" : "is-pre";
+    daysCls = "is-pre";
     daysTxt = days > 0 ? `${preLbl} ${days}天` : "未发出";
   } else if (isCust) {
     daysCls = days >= sla.over ? "is-over" : "is-warn";
     daysTxt = days > 0 ? `清关中 ${days}天` : "清关中";
   } else if (isRel) {
-    daysCls = days >= sla.over ? "is-over" : days >= sla.warn ? "is-warn" : "is-ok";
+    daysCls = "is-green";
     daysTxt = days > 0 ? `派送中 ${days}天` : "派送中";
   } else if (days > 0) {
     if (days >= sla.over) { daysCls = "is-over"; daysTxt = `超期 ${days}天`; }
@@ -7237,7 +7293,7 @@ function renderJpTransitCompactRow(p, idx) {
   const colsMdCss = cols.map(k => JP_TR_COL_DEFS[k].trackMd).join(" ");
 
   const cells = {
-    who: `<span class="jp-tr-row-who" onclick="event.stopPropagation();${jpTrReorderMode ? "" : `toggleJpTrQuickWho('${esc(p.who || "")}')`}" title="${jpTrReorderMode ? "拖拽调整顺序" : `点击一键筛选收货人：${esc(p.who || "未指派")}`}">${jpTrReorderMode ? '<span class="jp-tr-drag-ico">⋮⋮</span>' : ""}${esc(p.who || "未指派")}</span>`,
+    who: `<span class="jp-tr-row-who" style="--rc:${getReceiverRiskColor(p.who)};" onclick="event.stopPropagation();${jpTrReorderMode ? "" : `toggleJpTrQuickWho('${esc(p.who || "")}')`}" title="${jpTrReorderMode ? "拖拽调整顺序" : `点击一键筛选收货人：${esc((p.who || "未指派").toUpperCase())}`}">${jpTrReorderMode ? '<span class="jp-tr-drag-ico">⋮⋮</span>' : ""}${esc((p.who || "未指派").toUpperCase())}</span>`,
     route: `<span class="jp-tr-row-route" style="color:${rm.color};" title="${esc(p.route || "")} · ${esc(p.platform || "")}">${rm.icon}<span>${esc(sla.short)}</span></span>`,
     prog: `<div class="jp-tr-row-prog" style="--st-c:${barColor};--step-c:${stepper.tone};">
         ${p.status !== "DONE"
@@ -7574,6 +7630,444 @@ function renderJpTransitItem(p, idx, pIdx) {
   return renderJpTransitCard(p, idx, pIdx);
 }
 
+function jumpJpConflictToWho(who) {
+  const el = document.getElementById("jpTrWho");
+  if (el) el.value = who || "";
+  jpTrGroupMode = "flat";
+  try { localStorage.setItem("NOW_JP_TR_GROUP_MODE", "flat"); } catch (e) {}
+  renderJpTransit();
+}
+
+function jumpJpConflictToAutoReserve(who, prefRoute) {
+  if (!who) return;
+  const r = (DB.jp_receivers || []).find(x => x.who === who);
+  if (r && typeof buildAutoRecDraft === "function") {
+    const routeArg = prefRoute === "EMS空运" || prefRoute === "海运/SAL" ? prefRoute : null;
+    const built = buildAutoRecDraft(r, null, new Set(), routeArg);
+    if (routeArg) built.route = routeArg;
+    jpRecDrafts[who] = { ...built, forceOpen: true, touched: true };
+  }
+  if (typeof switchJpSubTab === "function") switchJpSubTab("receivers");
+  setTimeout(() => {
+    if (typeof jumpToReceiverCard === "function") jumpToReceiverCard(who);
+    const card = document.getElementById("jpRecCard-" + encodeURIComponent(who));
+    const autoBox = card ? card.querySelector(".jp-auto-box") : null;
+    if (autoBox) autoBox.scrollIntoView({ behavior: "smooth", block: "center" });
+    if (typeof showToast === "function") {
+      showToast(`已联动打开 ${who.toUpperCase()} 预留自动化${prefRoute ? `（推荐 ${prefRoute}）` : ""}`);
+    }
+  }, 60);
+}
+
+function _isUnboxingMagnetText(text) {
+  const s = String(text || "");
+  if (!s) return false;
+  if (/海报|poster|杂志|画册|书刊|说明书|目录|录像带|录音带|原版.*带|空白带|盒装带|黑胶|唱片|专辑|LP\b|DAT\s*磁带|Beta\s*录像带|Hi-?8\s*录像带/i.test(s)) return true;
+  if (/(磁带|碟片|空盘|MD碟|MD盘|CD碟|CD盘)/i.test(s) && !/(随身听|Walkman|Discman|卡座|功放|录像机|摄像机|相机|播放器)/i.test(s)) return true;
+  return false;
+}
+
+function _isMintOrHostText(text, taxKey) {
+  const s = String(text || "");
+  if (/原箱|原盒|箱说|未拆|全新|贵重|极品|收藏/i.test(s)) return true;
+  return taxKey === "AV_HOST" || taxKey === "CAMERA" || taxKey === "IT";
+}
+
+function _classifyItemCustoms(itemName, parcelCat, isSingleItem) {
+  const nm = String(itemName || "").trim();
+  const rawCat = String(parcelCat || "").trim();
+  const genericCat = !rawCat || /综合|合箱|合单|未分类/i.test(rawCat);
+  const effectiveCat = (isSingleItem && !genericCat) ? rawCat : "";
+  const combined = (effectiveCat + " " + nm).trim();
+  const isUnbox = _isUnboxingMagnetText(combined);
+
+  // 1. 优先识别显式音像/印刷品媒介（避免被型号前缀如 CCD/Beta 误判为主机）
+  if (isUnbox) {
+    return { key: "MEDIA", label: "耗材/音像 13%", shortLabel: "耗材/音像13%", rate: 0.13, isUnbox: true, isHost: false, isMintHost: /原箱|原盒|箱说|未拆|贵重/i.test(combined) };
+  }
+
+  // 2. 优先识别主机附带配件（如「AIWA P50 CD +电源」「National RQ-J9（包含耳机）」）→ 直接归为影音主机 13%
+  const hasBundledHost = /(随身听|Walkman|Discman|卡座|功放|录像机|摄像机|相机|播放器|\bCD\b|\bMD\b|\bDAT\b|RQ-|WM-|MZ-|D-|GV-|CCD-|AG-).*(?:\+|含|配|带).*(?:电源|耳机|线控|遥控|电池|适配)/i.test(nm);
+  if (hasBundledHost) {
+    return { key: "AV_HOST", label: "影音主机 13%", shortLabel: "影音主机13%", rate: 0.13, isUnbox: false, isHost: true, isMintHost: true };
+  }
+  // 3. 优先识别独立纯配件
+  const isPureAcc = /(线控|遥控器?|电池盖|电池盒|唱针|实木名牌|名牌|铭牌|底座|支架|线材|适配器|充电器|保护套|皮套|收纳包|配件|零件)(?:\s|$|[（(】\]])/i.test(nm);
+  if (isPureAcc) {
+    return { key: "ACC", label: "影音配件 20%", shortLabel: "影音配件20%", rate: 0.20, isUnbox: false, isHost: false, isMintHost: /原箱|原盒|箱说|贵重|名牌/i.test(combined) };
+  }
+
+  // 3. 复用 TAX-04 税则字典 getWhItemCustomsMeta
+  const meta = typeof getWhItemCustomsMeta === "function"
+    ? getWhItemCustomsMeta({ name: nm, category: effectiveCat })
+    : { rate: 0.20, label: "配件/一般物品20%" };
+
+  if (/数码影像/i.test(meta.label) || /CCD|DSC|相机|Camera|摄像机|录像机|DV\b|GV-D|GV-|AG-\d|EVW-|BVW-|UVW-|DSR-|HVR-|SLV-|EDV-|Hi-?8|HDR|Handycam/i.test(combined)) {
+    return { key: "CAMERA", label: "数码影像 13%", shortLabel: "数码影像13%", rate: 0.13, isUnbox: false, isHost: true, isMintHost: true };
+  }
+  if (meta.rate >= 0.50) {
+    return { key: "HIGH50", label: "高税品 50%", shortLabel: "高税50%", rate: 0.50, isUnbox: false, isHost: false, isMintHost: true };
+  }
+  if (meta.rate >= 0.20) {
+    return { key: "ACC", label: "影音配件 20%", shortLabel: "影音配件20%", rate: 0.20, isUnbox: false, isHost: false, isMintHost: /原箱|原盒|箱说|贵重/i.test(combined) };
+  }
+  if (/IT数码/i.test(meta.label)) {
+    return { key: "IT", label: "IT数码 13%", shortLabel: "IT数码13%", rate: 0.13, isUnbox: false, isHost: true, isMintHost: true };
+  }
+  if (/音像|媒介|耗材/i.test(meta.label)) {
+    return { key: "MEDIA", label: "耗材/音像 13%", shortLabel: "耗材/音像13%", rate: 0.13, isUnbox: true, isHost: false, isMintHost: false };
+  }
+  return { key: "AV_HOST", label: "影音主机 13%", shortLabel: "影音主机13%", rate: 0.13, isUnbox: false, isHost: true, isMintHost: true };
+}
+
+function _parseParcelWeightKg(p) {
+  if (!p) return 0;
+  if (Number(p.weight_g) > 0) return Number(p.weight_g) / 1000;
+  const s = String(p.weight_label || "");
+  const mKg = s.match(/(\d+(?:\.\d+)?)\s*kg/i);
+  if (mKg) return parseFloat(mKg[1]) || 0;
+  const mG = s.match(/(\d+(?:\.\d+)?)\s*g/i);
+  if (mG) return (parseFloat(mG[1]) || 0) / 1000;
+  return 0;
+}
+
+function _parseBatchQty(text) {
+  const s = String(text || "");
+  if (!s) return 0;
+  let maxQty = 0;
+  const re1 = /(?:^|[\s_（(])(?:[x×X])\s*(\d{2,4})(?=$|[\s本张盘盒片卷个条块)）\-_])/g;
+  let m;
+  while ((m = re1.exec(s)) !== null) {
+    const n = parseInt(m[1], 10);
+    if (n > maxQty) maxQty = n;
+  }
+  const re2 = /(\d{2,4})\s*(?:本|张|盘|盒|片|卷|个|条|块)/g;
+  while ((m = re2.exec(s)) !== null) {
+    const n = parseInt(m[1], 10);
+    if (n > maxQty) maxQty = n;
+  }
+  return maxQty;
+}
+
+function _analyzeParcelCustoms(p) {
+  const items = getParcelItems(p.name);
+  const list = items.length ? items : [p.name || "未命名"];
+  const isSingle = list.length === 1;
+  const classified = list.map(nm => ({ name: nm, ..._classifyItemCustoms(nm, p.category, isSingle) }));
+  const hasUnbox = classified.some(x => x.isUnbox);
+  const hasMintHost = classified.some(x => x.isMintHost);
+  const hasHost = classified.some(x => x.isHost);
+  const hasRate13 = classified.some(x => x.rate <= 0.13);
+  const hasRate20 = classified.some(x => x.rate >= 0.20);
+  const unboxMix = list.length > 1 && hasUnbox && hasMintHost;
+  const taxRateMix = list.length > 1 && hasRate13 && hasRate20;
+  const weightKg = _parseParcelWeightKg(p);
+  const batchQty = _parseBatchQty(p.name);
+  return { items: classified, hasUnbox, hasMintHost, hasHost, hasRate13, hasRate20, unboxMix, taxRateMix, weightKg, batchQty };
+}
+
+function renderJpTransitConflictMatrix(list, allParcels) {
+  const fw = (document.getElementById("jpTrWho") || {}).value || "";
+  const recMetaMap = new Map();
+  (DB.jp_receivers || []).forEach(r => {
+    if (r && r.who) recMetaMap.set(r.who, r);
+  });
+
+  const byWho = new Map();
+  if (!fw) {
+    (DB.jp_receivers || []).forEach(r => {
+      if (r && r.who && !byWho.has(r.who)) byWho.set(r.who, []);
+    });
+  }
+  list.forEach(entry => {
+    const w = entry.p.who || "未指派";
+    if (!byWho.has(w)) byWho.set(w, []);
+    byWho.get(w).push(entry);
+  });
+
+  const rows = [...byWho.entries()].map(([who, arr]) => {
+    const rec = recMetaMap.get(who);
+    const pkgCnt = arr.length;
+    let livePkgCnt = 0;
+    let shippedLiveCnt = 0;
+    let preShipCnt = 0;
+    let releasedCnt = 0;
+    let totalItems = 0;
+    const taxBucketMap = new Map(); // key -> { key, label, rate, pkgSet: Set, itemCnt, isHost }
+    let customsCnt = 0;
+    let abnCnt = 0;
+    let unboxPkgCnt = 0;
+    let unboxMixPkgs = [];
+    let taxMixPkgs = [];
+    let megaHeavyKg = 0;
+    let maxBatchQty = 0;
+    const seaDays = [];
+    const emsDays = [];
+    const analyzedPkgs = [];
+
+    arr.forEach(({ p, idx }) => {
+      const an = _analyzeParcelCustoms(p);
+      const isCleared = getParcelStageBucket(p) === "released";
+      analyzedPkgs.push({ p, idx, an, isCleared });
+      totalItems += an.items.length;
+
+      // 已放行包裹已经过了海关，不再计入待清关负载、同税类冲突或开箱混装风险
+      if (isCleared) {
+        releasedCnt++;
+        return;
+      }
+      livePkgCnt++;
+      if (isParcelShipped(p)) shippedLiveCnt++;
+      else preShipCnt++;
+      if (p.status !== "DONE" && isCustomsStage(p.intl_stage)) customsCnt++;
+      if (p.status !== "DONE" && isParcelAbnormal(p)) abnCnt++;
+      if (an.hasUnbox) unboxPkgCnt++;
+      if (an.unboxMix) unboxMixPkgs.push(p);
+      if (an.taxRateMix) taxMixPkgs.push(p);
+      if (an.weightKg >= 10 && an.weightKg > megaHeavyKg) megaHeavyKg = an.weightKg;
+      if (an.batchQty > maxBatchQty) maxBatchQty = an.batchQty;
+
+      an.items.forEach(it => {
+        if (!taxBucketMap.has(it.key)) {
+          taxBucketMap.set(it.key, { key: it.key, label: it.label, rate: it.rate, pkgSet: new Set(), itemCnt: 0, isHost: it.isHost });
+        }
+        const b = taxBucketMap.get(it.key);
+        b.pkgSet.add(p.id || idx);
+        b.itemCnt += 1;
+      });
+
+      if (p.status !== "DONE" && isParcelShipped(p)) {
+        const d = getLiveTransitDays(p);
+        const rStr = String(p.route || "");
+        if (d > 0) {
+          if (/EMS|空运/i.test(rStr)) emsDays.push(d);
+          else if (/海运|SAL/i.test(rStr)) seaDays.push(d);
+        }
+      }
+    });
+
+    // 仅收集「跨包裹级别」的精简标签（单包本身的问题直接挂在对应包裹行上，不再重复堆在上面）
+    const crossTags = [];
+    let hasHighRisk = false;
+    let hasWarnRisk = false;
+
+    if (abnCnt > 0) {
+      hasHighRisk = true;
+      crossTags.push({ cls: "is-unbox", text: `异常 ${abnCnt}单` });
+    }
+    if (customsCnt > 0) {
+      hasHighRisk = true;
+      crossTags.push({ cls: "is-unbox", text: `海关清关中 ${customsCnt}单` });
+    }
+    if (unboxMixPkgs.length > 0) hasHighRisk = true;
+    if (taxMixPkgs.length > 0) hasWarnRisk = true;
+    if (megaHeavyKg >= 10) hasWarnRisk = true;
+    if (maxBatchQty >= 100) hasHighRisk = true;
+    else if (maxBatchQty > 30) hasWarnRisk = true;
+    if (livePkgCnt >= 2) hasWarnRisk = true;
+
+    let closeSea = false;
+    if (seaDays.length >= 2) {
+      const sortedSea = seaDays.slice().sort((a, b) => a - b);
+      for (let i = 1; i < sortedSea.length; i++) {
+        if (sortedSea[i] - sortedSea[i - 1] <= 10) closeSea = true;
+      }
+      if (closeSea) {
+        hasHighRisk = true;
+        crossTags.push({ cls: "is-unbox", text: `海运撞车(${sortedSea.join("天/")}天)` });
+      }
+    }
+    let closeEms = false;
+    if (emsDays.length >= 2) {
+      const sortedEms = emsDays.slice().sort((a, b) => a - b);
+      if (sortedEms[sortedEms.length - 1] - sortedEms[0] <= 7) {
+        closeEms = true;
+        hasHighRisk = true;
+        crossTags.push({ cls: "is-unbox", text: `EMS撞车(${sortedEms.join("天/")}天)` });
+      }
+    }
+    const seaArriving = seaDays.filter(d => d >= 18 && d <= 38);
+    if (seaArriving.length > 0 && emsDays.length > 0) {
+      hasHighRisk = true;
+      crossTags.push({ cls: "is-unbox", text: `海运${Math.max(...seaArriving)}天遇EMS撞车` });
+    }
+    taxBucketMap.forEach(b => {
+      if (b.isHost && b.itemCnt >= 2) {
+        hasWarnRisk = true;
+        crossTags.push({ cls: "is-dup", text: `同类主机重复：${b.label} ${b.itemCnt}件` });
+      } else if (b.pkgSet.size >= 2) {
+        hasWarnRisk = true;
+        crossTags.push({ cls: "is-dup", text: `同税类多单：${b.label} ${b.pkgSet.size}单` });
+      }
+    });
+    if (livePkgCnt >= 3) {
+      hasWarnRisk = true;
+      crossTags.push({ cls: "is-dup", text: `未清关偏满 ${livePkgCnt}单` });
+    }
+
+    // 一句话发货与混搭建议（已放行件不再计入在途阻塞）
+    let advice = "";
+    let recRoute = "";
+    if (abnCnt > 0 || customsCnt > 0) {
+      advice = "暂停派单，等当前异常/清关件放行后再冷却 7 天。";
+    } else if (livePkgCnt === 0) {
+      advice = releasedCnt > 0
+        ? `现有 ${releasedCnt} 单已海关放行，可直接安排新包裹或合单（新单走海运或隔几天发 EMS 均安全）。`
+        : "通道空闲，最适合发 1 单原箱/贵重主机（优先 EMS 减少磕碰）或单台重物海运。";
+      recRoute = "EMS空运";
+    } else if (shippedLiveCnt === 0 && preShipCnt > 0) {
+      advice = `当前 0 单在途（有 ${preShipCnt} 单待发出），可先发 1 单原箱/贵重 EMS 急件错峰，放行后再发待发海运。`;
+      recRoute = "EMS空运";
+    } else if (seaArriving.length > 0 && emsDays.length > 0) {
+      advice = `海运（${Math.max(...seaArriving)}天）与 EMS 存在同周抵深撞车风险，暂停新增发货。`;
+    } else if (closeSea || closeEms) {
+      advice = "同路线发出间隔过近，易并案开箱，暂停新增发货等待错峰放行。";
+    } else if (megaHeavyKg >= 10) {
+      advice = `名下有 ${Number(megaHeavyKg.toFixed(1))}kg 超重件在途，开箱核价概率极高，建议等此单放行后再排新单。`;
+    } else if (livePkgCnt >= 2) {
+      advice = `名下已有 ${livePkgCnt} 单未清关${seaArriving.length > 0 ? `（含海运 ${Math.max(...seaArriving)}天 临近靠岸）` : ""}，建议暂缓派单，优先分流给空闲通道。`;
+    } else if (seaArriving.length > 0) {
+      advice = `在途海运已漂 ${Math.max(...seaArriving)} 天临近靠岸，切勿此时补发 EMS，可等放行或错峰发新海运。`;
+      recRoute = "海运/SAL";
+    } else if (livePkgCnt === 1 && seaDays.length === 1 && seaDays[0] <= 12) {
+      advice = `仅 1 单海运刚发出（${seaDays[0]}天）距到港还早，可安全混搭补发 1 单无电 EMS 轻件错峰。`;
+      recRoute = "EMS空运";
+    } else if (livePkgCnt === 1 && seaDays.length === 1) {
+      advice = `仅 1 单海运未清关（${seaDays[0]}天），可错峰安排 1 单新海运/合单；近期慎发 EMS 避免靠岸撞车。`;
+      recRoute = "海运/SAL";
+    } else if (livePkgCnt === 1 && emsDays.length === 1) {
+      advice = "仅 1 单 EMS 未清关，若需发重物或耗材，可错峰混搭 1 单海运/SAL（到港错开 20 天+）。";
+      recRoute = "海运/SAL";
+    } else {
+      advice = "可按需安排新包裹/合单，避开同税类重复，且磁带/海报/杂志绝不与贵重/原箱主机同箱。";
+    }
+
+    const severity = hasHighRisk ? 2 : hasWarnRisk ? 1 : 0;
+    return { who, rec, arr: analyzedPkgs, pkgCnt, livePkgCnt, releasedCnt, totalItems, crossTags, advice, recRoute, severity };
+  });
+
+  rows.sort((a, b) => (b.severity - a.severity) || (b.pkgCnt - a.pkgCnt) || a.who.localeCompare(b.who));
+
+  const conflictUsers = rows.filter(r => r.severity > 0).length;
+  const freeUsers = rows.filter(r => r.severity === 0).length;
+  const totalPkgs = rows.reduce((s, r) => s + r.pkgCnt, 0);
+  const totalUnits = rows.reduce((s, r) => s + r.totalItems, 0);
+
+  const summaryHtml = `
+    <div class="jp-cf-summary">
+      <span>逐包防开箱诊断与发货建议 · 共 <b>${rows.length}</b> 人（${totalPkgs} 单 / ${totalUnits} 件）</span>
+      <span>
+        ${conflictUsers > 0 ? `<b style="color:var(--amber);">风险预警 ${conflictUsers} 人</b> · ` : ""}
+        <b style="color:var(--green);">无冲突可排单 ${freeUsers} 人</b>
+      </span>
+    </div>
+    <div class="jp-cf-tbl-hd">
+      <span>包裹包含商品</span>
+      <span style="text-align:center;">件 / 重</span>
+      <span>清关税类</span>
+      <span>路线 / 状态</span>
+      <span>单包诊断</span>
+    </div>
+  `;
+
+  const cardsHtml = rows.map(r => {
+    const toneColor = r.severity === 2 ? "var(--crimson)" : r.severity === 1 ? "var(--amber)" : "var(--green)";
+    const badgeCls = r.severity === 2 ? "is-high" : r.severity === 1 ? "is-warn" : "is-ok";
+    const badgeTxt = r.severity === 2 ? "高风险 · 暂缓" : r.severity === 1 ? "中风险 · 注意错峰" : (r.livePkgCnt === 0 ? "空闲 · 可排新单" : "低风险 · 可错峰");
+    const cntHtml = r.releasedCnt > 0
+      ? `<b>${r.livePkgCnt}</b>未清关 · <span style="color:var(--green);">${r.releasedCnt}已放行</span>`
+      : `<b>${r.pkgCnt}</b>单 / <b>${r.totalItems}</b>件`;
+    const cityTxt = r.rec && r.rec.city ? ` · ${r.rec.city}` : "";
+    const crossTxt = r.crossTags.length ? `（${r.crossTags.map(t => t.text).join(" · ")}）` : "";
+
+    const pkgsHtml = r.arr.length > 0
+      ? `<div class="jp-cf-pkgs">${r.arr.map(({ p, idx, an }) => {
+          const rm = getRouteMeta(p.route);
+          const sla = getParcelRouteSla(p.route);
+          const d = getLiveTransitDays(p);
+          const isCleared = getParcelStageBucket(p) === "released";
+          const isAbn = p.status !== "DONE" && isParcelAbnormal(p);
+          const isCust = p.status !== "DONE" && isCustomsStage(p.intl_stage);
+          const uniqTags = [...new Map(an.items.map(it => [it.key, it])).values()];
+          const taxHtml = uniqTags.map(it => {
+            const shortLbl = it.shortLabel.replace(/^影音/, "").replace(/^数码/, "");
+            return it.rate >= 0.20 ? `<span class="t20">${esc(shortLbl)}</span>` : esc(shortLbl);
+          }).join(" · ");
+
+          // 每个包裹独立的单包诊断结论
+          let verdictCls = "is-ok";
+          let verdictTxt = an.items.length > 1 ? "合单安全 · 同税类" : "单件干净 · 易过关";
+          const hostDupInBox = an.items.filter(x => x.isHost).length >= 2 && new Set(an.items.filter(x => x.isHost).map(x => x.key)).size < an.items.filter(x => x.isHost).length;
+
+          const wKg = an.weightKg || 0;
+          const wLabel = wKg >= 1 ? `${Number(wKg.toFixed(1))}kg` : (wKg > 0 ? `${Math.round(wKg * 1000)}g` : "");
+          const bQty = an.batchQty || 0;
+
+          if (isAbn) {
+            verdictCls = "is-high"; verdictTxt = "异常待排查";
+          } else if (isCust) {
+            verdictCls = "is-high"; verdictTxt = "海关查验 / 待缴税";
+          } else if (isCleared) {
+            verdictCls = "is-ok"; verdictTxt = "已放行 · 安全";
+          } else if (an.unboxMix) {
+            verdictCls = "is-high";
+            verdictTxt = an.taxRateMix ? "引雷混装(防毁品相) · 跨税13%/20%" : "引雷混装(易开箱品+主机)";
+          } else if (bQty >= 100) {
+            verdictCls = "is-high";
+            verdictTxt = `超大批量(${bQty}个) · 极易判商业报关/退运`;
+          } else if (wKg >= 10) {
+            verdictCls = an.hasMintHost ? "is-high" : "is-warn";
+            verdictTxt = an.hasMintHost ? `超重件(${wLabel}) · 极易开箱核价/磕碰` : `超重件(${wLabel}) · 易开箱抽查`;
+          } else if (hostDupInBox) {
+            verdictCls = "is-warn"; verdictTxt = "同箱多台同类主机 · 防核税";
+          } else if (an.taxRateMix) {
+            verdictCls = "is-warn"; verdictTxt = "跨税混装(13%+20%) · 建议拆箱";
+          } else if (bQty > 30) {
+            verdictCls = "is-warn";
+            verdictTxt = `大批量(${bQty}个)${wKg >= 6 ? `·${wLabel}` : ""} · 防判非自用/退运`;
+          } else if (wKg >= 6) {
+            verdictCls = "is-warn"; verdictTxt = `重件(${wLabel}) · 开箱率偏高`;
+          } else if (an.hasUnbox) {
+            verdictCls = "is-info"; verdictTxt = "纯耗材/易开箱(无主机，无损)";
+          }
+
+          const shortSt = isCleared ? "已放行" : (isCust ? "清关中" : (isAbn ? "异常" : (isParcelShipped(p) ? "运输中" : "待发出")));
+          return `<div class="jp-cf-pkg-row" onclick="openJpParcelModal(${idx})" title="点击编辑包裹">
+            <span class="jp-cf-pkg-name">${esc(an.items.map(x => x.name).join(" / "))}</span>
+            <span class="jp-cf-pkg-cnt">${an.items.length}件${wLabel ? `·${wLabel}` : ""}</span>
+            <span class="jp-cf-pkg-tax">${taxHtml}</span>
+            <span class="jp-cf-pkg-route"><span style="color:${rm.color};">${esc(sla.short)}</span> · ${esc(shortSt)}${d > 0 ? ` ${d}天` : ""}</span>
+            <span class="jp-cf-pkg-verdict ${verdictCls}">${esc(verdictTxt)}</span>
+          </div>`;
+        }).join("")}</div>`
+      : "";
+
+    const autoBtnLabel = r.severity === 0
+      ? (r.recRoute === "EMS空运" ? "预留自动化 · EMS →" : r.recRoute === "海运/SAL" ? "预留自动化 · 海运 →" : "预留自动化 →")
+      : "预留自动化 →";
+    const autoBtnHtml = r.rec
+      ? `<button type="button" class="jp-cf-auto-btn ${r.severity > 0 ? "is-muted" : ""}" onclick="jumpJpConflictToAutoReserve('${esc(r.who)}','${esc(r.recRoute)}')" title="跳转到「收货人」并按当前建议自动打开预留配单"><svg style="width:11px;height:11px;stroke:currentColor;fill:none;stroke-width:2;" viewBox="0 0 16 16"><path d="M9 1.5L3.5 9H8l-1 5.5L12.5 7H8l1-5.5z"/></svg>${autoBtnLabel}</button>`
+      : "";
+
+    return `
+      <div class="jp-cf-card" style="--cf-c:${toneColor};">
+        <div class="jp-cf-top">
+          <div class="jp-cf-who-wrap">
+            <button type="button" class="jp-cf-who" style="--rc:${getReceiverRiskColor(r.who)};" onclick="jumpJpConflictToWho('${esc(r.who)}')" title="点击只看此收货人的包裹列表">${esc(r.who.toUpperCase())}${esc(cityTxt)}</button>
+            <span class="jp-cf-status ${badgeCls}">${badgeTxt}</span>
+            <span class="jp-cf-counts">${cntHtml}</span>
+            <span class="jp-cf-advice-inline ${badgeCls}" title="${esc(r.advice + crossTxt)}"><b>建议：</b>${esc(r.advice)}${crossTxt ? ` <span style="opacity:0.75;">${esc(crossTxt)}</span>` : ""}</span>
+          </div>
+          ${autoBtnHtml}
+        </div>
+        ${pkgsHtml}
+      </div>
+    `;
+  }).join("");
+
+  return `${summaryHtml}<div class="jp-cf-grid">${cardsHtml}</div>`;
+}
+
 function renderJpTransit() {
   const allParcels = DB.jp_parcels || [];
   if (!jpTrSortInited) {
@@ -7653,7 +8147,8 @@ function renderJpTransit() {
     const modes = [
       { id: "stage", label: "按阶段分组", short: "阶段" },
       { id: "who", label: "按收货人", short: "收货人" },
-      { id: "flat", label: "平铺列表", short: "平铺" }
+      { id: "flat", label: "平铺列表", short: "平铺" },
+      { id: "conflict", label: "冲突总览", short: "冲突" }
     ];
     const densityBtns = `
       <span class="jp-tr-vsep"></span>
@@ -7669,6 +8164,10 @@ function renderJpTransit() {
   }
 
   const container = document.getElementById("jpTrList");
+  if (jpTrGroupMode === "conflict" && !jpTrStageFilter) {
+    container.innerHTML = renderJpTransitConflictMatrix(list, allParcels);
+    return;
+  }
   if (!list.length) {
     container.innerHTML = `<div class="panel" style="text-align:center;color:var(--muted);font-family:var(--font-mono);font-size:12px;">当前筛选条件下暂无包裹</div>`;
     return;
@@ -7748,7 +8247,7 @@ function renderJpTransit() {
         <div class="jp-tr-group ${isCompact ? "is-compact" : ""}">
           <div class="jp-tr-group-hd" style="--grp-c:${grpColor};">
             <div class="jp-tr-group-title">
-              <span>收货人：${esc(who)}</span>
+              <span>收货人：${esc(who.toUpperCase())}</span>
               <span class="jp-tr-group-cnt">${arr.length} 单</span>
             </div>
             <div class="jp-tr-group-meta">${custN > 0 ? `含待办/海关 ${custN} 单 · ` : ""}${maxD > 0 ? `最长在途 ${maxD} 天` : "均未发出"}</div>
@@ -7784,7 +8283,7 @@ function renderJpTransit() {
     .map(s => {
       const arr = grouped[s.key];
       const maxD = arr.reduce((m, x) => Math.max(m, getLiveTransitDays(x.p)), 0);
-      const whos = [...new Set(arr.map(x => x.p.who).filter(Boolean))].join(" · ");
+      const whos = [...new Set(arr.map(x => (x.p.who || "").toUpperCase()).filter(Boolean))].join(" · ");
       const cardsHtml = arr.map(({ p, idx }) => renderJpTransitItem(p, idx, globalIdx++)).join("");
       return `
         <div class="jp-tr-group ${isCompact ? "is-compact" : ""}">
@@ -7965,7 +8464,7 @@ function getWhItemCustomsMeta(x) {
   }
   const s = rawCat + " " + ((x && x.name) || "");
   if (/手表|腕表|香水|化妆品|名酒|威士忌/i.test(s)) return { rate: 0.50, label: "高税档50%" };
-  if (/线控|遥控|耳机|耳塞|电池|电源|适配器|充电|底座|支架|线材|配件|零件|套|包|盒/i.test(s) && !/机|随身听|Walkman|Discman|AM-|MZ-|WM-|D-|DAT|卡座|功放|相机|CCD|DSC|摄像机/i.test(s)) {
+  if (/线控|遥控|耳机|耳塞|电池|电源|适配器|充电|底座|支架|线材|配件|零件|套|包|盒/i.test(s) && !/机|随身听|Walkman|Discman|AM-|MZ-|WM-|D-|RQ-|\bCD\b|\bMD\b|DAT|卡座|功放|相机|CCD|DSC|摄像机|GV-/i.test(s)) {
     return { rate: 0.20, label: "配件类20%" };
   }
   if (/CCD|DSC|相机|Camera|摄像机|DV|Hi-8|HDR|Handycam/i.test(s)) return { rate: 0.13, label: "数码影像13%" };
@@ -8603,6 +9102,10 @@ function renderJpReceivers() {
     const devGroups = draftItems.map(getWhItemGroupKey).filter(g => g !== "MEDIA_ACC");
     const dupCatWarn = new Set(devGroups).size < devGroups.length;
     const avAccMixWarn = !r.hk_capable && draftItems.length > 1 && draftItems.some(isWhItemAvProduct) && draftItems.some(isWhItemAvAccessory);
+    const unboxMixWarn = !r.hk_capable && draftItems.length > 1 && draftItems.some(x => _isUnboxingMagnetText((x.category || "") + " " + (x.name || ""))) && draftItems.some(x => {
+      const c = _classifyItemCustoms(x.name, x.category, true);
+      return c.isMintHost;
+    });
 
     return `
       <div class="jp-rec-card ${rCls}" id="jpRecCard-${encodeURIComponent(r.who)}">
@@ -8823,7 +9326,7 @@ function renderJpReceivers() {
                     预估: <b>${draftItems.length}件</b> · <b>${formatWeight(draftTotalG)}</b>${draftTotalJpy > 0 ? ` · <b style="color:${draftTotalCny > 2000 || (draftItems.length > 1 && draftTotalCny > 1800 && !r.hk_capable) ? "var(--crimson)" : "var(--amber)"};">¥${Math.round(draftTotalJpy).toLocaleString()} (≈¥${draftTotalCny.toLocaleString()})</b>${estDutyHtml}` : ` · <span style="color:var(--muted);">总价未录入</span>${dutyEst.isHk ? estDutyHtml : ""}`}${draftPlats[0] ? ` · ${esc(draftPlats[0])}` : ""}
                     ${draft.mode === "bundle" && draftItems.length < 4 ? `<button type="button" class="jp-auto-btn" style="margin-left:6px;" onclick="addRecDraftSlot('${esc(r.who)}')" title="自动追加1件同平台单品">+ 加1件</button>` : ""}
                     ${totalBatQtyInDraft > 2 ? `<span style="color:var(--crimson);margin-left:6px;font-weight:700;">⚠ 箱内共${totalBatQtyInDraft}块电池（超2块上限），需跟平台申请丢电池服务，或申请纸飞机（费用高）</span>` : batCntInDraft >= 2 ? `<span style="color:var(--crimson);margin-left:6px;font-weight:700;">⚠ 箱内含${batCntInDraft}件带电单品，存在退运风险</span>` : hasBatInDraft ? `<span style="color:#ff8c1a;margin-left:6px;font-weight:700;">⚠ 含电件建议走海运</span>` : ""}
-                    ${draftTotalCny > 2000 ? `<span style="color:var(--crimson);margin-left:6px;">⚠ 超RMB 2,000报关红线</span>` : draftItems.length > 1 && draftTotalCny > 1800 && !r.hk_capable ? `<span style="color:var(--crimson);margin-left:6px;">⚠ 超¥1,800安全线（临近¥2,000红线）</span>` : platMixWarn ? `<span style="color:var(--crimson);margin-left:6px;">⚠ 跨平台不可物理合箱</span>` : dupCatWarn ? `<span style="color:var(--amber);margin-left:6px;">⚠ 同类主机混装易被认定非自用</span>` : avAccMixWarn ? `<span style="color:var(--amber);margin-left:6px;">⚠ 影音产品混装20%高税配件，建议拆箱</span>` : emsWtWarn ? `<span style="color:var(--amber);margin-left:6px;">⚠ 超2kg走EMS性价比低</span>` : draftTotalG > 4500 && draft.mode === "bundle" ? `<span style="color:var(--amber);margin-left:6px;">⚠ 合箱超4.5kg</span>` : ""}
+                    ${draftTotalCny > 2000 ? `<span style="color:var(--crimson);margin-left:6px;">⚠ 超RMB 2,000报关红线</span>` : draftItems.length > 1 && draftTotalCny > 1800 && !r.hk_capable ? `<span style="color:var(--crimson);margin-left:6px;">⚠ 超¥1,800安全线（临近¥2,000红线）</span>` : platMixWarn ? `<span style="color:var(--crimson);margin-left:6px;">⚠ 跨平台不可物理合箱</span>` : unboxMixWarn ? `<span style="color:var(--crimson);margin-left:6px;font-weight:700;">⚠ 易开箱品(磁带/海报/杂志)与贵重主机混装，开箱易毁原盒/磕碰，建议拆箱</span>` : dupCatWarn ? `<span style="color:var(--amber);margin-left:6px;">⚠ 同类主机混装易被认定非自用</span>` : avAccMixWarn ? `<span style="color:var(--amber);margin-left:6px;">⚠ 影音产品混装20%高税配件，建议拆箱</span>` : emsWtWarn ? `<span style="color:var(--amber);margin-left:6px;">⚠ 超2kg走EMS性价比低</span>` : draftTotalG > 4500 && draft.mode === "bundle" ? `<span style="color:var(--amber);margin-left:6px;">⚠ 合箱超4.5kg</span>` : ""}
                     ${dutyFormulaHtml}
                   </div>`;
                   })()}
