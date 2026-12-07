@@ -3169,10 +3169,10 @@
 
       <div class="jp-subnav-bar">
         <div class="jp-subtabs">
-          <button class="jp-subtab active" data-jptab="receivers" onclick="switchJpSubTab('receivers')"><svg class="hud-ico" viewBox="0 0 16 16"><path d="M8 1.5L2.5 4v4c0 3.4 2.3 5.8 5.5 6.8 3.2-1 5.5-3.4 5.5-6.8V4L8 1.5z"/><path d="M8 5v3.5M8 11h.01"/></svg><span class="lbl-full">收货人风控与调度矩阵</span><span class="lbl-short">风控</span> <span class="cnt" id="cntJpRc">7</span><span class="hud-code">// SEC-01</span></button>
-          <button class="jp-subtab" data-jptab="warehouse" onclick="switchJpSubTab('warehouse')"><svg class="hud-ico" viewBox="0 0 16 16"><path d="M2 5l6-3 6 3v6l-6 3-6-3V5z"/><path d="M2 5l6 3 6-3M8 8v6"/></svg><span class="lbl-full">日本仓待发 & 智能合箱</span><span class="lbl-short">待发</span> <span class="cnt" id="cntJpWh">0</span><span class="hud-code">// WH-02</span></button>
-          <button class="jp-subtab" data-jptab="transit" onclick="switchJpSubTab('transit')"><svg class="hud-ico" viewBox="0 0 16 16"><path d="M1 11h11l3-4h-4V4H3v7M4 13.5a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM12 13.5a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/></svg><span class="lbl-full">国际追踪 & 双段进度</span><span class="lbl-short">追踪</span> <span class="cnt" id="cntJpTr">0</span><span class="hud-code">// TRK-03</span></button>
-          <button class="jp-subtab" data-jptab="decldict" onclick="switchJpSubTab('decldict')"><svg class="hud-ico" viewBox="0 0 16 16"><path d="M2.5 3h11v10h-11zM5 6.5h6M5 9.5h4"/></svg><span class="lbl-full">品类英文申报</span><span class="lbl-short">申报</span> <span class="cnt" id="cntJpDecl">0</span><span class="hud-code">// DECL-04</span></button>
+          <button class="jp-subtab active" data-jptab="transit" onclick="switchJpSubTab('transit')"><svg class="hud-ico" viewBox="0 0 16 16"><path d="M1 11h11l3-4h-4V4H3v7M4 13.5a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM12 13.5a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/></svg><span class="lbl-full">包裹进度 & 国际追踪</span><span class="lbl-short">包裹进度</span> <span class="cnt" id="cntJpTr">0</span><span class="hud-code">// TRK-01</span></button>
+          <button class="jp-subtab" data-jptab="receivers" onclick="switchJpSubTab('receivers')"><svg class="hud-ico" viewBox="0 0 16 16"><path d="M8 1.5L2.5 4v4c0 3.4 2.3 5.8 5.5 6.8 3.2-1 5.5-3.4 5.5-6.8V4L8 1.5z"/><path d="M8 5v3.5M8 11h.01"/></svg><span class="lbl-full">收货人 & 风控调度</span><span class="lbl-short">收货人</span> <span class="cnt" id="cntJpRc">7</span><span class="hud-code">// SEC-02</span></button>
+          <button class="jp-subtab" data-jptab="warehouse" onclick="switchJpSubTab('warehouse')"><svg class="hud-ico" viewBox="0 0 16 16"><path d="M2 5l6-3 6 3v6l-6 3-6-3V5z"/><path d="M2 5l6 3 6-3M8 8v6"/></svg><span class="lbl-full">待发货 & 智能合箱</span><span class="lbl-short">待发货</span> <span class="cnt" id="cntJpWh">0</span><span class="hud-code">// WH-03</span></button>
+          <button class="jp-subtab" data-jptab="decldict" onclick="switchJpSubTab('decldict')"><svg class="hud-ico" viewBox="0 0 16 16"><path d="M2.5 3h11v10h-11zM5 6.5h6M5 9.5h4"/></svg><span class="lbl-full">清关税则 & 英文申报</span><span class="lbl-short">清关税则</span> <span class="cnt" id="cntJpDecl">0</span><span class="hud-code">// TAX-04</span></button>
         </div>
         <div class="mob-compact-bar">
           <button type="button" class="btn mob-drawer-toggle" onclick="toggleMobDrawer('view-jppackages', this, '工具 / 推送')">工具 / 推送 ▾</button>
@@ -3655,7 +3655,7 @@ window.EMBEDDED_JP_DATA = {"jp_warehouse": [], "jp_receivers": [], "jp_parcels":
 /* ==========================================================================
    JP PACKAGE MANAGEMENT & TRACKING MODULE
    ========================================================================== */
-let jpActiveSubTab = (function(){ try { return localStorage.getItem("NOW_JP_ACTIVE_SUBTAB") || "receivers"; } catch (e) { return "receivers"; } })();
+let jpActiveSubTab = (function(){ try { return localStorage.getItem("NOW_JP_ACTIVE_SUBTAB") || "transit"; } catch (e) { return "transit"; } })();
 let jpWhQuickFilter = "";
 let jpSelectedWhIds = new Set();
 let jpWbReceiver = "";
@@ -4659,10 +4659,10 @@ function injectJpTrackStackStyles() {
     .jp-tr-list-compact{display:flex;flex-direction:column;gap:3px;}
     .jp-tr-group.is-compact{gap:3px;margin-bottom:9px;}
     .jp-tr-group.is-compact .jp-tr-group-hd{padding:3px 9px;}
-    .jp-tr-compact-hd{display:grid;grid-template-columns:58px 82px 172px 76px minmax(150px,1.25fr) minmax(150px,1.15fr) 118px;align-items:center;gap:8px;padding:4px 10px;font-family:var(--font-mono);font-size:10px;color:var(--muted);letter-spacing:0.04em;border-bottom:1px solid rgba(255,255,255,0.08);margin-bottom:2px;}
+    .jp-tr-compact-hd{display:grid;grid-template-columns:58px 82px 172px 96px minmax(150px,1.25fr) minmax(150px,1.15fr) 118px;align-items:center;gap:8px;padding:4px 10px;font-family:var(--font-mono);font-size:10px;color:var(--muted);letter-spacing:0.04em;border-bottom:1px solid rgba(255,255,255,0.08);margin-bottom:2px;}
     .jp-tr-sort-hd{appearance:none;background:transparent;border:0;padding:0;color:var(--muted);font-family:var(--font-mono);font-size:10px;letter-spacing:0.04em;cursor:pointer;display:inline-flex;align-items:center;gap:3px;transition:color .12s ease;}
     .jp-tr-sort-hd:hover,.jp-tr-sort-hd.is-active{color:var(--cyan);}
-    .jp-tr-row{display:grid;grid-template-columns:58px 82px 172px 76px minmax(150px,1.25fr) minmax(150px,1.15fr) 118px;align-items:center;gap:8px;padding:5px 10px;background:#0D0B14;border:1px solid var(--border);border-left:3px solid var(--blade-bar,var(--muted));cursor:pointer;transition:background .12s ease,border-color .12s ease;}
+    .jp-tr-row{display:grid;grid-template-columns:58px 82px 172px 96px minmax(150px,1.25fr) minmax(150px,1.15fr) 118px;align-items:center;gap:8px;padding:5px 10px;background:#0D0B14;border:1px solid var(--border);border-left:3px solid var(--blade-bar,var(--muted));cursor:pointer;transition:background .12s ease,border-color .12s ease;}
     .jp-tr-row:hover{background:#141120;border-color:rgba(0,240,255,0.45);border-left-color:var(--blade-bar,var(--cyan));}
     .jp-tr-row.is-done{opacity:0.65;}
     .jp-tr-row.is-done:hover{opacity:1;}
@@ -4695,8 +4695,8 @@ function injectJpTrackStackStyles() {
     .jp-mob-filter-toggle.is-active{color:var(--cyan);border-color:var(--cyan);background:rgba(0,240,255,0.12);}
 
     @media (max-width: 1120px) {
-      .jp-tr-compact-hd{grid-template-columns:52px 72px 148px 68px minmax(120px,1.2fr) minmax(110px,1fr) 96px;gap:6px;}
-      .jp-tr-row{grid-template-columns:52px 72px 148px 68px minmax(120px,1.2fr) minmax(110px,1fr) 96px;gap:6px;padding:5px 8px;}
+      .jp-tr-compact-hd{grid-template-columns:52px 72px 148px 86px minmax(120px,1.2fr) minmax(110px,1fr) 96px;gap:6px;}
+      .jp-tr-row{grid-template-columns:52px 72px 148px 86px minmax(120px,1.2fr) minmax(110px,1fr) 96px;gap:6px;padding:5px 8px;}
     }
     @media (max-width: 960px) {
       .jp-tr-pipe-grid{grid-template-columns:repeat(4,minmax(0,1fr));}
@@ -7094,11 +7094,27 @@ function renderJpTransitCompactRow(p, idx) {
   let daysTxt = "未发出";
   if (p.status === "DONE") {
     daysCls = "is-ok";
-    daysTxt = days > 0 ? `${days}天` : "已签收";
+    daysTxt = days > 0 ? `已签收 ${days}天` : "已签收";
+  } else if (isAbn) {
+    daysCls = "is-over";
+    daysTxt = days > 0 ? `异常 ${days}天` : "异常";
+  } else if (!isShipped) {
+    const preLbl = /审|核|付/.test((p.jp_local_stage || "") + (p.status || "")) ? "审核中" : "待出库";
+    daysCls = days >= sla.warn ? "is-warn" : "is-pre";
+    daysTxt = days > 0 ? `${preLbl} ${days}天` : "未发出";
+  } else if (isCust) {
+    daysCls = days >= sla.over ? "is-over" : "is-warn";
+    daysTxt = days > 0 ? `清关中 ${days}天` : "清关中";
+  } else if (isRel) {
+    daysCls = days >= sla.over ? "is-over" : days >= sla.warn ? "is-warn" : "is-ok";
+    daysTxt = days > 0 ? `派送中 ${days}天` : "派送中";
   } else if (days > 0) {
-    if (days >= sla.over) { daysCls = "is-over"; daysTxt = `${days}天·超期`; }
-    else if (days >= sla.warn) { daysCls = "is-warn"; daysTxt = `${days}天·关注`; }
-    else { daysCls = "is-ok"; daysTxt = `${days}天`; }
+    if (days >= sla.over) { daysCls = "is-over"; daysTxt = `超期 ${days}天`; }
+    else if (days >= sla.warn) { daysCls = "is-warn"; daysTxt = `运输中 ${days}天`; }
+    else { daysCls = "is-ok"; daysTxt = `运输中 ${days}天`; }
+  } else {
+    daysCls = "is-ok";
+    daysTxt = "运输中";
   }
 
   const itemsHtml = items.length > 1
