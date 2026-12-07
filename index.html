@@ -5843,8 +5843,8 @@ function getWhItemCustomsMeta(x) {
   if (/MD|DAT|CD|磁带|随身听|Walkman|Discman|AM-|MZ-|WM-|D-|Player|播放器|卡座|功放|耳放|音箱|收音|收录机|迷你组合|录像机/i.test(s)) {
     return { rate: 0.13, label: "随身听/播放器13%" };
   }
-  if (/黑胶|LP|唱片|专辑|书|杂志|画册|录像带/i.test(s)) {
-    return { rate: 0.13, label: "音像书刊13%" };
+  if (/黑胶|LP|唱片|专辑|书|杂志|画册|录像带|实体媒介|耗材|空盘|碟|光盘|Beta/i.test(s)) {
+    return { rate: 0.13, label: "音像/媒介耗材13%" };
   }
   return { rate: 0.20, label: "配件/一般物品20%" };
 }
@@ -5852,7 +5852,7 @@ function isWhItemAvAccessory(x) {
   if (!x) return false;
   const meta = getWhItemCustomsMeta(x);
   const s = ((x.category || x.cat || "") + " " + (x.name || "")).trim();
-  const isAccText = /线控|遥控|耳机|耳塞|电池|电源|适配器|充电|底座|支架|线材|配件|零件|套|包|盒/i.test(s) && !/机|随身听|Walkman|Discman|AM-|MZ-|WM-|D-|DAT|卡座|功放|相机|CCD|DSC|摄像机|MD|CD|磁带|录像带|黑胶|LP|碟/i.test(s);
+  const isAccText = /线控|遥控|耳机|耳塞|电池|电源|适配器|充电|底座|支架|线材|配件|零件|套|包|盒/i.test(s) && !/机|随身听|Walkman|Discman|AM-|MZ-|WM-|D-|DAT|卡座|功放|相机|CCD|DSC|摄像机|MD|CD|磁带|录像带|黑胶|LP|碟|实体媒介|耗材|空盘|光盘|Beta/i.test(s);
   return isAccText || meta.rate >= 0.20;
 }
 function isWhItemAvProduct(x) {
@@ -5860,7 +5860,7 @@ function isWhItemAvProduct(x) {
   const s = ((x.category || x.cat || "") + " " + (x.name || "")).trim();
   const grp = getWhItemGroupKey(x);
   return grp === "PORTABLE_AUDIO" || grp === "CD_PLAYER" || grp === "DECK_HEAVY" || grp === "CAMERA" || grp === "CAMCORDER"
-    || /MD|DAT|CD|磁带|随身听|Walkman|Discman|AM-|MZ-|WM-|D-|Player|播放器|卡座|功放|耳放|音箱|收音|收录机|迷你组合|录像机|黑胶|LP|DAC|声卡|CCD|DSC|相机|摄像机|DV|Hi-8|HDR|录像带|碟/i.test(s);
+    || /MD|DAT|CD|磁带|随身听|Walkman|Discman|AM-|MZ-|WM-|D-|Player|播放器|卡座|功放|耳放|音箱|收音|收录机|迷你组合|录像机|黑胶|LP|DAC|声卡|CCD|DSC|相机|摄像机|DV|Hi-8|HDR|录像带|碟|实体媒介|耗材|空盘|光盘|Beta/i.test(s);
 }
 function formatJpParcelDutyHtml(p, valJpy) {
   if (!p || typeof estimateDraftCustomsDuty !== "function") return "";
