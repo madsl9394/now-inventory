@@ -10680,7 +10680,51 @@ function initCloudSync() {
     });
   }
 
+  function ensurePartsMatcherStyles() {
+    if (document.getElementById("pmResponsiveStyles")) return;
+    const st = document.createElement("style");
+    st.id = "pmResponsiveStyles";
+    st.textContent = `
+      .pm-tab-short { display: none; }
+      .pm-radar-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+      .pm-radar-filters { display: flex; gap: 6px; flex-wrap: wrap; }
+      .pm-radar-search { background: var(--void); border: 1px solid var(--border); color: var(--ink); padding: 5px 9px; font-size: 12px; width: 220px; }
+      @media (max-width: 768px) {
+        .pm-subnav-bar {
+          overflow-x: visible !important; flex-wrap: wrap !important; gap: 6px !important;
+          margin-bottom: 8px !important; padding: 4px 0 !important;
+        }
+        .pm-subnav-bar .jp-subtabs {
+          display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+          width: 100% !important; gap: 4px !important;
+        }
+        .pm-subnav-bar .jp-subtab {
+          width: 100%; justify-content: center; padding: 6px 4px !important;
+          font-size: 11px !important; gap: 3px !important;
+        }
+        .pm-tab-full { display: none; }
+        .pm-tab-short { display: inline; }
+        .pm-subnav-bar .jp-nav-actions {
+          width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+        }
+        .pm-subnav-bar .jp-nav-actions button {
+          width: 100%; justify-content: center; min-height: 30px; padding: 4px 6px; font-size: 11px; white-space: nowrap;
+        }
+        .pm-radar-panel { padding: 10px !important; }
+        .pm-radar-toolbar { flex-direction: column; align-items: stretch; gap: 6px; margin-bottom: 8px; }
+        .pm-radar-filters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; width: 100%; }
+        .pm-radar-filters .btn {
+          width: 100%; padding: 0 4px !important; height: 30px; min-height: 30px;
+          font-size: 11px !important; justify-content: center; white-space: nowrap;
+        }
+        .pm-radar-search { width: 100% !important; height: 34px; font-size: 12px; }
+      }
+    `;
+    document.head.appendChild(st);
+  }
+
   function renderPartsMatcherView() {
+    ensurePartsMatcherStyles();
     const container = document.getElementById("view-parts");
     if (!container || !DB) return;
 
@@ -10721,14 +10765,14 @@ function initCloudSync() {
         </div>
       </div>
 
-      <div class="jp-subnav-bar" style="margin-bottom:14px;">
+      <div class="jp-subnav-bar pm-subnav-bar" style="margin-bottom:10px;">
         <div class="jp-subtabs">
-          <button class="jp-subtab ${partsSubTab === "radar" ? "active" : ""}" onclick="switchPartsSubTab('radar')"><svg class="hud-ico" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><circle cx="8" cy="8" r="2.2"/><path d="M8 2v2M8 12v2M2 8h2M12 8h2"/></svg><span class="hud-code">RADAR //</span>单机缺件雷达 <span class="cnt">${model.hosts.length}</span></button>
-          <button class="jp-subtab ${partsSubTab === "spares" ? "active" : ""}" onclick="switchPartsSubTab('spares')"><svg class="hud-ico" viewBox="0 0 16 16"><path d="M2 5l6-3 6 3v6l-6 3-6-3V5z"/><path d="M2 5l6 3 6-3M8 8v6"/></svg><span class="hud-code">POOL //</span>闲置配件池 <span class="cnt">${model.sparePool.length}</span></button>
-          <button class="jp-subtab ${partsSubTab === "tools_media" ? "active" : ""}" onclick="switchPartsSubTab('tools_media')"><svg class="hud-ico" viewBox="0 0 16 16"><path d="M3 4h10v8H3zM6 7h4M6 9.5h2.5"/></svg><span class="hud-code">MEDIA //</span>公用工具 &amp; 耗材水位</button>
+          <button class="jp-subtab ${partsSubTab === "radar" ? "active" : ""}" onclick="switchPartsSubTab('radar')"><svg class="hud-ico" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><circle cx="8" cy="8" r="2.2"/><path d="M8 2v2M8 12v2M2 8h2M12 8h2"/></svg><span class="hud-code">RADAR //</span><span class="pm-tab-full">单机缺件雷达</span><span class="pm-tab-short">缺件雷达</span> <span class="cnt">${model.hosts.length}</span></button>
+          <button class="jp-subtab ${partsSubTab === "spares" ? "active" : ""}" onclick="switchPartsSubTab('spares')"><svg class="hud-ico" viewBox="0 0 16 16"><path d="M2 5l6-3 6 3v6l-6 3-6-3V5z"/><path d="M2 5l6 3 6-3M8 8v6"/></svg><span class="hud-code">POOL //</span><span class="pm-tab-full">闲置配件池</span><span class="pm-tab-short">配件池</span> <span class="cnt">${model.sparePool.length}</span></button>
+          <button class="jp-subtab ${partsSubTab === "tools_media" ? "active" : ""}" onclick="switchPartsSubTab('tools_media')"><svg class="hud-ico" viewBox="0 0 16 16"><path d="M3 4h10v8H3zM6 7h4M6 9.5h2.5"/></svg><span class="hud-code">MEDIA //</span><span class="pm-tab-full">公用工具 &amp; 耗材水位</span><span class="pm-tab-short">工具耗材</span></button>
         </div>
         <div class="jp-nav-actions">
-          <button class="jp-ghost-btn" onclick="if(typeof jumpToAvCombos==='function')jumpToAvCombos();">↗ 组合音响 / 分体西装 (${model.setLeads.length})</button>
+          <button class="jp-ghost-btn" onclick="if(typeof jumpToAvCombos==='function')jumpToAvCombos();">↗ 组合/分体 (${model.setLeads.length})</button>
           <button class="jp-primary-btn" onclick="openAddNeedHostPicker()"><svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg>登记缺件主机</button>
         </div>
       </div>
@@ -10769,17 +10813,16 @@ function initCloudSync() {
     };
 
     body.innerHTML = `
-      <div class="panel p-cyan" style="padding:14px 16px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+      <div class="panel p-cyan pm-radar-panel" style="padding:14px 16px;">
+        <div class="pm-radar-toolbar">
+          <div class="pm-radar-filters">
             ${fBtn("all", `全部 (${model.hosts.length})`)}
-            ${fBtn("ready", `已配齐/命中 (${model.readyHosts.length})`)}
+            ${fBtn("ready", `已配齐 (${model.readyHosts.length})`)}
             ${fBtn("transit", `在途待配 (${model.transitHosts.length})`)}
             ${fBtn("missing", `真缺货 (${model.missingHosts.length})`)}
           </div>
-          <input type="text" value="${pEsc(partsSearch)}" placeholder="搜主机 SKU / 型号 / 缺件码..."
-            oninput="setPartsSearch(this.value)"
-            style="background:var(--void);border:1px solid var(--border);color:var(--ink);padding:5px 9px;font-size:12px;width:220px;">
+          <input type="text" class="pm-radar-search" value="${pEsc(partsSearch)}" placeholder="搜主机 SKU / 型号 / 缺件码..."
+            oninput="setPartsSearch(this.value)">
         </div>
 
         <div class="table-wrap" style="overflow-x:auto;">
