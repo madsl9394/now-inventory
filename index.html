@@ -1301,15 +1301,22 @@
     .vt-btn { padding: 4px 8px; font-size: 10.5px; }
     .inv-grid { grid-template-columns: minmax(0, 1fr); gap: 8px; }
     .item-card { padding: 9px 10px; }
+    .jp-blade-wh .jp-blade-main { display: flex; flex-direction: column; }
+    .jp-blade-wh .jp-blade-top { display: contents; }
+    .jp-blade-wh .jp-blade-top > div:first-child { order: 1; }
+    .jp-blade-wh .jp-blade-mid { order: 2; margin-top: 4px; }
     .jp-wh-right {
+      order: 3;
       width: 100%;
       margin-left: 0;
+      margin-top: 5px;
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 6px 10px !important;
       padding-top: 5px;
       border-top: 1px dashed rgba(255, 255, 255, 0.08);
     }
+    .jp-blade-wh .jp-blade-log { order: 4; }
     .jp-wh-weight { min-width: 0; text-align: left; }
     .jp-subnav-bar > div:last-child {
       width: auto; flex: 0 0 auto; flex-wrap: nowrap; overflow: visible;
