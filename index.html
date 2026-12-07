@@ -2596,6 +2596,149 @@
     #view-parts .parts-tbl-spares tbody td:nth-child(4)::before { content: "配对码"; }
     #view-parts .parts-tbl-spares tbody td:nth-child(5)::before { content: "绑定归属"; }
     #view-parts .parts-tbl-spares tbody td:nth-child(6) { grid-column: 1 / -1; flex-direction: row !important; flex-wrap: wrap; gap: 5px; padding-top: 5px !important; border-top: 1px solid var(--border-soft) !important; }
+
+    /* 8. 监控桥接 & 云同步弹窗移动端触控优化 */
+    #monitorBridgeModal .modal-footer,
+    #cloudSyncModal .modal-footer,
+    #historySnapshotModal .modal-footer,
+    #cloudConflictModal .modal-footer {
+      flex-direction: column !important;
+      align-items: stretch !important;
+      gap: 8px !important;
+    }
+    #cloudSyncModal .modal-footer > div,
+    #historySnapshotModal .modal-footer > div,
+    #cloudConflictModal .modal-footer > div {
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 6px !important;
+      width: 100%;
+    }
+    #cloudSyncModal .modal-footer .btn,
+    #historySnapshotModal .modal-footer .btn,
+    #cloudConflictModal .modal-footer .btn,
+    #monitorBridgeModal .btn {
+      min-height: 38px !important;
+      justify-content: center;
+      touch-action: manipulation;
+    }
+    #monitorBridgeBody [style*="justify-content:space-between"] {
+      flex-wrap: wrap !important;
+      gap: 6px !important;
+    }
+  }
+
+  /* ===== UNIFIED CYBERPUNK HUD TOAST & BOTTOM SHEET DIALOG ENGINE ===== */
+  .toast {
+    bottom: max(22px, calc(14px + env(safe-area-inset-bottom, 0px)));
+    max-width: calc(100vw - 24px);
+    text-align: center;
+    line-height: 1.4;
+    white-space: pre-line;
+    word-break: break-word;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.78);
+  }
+  .toast.is-ok { background: var(--green); color: var(--green); }
+  .toast.is-warn { background: var(--amber); color: var(--amber); }
+  .toast.is-error { background: var(--crimson); color: var(--crimson); }
+  .toast.is-info { background: var(--cyan); color: var(--cyan); }
+
+  .hud-sheet-backdrop {
+    position: fixed; inset: 0; z-index: 320;
+    background: rgba(5, 4, 9, 0.84);
+    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+    display: none; align-items: center; justify-content: center;
+    padding: 16px;
+  }
+  .hud-sheet-backdrop.open { display: flex; }
+  .hud-sheet {
+    position: relative; isolation: isolate;
+    width: 100%; max-width: 480px; max-height: 86dvh;
+    display: flex; flex-direction: column;
+    background: var(--cyan);
+    clip-path: var(--chamfer);
+    padding: 16px 16px 14px;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.88);
+  }
+  .hud-sheet::before {
+    content: ""; position: absolute; inset: 1px; z-index: -1;
+    background: linear-gradient(var(--hs-acc, var(--cyan)), var(--hs-acc, var(--cyan))) 0 0 / 54px 2px no-repeat, var(--chassis);
+    clip-path: var(--chamfer-in); pointer-events: none;
+  }
+  .hud-sheet.is-danger { background: var(--crimson); --hs-acc: var(--crimson); }
+  .hud-sheet.is-yellow { background: var(--yellow); --hs-acc: var(--yellow); }
+  .hud-sheet-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding-bottom: 10px; margin-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .hud-sheet-title {
+    margin: 0; font-family: var(--font-display); font-size: 15px; font-weight: 700;
+    color: var(--ink); letter-spacing: 0.4px;
+  }
+  .hud-sheet.is-danger .hud-sheet-title { color: var(--crimson); }
+  .hud-sheet-body {
+    overflow-y: auto; -webkit-overflow-scrolling: touch;
+    display: flex; flex-direction: column; gap: 10px;
+    font-size: 13px; color: var(--ink); line-height: 1.55;
+  }
+  .hud-sheet-msg {
+    white-space: pre-line; word-break: break-word; color: #d3cde0; font-size: 12.5px;
+  }
+  .hud-sheet-field { display: flex; flex-direction: column; gap: 4px; }
+  .hud-sheet-field label {
+    font-family: var(--font-mono); font-size: 11px; color: var(--muted);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .hud-sheet-field input, .hud-sheet-field select, .hud-sheet-field textarea {
+    background: var(--void); border: 1px solid var(--border); color: var(--ink);
+    padding: 9px 10px; font-size: 13.5px; border-radius: 0;
+  }
+  .hud-sheet-field input:focus, .hud-sheet-field select:focus, .hud-sheet-field textarea:focus {
+    border-color: var(--cyan);
+  }
+  .hud-sheet-field.is-invalid input, .hud-sheet-field.is-invalid select, .hud-sheet-field.is-invalid textarea {
+    border-color: var(--crimson);
+  }
+  .hud-sheet-err { font-family: var(--font-mono); font-size: 11px; color: var(--crimson); display: none; }
+  .hud-sheet-field.is-invalid .hud-sheet-err { display: block; }
+  .hud-sheet-pick-list {
+    display: flex; flex-direction: column; gap: 5px; max-height: 240px; overflow-y: auto;
+    border: 1px solid var(--border); background: var(--void); padding: 6px;
+  }
+  .hud-sheet-pick-btn {
+    width: 100%; text-align: left; background: var(--chassis); color: var(--ink);
+    border: 1px solid var(--border-soft); border-left: 2px solid var(--cyan);
+    padding: 8px 10px; cursor: pointer; font-family: var(--font-mono); font-size: 12px;
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  }
+  .hud-sheet-pick-btn:hover { background: var(--elevated); border-color: var(--cyan); color: var(--cyan); }
+  .hud-sheet-foot {
+    display: flex; align-items: center; justify-content: flex-end; gap: 8px;
+    margin-top: 14px; padding-top: 11px; border-top: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+  @media (max-width: 768px) {
+    .hud-sheet-backdrop {
+      align-items: flex-end; justify-content: center;
+      padding: max(12px, env(safe-area-inset-top, 0px)) 0 0 0;
+    }
+    .hud-sheet {
+      max-width: 100%; width: 100%; max-height: 88dvh;
+      clip-path: polygon(0 10px, 10px 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
+      padding: 14px 14px calc(14px + env(safe-area-inset-bottom, 0px));
+    }
+    .hud-sheet::before {
+      clip-path: polygon(0 9.4px, 9.4px 0, calc(100% - 9.4px) 0, 100% 9.4px, 100% 100%, 0 100%);
+    }
+    .hud-sheet-field input, .hud-sheet-field select, .hud-sheet-field textarea {
+      font-size: 16px !important; min-height: 42px;
+    }
+    .hud-sheet-pick-btn { min-height: 42px; font-size: 12.5px; }
+    .hud-sheet-foot {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;
+    }
+    .hud-sheet-foot .btn { min-height: 44px; font-size: 13px; width: 100%; justify-content: center; touch-action: manipulation; }
   }
 </style>
 </head>
@@ -7784,7 +7927,7 @@ async function syncWithLocalBridge(manual = true) {
     }
   } catch (e) {
     localBridgeOnline = false;
-    if (manual) alert("未检测到本地桥接服务 (127.0.0.1:18999)。\n\n请先双击运行 web-monitor-lite 目录下的 START_AIRDROP.command，或使用下方「手动导出/导入 JSON」。");
+    if (manual && typeof showToast === "function") showToast("未检测到本地桥接服务 (127.0.0.1:18999)，请先运行 START_AIRDROP.command 或使用手动导入", "warn", 4200);
   }
 }
 
@@ -7806,7 +7949,7 @@ function handleMonitorImportFile(e) {
     try {
       const data = JSON.parse(reader.result);
       const rawTasks = Array.isArray(data.tasks) ? data.tasks : (Array.isArray(data.monitor_tasks) ? data.monitor_tasks : null);
-      if (!rawTasks) { alert("未识别的 JSON 格式：缺少 tasks 字段"); return; }
+      if (!rawTasks) { if (typeof showToast === "function") showToast("未识别的 JSON 格式：缺少 tasks 字段", "error"); return; }
 
       MONITOR_STATE = {
         updated_at: Date.now(),
@@ -7871,7 +8014,7 @@ function handleMonitorImportFile(e) {
       updateMonitorHeaderBadge();
       renderMonitorBridgeModal();
     } catch (err) {
-      alert("导入失败：" + err.message);
+      if (typeof showToast === "function") showToast("导入失败：" + err.message, "error");
     }
     e.target.value = "";
   };
@@ -8059,7 +8202,7 @@ function restoreUndoSnapshot(idx) {
   try {
     const parsed = JSON.parse(snap.dbJson);
     if (!parsed || !Array.isArray(parsed.inventory)) {
-      alert("快照数据损坏，无法恢复。");
+      if (typeof showToast === "function") showToast("快照数据损坏，无法恢复", "error");
       return;
     }
     // 恢复前先把当前状态压入一条快照，允许反悔
@@ -8087,24 +8230,37 @@ function restoreUndoSnapshot(idx) {
     if (typeof showToast === "function") showToast(`已回滚至快照：${snap.label}`);
     scheduleCloudAutoPush();
   } catch (e) {
-    alert("恢复快照失败：" + e.message);
+    if (typeof showToast === "function") showToast("恢复快照失败：" + e.message, "error");
   }
 }
 
-function undoLastChange() {
+async function undoLastChange() {
   if (!undoHistoryStack.length) {
-    if (typeof showToast === "function") showToast("当前没有可撤销的本地操作快照");
+    if (typeof showToast === "function") showToast("当前没有可撤销的本地操作快照", "warn");
     return;
   }
   const latest = undoHistoryStack[0];
-  if (confirm(`撤销最近一次操作并恢复到变更前状态？\n\n操作记录：${latest.label}\n快照时间：${new Date(latest.ts).toLocaleString()}\n库存：${latest.counts.inv} 台 · 心愿单：${latest.counts.wish} 条`)) {
-    restoreUndoSnapshot(0);
-  }
+  const ok = typeof uiConfirm === "function"
+    ? await uiConfirm({
+        title: "ROLLBACK // 撤销最近一次操作",
+        message: `操作记录：${latest.label}\n快照时间：${new Date(latest.ts).toLocaleString()}\n库存：${latest.counts.inv} 台 · 心愿单：${latest.counts.wish} 条`,
+        confirmText: "确认回滚"
+      })
+    : false;
+  if (ok) restoreUndoSnapshot(0);
 }
 
-function clearUndoHistory() {
+async function clearUndoHistory() {
   if (!undoHistoryStack.length) return;
-  if (!confirm("确定清空所有本地历史快照？不会影响当前库存数据。")) return;
+  const ok = typeof uiConfirm === "function"
+    ? await uiConfirm({
+        title: "CLEAR_SNAPSHOTS // 清空历史快照",
+        message: "确定清空所有本地历史快照？不会影响当前库存数据。",
+        confirmText: "清空快照",
+        danger: true
+      })
+    : false;
+  if (!ok) return;
   undoHistoryStack = [];
   try { localStorage.removeItem(NOW_UNDO_LS_KEY); } catch (e) {}
   updateUndoBtnBadge();
@@ -8507,14 +8663,14 @@ async function cloudPushNow(manual = true, forceOverwrite = false) {
   if (cloudSyncBusy) return;
   const cfg = manual ? saveCloudCfgFromModal() : getCloudSyncCfg();
   if (!cfg.token) {
-    if (manual) alert("请先填写 GitHub Token（可复用 Web Monitor Lite 插件的同一个 ghp_... Token）");
+    if (manual && typeof showToast === "function") showToast("请先填写 GitHub Token（可复用 Web Monitor Lite 插件的同一个 ghp_... Token）", "warn");
     return;
   }
   if (!navigator.onLine) {
     cfg.pendingPush = true;
     cfg.lastStatus = "离线待同步";
     saveCloudSyncCfg(cfg);
-    if (manual) alert("当前设备处于离线状态，变更已加入离线重试队列，恢复联网后将自动上传。");
+    if (manual && typeof showToast === "function") showToast("当前离线，变更已加入队列，恢复联网后自动上传", "warn");
     return;
   }
   cloudSyncBusy = true;
@@ -8587,7 +8743,7 @@ async function cloudPushNow(manual = true, forceOverwrite = false) {
     cfg.pendingPush = true;
     cfg.lastStatus = "上传失败，待重试";
     saveCloudSyncCfg(cfg);
-    if (manual) alert("云端上传失败（已加入待同步队列）：" + e.message);
+    if (manual && typeof showToast === "function") showToast("云端上传失败（已加入待同步队列）：" + e.message, "error");
   } finally {
     cloudSyncBusy = false;
     updateCloudSyncBtn();
@@ -8598,11 +8754,11 @@ async function cloudPullNow(manual = true) {
   if (cloudSyncBusy) return;
   const cfg = manual ? saveCloudCfgFromModal() : getCloudSyncCfg();
   if (!cfg.token || !cfg.gistId) {
-    if (manual) alert("请先填写 GitHub Token 与 Gist ID（或先在 Mac 端点击「立即上传」自动创建）");
+    if (manual && typeof showToast === "function") showToast("请先填写 GitHub Token 与 Gist ID（或先点击立即上传自动创建）", "warn");
     return;
   }
   if (!navigator.onLine) {
-    if (manual) alert("当前离线，无法拉取云端数据。");
+    if (manual && typeof showToast === "function") showToast("当前离线，无法拉取云端数据", "warn");
     return;
   }
   cloudSyncBusy = true;
@@ -8656,7 +8812,7 @@ async function cloudPullNow(manual = true) {
       if (stEl) stEl.textContent = `上次同步：${new Date(cfg.lastSyncAt).toLocaleString()} (已拉取)`;
     }
   } catch (e) {
-    if (manual) alert("云端拉取失败：" + e.message);
+    if (manual && typeof showToast === "function") showToast("云端拉取失败：" + e.message, "error");
   } finally {
     cloudSyncBusy = false;
     updateCloudSyncBtn();
@@ -8676,7 +8832,7 @@ function scheduleCloudAutoPush() {
 function copyCloudShareCode() {
   const cfg = saveCloudCfgFromModal();
   if (!cfg.token || !cfg.gistId) {
-    alert("请先完成一次「立即上传」生成 Gist ID 后，再复制配置口令给 iPhone。");
+    if (typeof showToast === "function") showToast("请先完成一次「立即上传」生成 Gist ID 后，再复制配置口令", "warn");
     return;
   }
   const jsonStr = JSON.stringify({ t: cfg.token, g: cfg.gistId });
@@ -8697,7 +8853,7 @@ function copyCloudShareCode() {
         return;
       }
     } catch (e) {}
-    prompt("请长按全选并复制下方配置口令发给 iPhone：", code);
+    if (typeof uiPrompt === "function") uiPrompt({ title: "SYNC_CODE // 复制同步口令", message: "点击下方按钮一键复制，或长按全选发给 iPhone：", defaultValue: code, multiline: true, readonly: true, copyable: true, confirmText: "完成" });
   };
   if (navigator.clipboard && window.isSecureContext) {
     navigator.clipboard.writeText(code)
@@ -8708,14 +8864,24 @@ function copyCloudShareCode() {
   }
 }
 
-function importCloudShareCode() {
-  const raw = prompt("粘贴从 Mac 复制的 NOWSYNC:... 配置口令：");
+async function importCloudShareCode() {
+  const raw = typeof uiPrompt === "function"
+    ? await uiPrompt({
+        title: "IMPORT_SYNC_CODE // 导入同步口令",
+        message: "粘贴从 Mac 复制的 NOWSYNC:... 配置口令：",
+        placeholder: "NOWSYNC:...",
+        multiline: true,
+        pasteable: true,
+        required: true,
+        confirmText: "导入并拉取"
+      })
+    : null;
   if (raw === null) return;
   const s = raw.trim();
   if (!s) return;
   const m = s.match(/NOWSYNC:([A-Za-z0-9+/=_-]+)/i);
   if (!m) {
-    alert("口令格式不正确：请确认粘贴的是以 NOWSYNC: 开头的完整同步口令。");
+    if (typeof showToast === "function") showToast("口令格式不正确：请确认以 NOWSYNC: 开头", "error");
     return;
   }
   try {
@@ -8733,7 +8899,7 @@ function importCloudShareCode() {
     saveCloudCfgFromModal();
     cloudPullNow(true);
   } catch (e) {
-    alert("口令解析失败：" + e.message);
+    if (typeof showToast === "function") showToast("口令解析失败：" + e.message, "error");
   }
 }
 
@@ -9631,7 +9797,7 @@ function initCloudSync() {
     const sku = inp.value.trim();
     if (!sku) return;
     const exists = (DB.inventory || []).some(it => it.sku === sku);
-    if (!exists) { alert("未在库存中找到 SKU：" + sku); return; }
+    if (!exists) { if (typeof showToast === "function") showToast("未在库存中找到 SKU：" + sku, "error"); return; }
     const map = getParcelFinMap();
     const p = getAllParcels().find(x => x.id === pid) || { id: pid };
     if (!map[pid]) map[pid] = { linked_skus: autoMatchSkusForParcel(p).slice() };
@@ -9659,7 +9825,7 @@ function initCloudSync() {
     const ship = numOrNull(pf.intl_ship_cny);
     const tax = numOrNull(pf.customs_cny);
     if (ship === null && tax === null) {
-      alert("请先填写整箱国际运费或整箱关税后再分摊。");
+      if (typeof showToast === "function") showToast("请先填写整箱国际运费或整箱关税后再分摊", "warn");
       return;
     }
     const skus = autoMatchSkusForParcel(p);
@@ -9667,7 +9833,7 @@ function initCloudSync() {
     (DB.inventory || []).forEach(it => { invBySku[it.sku] = it; });
     const linked = skus.map(s => invBySku[s]).filter(Boolean);
     if (!linked.length) {
-      alert("当前包裹没有关联任何库存 SKU，请先追加关联设备。");
+      if (typeof showToast === "function") showToast("当前包裹没有关联任何库存 SKU，请先追加关联设备", "warn");
       return;
     }
 
@@ -9770,7 +9936,7 @@ function initCloudSync() {
     const it = DB.inventory[finSellIdx];
     if (!it) return;
     const soldVal = numOrNull(document.getElementById("finSellPrice").value);
-    if (soldVal === null) { alert("请填写实际净回血金额"); return; }
+    if (soldVal === null) { if (typeof showToast === "function") showToast("请填写实际净回血金额", "warn"); return; }
     const soldDate = document.getElementById("finSellDate").value || new Date().toISOString().slice(0, 10);
     const soldChannel = document.getElementById("finSellChannel").value.trim();
     const buyer = (document.getElementById("finSellBuyer") || {}).value ? document.getElementById("finSellBuyer").value.trim() : "";
@@ -10032,7 +10198,7 @@ function initCloudSync() {
       if (inp) inp.value = rounded;
       persistDB(`已同步实时日元汇率：1 JPY = ${rounded} CNY`);
     } catch (e) {
-      alert("拉取实时汇率失败：" + e.message);
+      if (typeof showToast === "function") showToast("拉取实时汇率失败：" + e.message, "error");
     } finally {
       if (btn) { btn.disabled = false; btn.textContent = "刷新汇率"; }
     }
@@ -10120,9 +10286,9 @@ function initCloudSync() {
           if (touched) updated++;
         }
         if (updated > 0) persistDB(`已从 CSV 批量导入 ${updated} 台设备的成本与回血账目`);
-        else alert("未匹配到任何可更新的 SKU 价格数据，请检查 CSV 列名与 SKU 编号。");
+        else if (typeof showToast === "function") showToast("未匹配到任何可更新的 SKU 价格数据，请检查 CSV 列名与 SKU 编号", "warn");
       } catch (e) {
-        alert("导入 CSV 失败：" + e.message);
+        if (typeof showToast === "function") showToast("导入 CSV 失败：" + e.message, "error");
       }
     };
     reader.readAsText(file, "utf-8");
@@ -11003,7 +11169,7 @@ function initCloudSync() {
     });
 
     if (!boundKeys.length) {
-      alert("请至少勾选一项要绑定的配件");
+      if (typeof showToast === "function") showToast("请至少勾选一项要绑定的配件", "warn");
       return;
     }
 
@@ -11226,27 +11392,31 @@ function initCloudSync() {
   };
 
   // ===== 新增缺件主机快速选择器（支持 SKU 或型号关键词）=====
-  window.openAddNeedHostPicker = function () {
-    const raw = prompt("请输入要登记缺件的主机 SKU 或型号关键词（如 DAT-PRO-001 或 L7M）：");
-    if (!raw || !raw.trim()) return;
-    const q = raw.trim().toUpperCase();
+  window.openAddNeedHostPicker = async function () {
     const inv = DB.inventory || [];
-    let idx = inv.findIndex(it => (it.sku || "").toUpperCase() === q);
-    if (idx < 0) {
-      const hits = inv
-        .map((it, i) => ({ it, i }))
-        .filter(({ it }) => it.inv_status !== "已售出" && `${it.sku} ${it.brand} ${it.model}`.toUpperCase().includes(q));
-      if (hits.length === 1) idx = hits[0].i;
-      else if (hits.length > 1) {
-        const listTxt = hits.slice(0, 8).map(h => `${h.it.sku} (${h.it.brand} ${h.it.model})`).join("\n");
-        alert(`找到 ${hits.length} 台匹配设备，请输入更精确的 SKU：\n${listTxt}`);
-        return;
-      }
-    }
-    if (idx < 0) {
-      alert(`未在库存中找到匹配设备：${raw}`);
+    const candidates = inv
+      .map((it, i) => ({ it, i }))
+      .filter(({ it }) => it.inv_status !== "已售出")
+      .map(({ it, i }) => ({
+        value: i,
+        label: `${it.brand || ""} ${it.model || ""}`.trim() || it.sku || "未命名设备",
+        sub: it.sku || "",
+        search: `${it.sku || ""} ${it.brand || ""} ${it.model || ""} ${it.cat || ""} ${it.location || ""}`
+      }));
+    if (!candidates.length) {
+      if (typeof showToast === "function") showToast("库存中暂无可登记缺件的在库设备", "warn");
       return;
     }
+    const idx = typeof uiPickSheet === "function"
+      ? await uiPickSheet({
+          title: "SELECT_HOST // 选择要登记缺件的主机",
+          message: "输入 SKU、品牌或型号快速筛选，点选设备直接进入缺件登记：",
+          searchable: true,
+          placeholder: "搜索 SKU / 品牌 / 型号（如 DAT-PRO-001 或 L7M）...",
+          items: candidates
+        })
+      : null;
+    if (idx === null || idx === undefined) return;
     openEditNeedsModal(idx);
   };
 
@@ -11325,7 +11495,7 @@ function initCloudSync() {
 
   window.confirmAddSetFromExisting = function () {
     const raw = (document.getElementById("partsAddSetExistingSku")?.value || "").trim();
-    if (!raw) { alert("请先输入或选择一台在库设备"); return; }
+    if (!raw) { if (typeof showToast === "function") showToast("请先输入或选择一台在库设备", "warn"); return; }
     const q = raw.toUpperCase();
     const inv = DB.inventory || [];
     let idx = inv.findIndex(x => (x.sku || "").toUpperCase() === q);
@@ -11333,11 +11503,11 @@ function initCloudSync() {
       const hits = inv.map((x, i) => ({ x, i })).filter(({ x }) => x.inv_status !== "已售出" && `${x.sku} ${x.brand} ${x.model}`.toUpperCase().includes(q));
       if (hits.length === 1) idx = hits[0].i;
       else if (hits.length > 1) {
-        alert(`匹配到 ${hits.length} 台设备，请从下拉列表直接点选具体 SKU`);
+        if (typeof showToast === "function") showToast(`匹配到 ${hits.length} 台设备，请从下拉列表直接点选具体 SKU`, "warn");
         return;
       }
     }
-    if (idx < 0) { alert(`未在库存中找到：${raw}`); return; }
+    if (idx < 0) { if (typeof showToast === "function") showToast(`未在库存中找到：${raw}`, "error"); return; }
     const host = inv[idx];
     const customName = (document.getElementById("partsAddSetExistingName")?.value || "").trim();
     host.set_name = customName || `${host.brand} ${host.model}`;
@@ -11351,7 +11521,7 @@ function initCloudSync() {
   window.confirmAddSetCreateNew = function () {
     const brand = (document.getElementById("partsAddSetNewBrand")?.value || "").trim();
     const model = (document.getElementById("partsAddSetNewModel")?.value || "").trim();
-    if (!brand || !model) { alert("请填写品牌和型号"); return; }
+    if (!brand || !model) { if (typeof showToast === "function") showToast("请填写品牌和型号", "warn"); return; }
     const customName = (document.getElementById("partsAddSetNewName")?.value || "").trim();
     const inv = DB.inventory || [];
     let maxNum = 0;
@@ -21295,13 +21465,271 @@ function updateToggleBtns() {
 function statusDotCls(s) { return s === "在库" ? "dot-green" : s === "待确认" ? "dot-muted" : s === "国际在途" ? "dot-cyan" : s === "日本仓待发" ? "dot-amber" : s === "外发维修中" ? "dot-magenta" : "dot-muted"; }
 function condDotCls(c) { return c.includes("正常") ? "dot-green" : (c.includes("需维修") || c.includes("腐蚀")) ? "dot-magenta" : (c.includes("待打理") || c.includes("缺件")) ? "dot-amber" : "dot-muted"; }
 
-function showToast(msg) {
+function showToast(msg, type = "", duration = 2600) {
   const el = document.getElementById("toast");
-  el.textContent = msg;
+  if (!el) return;
+  el.textContent = String(msg || "");
+  el.classList.remove("is-ok", "is-warn", "is-error", "is-info");
+  if (type === "ok" || type === "success") el.classList.add("is-ok");
+  else if (type === "warn" || type === "warning") el.classList.add("is-warn");
+  else if (type === "error" || type === "danger") el.classList.add("is-error");
+  else if (type === "info") el.classList.add("is-info");
   el.classList.add("show");
   clearTimeout(window._tTimer);
-  window._tTimer = setTimeout(() => el.classList.remove("show"), 2400);
+  const ms = type === "error" ? Math.max(duration, 3600) : duration;
+  window._tTimer = setTimeout(() => el.classList.remove("show"), ms);
 }
+window.uiToast = showToast;
+
+/* ===== UNIFIED CYBERPUNK HUD SHEET ENGINE (REPLACE NATIVE alert/confirm/prompt) ===== */
+(function initHudSheetEngine() {
+  const escH = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+  let activeCleanup = null;
+
+  function ensureSheetDom() {
+    let bd = document.getElementById("hudSheetBackdrop");
+    if (!bd) {
+      bd = document.createElement("div");
+      bd.id = "hudSheetBackdrop";
+      bd.className = "hud-sheet-backdrop";
+      bd.innerHTML = `<div class="hud-sheet" id="hudSheetBox" role="dialog" aria-modal="true">
+        <div class="hud-sheet-head">
+          <h3 class="hud-sheet-title" id="hudSheetTitle"></h3>
+          <button type="button" class="btn btn-sm" id="hudSheetCloseBtn">✕</button>
+        </div>
+        <div class="hud-sheet-body" id="hudSheetBody"></div>
+        <div class="hud-sheet-foot" id="hudSheetFoot"></div>
+      </div>`;
+      document.body.appendChild(bd);
+    }
+    return bd;
+  }
+
+  function closeSheet(resolveVal, resolver) {
+    const bd = document.getElementById("hudSheetBackdrop");
+    if (bd) bd.classList.remove("open");
+    if (activeCleanup) { activeCleanup(); activeCleanup = null; }
+    if (typeof resolver === "function") resolver(resolveVal);
+  }
+
+  window.uiConfirm = function (opts) {
+    const cfg = typeof opts === "string" ? { message: opts } : (opts || {});
+    return new Promise((resolve) => {
+      const bd = ensureSheetDom();
+      const box = document.getElementById("hudSheetBox");
+      const titleEl = document.getElementById("hudSheetTitle");
+      const bodyEl = document.getElementById("hudSheetBody");
+      const footEl = document.getElementById("hudSheetFoot");
+      box.className = "hud-sheet" + (cfg.danger ? " is-danger" : "");
+      titleEl.textContent = cfg.title || (cfg.danger ? "CONFIRM_ACTION // 危险操作确认" : "CONFIRM // 确认操作");
+      bodyEl.innerHTML = `<div class="hud-sheet-msg">${escH(cfg.message || "")}</div>`;
+      footEl.innerHTML = `
+        <button type="button" class="btn" id="hudSheetCancelBtn">${escH(cfg.cancelText || "取消")}</button>
+        <button type="button" class="btn ${cfg.danger ? "btn-danger" : "btn-primary"}" id="hudSheetOkBtn">${escH(cfg.confirmText || "确认")}</button>`;
+      const onCancel = () => closeSheet(false, resolve);
+      const onOk = () => closeSheet(true, resolve);
+      const onKey = (e) => { if (e.key === "Escape") onCancel(); };
+      document.getElementById("hudSheetCloseBtn").onclick = onCancel;
+      document.getElementById("hudSheetCancelBtn").onclick = onCancel;
+      document.getElementById("hudSheetOkBtn").onclick = onOk;
+      bd.onclick = (e) => { if (e.target === bd) onCancel(); };
+      document.addEventListener("keydown", onKey);
+      activeCleanup = () => document.removeEventListener("keydown", onKey);
+      bd.classList.add("open");
+      setTimeout(() => { const b = document.getElementById("hudSheetOkBtn"); if (b) b.focus(); }, 30);
+    });
+  };
+
+  window.uiPrompt = function (opts) {
+    const cfg = typeof opts === "string" ? { message: opts } : (opts || {});
+    return new Promise((resolve) => {
+      const bd = ensureSheetDom();
+      const box = document.getElementById("hudSheetBox");
+      const titleEl = document.getElementById("hudSheetTitle");
+      const bodyEl = document.getElementById("hudSheetBody");
+      const footEl = document.getElementById("hudSheetFoot");
+      box.className = "hud-sheet" + (cfg.danger ? " is-danger" : " is-yellow");
+      titleEl.textContent = cfg.title || "INPUT // 输入内容";
+      const toolsHtml = (cfg.copyable || cfg.pasteable) ? `<div style="display:flex;gap:6px;flex-wrap:wrap;">
+        ${cfg.copyable ? `<button type="button" class="btn btn-sm btn-cyan" id="hudPromptCopyBtn">一键复制</button>` : ""}
+        ${cfg.pasteable ? `<button type="button" class="btn btn-sm btn-cyan" id="hudPromptPasteBtn">从剪贴板粘贴</button>` : ""}
+      </div>` : "";
+      const inputHtml = cfg.multiline
+        ? `<textarea id="hudPromptInput" rows="3" placeholder="${escH(cfg.placeholder || "")}" ${cfg.readonly ? "readonly" : ""}>${escH(cfg.defaultValue || "")}</textarea>`
+        : `<input id="hudPromptInput" type="${escH(cfg.inputType || "text")}" value="${escH(cfg.defaultValue || "")}" placeholder="${escH(cfg.placeholder || "")}" ${cfg.readonly ? "readonly" : ""}>`;
+      bodyEl.innerHTML = `${cfg.message ? `<div class="hud-sheet-msg">${escH(cfg.message)}</div>` : ""}
+        <div class="hud-sheet-field" id="hudPromptField">
+          ${cfg.label ? `<label>${escH(cfg.label)}</label>` : ""}
+          ${inputHtml}
+          <span class="hud-sheet-err" id="hudPromptErr">此项不能为空</span>
+        </div>${toolsHtml}`;
+      footEl.innerHTML = cfg.readonly
+        ? `<button type="button" class="btn btn-primary" id="hudSheetOkBtn" style="grid-column:1/-1;">${escH(cfg.confirmText || "完成")}</button>`
+        : `<button type="button" class="btn" id="hudSheetCancelBtn">${escH(cfg.cancelText || "取消")}</button>
+           <button type="button" class="btn btn-primary" id="hudSheetOkBtn">${escH(cfg.confirmText || "确认")}</button>`;
+      const inp = document.getElementById("hudPromptInput");
+      const onCancel = () => closeSheet(null, resolve);
+      const onOk = () => {
+        const val = inp ? inp.value : "";
+        if (cfg.required && !val.trim()) {
+          document.getElementById("hudPromptField")?.classList.add("is-invalid");
+          inp?.focus();
+          return;
+        }
+        closeSheet(val, resolve);
+      };
+      const onKey = (e) => {
+        if (e.key === "Escape") onCancel();
+        if (e.key === "Enter" && !cfg.multiline) { e.preventDefault(); onOk(); }
+      };
+      document.getElementById("hudSheetCloseBtn").onclick = onCancel;
+      const cBtn = document.getElementById("hudSheetCancelBtn");
+      if (cBtn) cBtn.onclick = onCancel;
+      document.getElementById("hudSheetOkBtn").onclick = onOk;
+      const cpBtn = document.getElementById("hudPromptCopyBtn");
+      if (cpBtn && inp) cpBtn.onclick = async () => {
+        try {
+          if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(inp.value);
+          else { inp.select(); document.execCommand("copy"); }
+          showToast("已复制到剪贴板", "ok");
+        } catch (e) { inp.select(); showToast("请长按输入框复制", "warn"); }
+      };
+      const psBtn = document.getElementById("hudPromptPasteBtn");
+      if (psBtn && inp) psBtn.onclick = async () => {
+        try {
+          const txt = await navigator.clipboard.readText();
+          if (txt) { inp.value = txt; showToast("已从剪贴板粘贴", "ok"); }
+        } catch (e) { inp.focus(); showToast("请在输入框长按粘贴", "warn"); }
+      };
+      bd.onclick = (e) => { if (e.target === bd) onCancel(); };
+      document.addEventListener("keydown", onKey);
+      activeCleanup = () => document.removeEventListener("keydown", onKey);
+      bd.classList.add("open");
+      setTimeout(() => { if (inp) { inp.focus(); if (cfg.selectAll || cfg.readonly) inp.select(); } }, 40);
+    });
+  };
+
+  window.uiFormSheet = function (opts) {
+    const cfg = opts || {};
+    const fields = Array.isArray(cfg.fields) ? cfg.fields : [];
+    return new Promise((resolve) => {
+      const bd = ensureSheetDom();
+      const box = document.getElementById("hudSheetBox");
+      const titleEl = document.getElementById("hudSheetTitle");
+      const bodyEl = document.getElementById("hudSheetBody");
+      const footEl = document.getElementById("hudSheetFoot");
+      box.className = "hud-sheet" + (cfg.danger ? " is-danger" : " is-yellow");
+      titleEl.textContent = cfg.title || "FORM // 填写信息";
+      const fieldsHtml = fields.map((f, idx) => {
+        const fid = "hudFormField_" + idx;
+        let ctrl = "";
+        if (f.type === "select") {
+          const optsHtml = (f.options || []).map(o => {
+            const ov = typeof o === "object" ? o.value : o;
+            const ol = typeof o === "object" ? o.label : o;
+            return `<option value="${escH(ov)}" ${String(ov) === String(f.value ?? "") ? "selected" : ""}>${escH(ol)}</option>`;
+          }).join("");
+          ctrl = `<select id="${fid}">${optsHtml}</select>`;
+        } else if (f.type === "textarea") {
+          ctrl = `<textarea id="${fid}" rows="${f.rows || 2}" placeholder="${escH(f.placeholder || "")}">${escH(f.value ?? "")}</textarea>`;
+        } else if (f.type === "checkbox") {
+          ctrl = `<label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;color:var(--ink);font-size:13px;"><input type="checkbox" id="${fid}" ${f.value ? "checked" : ""}><span>${escH(f.checkboxLabel || f.label || "")}</span></label>`;
+        } else {
+          const dl = f.datalistId ? `list="${escH(f.datalistId)}"` : "";
+          ctrl = `<input id="${fid}" type="${escH(f.type || "text")}" value="${escH(f.value ?? "")}" placeholder="${escH(f.placeholder || "")}" ${dl}>`;
+        }
+        return `<div class="hud-sheet-field" id="hudFormWrap_${idx}">
+          ${f.type === "checkbox" ? "" : `<label for="${fid}"><span>${escH(f.label || f.name)}${f.required ? " <b style='color:var(--crimson)'>*</b>" : ""}</span></label>`}
+          ${ctrl}
+          <span class="hud-sheet-err">请填写${escH(f.label || f.name)}</span>
+        </div>`;
+      }).join("");
+      bodyEl.innerHTML = `${cfg.subtitle ? `<div class="hud-sheet-msg">${escH(cfg.subtitle)}</div>` : ""}${fieldsHtml}`;
+      footEl.innerHTML = `
+        <button type="button" class="btn" id="hudSheetCancelBtn">${escH(cfg.cancelText || "取消")}</button>
+        <button type="button" class="btn btn-primary" id="hudSheetOkBtn">${escH(cfg.confirmText || "保存")}</button>`;
+      const onCancel = () => closeSheet(null, resolve);
+      const onOk = () => {
+        const out = {};
+        let firstInvalid = null;
+        fields.forEach((f, idx) => {
+          const el = document.getElementById("hudFormField_" + idx);
+          const wrap = document.getElementById("hudFormWrap_" + idx);
+          const val = f.type === "checkbox" ? !!(el && el.checked) : (el ? el.value : "");
+          if (f.required && (typeof val === "string" ? !val.trim() : !val)) {
+            if (wrap) wrap.classList.add("is-invalid");
+            if (!firstInvalid) firstInvalid = el;
+          } else {
+            if (wrap) wrap.classList.remove("is-invalid");
+          }
+          out[f.name] = typeof val === "string" ? val.trim() : val;
+        });
+        if (firstInvalid) { firstInvalid.focus(); return; }
+        closeSheet(out, resolve);
+      };
+      const onKey = (e) => { if (e.key === "Escape") onCancel(); };
+      document.getElementById("hudSheetCloseBtn").onclick = onCancel;
+      document.getElementById("hudSheetCancelBtn").onclick = onCancel;
+      document.getElementById("hudSheetOkBtn").onclick = onOk;
+      bd.onclick = (e) => { if (e.target === bd) onCancel(); };
+      document.addEventListener("keydown", onKey);
+      activeCleanup = () => document.removeEventListener("keydown", onKey);
+      bd.classList.add("open");
+      setTimeout(() => { const f0 = document.getElementById("hudFormField_0"); if (f0) f0.focus(); }, 40);
+    });
+  };
+
+  window.uiPickSheet = function (opts) {
+    const cfg = opts || {};
+    const items = Array.isArray(cfg.items) ? cfg.items : [];
+    return new Promise((resolve) => {
+      const bd = ensureSheetDom();
+      const box = document.getElementById("hudSheetBox");
+      const titleEl = document.getElementById("hudSheetTitle");
+      const bodyEl = document.getElementById("hudSheetBody");
+      const footEl = document.getElementById("hudSheetFoot");
+      box.className = "hud-sheet";
+      titleEl.textContent = cfg.title || "SELECT // 请选择一项";
+      const renderList = (kw) => {
+        const q = String(kw || "").trim().toLowerCase();
+        const filtered = q ? items.filter(it => `${it.label || ""} ${it.sub || ""} ${it.search || ""}`.toLowerCase().includes(q)) : items;
+        const listEl = document.getElementById("hudPickList");
+        if (!listEl) return;
+        if (!filtered.length) {
+          listEl.innerHTML = `<div style="padding:16px;text-align:center;color:var(--muted);font-size:12px;">没有匹配项</div>`;
+          return;
+        }
+        listEl.innerHTML = filtered.slice(0, 40).map((it) => `
+          <button type="button" class="hud-sheet-pick-btn" data-pick-idx="${items.indexOf(it)}">
+            <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escH(it.label)}</span>
+            ${it.sub ? `<span style="color:var(--muted);font-size:11px;flex-shrink:0;">${escH(it.sub)}</span>` : ""}
+          </button>`).join("");
+        listEl.querySelectorAll(".hud-sheet-pick-btn").forEach(btn => {
+          btn.onclick = () => {
+            const idx = Number(btn.getAttribute("data-pick-idx"));
+            closeSheet(items[idx] ? items[idx].value : null, resolve);
+          };
+        });
+      };
+      bodyEl.innerHTML = `${cfg.message ? `<div class="hud-sheet-msg">${escH(cfg.message)}</div>` : ""}
+        ${cfg.searchable ? `<div class="hud-sheet-field"><input id="hudPickSearch" type="search" placeholder="${escH(cfg.placeholder || "搜索关键词...")}"></div>` : ""}
+        <div class="hud-sheet-pick-list" id="hudPickList"></div>`;
+      footEl.innerHTML = `<button type="button" class="btn" id="hudSheetCancelBtn" style="grid-column:1/-1;">${escH(cfg.cancelText || "取消")}</button>`;
+      renderList("");
+      const sInp = document.getElementById("hudPickSearch");
+      if (sInp) sInp.oninput = () => renderList(sInp.value);
+      const onCancel = () => closeSheet(null, resolve);
+      const onKey = (e) => { if (e.key === "Escape") onCancel(); };
+      document.getElementById("hudSheetCloseBtn").onclick = onCancel;
+      document.getElementById("hudSheetCancelBtn").onclick = onCancel;
+      bd.onclick = (e) => { if (e.target === bd) onCancel(); };
+      document.addEventListener("keydown", onKey);
+      activeCleanup = () => document.removeEventListener("keydown", onKey);
+      bd.classList.add("open");
+      setTimeout(() => { if (sInp) sInp.focus(); }, 40);
+    });
+  };
+})();
 
 function startHudClock() {
   const el = document.getElementById("hudClock");
