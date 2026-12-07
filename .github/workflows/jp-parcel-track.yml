@@ -7,14 +7,14 @@ on:
   workflow_dispatch:
     inputs:
       notify_mode:
-        description: "钉钉通知模式：changes(仅变更通知) / all(始终汇总) / none(静默)"
+        description: "钉钉通知模式：none(默认静默不发钉钉) / changes(仅变更通知) / all(始终汇总)"
         required: false
-        default: "changes"
+        default: "none"
         type: choice
         options:
+          - none
           - changes
           - all
-          - none
       dry_run:
         description: "仅测试抓取与解析，不写回 Gist"
         required: false
@@ -31,7 +31,7 @@ jobs:
           NOW_GIST_ID: ${{ secrets.NOW_GIST_ID }}
           NOW_GIST_TOKEN: ${{ secrets.NOW_GIST_TOKEN }}
           DINGTALK_WEBHOOK_URL: ${{ secrets.DINGTALK_WEBHOOK_URL }}
-          NOTIFY_MODE: ${{ github.event.inputs.notify_mode || 'changes' }}
+          NOTIFY_MODE: ${{ github.event.inputs.notify_mode || 'none' }}
           DRY_RUN: ${{ github.event.inputs.dry_run || 'false' }}
         run: |
           python3 - <<'PY'

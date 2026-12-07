@@ -3997,7 +3997,7 @@ async function triggerJpCloudTrackSync() {
       },
       body: JSON.stringify({
         ref: gh.branch || "main",
-        inputs: { notify_mode: "changes", dry_run: false }
+        inputs: { notify_mode: "none", dry_run: false }
       })
     });
     if (res.status === 204 || res.ok) {
