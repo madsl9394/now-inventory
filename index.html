@@ -4559,12 +4559,13 @@ function injectJpTrackStackStyles() {
     }
 
     /* === TRK-03 直观双段进度总览与卡片升级 === */
-    .jp-tr-pipeline{margin-bottom:10px;background:rgba(13,11,20,0.92);border:1px solid var(--border);padding:10px 12px;}
+    .jp-tr-pipeline{position:sticky;top:calc(var(--hud-h, 104px) + var(--jp-alert-h, 0px) + var(--jp-subnav-h, 66px));z-index:27;margin-bottom:10px;background:rgba(13,11,20,0.96);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--border);border-left:2px solid var(--cyan);padding:10px 12px;box-shadow:0 8px 22px rgba(0,0,0,0.62);}
+    #jp-sub-transit .jp-sticky-bar{position:static;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;}
     .jp-tr-pipe-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:9px;}
     .jp-tr-pipe-title{display:inline-flex;align-items:center;gap:6px;font-family:var(--font-mono);font-size:11.5px;font-weight:700;letter-spacing:0.05em;color:var(--ink);}
     .jp-tr-pipe-stats{display:inline-flex;align-items:center;gap:12px;flex-wrap:wrap;font-family:var(--font-mono);font-size:11px;color:var(--muted);}
     .jp-tr-pipe-stats b{color:var(--ink);font-weight:700;}
-    .jp-tr-pipe-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;}
+    .jp-tr-pipe-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;}
     .jp-tr-pipe-node{position:relative;appearance:none;text-align:left;background:#0A0911;border:1px solid rgba(255,255,255,0.08);border-top:2px solid var(--st-c,var(--muted));padding:8px 10px 10px;cursor:pointer;display:flex;flex-direction:column;gap:4px;transition:transform .14s ease,filter .14s ease,opacity .14s ease;}
     .jp-tr-pipe-node:hover{transform:translateY(-1px);filter:brightness(1.16);border-color:var(--st-c,var(--cyan));}
     .jp-tr-pipe-node.is-active{background:rgba(0,240,255,0.08);border-color:var(--st-c,var(--cyan));box-shadow:inset 0 0 0 1px var(--st-c,var(--cyan));}
@@ -4641,13 +4642,14 @@ function injectJpTrackStackStyles() {
       .jp-tr-body{grid-template-columns:1fr;gap:6px;}
     }
     @media (max-width: 768px) {
-      .jp-tr-pipeline{padding:7px 8px;margin-bottom:7px;}
-      .jp-tr-pipe-hd{margin-bottom:6px;gap:4px;}
-      .jp-tr-pipe-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;}
-      .jp-tr-pipe-node{padding:6px 7px 8px;gap:2px;}
+      .jp-tr-pipeline{position:sticky;top:calc(var(--hud-h, 80px) + var(--jp-alert-h, 0px) + var(--jp-subnav-h, 45px));z-index:27;background:#0D0B14;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:0 6px 16px rgba(0,0,0,0.72);padding:6px 7px;margin-bottom:7px;}
+      .jp-tr-pipe-hd{margin-bottom:5px;gap:4px;}
+      .jp-tr-pipe-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;}
+      .jp-tr-pipe-node{padding:5px 6px 7px;gap:2px;}
       .jp-tr-pipe-lbl{font-size:10.5px;}
       .jp-tr-pipe-cnt{font-size:16px;}
       .jp-tr-pipe-sub{font-size:9.5px;}
+      .jp-tr-pipe-foot{margin-top:5px;padding-top:5px;}
       .jp-tr-card{padding:8px 9px;gap:6px;}
       .jp-tr-step-lbl{font-size:9.5px;}
       .jp-tr-step-tag{display:none;}
@@ -5336,52 +5338,372 @@ function copyTrackWithFeedback(btn, txt) {
 }
 
 let _inboundParcelIdx = -1;
+let _inboundState = null;
+
+const INB_COND_OPTIONS = [
+  "未测/待确认",
+  "正常/可用",
+  "待打理/保养",
+  "需维修/故障",
+  "缺件/缺电源",
+  "腐蚀/瑕疵",
+  "摆件/配件机"
+];
+
+function injectJpInboundModalStyles() {
+  if (document.getElementById("jpInboundModalStyles")) return;
+  const st = document.createElement("style");
+  st.id = "jpInboundModalStyles";
+  st.textContent = `
+    #jpInboundModal .modal { max-width: 660px; }
+    .inb-summary {
+      margin-bottom: 12px;
+      padding: 10px 12px;
+      background: rgba(0,240,255,0.05);
+      border-left: 2px solid var(--cyan);
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+    .inb-summary-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
+    .inb-summary-id {
+      color: var(--cyan);
+      font-weight: 700;
+      font-family: var(--font-mono);
+      letter-spacing: 0.03em;
+    }
+    .inb-summary-count {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--yellow);
+      letter-spacing: 0.04em;
+    }
+    .inb-summary-names {
+      white-space: pre-line;
+      color: var(--ink);
+      font-size: 12.5px;
+    }
+    .inb-switch-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px 16px;
+      margin-bottom: 12px;
+      padding: 8px 10px;
+      background: rgba(255,255,255,0.025);
+      border-left: 2px solid var(--yellow);
+    }
+    .inb-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      user-select: none;
+      font-size: 12px;
+      color: var(--ink);
+    }
+    .inb-toggle input {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    .inb-toggle-track {
+      position: relative;
+      width: 32px;
+      height: 17px;
+      border-radius: 2px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid var(--border);
+      transition: background .16s ease, border-color .16s ease;
+      flex-shrink: 0;
+    }
+    .inb-toggle-track::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 11px;
+      height: 11px;
+      border-radius: 1px;
+      background: var(--muted);
+      transition: transform .16s ease, background .16s ease;
+    }
+    .inb-toggle input:checked + .inb-toggle-track {
+      background: rgba(0,240,255,0.16);
+      border-color: var(--cyan);
+    }
+    .inb-toggle input:checked + .inb-toggle-track::after {
+      transform: translateX(15px);
+      background: var(--cyan);
+    }
+    .inb-loc-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .inb-loc-target {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--cyan);
+    }
+    .inb-loc-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .inb-loc-row input { flex: 1; min-width: 0; }
+    .inb-seg-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 6px;
+    }
+    .inb-seg-btn {
+      padding: 2px 7px;
+      font-size: 10.5px;
+      font-family: var(--font-mono);
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      cursor: pointer;
+      transition: color .14s ease, border-color .14s ease, background .14s ease;
+    }
+    .inb-seg-btn:hover {
+      color: var(--cyan);
+      border-color: rgba(0,240,255,0.5);
+    }
+    .inb-seg-btn.active {
+      color: var(--cyan);
+      border-color: var(--cyan);
+      background: rgba(0,240,255,0.12);
+    }
+    .inb-items-sec {
+      margin-top: 14px;
+    }
+    .inb-items-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+      padding-left: 8px;
+      border-left: 2px solid var(--cyan);
+    }
+    .inb-items-title {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: 0.04em;
+    }
+    .inb-items-tools {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .inb-mini-select {
+      padding: 2px 6px !important;
+      font-size: 11px !important;
+      height: auto !important;
+      min-height: 0 !important;
+      width: auto !important;
+    }
+    .inb-items-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .inb-item-card {
+      padding: 10px 11px;
+      background: rgba(13,11,20,0.82);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      transition: border-color .14s ease, opacity .14s ease;
+    }
+    .inb-item-card.is-loc-target {
+      border-color: rgba(0,240,255,0.65);
+    }
+    .inb-item-card.is-excluded {
+      opacity: 0.45;
+    }
+    .inb-item-top {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .inb-item-cb {
+      width: 15px !important;
+      height: 15px !important;
+      margin: 0;
+      accent-color: var(--cyan);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .inb-item-idx {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--cyan);
+      flex-shrink: 0;
+    }
+    .inb-item-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      flex: 1;
+      min-width: 120px;
+      word-break: break-word;
+    }
+    .inb-item-tag {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 2px;
+      border: 1px solid rgba(0,240,255,0.45);
+      color: var(--cyan);
+      flex-shrink: 0;
+    }
+    .inb-item-tag.is-new {
+      border-color: rgba(252,238,9,0.55);
+      color: var(--yellow);
+    }
+    .inb-item-meta {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--muted);
+    }
+    .inb-item-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .inb-item-field label {
+      display: block;
+      font-size: 10.5px;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+    .inb-item-field input,
+    .inb-item-field select {
+      width: 100%;
+      padding: 5px 8px;
+      font-size: 12px;
+      box-sizing: border-box;
+    }
+    .inb-alloc-hint {
+      margin-top: 6px;
+      font-size: 11px;
+      color: var(--yellow);
+      font-family: var(--font-mono);
+      display: none;
+    }
+    @media (max-width: 520px) {
+      #jpInboundModal .form-grid { grid-template-columns: 1fr !important; }
+      .inb-item-grid { grid-template-columns: 1fr 1fr; gap: 6px; }
+      .inb-switch-bar { gap: 8px; }
+    }
+  `;
+  document.head.appendChild(st);
+}
 
 function ensureJpInboundModal() {
+  injectJpInboundModalStyles();
   if (document.getElementById("jpInboundModal")) return;
   document.body.insertAdjacentHTML("beforeend", `
     <div class="modal-backdrop" id="jpInboundModal" style="z-index:130;">
-      <div class="modal" style="max-width:560px;">
+      <div class="modal" style="max-width:660px;">
         <div class="modal-header">
           <h2>INBOUND // 包裹签收 · 入库装箱 · 运费分摊</h2>
           <button class="btn btn-sm" onclick="closeJpInboundModal()">✕</button>
         </div>
-        <div id="inbParcelSummary" style="margin-bottom:14px;padding:10px 12px;background:rgba(0,240,255,0.06);border:1px solid rgba(0,240,255,0.22);font-size:12.5px;line-height:1.5;"></div>
+        <div id="inbParcelSummary" class="inb-summary"></div>
+        <div id="inbSwitchBar" class="inb-switch-bar" style="display:none;">
+          <label class="inb-toggle" title="合单包裹开启后，可分别为每件物品设置成色、位置、运费与关税">
+            <input type="checkbox" id="inbPerItemToggle" onchange="onInbPerItemToggle(this.checked)">
+            <span class="inb-toggle-track"></span>
+            <span>逐件独立设置（成色 / 位置 / 费税）</span>
+          </label>
+          <label class="inb-toggle" id="inbSyncLocWrap" title="开启后，点选上方位置标签会自动同步到未手动改过的物品">
+            <input type="checkbox" id="inbSyncLocToggle" checked onchange="onInbSyncLocToggle(this.checked)">
+            <span class="inb-toggle-track"></span>
+            <span>位置一键同步</span>
+          </label>
+        </div>
         <div class="form-grid" style="grid-template-columns:1fr 1fr;">
           <div class="form-group" style="grid-column:1 / -1;">
-            <label>存放箱号 / 位置 (选填，点下方标签一键落位)</label>
-            <input id="inbLoc" list="boxLocSuggestions" placeholder="例如：纸箱1 / 仓库2 / 工作台">
+            <div class="inb-loc-head">
+              <label id="inbLocLabel">存放箱号 / 位置 (选填，点下方标签一键落位)</label>
+              <span id="inbLocTargetHint" class="inb-loc-target" style="display:none;"></span>
+            </div>
+            <div class="inb-loc-row">
+              <input id="inbLoc" list="boxLocSuggestions" placeholder="例如：纸箱1 / 仓库2 / 工作台" onfocus="setInbLocTarget(-1)" oninput="onInbTopLocInput(this.value)">
+              <button type="button" id="inbApplyLocAllBtn" class="btn btn-sm" style="display:none;white-space:nowrap;" onclick="applyInbTopLocToAll()">应用全部</button>
+            </div>
             <div id="inbLocChips" style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;"></div>
           </div>
-          <div class="form-group">
+          <div class="form-group" id="inbCondWrap" style="grid-column:1 / -1;">
             <label>初检成色与功能状态</label>
             <select id="inbCond">
-              <option value="未测/待确认">未测/待确认</option>
-              <option value="正常/可用">正常/可用</option>
-              <option value="待打理/保养">待打理/保养</option>
-              <option value="需维修/故障">需维修/故障</option>
-              <option value="缺件/缺电源">缺件/缺电源</option>
-              <option value="腐蚀/瑕疵">腐蚀/瑕疵</option>
-              <option value="摆件/配件机">摆件/配件机</option>
+              ${INB_COND_OPTIONS.map(o => `<option value="${o}">${o}</option>`).join("")}
             </select>
           </div>
           <div class="form-group">
-            <label>整箱国际运费 (CNY · 自动分摊入账)</label>
-            <input type="number" step="1" id="inbShipCny" placeholder="选填，留空不改运费">
+            <label id="inbShipLabel">整箱国际运费 (CNY · 自动分摊入账)</label>
+            <input type="number" step="0.01" id="inbShipCny" placeholder="选填，留空不改运费" oninput="onInbTotalFinanceInput('ship', this.value)">
+            <div id="inbShipModeRow" class="inb-seg-row" style="display:none;">
+              <button type="button" class="inb-seg-btn" data-mode="equal" onclick="setInbAllocMode('ship','equal')">均摊</button>
+              <button type="button" class="inb-seg-btn" data-mode="weight" onclick="setInbAllocMode('ship','weight')">按克重</button>
+              <button type="button" class="inb-seg-btn" data-mode="price" onclick="setInbAllocMode('ship','price')">按买价</button>
+              <button type="button" class="inb-seg-btn" data-mode="manual" onclick="setInbAllocMode('ship','manual')">逐件手填</button>
+            </div>
           </div>
           <div class="form-group">
-            <label>整箱海关关税 (CNY · 自动分摊入账)</label>
-            <input type="number" step="1" id="inbTaxCny" placeholder="选填，留空不改关税">
+            <label id="inbTaxLabel">整箱海关关税 (CNY · 自动分摊入账)</label>
+            <input type="number" step="0.01" id="inbTaxCny" placeholder="选填，留空不改关税" oninput="onInbTotalFinanceInput('tax', this.value)">
+            <div id="inbTaxModeRow" class="inb-seg-row" style="display:none;">
+              <button type="button" class="inb-seg-btn" data-mode="manual" onclick="setInbAllocMode('tax','manual')">逐件独立</button>
+              <button type="button" class="inb-seg-btn" data-mode="equal" onclick="setInbAllocMode('tax','equal')">均摊</button>
+              <button type="button" class="inb-seg-btn" data-mode="price" onclick="setInbAllocMode('tax','price')">按买价</button>
+            </div>
           </div>
         </div>
-        <div style="margin-top:10px;font-size:11.5px;color:var(--muted);line-height:1.5;">
-          点击「确认签收并入库」会自动将匹配库存设为 <strong style="color:var(--green)">在库</strong>、写入箱号，并把上方运费与关税自动分摊写入「成本与回血」台账。
+        <div id="inbAllocHint" class="inb-alloc-hint"></div>
+        <div id="inbItemsSection" class="inb-items-sec" style="display:none;">
+          <div class="inb-items-head">
+            <span class="inb-items-title" id="inbItemsTitle">逐件入库明细</span>
+            <div class="inb-items-tools">
+              <select id="inbBatchCondSel" class="inb-mini-select" onchange="applyInbBatchCond(this.value);this.value='';">
+                <option value="">批量设成色…</option>
+                ${INB_COND_OPTIONS.map(o => `<option value="${o}">${o}</option>`).join("")}
+              </select>
+              <button type="button" class="btn btn-sm" style="padding:2px 7px;font-size:10.5px;" onclick="toggleInbSelectAll()">全选/反选</button>
+            </div>
+          </div>
+          <div id="inbItemsList" class="inb-items-list"></div>
+        </div>
+        <div id="inbFooterHint" style="margin-top:10px;font-size:11.5px;color:var(--muted);line-height:1.5;">
+          点击「确认签收并入库」会自动将匹配库存设为 <strong style="color:var(--green)">在库</strong>、写入箱号，并把上方运费与关税写入「成本与回血」台账。
         </div>
         <div class="modal-footer" style="justify-content:space-between;">
           <button class="btn" onclick="confirmJpInbound(false)">仅标记签收 (不改库存)</button>
           <div style="display:flex;gap:8px;">
             <button class="btn" onclick="closeJpInboundModal()">取消</button>
-            <button class="btn btn-primary" onclick="confirmJpInbound(true)">确认签收并入库</button>
+            <button class="btn btn-primary" id="inbConfirmBtn" onclick="confirmJpInbound(true)">确认签收并入库</button>
           </div>
         </div>
       </div>
@@ -5393,6 +5715,7 @@ function closeJpInboundModal() {
   const m = document.getElementById("jpInboundModal");
   if (m) m.classList.remove("open");
   _inboundParcelIdx = -1;
+  _inboundState = null;
 }
 
 function guessInboundCat(text) {
@@ -5408,9 +5731,360 @@ function guessInboundCat(text) {
   return "迷你组合 / 收录机";
 }
 
+function _inbRound2(n) {
+  return Math.round((Number(n) || 0) * 100) / 100;
+}
+
+function _inbParseNum(v) {
+  const s = String(v ?? "").trim();
+  if (s === "") return null;
+  const n = Number(s);
+  return Number.isFinite(n) ? n : null;
+}
+
+function resolveInboundParcelItems(p) {
+  const matched = [];
+  if (Array.isArray(DB.inventory)) {
+    const tno = (p.tracking_no || "").trim().toLowerCase();
+    const pNameLower = (p.name || "").toLowerCase();
+    DB.inventory.forEach(it => {
+      if (it.inv_status === "已售出") return;
+      const logLower = (it.logistics || "").toLowerCase();
+      const modelLower = (it.model || "").trim().toLowerCase();
+      const hitByTno = tno && logLower.includes(tno);
+      const hitByModel = !tno && modelLower.length >= 4 && pNameLower.includes(modelLower) &&
+        (it.inv_status === "国际在途" || it.inv_status === "日本仓待发" || it.inv_status === "待确认");
+      if (hitByTno || hitByModel) {
+        const fin = (it.finance && typeof it.finance === "object") ? it.finance : {};
+        matched.push({
+          isNew: false,
+          invItem: it,
+          sku: it.sku || "",
+          title: [it.brand, it.model].filter(Boolean).join(" ").trim() || it.model || it.sku || "未命名设备",
+          checked: true,
+          cond: INB_COND_OPTIONS.includes(it.cond) ? it.cond : "未测/待确认",
+          loc: it.location || "",
+          locTouched: Boolean(it.location),
+          ship: _inbParseNum(fin.intl_ship_cny),
+          tax: _inbParseNum(fin.customs_cny),
+          weightG: Number(fin.weight_g) > 0 ? Number(fin.weight_g) : 0,
+          jpPrice: Number(fin.jp_price_jpy) > 0 ? Number(fin.jp_price_jpy) : 0
+        });
+      }
+    });
+  }
+  if (matched.length > 0) return matched;
+
+  const lines = (p.name || "").split(/\r?\n|；|;/).map(s => s.trim()).filter(Boolean);
+  const entries = lines.length ? lines : [p.tracking_no || "包裹入库设备"];
+  return entries.map(line => ({
+    isNew: true,
+    invItem: null,
+    sku: "",
+    title: line,
+    checked: true,
+    cond: "未测/待确认",
+    loc: "",
+    locTouched: false,
+    ship: null,
+    tax: null,
+    weightG: 0,
+    jpPrice: 0
+  }));
+}
+
+function _inbComputeShares(total, items, mode) {
+  const activeIndices = [];
+  items.forEach((it, idx) => {
+    if (it.checked) activeIndices.push(idx);
+  });
+  const result = { shares: {}, fallbackNote: "" };
+  if (total === null || activeIndices.length === 0) return result;
+
+  let weights = activeIndices.map(() => 1);
+  if (mode === "weight") {
+    const raw = activeIndices.map(i => items[i].weightG || 0);
+    const hasAll = raw.every(w => w > 0);
+    const hasAny = raw.some(w => w > 0);
+    if (hasAll) {
+      weights = raw;
+    } else if (hasAny) {
+      const avg = raw.filter(w => w > 0).reduce((a, b) => a + b, 0) / raw.filter(w => w > 0).length;
+      weights = raw.map(w => (w > 0 ? w : avg));
+      result.fallbackNote = "部分物品未填克重，已按均值补齐估算";
+    } else {
+      result.fallbackNote = "物品均未填克重，已自动按件数均摊";
+    }
+  } else if (mode === "price") {
+    const raw = activeIndices.map(i => items[i].jpPrice || 0);
+    const hasAll = raw.every(v => v > 0);
+    const hasAny = raw.some(v => v > 0);
+    if (hasAll) {
+      weights = raw;
+    } else if (hasAny) {
+      const avg = raw.filter(v => v > 0).reduce((a, b) => a + b, 0) / raw.filter(v => v > 0).length;
+      weights = raw.map(v => (v > 0 ? v : avg));
+      result.fallbackNote = "部分物品未填买入价，已按均价补齐估算";
+    } else {
+      result.fallbackNote = "物品均未填买入价，已自动按件数均摊";
+    }
+  }
+
+  const wSum = weights.reduce((a, b) => a + b, 0) || 1;
+  let allocated = 0;
+  activeIndices.forEach((itemIdx, pos) => {
+    let val;
+    if (pos === activeIndices.length - 1) {
+      val = _inbRound2(total - allocated);
+    } else {
+      val = _inbRound2(total * (weights[pos] / wSum));
+      allocated = _inbRound2(allocated + val);
+    }
+    result.shares[itemIdx] = val;
+  });
+  return result;
+}
+
+function recalcInbFinance(kind) {
+  if (!_inboundState) return;
+  const st = _inboundState;
+  const kinds = kind ? [kind] : ["ship", "tax"];
+  const notes = [];
+
+  kinds.forEach(k => {
+    const mode = k === "ship" ? st.shipMode : st.taxMode;
+    const totalEl = document.getElementById(k === "ship" ? "inbShipCny" : "inbTaxCny");
+    if (mode === "manual") {
+      let hasAny = false;
+      let sum = 0;
+      st.items.forEach(it => {
+        if (!it.checked) return;
+        const v = k === "ship" ? it.ship : it.tax;
+        if (v !== null) {
+          hasAny = true;
+          sum = _inbRound2(sum + v);
+        }
+      });
+      if (k === "ship") st.shipTotal = hasAny ? sum : null;
+      else st.taxTotal = hasAny ? sum : null;
+      if (totalEl && document.activeElement !== totalEl) {
+        totalEl.value = hasAny ? String(sum) : "";
+      }
+    } else {
+      const total = k === "ship" ? st.shipTotal : st.taxTotal;
+      const { shares, fallbackNote } = _inbComputeShares(total, st.items, mode);
+      if (fallbackNote) notes.push((k === "ship" ? "运费：" : "关税：") + fallbackNote);
+      st.items.forEach((it, idx) => {
+        const val = it.checked && total !== null ? (shares[idx] ?? null) : null;
+        if (k === "ship") it.ship = val;
+        else it.tax = val;
+        const inp = document.getElementById(`inbItem_${k}_${idx}`);
+        if (inp && document.activeElement !== inp) {
+          inp.value = val !== null ? String(val) : "";
+        }
+      });
+    }
+  });
+
+  const hintEl = document.getElementById("inbAllocHint");
+  if (hintEl) {
+    if (st.perItemMode && notes.length > 0) {
+      hintEl.textContent = notes.join(" · ");
+      hintEl.style.display = "block";
+    } else {
+      hintEl.textContent = "";
+      hintEl.style.display = "none";
+    }
+  }
+}
+
+function updateInbModeButtons() {
+  if (!_inboundState) return;
+  const st = _inboundState;
+  const shipRow = document.getElementById("inbShipModeRow");
+  const taxRow = document.getElementById("inbTaxModeRow");
+  if (shipRow) {
+    shipRow.style.display = st.isMulti && st.perItemMode ? "flex" : "none";
+    shipRow.querySelectorAll(".inb-seg-btn").forEach(b => {
+      b.classList.toggle("active", b.dataset.mode === st.shipMode);
+    });
+  }
+  if (taxRow) {
+    taxRow.style.display = st.isMulti && st.perItemMode ? "flex" : "none";
+    taxRow.querySelectorAll(".inb-seg-btn").forEach(b => {
+      b.classList.toggle("active", b.dataset.mode === st.taxMode);
+    });
+  }
+  const shipLbl = document.getElementById("inbShipLabel");
+  const taxLbl = document.getElementById("inbTaxLabel");
+  if (shipLbl) {
+    shipLbl.textContent = st.isMulti && st.perItemMode
+      ? (st.shipMode === "manual" ? "整箱国际运费 (CNY · 下方逐件汇总)" : "整箱国际运费 (CNY · 按下方方式分摊)")
+      : "整箱国际运费 (CNY · 自动分摊入账)";
+  }
+  if (taxLbl) {
+    taxLbl.textContent = st.isMulti && st.perItemMode
+      ? (st.taxMode === "manual" ? "整箱海关关税 (CNY · 下方逐件独立汇总)" : "整箱海关关税 (CNY · 按下方方式分摊)")
+      : "整箱海关关税 (CNY · 自动分摊入账)";
+  }
+}
+
+function updateInbLocTargetUI() {
+  if (!_inboundState) return;
+  const st = _inboundState;
+  const hint = document.getElementById("inbLocTargetHint");
+  if (hint) {
+    if (st.isMulti && st.perItemMode) {
+      hint.style.display = "inline";
+      hint.textContent = st.activeLocIdx >= 0
+        ? `标签落位目标: #${String(st.activeLocIdx + 1).padStart(2, "0")}`
+        : (st.syncLoc ? "标签落位目标: 全部未改物品" : "标签落位目标: 快捷框");
+    } else {
+      hint.style.display = "none";
+    }
+  }
+  document.querySelectorAll(".inb-item-card").forEach((card, i) => {
+    card.classList.toggle("is-loc-target", st.isMulti && st.perItemMode && st.activeLocIdx === i);
+  });
+}
+
+function setInbLocTarget(itemIdx) {
+  if (!_inboundState) return;
+  _inboundState.activeLocIdx = itemIdx;
+  updateInbLocTargetUI();
+}
+
+function updateInbConfirmBtnLabel() {
+  const btn = document.getElementById("inbConfirmBtn");
+  if (!btn || !_inboundState) return;
+  const checkedCount = _inboundState.items.filter(x => x.checked).length;
+  btn.textContent = _inboundState.isMulti && _inboundState.perItemMode
+    ? `确认签收并入库 (${checkedCount}/${_inboundState.items.length}件)`
+    : "确认签收并入库";
+}
+
+function renderInbItemsList() {
+  const sec = document.getElementById("inbItemsSection");
+  const listEl = document.getElementById("inbItemsList");
+  const condWrap = document.getElementById("inbCondWrap");
+  const syncWrap = document.getElementById("inbSyncLocWrap");
+  const applyAllBtn = document.getElementById("inbApplyLocAllBtn");
+  const locLbl = document.getElementById("inbLocLabel");
+  if (!_inboundState || !sec || !listEl) return;
+
+  const st = _inboundState;
+  const showPerItem = st.isMulti && st.perItemMode;
+
+  sec.style.display = showPerItem ? "block" : "none";
+  if (condWrap) condWrap.style.display = showPerItem ? "none" : "";
+  if (syncWrap) syncWrap.style.display = showPerItem ? "inline-flex" : "none";
+  if (applyAllBtn) applyAllBtn.style.display = showPerItem ? "inline-flex" : "none";
+  if (locLbl) {
+    locLbl.textContent = showPerItem
+      ? "快捷箱号 / 位置 (点标签落位至全部或当前聚焦单品)"
+      : "存放箱号 / 位置 (选填，点下方标签一键落位)";
+  }
+
+  updateInbModeButtons();
+  updateInbConfirmBtnLabel();
+
+  if (!showPerItem) {
+    updateInbLocTargetUI();
+    return;
+  }
+
+  const titleEl = document.getElementById("inbItemsTitle");
+  if (titleEl) {
+    const checkedCount = st.items.filter(x => x.checked).length;
+    titleEl.textContent = `逐件入库明细 · 已选 ${checkedCount}/${st.items.length} 件`;
+  }
+
+  listEl.innerHTML = st.items.map((it, i) => {
+    const idxStr = String(i + 1).padStart(2, "0");
+    const metaParts = [];
+    if (it.jpPrice > 0) metaParts.push(`¥${it.jpPrice.toLocaleString("zh-CN")} JPY`);
+    if (it.weightG > 0) metaParts.push(`${it.weightG}g`);
+    return `
+      <div class="inb-item-card${it.checked ? "" : " is-excluded"}${st.activeLocIdx === i ? " is-loc-target" : ""}" id="inbItemCard_${i}">
+        <div class="inb-item-top">
+          <input type="checkbox" class="inb-item-cb" ${it.checked ? "checked" : ""} onchange="onInbItemCheck(${i}, this.checked)" title="勾选表示本次入库该物品">
+          <span class="inb-item-idx">${idxStr}</span>
+          <span class="inb-item-name">${esc(it.title)}</span>
+          <span class="inb-item-tag${it.isNew ? " is-new" : ""}">${it.isNew ? "新建入库" : esc(it.sku || "已匹配")}</span>
+          ${metaParts.length ? `<span class="inb-item-meta">${esc(metaParts.join(" · "))}</span>` : ""}
+        </div>
+        <div class="inb-item-grid">
+          <div class="inb-item-field">
+            <label>初检成色与功能状态</label>
+            <select id="inbItem_cond_${i}" onchange="onInbItemField(${i}, 'cond', this.value)" ${it.checked ? "" : "disabled"}>
+              ${INB_COND_OPTIONS.map(o => `<option value="${o}"${it.cond === o ? " selected" : ""}>${o}</option>`).join("")}
+            </select>
+          </div>
+          <div class="inb-item-field">
+            <label>存放箱号 / 位置</label>
+            <input id="inbItem_loc_${i}" list="boxLocSuggestions" value="${esc(it.loc)}" placeholder="留空则不改位置" onfocus="setInbLocTarget(${i})" oninput="onInbItemField(${i}, 'loc', this.value)" ${it.checked ? "" : "disabled"}>
+          </div>
+          <div class="inb-item-field">
+            <label>分摊运费 (CNY)</label>
+            <input type="number" step="0.01" id="inbItem_ship_${i}" value="${it.ship !== null ? esc(String(it.ship)) : ""}" placeholder="0" oninput="onInbItemFinanceInput(${i}, 'ship', this.value)" ${it.checked ? "" : "disabled"}>
+          </div>
+          <div class="inb-item-field">
+            <label>单独关税 (CNY)</label>
+            <input type="number" step="0.01" id="inbItem_tax_${i}" value="${it.tax !== null ? esc(String(it.tax)) : ""}" placeholder="0 (未税留空)" oninput="onInbItemFinanceInput(${i}, 'tax', this.value)" ${it.checked ? "" : "disabled"}>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join("");
+  updateInbLocTargetUI();
+}
+
+function onInbPerItemToggle(checked) {
+  if (!_inboundState) return;
+  _inboundState.perItemMode = Boolean(checked);
+  if (!_inboundState.perItemMode) {
+    _inboundState.activeLocIdx = -1;
+  } else {
+    recalcInbFinance();
+  }
+  renderInbItemsList();
+  recalcInbFinance();
+}
+
+function onInbSyncLocToggle(checked) {
+  if (!_inboundState) return;
+  _inboundState.syncLoc = Boolean(checked);
+  if (_inboundState.syncLoc) _inboundState.activeLocIdx = -1;
+  updateInbLocTargetUI();
+}
+
+function onInbTopLocInput(val) {
+  if (!_inboundState || !_inboundState.isMulti || !_inboundState.perItemMode) return;
+  if (!_inboundState.syncLoc) return;
+  _inboundState.items.forEach((it, i) => {
+    if (!it.checked || it.locTouched) return;
+    it.loc = val;
+    const el = document.getElementById(`inbItem_loc_${i}`);
+    if (el) el.value = val;
+  });
+}
+
+function applyInbTopLocToAll() {
+  if (!_inboundState) return;
+  const val = (document.getElementById("inbLoc")?.value || "").trim();
+  _inboundState.items.forEach((it, i) => {
+    if (!it.checked) return;
+    it.loc = val;
+    it.locTouched = false;
+    const el = document.getElementById(`inbItem_loc_${i}`);
+    if (el) el.value = val;
+  });
+  _inboundState.activeLocIdx = -1;
+  updateInbLocTargetUI();
+}
+
 function pickJpInboundLoc(btn, loc) {
-  const inp = document.getElementById("inbLoc");
-  if (inp) inp.value = loc || "";
+  const val = loc || "";
   const chipsEl = document.getElementById("inbLocChips");
   if (chipsEl) {
     chipsEl.querySelectorAll(".qe-chip").forEach(el => {
@@ -5420,6 +6094,108 @@ function pickJpInboundLoc(btn, loc) {
       el.style.background = act ? "rgba(0,240,255,0.14)" : "";
     });
   }
+  if (_inboundState && _inboundState.isMulti && _inboundState.perItemMode && _inboundState.activeLocIdx >= 0) {
+    const idx = _inboundState.activeLocIdx;
+    const it = _inboundState.items[idx];
+    if (it) {
+      it.loc = val;
+      it.locTouched = true;
+      const el = document.getElementById(`inbItem_loc_${idx}`);
+      if (el) el.value = val;
+    }
+    return;
+  }
+  const inp = document.getElementById("inbLoc");
+  if (inp) inp.value = val;
+  if (_inboundState && _inboundState.isMulti && _inboundState.perItemMode && _inboundState.syncLoc) {
+    _inboundState.items.forEach((it, i) => {
+      if (!it.checked || it.locTouched) return;
+      it.loc = val;
+      const el = document.getElementById(`inbItem_loc_${i}`);
+      if (el) el.value = val;
+    });
+  }
+}
+
+function setInbAllocMode(kind, mode) {
+  if (!_inboundState) return;
+  if (kind === "ship") _inboundState.shipMode = mode;
+  else _inboundState.taxMode = mode;
+  updateInbModeButtons();
+  recalcInbFinance(kind);
+}
+
+function onInbTotalFinanceInput(kind, rawVal) {
+  if (!_inboundState) return;
+  const val = _inbParseNum(rawVal);
+  if (kind === "ship") {
+    _inboundState.shipTotal = val;
+    if (_inboundState.isMulti && _inboundState.perItemMode && _inboundState.shipMode === "manual") {
+      _inboundState.shipMode = "equal";
+      updateInbModeButtons();
+    }
+  } else {
+    _inboundState.taxTotal = val;
+    if (_inboundState.isMulti && _inboundState.perItemMode && _inboundState.taxMode === "manual") {
+      _inboundState.taxMode = "equal";
+      updateInbModeButtons();
+    }
+  }
+  if (_inboundState.isMulti && _inboundState.perItemMode) {
+    recalcInbFinance(kind);
+  }
+}
+
+function onInbItemFinanceInput(itemIdx, kind, rawVal) {
+  if (!_inboundState || !_inboundState.items[itemIdx]) return;
+  const val = _inbParseNum(rawVal);
+  if (kind === "ship") {
+    _inboundState.items[itemIdx].ship = val;
+    if (_inboundState.shipMode !== "manual") {
+      _inboundState.shipMode = "manual";
+      updateInbModeButtons();
+    }
+  } else {
+    _inboundState.items[itemIdx].tax = val;
+    if (_inboundState.taxMode !== "manual") {
+      _inboundState.taxMode = "manual";
+      updateInbModeButtons();
+    }
+  }
+  recalcInbFinance(kind);
+}
+
+function onInbItemField(itemIdx, field, val) {
+  if (!_inboundState || !_inboundState.items[itemIdx]) return;
+  _inboundState.items[itemIdx][field] = val;
+  if (field === "loc") {
+    _inboundState.items[itemIdx].locTouched = Boolean((val || "").trim());
+  }
+}
+
+function onInbItemCheck(itemIdx, checked) {
+  if (!_inboundState || !_inboundState.items[itemIdx]) return;
+  _inboundState.items[itemIdx].checked = Boolean(checked);
+  renderInbItemsList();
+  recalcInbFinance();
+}
+
+function toggleInbSelectAll() {
+  if (!_inboundState) return;
+  const allChecked = _inboundState.items.every(x => x.checked);
+  _inboundState.items.forEach(x => { x.checked = !allChecked; });
+  renderInbItemsList();
+  recalcInbFinance();
+}
+
+function applyInbBatchCond(condVal) {
+  if (!_inboundState || !condVal) return;
+  _inboundState.items.forEach((it, i) => {
+    if (!it.checked) return;
+    it.cond = condVal;
+    const sel = document.getElementById(`inbItem_cond_${i}`);
+    if (sel) sel.value = condVal;
+  });
 }
 
 function markParcelDone(idx) {
@@ -5428,11 +6204,52 @@ function markParcelDone(idx) {
   ensureJpInboundModal();
   _inboundParcelIdx = idx;
   if (typeof refreshLocFilter === "function") refreshLocFilter();
+
+  const items = resolveInboundParcelItems(p);
+  const isMulti = items.length > 1;
+  const pf = (DB.parcel_finance && DB.parcel_finance[p.id]) || {};
+  const pfShip = _inbParseNum(pf.intl_ship_cny);
+  const pfTax = _inbParseNum(pf.customs_cny);
+
+  const hasPerItemShip = items.some(x => x.ship !== null);
+  const hasPerItemTax = items.some(x => x.tax !== null);
+
+  let initShipMode = pf.ship_mode || (hasPerItemShip && isMulti ? "manual" : "equal");
+  let initTaxMode = pf.tax_mode || (isMulti ? (pfTax !== null && !hasPerItemTax ? "equal" : "manual") : "equal");
+
+  _inboundState = {
+    parcelId: p.id,
+    items,
+    isMulti,
+    perItemMode: isMulti,
+    syncLoc: true,
+    activeLocIdx: -1,
+    shipMode: initShipMode,
+    taxMode: initTaxMode,
+    shipTotal: pfShip,
+    taxTotal: pfTax
+  };
+
+  const singleTag = !isMulti && items[0]
+    ? ` <span class="inb-item-tag${items[0].isNew ? " is-new" : ""}" style="margin-left:6px;">${items[0].isNew ? "新建入库" : esc(items[0].sku || "已匹配")}</span>`
+    : "";
   document.getElementById("inbParcelSummary").innerHTML = `
-    <div style="color:var(--cyan);font-weight:700;margin-bottom:4px;">${esc(p.who || "包裹")} · ${esc(p.tracking_no || "无单号")}</div>
-    <div style="white-space:pre-line;color:var(--ink);">${esc(p.name || "")}</div>
+    <div class="inb-summary-top">
+      <span class="inb-summary-id">${esc(p.who || "包裹")} · ${esc(p.tracking_no || "无单号")}</span>
+      <span class="inb-summary-count">${isMulti ? `合单 · 识别到 ${items.length} 件物品` : "单件包裹"}${singleTag}</span>
+    </div>
+    <div class="inb-summary-names">${esc(p.name || "")}</div>
   `;
-  document.getElementById("inbLoc").value = "";
+
+  const switchBar = document.getElementById("inbSwitchBar");
+  const perToggle = document.getElementById("inbPerItemToggle");
+  const syncToggle = document.getElementById("inbSyncLocToggle");
+  if (switchBar) switchBar.style.display = isMulti ? "flex" : "none";
+  if (perToggle) perToggle.checked = isMulti;
+  if (syncToggle) syncToggle.checked = true;
+
+  const firstLoc = !isMulti && items[0] ? items[0].loc : "";
+  document.getElementById("inbLoc").value = firstLoc;
   const chipsEl = document.getElementById("inbLocChips");
   if (chipsEl && typeof getLocationPresets === "function") {
     const presets = getLocationPresets();
@@ -5440,12 +6257,15 @@ function markParcelDone(idx) {
       `<button type="button" class="qe-chip" style="padding:2px 8px;font-size:11px;" onclick="pickJpInboundLoc(this,'${esc(loc)}')">${esc(loc)}</button>`
     ).join("");
   }
-  document.getElementById("inbCond").value = "未测/待确认";
-  const pf = (DB.parcel_finance && DB.parcel_finance[p.id]) || {};
+
+  document.getElementById("inbCond").value = (!isMulti && items[0] && items[0].cond) ? items[0].cond : "未测/待确认";
   const shipEl = document.getElementById("inbShipCny");
   const taxEl = document.getElementById("inbTaxCny");
-  if (shipEl) shipEl.value = pf.intl_ship_cny != null ? pf.intl_ship_cny : "";
-  if (taxEl) taxEl.value = pf.customs_cny != null ? pf.customs_cny : "";
+  if (shipEl) shipEl.value = pfShip !== null ? String(pfShip) : (!isMulti && items[0] && items[0].ship !== null ? String(items[0].ship) : "");
+  if (taxEl) taxEl.value = pfTax !== null ? String(pfTax) : (!isMulti && items[0] && items[0].tax !== null ? String(items[0].tax) : "");
+
+  renderInbItemsList();
+  if (isMulti) recalcInbFinance();
   document.getElementById("jpInboundModal").classList.add("open");
 }
 
@@ -5454,12 +6274,28 @@ function confirmJpInbound(syncInventory) {
   const p = DB.jp_parcels[idx];
   if (!p) { closeJpInboundModal(); return; }
 
+  const st = _inboundState || {
+    items: resolveInboundParcelItems(p),
+    isMulti: false,
+    perItemMode: false,
+    shipMode: "equal",
+    taxMode: "equal",
+    shipTotal: _inbParseNum(document.getElementById("inbShipCny")?.value),
+    taxTotal: _inbParseNum(document.getElementById("inbTaxCny")?.value)
+  };
+
+  const usePerItem = st.isMulti && st.perItemMode;
+  const activeItems = usePerItem ? st.items.filter(x => x.checked) : st.items;
+  if (syncInventory && usePerItem && activeItems.length === 0) {
+    if (typeof showToast === "function") showToast("请至少勾选 1 件要入库的物品，或点击「仅标记签收」");
+    else alert("请至少勾选 1 件要入库的物品，或点击「仅标记签收」");
+    return;
+  }
+
   const boxLoc = (document.getElementById("inbLoc")?.value || "").trim();
   const condVal = document.getElementById("inbCond")?.value || "未测/待确认";
-  const shipRaw = (document.getElementById("inbShipCny")?.value || "").trim();
-  const taxRaw = (document.getElementById("inbTaxCny")?.value || "").trim();
-  const shipVal = shipRaw !== "" && Number.isFinite(Number(shipRaw)) ? Number(shipRaw) : null;
-  const taxVal = taxRaw !== "" && Number.isFinite(Number(taxRaw)) ? Number(taxRaw) : null;
+  const topShipVal = _inbParseNum(document.getElementById("inbShipCny")?.value);
+  const topTaxVal = _inbParseNum(document.getElementById("inbTaxCny")?.value);
 
   p.status = "DONE";
   p.jp_local_stage = "已完成出库";
@@ -5469,82 +6305,122 @@ function confirmJpInbound(syncInventory) {
   let msg = "包裹已标记签收 DONE";
   if (syncInventory && Array.isArray(DB.inventory)) {
     if (boxLoc && typeof addLocationPreset === "function") addLocationPreset(boxLoc);
-    const tno = (p.tracking_no || "").trim().toLowerCase();
-    const pNameLower = (p.name || "").toLowerCase();
+
+    let updatedCount = 0;
+    let createdCount = 0;
     const touched = [];
+    const touchedMeta = [];
 
-    DB.inventory.forEach(it => {
-      if (it.inv_status === "已售出") return;
-      const logLower = (it.logistics || "").toLowerCase();
-      const modelLower = (it.model || "").trim().toLowerCase();
-      const hitByTno = tno && logLower.includes(tno);
-      const hitByModel = !tno && modelLower.length >= 4 && pNameLower.includes(modelLower) &&
-        (it.inv_status === "国际在途" || it.inv_status === "日本仓待发" || it.inv_status === "待确认");
-      if (hitByTno || hitByModel) {
-        it.inv_status = "在库";
-        if (boxLoc) it.location = boxLoc;
-        if (condVal !== "未测/待确认" || !it.cond) it.cond = condVal;
-        if (it.logistics && !it.logistics.includes("DONE")) {
-          it.logistics = it.logistics + " (DONE)";
-        } else if (!it.logistics) {
-          it.logistics = `${p.who || ""} ${p.tracking_no || ""} (DONE)`.trim();
+    activeItems.forEach(entry => {
+      const itemLoc = usePerItem ? (entry.loc || "").trim() : boxLoc;
+      const itemCond = usePerItem ? (entry.cond || "未测/待确认") : condVal;
+      if (itemLoc && typeof addLocationPreset === "function") addLocationPreset(itemLoc);
+
+      let targetItem = entry.invItem;
+      if (!entry.isNew && targetItem) {
+        targetItem.inv_status = "在库";
+        if (itemLoc) targetItem.location = itemLoc;
+        if (itemCond !== "未测/待确认" || !targetItem.cond) targetItem.cond = itemCond;
+        if (targetItem.logistics && !targetItem.logistics.includes("DONE")) {
+          targetItem.logistics = targetItem.logistics + " (DONE)";
+        } else if (!targetItem.logistics) {
+          targetItem.logistics = `${p.who || ""} ${p.tracking_no || ""} (DONE)`.trim();
         }
-        it._updated_at = Date.now();
-        touched.push(it);
-      }
-    });
-
-    if (touched.length === 0) {
-      const lines = (p.name || "").split(/\r?\n|；|;/).map(s => s.trim()).filter(Boolean);
-      const entries = lines.length ? lines : [p.tracking_no || "包裹入库设备"];
-      entries.forEach(line => {
-        const newItem = {
+        targetItem._updated_at = Date.now();
+        updatedCount++;
+      } else {
+        targetItem = {
           sku: "INB-" + String(DB.inventory.length + 1).padStart(3, "0"),
-          cat: guessInboundCat(line),
+          cat: guessInboundCat(entry.title),
           sub: "包裹签收入库",
           brand: "",
-          model: line,
+          model: entry.title,
           variant: "",
           qty: 1,
           unit: "台",
           inv_status: "在库",
-          cond: condVal,
+          cond: itemCond,
           strategy: "待定",
           tags: "",
           box: "待确认",
-          location: boxLoc,
+          location: itemLoc,
           logistics: `${p.who || ""}通道 ${p.tracking_no || ""} (DONE)`.trim(),
           notes: p.notes || "",
           source: "包裹签收入库",
           _updated_at: Date.now()
         };
-        DB.inventory.unshift(newItem);
-        touched.push(newItem);
-      });
-      msg = `已签收并新增 ${entries.length} 条入库记录${boxLoc ? ` (${boxLoc})` : ""}`;
+        DB.inventory.unshift(targetItem);
+        createdCount++;
+      }
+      touched.push(targetItem);
+      touchedMeta.push({ entry, item: targetItem });
+    });
+
+    if (createdCount > 0 && updatedCount === 0) {
+      msg = `已签收并新增 ${createdCount} 条入库记录`;
+    } else if (updatedCount > 0 && createdCount === 0) {
+      msg = `已签收并更新 ${updatedCount} 条库存为「在库」`;
     } else {
-      msg = `已签收并更新 ${touched.length} 条库存为「在库」${boxLoc ? ` (${boxLoc})` : ""}`;
+      msg = `已签收：更新 ${updatedCount} 条 + 新增 ${createdCount} 条入库`;
     }
+    if (!usePerItem && boxLoc) msg += ` (${boxLoc})`;
 
-    // 同步分摊国际运费/关税到单机财务账本
-    if ((shipVal !== null || taxVal !== null) && touched.length > 0) {
-      if (!DB.parcel_finance || typeof DB.parcel_finance !== "object") DB.parcel_finance = {};
-      const pf = DB.parcel_finance[p.id] || {};
-      if (shipVal !== null) pf.intl_ship_cny = shipVal;
-      if (taxVal !== null) pf.customs_cny = taxVal;
-      pf.linked_skus = touched.map(x => x.sku);
-      pf.allocated_at = new Date().toISOString().slice(0, 10);
-      DB.parcel_finance[p.id] = pf;
+    // 同步国际运费与关税到单机财务账本与包裹汇总
+    let anyShip = false;
+    let anyTax = false;
+    let totalShipRecorded = 0;
+    let totalTaxRecorded = 0;
 
-      const r2 = n => Math.round((Number(n) || 0) * 100) / 100;
-      const shareRatio = 1 / touched.length;
-      touched.forEach(it => {
-        if (!it.finance || typeof it.finance !== "object") it.finance = {};
-        if (shipVal !== null) it.finance.intl_ship_cny = r2(shipVal * shareRatio);
-        if (taxVal !== null) it.finance.customs_cny = r2(taxVal * shareRatio);
-        it.finance.parcel_id = p.id;
-      });
-      msg += " · 运费/关税已分摊入账";
+    if (touched.length > 0) {
+      if (usePerItem) {
+        touchedMeta.forEach(({ entry, item }) => {
+          if (entry.ship !== null || entry.tax !== null) {
+            if (!item.finance || typeof item.finance !== "object") item.finance = {};
+            if (entry.ship !== null) {
+              item.finance.intl_ship_cny = _inbRound2(entry.ship);
+              totalShipRecorded = _inbRound2(totalShipRecorded + entry.ship);
+              anyShip = true;
+            }
+            if (entry.tax !== null) {
+              item.finance.customs_cny = _inbRound2(entry.tax);
+              totalTaxRecorded = _inbRound2(totalTaxRecorded + entry.tax);
+              anyTax = true;
+            }
+            item.finance.parcel_id = p.id;
+          }
+        });
+      } else if (topShipVal !== null || topTaxVal !== null) {
+        const unifiedItems = activeItems.map(x => ({ ...x, checked: true }));
+        const shipShares = _inbComputeShares(topShipVal, unifiedItems, "equal").shares;
+        const taxShares = _inbComputeShares(topTaxVal, unifiedItems, "equal").shares;
+        touchedMeta.forEach(({ item }, i) => {
+          if (!item.finance || typeof item.finance !== "object") item.finance = {};
+          if (topShipVal !== null) {
+            item.finance.intl_ship_cny = shipShares[i] ?? _inbRound2(topShipVal / touched.length);
+            anyShip = true;
+          }
+          if (topTaxVal !== null) {
+            item.finance.customs_cny = taxShares[i] ?? _inbRound2(topTaxVal / touched.length);
+            anyTax = true;
+          }
+          item.finance.parcel_id = p.id;
+        });
+        if (anyShip) totalShipRecorded = _inbRound2(topShipVal);
+        if (anyTax) totalTaxRecorded = _inbRound2(topTaxVal);
+      }
+
+      if (anyShip || anyTax) {
+        if (!DB.parcel_finance || typeof DB.parcel_finance !== "object") DB.parcel_finance = {};
+        const pf = DB.parcel_finance[p.id] || {};
+        if (anyShip) pf.intl_ship_cny = totalShipRecorded;
+        if (anyTax) pf.customs_cny = totalTaxRecorded;
+        pf.ship_mode = usePerItem ? st.shipMode : "equal";
+        pf.tax_mode = usePerItem ? st.taxMode : "equal";
+        pf.linked_skus = touched.map(x => x.sku);
+        pf.allocated_at = new Date().toISOString().slice(0, 10);
+        DB.parcel_finance[p.id] = pf;
+        msg += " · 运费/关税已入账";
+      }
     }
   }
 
@@ -5799,18 +6675,32 @@ function jumpParcelStageStep(idx, stepKey) {
   }
 }
 
+function _scrollJpTrListIntoViewIfNeeded() {
+  const pipe = document.getElementById("jpTrPipeline");
+  const list = document.getElementById("jpTrList");
+  if (!pipe || !list) return;
+  const pipeBottom = pipe.getBoundingClientRect().bottom;
+  const listTop = list.getBoundingClientRect().top;
+  if (listTop < pipeBottom - 8) {
+    const targetY = Math.max(0, window.scrollY + listTop - pipeBottom - 10);
+    window.scrollTo({ top: targetY, behavior: "smooth" });
+  }
+}
+
 function toggleJpTrStageFilter(stageKey) {
   if (stageKey === "done") {
     const stEl = document.getElementById("jpTrStatus");
     if (stEl) stEl.value = stEl.value === "DONE" ? "active" : "DONE";
     jpTrStageFilter = "";
     renderJpTransit();
+    _scrollJpTrListIntoViewIfNeeded();
     return;
   }
   jpTrStageFilter = jpTrStageFilter === stageKey ? "" : stageKey;
   const stEl = document.getElementById("jpTrStatus");
   if (stEl && stEl.value === "DONE") stEl.value = "active";
   renderJpTransit();
+  _scrollJpTrListIntoViewIfNeeded();
 }
 
 function setJpTrGroupMode(mode) {
@@ -5869,13 +6759,19 @@ function renderJpTransitPipeline(allParcels) {
   const totalActive = Math.max(1, active.length);
   const stVal = (document.getElementById("jpTrStatus") || {}).value || "active";
 
+  const doneList = allParcels.filter(p => p.status === "DONE");
+  const doneWhos = [...new Set(doneList.map(x => x.who).filter(Boolean))];
+  const doneSubTxt = doneList.length ? doneWhos.slice(0, 4).join(" · ") + (doneWhos.length > 4 ? ` +${doneWhos.length - 4}` : "") : "暂无归档";
+  const donePct = allParcels.length ? Math.round((doneCnt / allParcels.length) * 100) : 0;
+
   const nodes = [
     { key: "pre", label: "日本仓待发", color: "#94A3B8", ico: '<svg class="hud-ico" viewBox="0 0 16 16"><path d="M2 5l6-3 6 3v6l-6 3-6-3V5z"/><path d="M2 5l6 3 6-3M8 8v6"/></svg>' },
     { key: "departed", label: "离日国际在途", color: "var(--cyan)", ico: '<svg class="hud-ico" viewBox="0 0 16 16"><path d="M14.5 2.5L2 7.5l4.5 2 2 4.5 6-11.5zM6.5 9.5l3-3"/></svg>' },
     { key: "arrived_cn", label: "抵华互换局", color: "#6EB5FF", ico: '<svg class="hud-ico" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M2.5 8h11M8 2.5a8 8 0 010 11M8 2.5a8 8 0 000 11"/></svg>' },
     { key: "customs", label: "海关申报/缴税", color: "var(--amber)", ico: '<svg class="hud-ico" viewBox="0 0 16 16"><path d="M8 1.5L2.5 4v4c0 3.4 2.3 5.8 5.5 6.8 3.2-1 5.5-3.4 5.5-6.8V4L8 1.5z"/><path d="M8 5.5v3M8 11h.01"/></svg>' },
     { key: "released", label: "已放行派送中", color: "var(--green)", ico: '<svg class="hud-ico" viewBox="0 0 16 16"><path d="M1 11h11l3-4h-4V4H3v7M4 13.5a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM12 13.5a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/></svg>' },
-    { key: "abnormal", label: "异常警报", color: "var(--crimson)", ico: '<svg class="hud-ico" viewBox="0 0 16 16"><path d="M8 2L1.5 13.5h13L8 2z"/><path d="M8 6.5v3.2M8 11.5h.01"/></svg>' }
+    { key: "abnormal", label: "异常警报", color: "var(--crimson)", ico: '<svg class="hud-ico" viewBox="0 0 16 16"><path d="M8 2L1.5 13.5h13L8 2z"/><path d="M8 6.5v3.2M8 11.5h.01"/></svg>' },
+    { key: "done", label: "已签收归档", color: "var(--green)", ico: '<svg class="hud-ico" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M5.2 8.2l2 2 3.8-4.2"/></svg>' }
   ];
 
   host.innerHTML = `
@@ -5894,11 +6790,12 @@ function renderJpTransitPipeline(allParcels) {
     </div>
     <div class="jp-tr-pipe-grid">
       ${nodes.map(n => {
-        const arr = buckets[n.key] || [];
-        const pct = Math.round((arr.length / totalActive) * 100);
-        const whos = [...new Set(arr.map(x => x.who).filter(Boolean))];
-        const subTxt = arr.length ? whos.slice(0, 4).join(" · ") + (whos.length > 4 ? ` +${whos.length - 4}` : "") : "暂无包裹";
-        const isActive = jpTrStageFilter === n.key;
+        const isDoneNode = n.key === "done";
+        const arr = isDoneNode ? doneList : (buckets[n.key] || []);
+        const pct = isDoneNode ? donePct : Math.round((arr.length / totalActive) * 100);
+        const whos = isDoneNode ? doneWhos : [...new Set(arr.map(x => x.who).filter(Boolean))];
+        const subTxt = isDoneNode ? doneSubTxt : (arr.length ? whos.slice(0, 4).join(" · ") + (whos.length > 4 ? ` +${whos.length - 4}` : "") : "暂无包裹");
+        const isActive = isDoneNode ? (stVal === "DONE") : (jpTrStageFilter === n.key && stVal !== "DONE");
         return `
           <button type="button" class="jp-tr-pipe-node ${isActive ? "is-active" : ""} ${arr.length === 0 ? "is-zero" : ""}" style="--st-c:${n.color};" onclick="toggleJpTrStageFilter('${n.key}')" title="点击筛选「${n.label}」阶段包裹">
             <div class="jp-tr-pipe-top">
@@ -5912,10 +6809,7 @@ function renderJpTransitPipeline(allParcels) {
       }).join("")}
     </div>
     <div class="jp-tr-pipe-foot">
-      <span>${jpTrStageFilter ? `当前阶段筛选：<b style="color:var(--cyan);">${(nodes.find(x => x.key === jpTrStageFilter) || {}).label || jpTrStageFilter}</b> <button type="button" class="jp-blade-edit" style="color:var(--yellow);" onclick="toggleJpTrStageFilter('${jpTrStageFilter}')">[ 取消筛选 ]</button>` : "提示：点击包裹上的进度节点可直接跳转阶段，点击单号可一键复制"}</span>
-      <button type="button" class="jp-tr-pipe-done-btn ${stVal === "DONE" ? "is-active" : ""}" onclick="toggleJpTrStageFilter('done')">
-        <span>已签收归档</span><b>${doneCnt}</b>
-      </button>
+      <span>${stVal === "DONE" ? `当前查看：<b style="color:var(--green);">已签收归档 (${doneCnt})</b> <button type="button" class="jp-blade-edit" style="color:var(--yellow);" onclick="toggleJpTrStageFilter('done')">[ 返回在途 ]</button>` : (jpTrStageFilter ? `当前阶段筛选：<b style="color:var(--cyan);">${(nodes.find(x => x.key === jpTrStageFilter) || {}).label || jpTrStageFilter}</b> <button type="button" class="jp-blade-edit" style="color:var(--yellow);" onclick="toggleJpTrStageFilter('${jpTrStageFilter}')">[ 取消筛选 ]</button>` : "提示：点击包裹上的进度节点可直接跳转阶段，点击单号可一键复制")}</span>
     </div>
   `;
 }
