@@ -3304,6 +3304,7 @@
         </div>
         <div id="jpTrQuickPills" class="jp-tr-qbar"></div>
         </div>
+        <div id="jpTrRecJumpBar" class="jp-rec-jumpbar" style="display:none;"></div>
         <div class="result-meta jp-tr-metabar" style="gap:10px;">
           <div id="jpTrViewSwitch" class="jp-tr-vswitch" style="flex:1;justify-content:space-between;"></div>
           <div id="jpTrSummary" style="flex-shrink:0;font-size:11px;color:var(--muted);">0 单</div>
@@ -4811,6 +4812,7 @@ function injectJpTrackStackStyles() {
     .jp-policy-fold[open] .jp-policy-chev{transform:rotate(90deg);}
     .jp-policy-fold .jp-policy-body{margin-top:5px;}
     .jp-rec-jumpbar{position:sticky;top:calc(var(--hud-h, 104px) + var(--jp-alert-h, 0px) + var(--jp-subnav-h, 66px));z-index:25;display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 9px;margin-bottom:9px;background:rgba(13,11,20,0.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--border);border-left:2px solid var(--cyan);box-shadow:0 6px 18px rgba(0,0,0,0.55);}
+    #jpTrRecJumpBar{position:static;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;margin-bottom:8px;}
     .jp-sticky-bar{position:sticky;top:calc(var(--hud-h, 104px) + var(--jp-alert-h, 0px) + var(--jp-subnav-h, 66px));z-index:26;background:rgba(13,11,20,0.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--border);border-left:2px solid var(--cyan);padding:8px 10px;margin-bottom:10px;box-shadow:0 8px 20px rgba(0,0,0,0.55);}
     .jp-sticky-bar .filters{margin-bottom:0;}
     .jp-rec-jump-lbl{font-family:var(--font-mono);font-size:10px;color:var(--muted);letter-spacing:0.06em;margin-right:2px;}
@@ -4850,6 +4852,7 @@ function injectJpTrackStackStyles() {
       .jp-mob-cart-acts{display:flex;align-items:center;gap:6px;flex-shrink:0;}
       .jp-rec-jumpbar::-webkit-scrollbar{display:none;}
       .jp-rec-jumpbar > *{flex:0 0 auto;white-space:nowrap;}
+      #jpTrRecJumpBar{position:static;margin-bottom:6px;}
       .jp-blade{padding:6px 8px;max-width:100%;overflow:hidden;}
       .jp-blade-wh{gap:7px;}
       .jp-blade-top{flex-direction:column;align-items:stretch;gap:3px;}
@@ -7972,7 +7975,8 @@ function toggleJpTrColSort(col) {
 
 function renderJpTrQuickPills(allParcels) {
   const host = document.getElementById("jpTrQuickPills");
-  if (!host) return;
+  const recBar = document.getElementById("jpTrRecJumpBar");
+  if (!host && !recBar) return;
   const fs = (document.getElementById("jpTrStatus") || {}).value || "active";
   const fw = (document.getElementById("jpTrWho") || {}).value || "";
   const fp = (document.getElementById("jpTrPlat") || {}).value || "";
@@ -7992,6 +7996,21 @@ function renderJpTrQuickPills(allParcels) {
   [...whoMap.entries()].sort((a, b) => b[1] - a[1]).forEach(([w, c]) => {
     if (!seenWho.has(w)) { orderedWhos.push([w, c]); seenWho.add(w); }
   });
+
+  if (recBar) {
+    if (orderedWhos.length) {
+      recBar.innerHTML = `<span class="jp-rec-jump-lbl">RECEIVERS //</span>` + orderedWhos.map(([w, c]) => {
+        const rc = getReceiverRiskColor(w);
+        const isAct = fw === w;
+        return `<button type="button" class="jp-rec-jump-btn ${isAct ? "is-active" : ""}" style="--rc:${rc};" onclick="toggleJpTrQuickWho('${esc(w)}')" title="点击${isAct ? "取消筛选" : "筛选收货人"}：${esc(w.toUpperCase())}"><span>${esc(w.toUpperCase())}</span><span class="jp-rec-jump-cnt">${c}</span></button>`;
+      }).join("") + (fw ? `<button type="button" class="jp-rec-jump-btn jp-rec-jump-top" style="margin-left:auto;--rc:var(--cyan);color:var(--cyan);" onclick="toggleJpTrQuickWho('${esc(fw)}')" title="清除收货人筛选">全部 ✕</button>` : "");
+      recBar.style.display = "";
+    } else {
+      recBar.innerHTML = "";
+      recBar.style.display = "none";
+    }
+  }
+  if (!host) return;
 
   const whoHtml = orderedWhos.length
     ? `<div class="jp-tr-qgrp" style="gap:5px;"><span class="jp-rec-jump-lbl">RECEIVERS //</span>${orderedWhos.map(([w, c]) => {
