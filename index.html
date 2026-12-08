@@ -4993,13 +4993,18 @@ function injectJpTrackStackStyles() {
     .jp-cf-status.is-ok{color:var(--green);}
     .jp-cf-status.is-warn{color:var(--amber);}
     .jp-cf-status.is-high{color:var(--crimson);}
-    .jp-cf-guide{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;padding:6px 10px;background:rgba(255,255,255,0.015);border-bottom:1px solid rgba(255,255,255,0.05);font-family:var(--font-mono);font-size:11px;line-height:1.45;}
-    .jp-cf-guide-item{display:inline-flex;align-items:baseline;gap:5px;min-width:0;}
-    .jp-cf-guide-lbl{font-weight:700;flex-shrink:0;}
+    .jp-cf-guide{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:5px 10px;background:rgba(255,255,255,0.015);border-bottom:1px solid rgba(255,255,255,0.05);font-family:var(--font-mono);font-size:11px;line-height:1.4;}
+    .jp-cf-guide-item{display:inline-flex;align-items:center;flex-wrap:wrap;gap:5px;min-width:0;}
+    .jp-cf-guide-lbl{font-weight:700;flex-shrink:0;letter-spacing:0.03em;}
     .jp-cf-guide-lbl.is-ok{color:var(--green);}
     .jp-cf-guide-lbl.is-no{color:var(--amber);}
     .jp-cf-guide-lbl.is-stop{color:var(--crimson);}
-    .jp-cf-guide-txt{color:var(--ink);}
+    .jp-cf-guide-txt{color:var(--muted);}
+    .jp-cf-chip{display:inline-flex;align-items:center;padding:1px 6px;border-radius:2px;font-size:10.5px;line-height:1.35;white-space:nowrap;}
+    .jp-cf-chip.is-ok{background:rgba(0,255,157,0.08);color:var(--ink);}
+    .jp-cf-chip.is-wh{appearance:none;background:rgba(0,240,255,0.08);border:1px solid rgba(0,240,255,0.3);color:var(--cyan);font-family:var(--font-mono);cursor:pointer;transition:transform .12s ease,filter .12s ease;}
+    .jp-cf-chip.is-wh:hover{transform:translateY(-1px);filter:brightness(1.22);background:rgba(0,240,255,0.16);}
+    .jp-cf-chip.is-no{background:rgba(245,158,11,0.1);color:#fcd34d;}
     .jp-cf-auto-btn{appearance:none;background:rgba(0,240,255,0.06);border:1px solid rgba(0,240,255,0.4);border-radius:2px;color:var(--cyan);font-family:var(--font-mono);font-size:10.5px;font-weight:600;padding:2px 8px;line-height:1.35;cursor:pointer;white-space:nowrap;flex-shrink:0;display:inline-flex;align-items:center;gap:4px;transition:transform .12s ease,filter .12s ease,opacity .12s ease;}
     .jp-cf-auto-btn:hover{transform:translateY(-1px);filter:brightness(1.22);background:rgba(0,240,255,0.14);}
     .jp-cf-auto-btn.is-muted{background:transparent;border-color:var(--border);color:var(--muted);}
@@ -7497,7 +7502,7 @@ function renderJpTransitCompactRow(p, idx) {
     mobAreas.push(`'${r1.join(" ")}'`);
   }
   if (hasItems) {
-    const r2 = hasActs ? Array(mobN - 1).fill("items").concat("acts") : Array(mobN).fill("items");
+    const r2 = (!hasTrack && hasActs) ? Array(mobN - 1).fill("items").concat("acts") : Array(mobN).fill("items");
     mobAreas.push(`'${r2.join(" ")}'`);
   }
   if (hasTrack) {
@@ -7875,6 +7880,75 @@ function jumpJpConflictToAutoReserve(who, prefRoute) {
   }, 60);
 }
 
+function jumpJpConflictToSmartPick(who, catKey, prefRoute) {
+  const whList = (typeof DB !== "undefined" && DB && Array.isArray(DB.jp_warehouse)) ? DB.jp_warehouse : [];
+  const candidates = whList.filter(it => {
+    if (!it || it.status === "已合箱发出") return false;
+    const cls = _classifyItemCustoms(it.name || "", it.category || "", true);
+    return cls.key === catKey;
+  });
+  if (!candidates.length) {
+    if (typeof showToast === "function") showToast("待发合箱中暂无该品类单品");
+    return;
+  }
+  const wantEms = prefRoute === "EMS空运";
+  const isEmsSafe = it => {
+    const nm = String(it.name || "") + " " + String(it.note || "");
+    if (/锂电|内置电池|含电池|battery/i.test(nm)) return false;
+    const kg = _parseParcelWeightKg(it) || 0;
+    if (kg > 4) return false;
+    return true;
+  };
+  // 按平台分组（不能跨平台合箱），优先选同平台数量最多的组
+  const byPlat = new Map();
+  candidates.forEach(it => {
+    const pl = String(it.platform || "其他").trim();
+    if (!byPlat.has(pl)) byPlat.set(pl, []);
+    byPlat.get(pl).push(it);
+  });
+  const platGroups = [...byPlat.entries()].sort((a, b) => b[1].length - a[1].length);
+  let chosenPlat = platGroups[0][0];
+  let pool = platGroups[0][1];
+  if (wantEms) {
+    const emsPool = pool.filter(isEmsSafe);
+    if (emsPool.length) pool = emsPool;
+  }
+  // 贪心挑选最多 3 件同税类单品，控制总申报价 <= ¥2,000（按 0.048 汇率约 41,000 JPY）且不把磁带/纸品与主机混装
+  const MAX_JPY = 41000;
+  const picked = [];
+  let sumJpy = 0;
+  let hasHost = false;
+  let hasMagnet = false;
+  for (const it of pool) {
+    if (picked.length >= 3) break;
+    const jpy = Number(it.jpy_price || it.price_jpy || 0) || 0;
+    const isMag = _isUnboxingMagnetText(it.name || "");
+    const cls = _classifyItemCustoms(it.name || "", it.category || "", true);
+    if (hasHost && isMag) continue;
+    if (hasMagnet && cls.isHost) continue;
+    if (picked.length > 0 && jpy > 0 && (sumJpy + jpy) > MAX_JPY) continue;
+    picked.push(it);
+    sumJpy += jpy;
+    if (cls.isHost) hasHost = true;
+    if (isMag) hasMagnet = true;
+  }
+  if (!picked.length) picked.push(pool[0]);
+
+  if (typeof jpSelectedWhIds !== "undefined" && jpSelectedWhIds && typeof jpSelectedWhIds.clear === "function") {
+    jpSelectedWhIds.clear();
+    picked.forEach(it => { if (it.id) jpSelectedWhIds.add(it.id); });
+  }
+  if (typeof switchJpSubTab === "function") switchJpSubTab("warehouse");
+  setTimeout(() => {
+    if (typeof renderJpWarehouse === "function") renderJpWarehouse();
+    const firstCls = _classifyItemCustoms(picked[0].name || "", picked[0].category || "", true);
+    const catLbl = String(firstCls.label || "").replace(/\s*\d+%$/, "").trim();
+    if (typeof showToast === "function") {
+      showToast(`已为 ${String(who || "").toUpperCase()} 智能选中 ${picked.length} 件「${catLbl}」（${chosenPlat}${prefRoute ? ` · ${prefRoute}` : ""}），可直接合箱建包`);
+    }
+  }, 60);
+}
+
 function _isUnboxingMagnetText(text) {
   const s = String(text || "");
   if (!s) return false;
@@ -7987,6 +8061,48 @@ function renderJpTransitConflictMatrix(list, allParcels) {
   const recMetaMap = new Map();
   (DB.jp_receivers || []).forEach(r => {
     if (r && r.who) recMetaMap.set(r.who, r);
+  });
+
+  // 1) 联动「待发合箱」活跃单品，按清关税类 + 平台汇总（避免跨平台误导）
+  const whCatMap = new Map(); // key -> { key, label, count, emsCount, plats: Map<shortPlat, count> }
+  ((typeof DB !== "undefined" && DB && Array.isArray(DB.jp_warehouse)) ? DB.jp_warehouse : []).forEach(it => {
+    if (!it || it.status === "已合箱发出") return;
+    const cls = _classifyItemCustoms(it.name || "", it.category || "", true);
+    const cleanLbl = String(cls.label || "").replace(/\s*\d+%$/, "").trim();
+    const rawPlat = String(it.platform || "").trim();
+    const shortPlat = /任意门/.test(rawPlat) ? "任意门" : (/乐淘/.test(rawPlat) ? "乐淘" : (rawPlat || "其他"));
+    const nm = String(it.name || "") + " " + String(it.note || "");
+    const kg = _parseParcelWeightKg(it) || 0;
+    const emsOk = !/锂电|内置电池|含电池|battery/i.test(nm) && kg <= 4;
+    if (!whCatMap.has(cls.key)) whCatMap.set(cls.key, { key: cls.key, label: cleanLbl, count: 0, emsCount: 0, plats: new Map() });
+    const entry = whCatMap.get(cls.key);
+    entry.count += 1;
+    if (emsOk) entry.emsCount += 1;
+    entry.plats.set(shortPlat, (entry.plats.get(shortPlat) || 0) + 1);
+  });
+  const whCatList = [...whCatMap.values()].sort((a, b) => b.count - a.count);
+
+  // 2) 统计每个收货人近 30 天内已签收包裹的品类 + 冷却解禁倒计时
+  const nowMs = Date.now();
+  const recentDoneByWho = new Map(); // who -> Map(key -> { label, daysLeft })
+  (allParcels || []).forEach(p => {
+    if (!p || p.status !== "DONE") return;
+    const rawTs = p.done_at || p.latest_track_time || p.updated_at || "";
+    const ts = rawTs ? Date.parse(String(rawTs).replace(/\//g, "-").replace(" ", "T")) : NaN;
+    if (isNaN(ts)) return;
+    const ageDays = Math.floor((nowMs - ts) / 86400000);
+    if (ageDays > 30 || ageDays < 0) return;
+    const daysLeft = Math.max(1, 30 - ageDays);
+    const w = p.who || "未指派";
+    if (!recentDoneByWho.has(w)) recentDoneByWho.set(w, new Map());
+    const m = recentDoneByWho.get(w);
+    const anDone = _analyzeParcelCustoms(p);
+    anDone.items.forEach(it => {
+      const cleanLbl = String(it.label || "").replace(/\s*\d+%$/, "").trim();
+      if (!cleanLbl) return;
+      const prev = m.get(it.key);
+      if (!prev || daysLeft > prev.daysLeft) m.set(it.key, { label: cleanLbl, daysLeft });
+    });
   });
 
   const byWho = new Map();
@@ -8118,79 +8234,86 @@ function renderJpTransitConflictMatrix(list, allParcels) {
       crossTags.push({ cls: "is-dup", text: `未清关偏满 ${livePkgCnt}单` });
     }
 
-    // 明确拆分「可安排类型」与「不建议类型」
+    // 极简标签化排单建议：联动「近30天已签收倒计时」+「待发合箱分平台库存」+ 区分「真在途 vs 待发出」
     let recRoute = "";
-    const inTransitCats = [...taxBucketMap.values()].map(b => b.label);
-    const dupCatStr = inTransitCats.length ? `同类重复(${inTransitCats.slice(0, 4).join("、")}${inTransitCats.length > 4 ? "等" : ""})` : "";
-    let allowText = "";
-    let avoidParts = [];
+    const inTransitKeySet = new Set([...taxBucketMap.keys()]);
+    const inTransitCats = [...new Set([...taxBucketMap.values()].map(b => String(b.label || "").replace(/\s*\d+%$/, "").trim()).filter(Boolean))];
+    const recentDoneMap = recentDoneByWho.get(who) || new Map();
+    const recentOnlyChips = [];
+    const blockedKeys = new Set(inTransitKeySet);
+    recentDoneMap.forEach((info, k) => {
+      blockedKeys.add(k);
+      if (!inTransitKeySet.has(k)) recentOnlyChips.push(`${info.label}(${info.daysLeft}天后解禁)`);
+    });
+    const avoidCatChips = [...inTransitCats.slice(0, 2), ...recentOnlyChips.slice(0, 2)];
+
     let isStopped = false;
+    let stopReason = "";
+    let allowChips = [];
+    let avoidChips = [];
+    let wantEmsFilter = false;
 
     if (abnCnt > 0 || customsCnt > 0) {
       isStopped = true;
-      allowText = "暂缓派单（待异常/清关件放行并冷却 7 天）";
-      avoidParts.push("一切新包裹");
-      if (dupCatStr) avoidParts.push(dupCatStr);
+      stopReason = abnCnt > 0 ? "有异常件待处理 · 放行后冷却 7 天" : "有海关清关件 · 放行后冷却 7 天";
     } else if (livePkgCnt === 0) {
-      allowText = releasedCnt > 0
-        ? "原箱/贵重主机(EMS)、单台重物(海运)、常规合单（已有件均已放行）"
-        : "原箱/贵重主机(EMS)、单台重物(海运)、常规合单";
-      avoidParts.push("磁带/海报/杂志与贵重主机同箱");
+      allowChips = ["EMS/海运均可"];
+      avoidChips = [...avoidCatChips, "磁带/纸品与贵重主机同箱"];
       recRoute = "EMS空运";
     } else if (shippedLiveCnt === 0 && preShipCnt > 0) {
-      allowText = `1单原箱/贵重轻件(EMS 错峰)，待发 ${preShipCnt} 单海运延后发`;
-      if (dupCatStr) avoidParts.push(dupCatStr);
-      avoidParts.push("多单同时发出");
+      allowChips = [`先发待发 ${preShipCnt}单`, "EMS 轻件(错峰)"];
+      avoidChips = ["多单同发", ...avoidCatChips];
       recRoute = "EMS空运";
+      wantEmsFilter = true;
     } else if (seaArriving.length > 0 && emsDays.length > 0) {
       isStopped = true;
-      allowText = "暂缓派单";
-      avoidParts.push(`一切新包裹（海运 ${Math.max(...seaArriving)}天 与 EMS 同周撞车风险）`);
-      if (dupCatStr) avoidParts.push(dupCatStr);
+      stopReason = `海运 ${Math.max(...seaArriving)}天 与 EMS 存在同周撞车风险`;
     } else if (closeSea || closeEms) {
       isStopped = true;
-      allowText = "暂缓派单";
-      avoidParts.push("一切新包裹（同路线发出间隔过近，易并案开箱）");
-      if (dupCatStr) avoidParts.push(dupCatStr);
+      stopReason = "同路线发出间隔过近 · 易并案开箱";
     } else if (megaHeavyKg >= 10) {
       isStopped = true;
-      allowText = "暂缓派单（等在途超重件放行）";
-      avoidParts.push(`继续加单（名下有 ${Number(megaHeavyKg.toFixed(1))}kg 超重件在途）`);
-      if (dupCatStr) avoidParts.push(dupCatStr);
-    } else if (livePkgCnt >= 2) {
+      stopReason = `名下有 ${Number(megaHeavyKg.toFixed(1))}kg 超重件在途 · 等放行`;
+    } else if (shippedLiveCnt >= 2) {
       isStopped = true;
-      allowText = "暂缓派单（优先分流给空闲通道）";
-      avoidParts.push(`继续加单（未清关已有 ${livePkgCnt} 单${seaArriving.length > 0 ? `，含海运 ${Math.max(...seaArriving)}天 临近靠岸` : ""}）`);
-      if (dupCatStr) avoidParts.push(dupCatStr);
+      stopReason = `真在途已有 ${shippedLiveCnt} 单未清关${seaArriving.length > 0 ? ` · 含海运 ${Math.max(...seaArriving)}天 临近靠岸` : ""}`;
+    } else if (shippedLiveCnt === 1 && preShipCnt >= 1) {
+      allowChips = [seaArriving.length > 0 ? "海运/SAL(错峰发待发件)" : `优先发待发 ${preShipCnt}单`];
+      avoidChips = [seaArriving.length > 0 ? "EMS空运(防撞车)" : "再叠新单", ...avoidCatChips];
+      recRoute = "海运/SAL";
     } else if (seaArriving.length > 0) {
-      allowText = "1单新海运/SAL（错峰）、与在途不同税类的配件/主机";
-      avoidParts.push(`EMS空运（海运已漂 ${Math.max(...seaArriving)}天 临近靠岸防撞车）`);
-      if (dupCatStr) avoidParts.push(dupCatStr);
+      allowChips = ["海运/SAL(错峰)"];
+      avoidChips = ["EMS空运(防撞车)", ...avoidCatChips];
       recRoute = "海运/SAL";
-    } else if (livePkgCnt === 1 && seaDays.length === 1 && seaDays[0] <= 12) {
-      allowText = `1单无电轻件/小配件(EMS 错峰，海运刚发 ${seaDays[0]}天)`;
-      if (dupCatStr) avoidParts.push(dupCatStr);
-      avoidParts.push("再发海运（防间隔过近）");
+    } else if (shippedLiveCnt === 1 && seaDays.length === 1 && seaDays[0] <= 12) {
+      allowChips = ["EMS 无电轻件(错峰)"];
+      avoidChips = ["再发海运", ...avoidCatChips];
       recRoute = "EMS空运";
-    } else if (livePkgCnt === 1 && seaDays.length === 1) {
-      allowText = "1单新海运/SAL（错峰）、与在途不同税类的单品";
-      avoidParts.push("近期补发EMS（防靠岸撞车）");
-      if (dupCatStr) avoidParts.push(dupCatStr);
+      wantEmsFilter = true;
+    } else if (shippedLiveCnt === 1 && seaDays.length === 1) {
+      allowChips = ["海运/SAL(错峰)"];
+      avoidChips = ["EMS空运(防撞车)", ...avoidCatChips];
       recRoute = "海运/SAL";
-    } else if (livePkgCnt === 1 && emsDays.length === 1) {
-      allowText = "1单重物/耗材(海运/SAL 错峰，到港错开 20天+)";
-      avoidParts.push("同周补发EMS");
-      if (dupCatStr) avoidParts.push(dupCatStr);
+    } else if (shippedLiveCnt === 1 && emsDays.length === 1) {
+      allowChips = ["海运/SAL(错峰)"];
+      avoidChips = ["同周发EMS", ...avoidCatChips];
       recRoute = "海运/SAL";
     } else {
-      allowText = "与在途不同税类的包裹/合单";
-      if (dupCatStr) avoidParts.push(dupCatStr);
-      avoidParts.push("磁带/海报/杂志与贵重主机同箱");
+      allowChips = ["不同类包裹/合单"];
+      avoidChips = [...avoidCatChips, "磁带/纸品与贵重主机同箱"];
     }
-    const avoidText = avoidParts.join(" · ");
 
-    const severity = hasHighRisk ? 2 : hasWarnRisk ? 1 : 0;
-    return { who, rec, arr: analyzedPkgs, pkgCnt, livePkgCnt, releasedCnt, totalItems, crossTags, allowText, avoidText, isStopped, recRoute, severity };
+    // 生成可点击的「待发仓」分平台推荐按钮（按 EMS 过滤轻件/无电，点击一键智能选品）
+    const whPickBtns = isStopped ? [] : whCatList
+      .filter(c => !blockedKeys.has(c.key) && (!wantEmsFilter || c.emsCount > 0))
+      .slice(0, 3)
+      .map(c => {
+        const platStr = [...c.plats.entries()].sort((a, b) => b[1] - a[1]).map(([pl, cnt]) => `${pl}${cnt}`).join("·");
+        return { key: c.key, text: `待发仓:${c.label}(${platStr})` };
+      });
+
+    const severity = hasHighRisk ? 2 : (hasWarnRisk || isStopped) ? 1 : 0;
+    return { who, rec, arr: analyzedPkgs, pkgCnt, livePkgCnt, releasedCnt, totalItems, crossTags, isStopped, stopReason, allowChips, whPickBtns, avoidChips, recRoute, severity };
   });
 
   rows.sort((a, b) => (b.severity - a.severity) || (b.pkgCnt - a.pkgCnt) || a.who.localeCompare(b.who));
@@ -8220,7 +8343,7 @@ function renderJpTransitConflictMatrix(list, allParcels) {
   const cardsHtml = rows.map(r => {
     const toneColor = r.severity === 2 ? "var(--crimson)" : r.severity === 1 ? "var(--amber)" : "var(--green)";
     const badgeCls = r.severity === 2 ? "is-high" : r.severity === 1 ? "is-warn" : "is-ok";
-    const badgeTxt = r.severity === 2 ? "高风险 · 暂缓" : r.severity === 1 ? "中风险 · 注意错峰" : (r.livePkgCnt === 0 ? "空闲 · 可排新单" : "低风险 · 可错峰");
+    const badgeTxt = r.severity === 2 ? "高风险" : r.severity === 1 ? "中风险" : (r.livePkgCnt === 0 ? "空闲" : "低风险");
     const cntHtml = r.releasedCnt > 0
       ? `<b>${r.livePkgCnt}</b>未清关 · <span style="color:var(--green);">${r.releasedCnt}已放行</span>`
       : `<b>${r.pkgCnt}</b>单 / <b>${r.totalItems}</b>件`;
@@ -8250,12 +8373,17 @@ function renderJpTransitConflictMatrix(list, allParcels) {
           const wLabel = wKg >= 1 ? `${Number(wKg.toFixed(1))}kg` : (wKg > 0 ? `${Math.round(wKg * 1000)}g` : "");
           const bQty = an.batchQty || 0;
 
+          const bkt = getParcelStageBucket(p);
+          const shipped = isParcelShipped(p);
+
           if (isAbn) {
             verdictCls = "is-high"; verdictTxt = "异常待排查";
           } else if (isCust) {
             verdictCls = "is-high"; verdictTxt = "海关查验 / 待缴税";
           } else if (isCleared) {
             verdictCls = "is-ok"; verdictTxt = "已放行 · 安全";
+          } else if (shipped) {
+            verdictCls = "is-info"; verdictTxt = bkt === "arrived_cn" ? "已抵华 · 待放行" : "已发出 · 跟踪中";
           } else if (an.unboxMix) {
             verdictCls = "is-high";
             verdictTxt = an.taxRateMix ? "引雷混装(防毁品相) · 跨税13%/20%" : "引雷混装(易开箱品+主机)";
@@ -8278,12 +8406,11 @@ function renderJpTransitConflictMatrix(list, allParcels) {
             verdictCls = "is-info"; verdictTxt = "纯耗材/易开箱(无主机，无损)";
           }
 
-          const bkt = getParcelStageBucket(p);
           const stageTxt = isAbn ? "异常"
             : isCust ? "清关中"
             : bkt === "released" ? (String(p.intl_stage || "").includes("派送") ? "派送中" : "已放行")
             : bkt === "arrived_cn" ? "已抵华"
-            : bkt === "departed" ? "离日在途"
+            : bkt === "departed" ? "运输中"
             : "待发出";
           const stageClr = isAbn ? "var(--crimson)"
             : isCust ? "var(--amber)"
@@ -8313,14 +8440,15 @@ function renderJpTransitConflictMatrix(list, allParcels) {
           <div class="jp-cf-who-wrap">
             <button type="button" class="jp-cf-who" style="--rc:${getReceiverRiskColor(r.who)};" onclick="jumpJpConflictToWho('${esc(r.who)}')" title="点击只看此收货人的包裹列表">${esc(r.who.toUpperCase())}${esc(cityTxt)}</button>
             <span class="jp-cf-status ${badgeCls}">${badgeTxt}</span>
-            <span class="jp-cf-counts">${cntHtml}</span>
             ${crossTxt ? `<span class="jp-cf-advice-inline ${badgeCls}" style="color:var(--muted);">${esc(crossTxt)}</span>` : ""}
           </div>
           ${autoBtnHtml}
         </div>
         <div class="jp-cf-guide">
-          <span class="jp-cf-guide-item"><span class="jp-cf-guide-lbl ${r.isStopped ? "is-stop" : "is-ok"}">${r.isStopped ? "✕ 可安排：" : "✓ 可安排："}</span><span class="jp-cf-guide-txt">${esc(r.allowText)}</span></span>
-          <span class="jp-cf-guide-item"><span class="jp-cf-guide-lbl ${r.severity === 2 ? "is-stop" : "is-no"}">✕ 不建议：</span><span class="jp-cf-guide-txt">${esc(r.avoidText)}</span></span>
+          ${r.isStopped
+            ? `<span class="jp-cf-guide-item"><span class="jp-cf-guide-lbl is-stop">暂缓派单</span><span class="jp-cf-guide-txt">${esc(r.stopReason)}</span></span>`
+            : `<span class="jp-cf-guide-item"><span class="jp-cf-guide-lbl is-ok">可排</span>${r.allowChips.map(c => `<span class="jp-cf-chip is-ok">${esc(c)}</span>`).join("")}${r.whPickBtns.map(b => `<button type="button" class="jp-cf-chip is-wh" onclick="jumpJpConflictToSmartPick('${esc(r.who)}','${esc(b.key)}','${esc(r.recRoute)}')" title="点击自动挑选同平台、不超¥2,000、不跨税的安全组合并跳转待发合箱">${esc(b.text)} →</button>`).join("")}</span>
+               ${r.avoidChips.length ? `<span class="jp-cf-guide-item"><span class="jp-cf-guide-lbl is-no">避开</span>${r.avoidChips.map(c => `<span class="jp-cf-chip is-no">${esc(c)}</span>`).join("")}</span>` : ""}`}
         </div>
         ${pkgsHtml}
       </div>
