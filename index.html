@@ -4993,6 +4993,13 @@ function injectJpTrackStackStyles() {
     .jp-cf-status.is-ok{color:var(--green);}
     .jp-cf-status.is-warn{color:var(--amber);}
     .jp-cf-status.is-high{color:var(--crimson);}
+    .jp-cf-guide{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;padding:6px 10px;background:rgba(255,255,255,0.015);border-bottom:1px solid rgba(255,255,255,0.05);font-family:var(--font-mono);font-size:11px;line-height:1.45;}
+    .jp-cf-guide-item{display:inline-flex;align-items:baseline;gap:5px;min-width:0;}
+    .jp-cf-guide-lbl{font-weight:700;flex-shrink:0;}
+    .jp-cf-guide-lbl.is-ok{color:var(--green);}
+    .jp-cf-guide-lbl.is-no{color:var(--amber);}
+    .jp-cf-guide-lbl.is-stop{color:var(--crimson);}
+    .jp-cf-guide-txt{color:var(--ink);}
     .jp-cf-auto-btn{appearance:none;background:rgba(0,240,255,0.06);border:1px solid rgba(0,240,255,0.4);border-radius:2px;color:var(--cyan);font-family:var(--font-mono);font-size:10.5px;font-weight:600;padding:2px 8px;line-height:1.35;cursor:pointer;white-space:nowrap;flex-shrink:0;display:inline-flex;align-items:center;gap:4px;transition:transform .12s ease,filter .12s ease,opacity .12s ease;}
     .jp-cf-auto-btn:hover{transform:translateY(-1px);filter:brightness(1.22);background:rgba(0,240,255,0.14);}
     .jp-cf-auto-btn.is-muted{background:transparent;border-color:var(--border);color:var(--muted);}
@@ -7487,21 +7494,21 @@ function renderJpTransitCompactRow(p, idx) {
   if (mobTop.length > 0) {
     const r1 = mobTop.slice();
     while (r1.length < mobN) r1.push(r1[r1.length - 1]);
-    mobAreas.push(`"${r1.join(" ")}"`);
+    mobAreas.push(`'${r1.join(" ")}'`);
   }
   if (hasItems) {
     const r2 = hasActs ? Array(mobN - 1).fill("items").concat("acts") : Array(mobN).fill("items");
-    mobAreas.push(`"${r2.join(" ")}"`);
+    mobAreas.push(`'${r2.join(" ")}'`);
   }
   if (hasTrack) {
     const r3 = hasActs ? Array(mobN - 1).fill("track").concat("acts") : Array(mobN).fill("track");
-    mobAreas.push(`"${r3.join(" ")}"`);
+    mobAreas.push(`'${r3.join(" ")}'`);
   }
   if (!hasItems && !hasTrack && hasActs) {
-    mobAreas.push(`"${Array(mobN).fill("acts").join(" ")}"`);
+    mobAreas.push(`'${Array(mobN).fill("acts").join(" ")}'`);
   }
   const mobColsCss = mobColTracks.join(" ");
-  const mobAreasCss = mobAreas.join(" ") || '"who"';
+  const mobAreasCss = mobAreas.join(" ") || "'who'";
 
   const cells = {
     who: `<span class="jp-tr-row-who" style="--rc:${getReceiverRiskColor(p.who)};" onclick="event.stopPropagation();${jpTrReorderMode ? "" : `toggleJpTrQuickWho('${esc(p.who || "")}')`}" title="${jpTrReorderMode ? "拖拽调整顺序" : `点击一键筛选收货人：${esc((p.who || "未指派").toUpperCase())}`}">${jpTrReorderMode ? '<span class="jp-tr-drag-ico">⋮⋮</span>' : ""}${esc((p.who || "未指派").toUpperCase())}</span>`,
@@ -8111,45 +8118,79 @@ function renderJpTransitConflictMatrix(list, allParcels) {
       crossTags.push({ cls: "is-dup", text: `未清关偏满 ${livePkgCnt}单` });
     }
 
-    // 一句话发货与混搭建议（已放行件不再计入在途阻塞）
-    let advice = "";
+    // 明确拆分「可安排类型」与「不建议类型」
     let recRoute = "";
+    const inTransitCats = [...taxBucketMap.values()].map(b => b.label);
+    const dupCatStr = inTransitCats.length ? `同类重复(${inTransitCats.slice(0, 4).join("、")}${inTransitCats.length > 4 ? "等" : ""})` : "";
+    let allowText = "";
+    let avoidParts = [];
+    let isStopped = false;
+
     if (abnCnt > 0 || customsCnt > 0) {
-      advice = "暂停派单，等当前异常/清关件放行后再冷却 7 天。";
+      isStopped = true;
+      allowText = "暂缓派单（待异常/清关件放行并冷却 7 天）";
+      avoidParts.push("一切新包裹");
+      if (dupCatStr) avoidParts.push(dupCatStr);
     } else if (livePkgCnt === 0) {
-      advice = releasedCnt > 0
-        ? `现有 ${releasedCnt} 单已海关放行，可直接安排新包裹或合单（新单走海运或隔几天发 EMS 均安全）。`
-        : "通道空闲，最适合发 1 单原箱/贵重主机（优先 EMS 减少磕碰）或单台重物海运。";
+      allowText = releasedCnt > 0
+        ? "原箱/贵重主机(EMS)、单台重物(海运)、常规合单（已有件均已放行）"
+        : "原箱/贵重主机(EMS)、单台重物(海运)、常规合单";
+      avoidParts.push("磁带/海报/杂志与贵重主机同箱");
       recRoute = "EMS空运";
     } else if (shippedLiveCnt === 0 && preShipCnt > 0) {
-      advice = `当前 0 单在途（有 ${preShipCnt} 单待发出），可先发 1 单原箱/贵重 EMS 急件错峰，放行后再发待发海运。`;
+      allowText = `1单原箱/贵重轻件(EMS 错峰)，待发 ${preShipCnt} 单海运延后发`;
+      if (dupCatStr) avoidParts.push(dupCatStr);
+      avoidParts.push("多单同时发出");
       recRoute = "EMS空运";
     } else if (seaArriving.length > 0 && emsDays.length > 0) {
-      advice = `海运（${Math.max(...seaArriving)}天）与 EMS 存在同周抵深撞车风险，暂停新增发货。`;
+      isStopped = true;
+      allowText = "暂缓派单";
+      avoidParts.push(`一切新包裹（海运 ${Math.max(...seaArriving)}天 与 EMS 同周撞车风险）`);
+      if (dupCatStr) avoidParts.push(dupCatStr);
     } else if (closeSea || closeEms) {
-      advice = "同路线发出间隔过近，易并案开箱，暂停新增发货等待错峰放行。";
+      isStopped = true;
+      allowText = "暂缓派单";
+      avoidParts.push("一切新包裹（同路线发出间隔过近，易并案开箱）");
+      if (dupCatStr) avoidParts.push(dupCatStr);
     } else if (megaHeavyKg >= 10) {
-      advice = `名下有 ${Number(megaHeavyKg.toFixed(1))}kg 超重件在途，开箱核价概率极高，建议等此单放行后再排新单。`;
+      isStopped = true;
+      allowText = "暂缓派单（等在途超重件放行）";
+      avoidParts.push(`继续加单（名下有 ${Number(megaHeavyKg.toFixed(1))}kg 超重件在途）`);
+      if (dupCatStr) avoidParts.push(dupCatStr);
     } else if (livePkgCnt >= 2) {
-      advice = `名下已有 ${livePkgCnt} 单未清关${seaArriving.length > 0 ? `（含海运 ${Math.max(...seaArriving)}天 临近靠岸）` : ""}，建议暂缓派单，优先分流给空闲通道。`;
+      isStopped = true;
+      allowText = "暂缓派单（优先分流给空闲通道）";
+      avoidParts.push(`继续加单（未清关已有 ${livePkgCnt} 单${seaArriving.length > 0 ? `，含海运 ${Math.max(...seaArriving)}天 临近靠岸` : ""}）`);
+      if (dupCatStr) avoidParts.push(dupCatStr);
     } else if (seaArriving.length > 0) {
-      advice = `在途海运已漂 ${Math.max(...seaArriving)} 天临近靠岸，切勿此时补发 EMS，可等放行或错峰发新海运。`;
+      allowText = "1单新海运/SAL（错峰）、与在途不同税类的配件/主机";
+      avoidParts.push(`EMS空运（海运已漂 ${Math.max(...seaArriving)}天 临近靠岸防撞车）`);
+      if (dupCatStr) avoidParts.push(dupCatStr);
       recRoute = "海运/SAL";
     } else if (livePkgCnt === 1 && seaDays.length === 1 && seaDays[0] <= 12) {
-      advice = `仅 1 单海运刚发出（${seaDays[0]}天）距到港还早，可安全混搭补发 1 单无电 EMS 轻件错峰。`;
+      allowText = `1单无电轻件/小配件(EMS 错峰，海运刚发 ${seaDays[0]}天)`;
+      if (dupCatStr) avoidParts.push(dupCatStr);
+      avoidParts.push("再发海运（防间隔过近）");
       recRoute = "EMS空运";
     } else if (livePkgCnt === 1 && seaDays.length === 1) {
-      advice = `仅 1 单海运未清关（${seaDays[0]}天），可错峰安排 1 单新海运/合单；近期慎发 EMS 避免靠岸撞车。`;
+      allowText = "1单新海运/SAL（错峰）、与在途不同税类的单品";
+      avoidParts.push("近期补发EMS（防靠岸撞车）");
+      if (dupCatStr) avoidParts.push(dupCatStr);
       recRoute = "海运/SAL";
     } else if (livePkgCnt === 1 && emsDays.length === 1) {
-      advice = "仅 1 单 EMS 未清关，若需发重物或耗材，可错峰混搭 1 单海运/SAL（到港错开 20 天+）。";
+      allowText = "1单重物/耗材(海运/SAL 错峰，到港错开 20天+)";
+      avoidParts.push("同周补发EMS");
+      if (dupCatStr) avoidParts.push(dupCatStr);
       recRoute = "海运/SAL";
     } else {
-      advice = "可按需安排新包裹/合单，避开同税类重复，且磁带/海报/杂志绝不与贵重/原箱主机同箱。";
+      allowText = "与在途不同税类的包裹/合单";
+      if (dupCatStr) avoidParts.push(dupCatStr);
+      avoidParts.push("磁带/海报/杂志与贵重主机同箱");
     }
+    const avoidText = avoidParts.join(" · ");
 
     const severity = hasHighRisk ? 2 : hasWarnRisk ? 1 : 0;
-    return { who, rec, arr: analyzedPkgs, pkgCnt, livePkgCnt, releasedCnt, totalItems, crossTags, advice, recRoute, severity };
+    return { who, rec, arr: analyzedPkgs, pkgCnt, livePkgCnt, releasedCnt, totalItems, crossTags, allowText, avoidText, isStopped, recRoute, severity };
   });
 
   rows.sort((a, b) => (b.severity - a.severity) || (b.pkgCnt - a.pkgCnt) || a.who.localeCompare(b.who));
@@ -8237,12 +8278,23 @@ function renderJpTransitConflictMatrix(list, allParcels) {
             verdictCls = "is-info"; verdictTxt = "纯耗材/易开箱(无主机，无损)";
           }
 
-          const shortSt = isCleared ? "已放行" : (isCust ? "清关中" : (isAbn ? "异常" : (isParcelShipped(p) ? "运输中" : "待发出")));
+          const bkt = getParcelStageBucket(p);
+          const stageTxt = isAbn ? "异常"
+            : isCust ? "清关中"
+            : bkt === "released" ? (String(p.intl_stage || "").includes("派送") ? "派送中" : "已放行")
+            : bkt === "arrived_cn" ? "已抵华"
+            : bkt === "departed" ? "离日在途"
+            : "待发出";
+          const stageClr = isAbn ? "var(--crimson)"
+            : isCust ? "var(--amber)"
+            : bkt === "released" ? "var(--green)"
+            : bkt === "arrived_cn" ? "var(--cyan)"
+            : "var(--muted)";
           return `<div class="jp-cf-pkg-row" onclick="openJpParcelModal(${idx})" title="点击编辑包裹">
             <span class="jp-cf-pkg-name">${esc(an.items.map(x => x.name).join(" / "))}</span>
             <span class="jp-cf-pkg-cnt">${an.items.length}件${wLabel ? `·${wLabel}` : ""}</span>
             <span class="jp-cf-pkg-tax">${taxHtml}</span>
-            <span class="jp-cf-pkg-route"><span style="color:${rm.color};">${esc(sla.short)}</span> · ${esc(shortSt)}${d > 0 ? ` ${d}天` : ""}</span>
+            <span class="jp-cf-pkg-route"><span style="color:${rm.color};">${esc(sla.short)}</span> · <span style="color:${stageClr};">${esc(stageTxt)}</span>${d > 0 ? ` ${d}天` : ""}</span>
             <span class="jp-cf-pkg-verdict ${verdictCls}">${esc(verdictTxt)}</span>
           </div>`;
         }).join("")}</div>`
@@ -8262,9 +8314,13 @@ function renderJpTransitConflictMatrix(list, allParcels) {
             <button type="button" class="jp-cf-who" style="--rc:${getReceiverRiskColor(r.who)};" onclick="jumpJpConflictToWho('${esc(r.who)}')" title="点击只看此收货人的包裹列表">${esc(r.who.toUpperCase())}${esc(cityTxt)}</button>
             <span class="jp-cf-status ${badgeCls}">${badgeTxt}</span>
             <span class="jp-cf-counts">${cntHtml}</span>
-            <span class="jp-cf-advice-inline ${badgeCls}" title="${esc(r.advice + crossTxt)}"><b>建议：</b>${esc(r.advice)}${crossTxt ? ` <span style="opacity:0.75;">${esc(crossTxt)}</span>` : ""}</span>
+            ${crossTxt ? `<span class="jp-cf-advice-inline ${badgeCls}" style="color:var(--muted);">${esc(crossTxt)}</span>` : ""}
           </div>
           ${autoBtnHtml}
+        </div>
+        <div class="jp-cf-guide">
+          <span class="jp-cf-guide-item"><span class="jp-cf-guide-lbl ${r.isStopped ? "is-stop" : "is-ok"}">${r.isStopped ? "✕ 可安排：" : "✓ 可安排："}</span><span class="jp-cf-guide-txt">${esc(r.allowText)}</span></span>
+          <span class="jp-cf-guide-item"><span class="jp-cf-guide-lbl ${r.severity === 2 ? "is-stop" : "is-no"}">✕ 不建议：</span><span class="jp-cf-guide-txt">${esc(r.avoidText)}</span></span>
         </div>
         ${pkgsHtml}
       </div>
