@@ -8109,6 +8109,10 @@ function jumpJpConflictToSmartPick(who, catKey, prefRoute, stayInWb) {
         if (opt) routeSel.value = opt.value;
       }
     }
+    if (!stayInWb) {
+      const wbEl = document.getElementById("jpWorkbench");
+      if (wbEl) wbEl.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
     const firstCls = _classifyItemCustoms(picked[0].name || "", picked[0].category || "", true);
     const catLbl = String(firstCls.label || "").replace(/\s*\d+%$/, "").trim();
     if (typeof showToast === "function") {
