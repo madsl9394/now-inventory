@@ -8253,6 +8253,8 @@ function _classifyItemCustoms(itemName, parcelCat, isSingleItem) {
   const genericCat = !rawCat || /综合|合箱|合单|未分类/i.test(rawCat);
   const effectiveCat = (isSingleItem && !genericCat) ? rawCat : "";
   const combined = (effectiveCat + " " + nm).trim();
+  // 剔除「缺配件电池 / 无电源 / 不含线控」等缺件说明，避免主机被误判为纯配件
+  const nmCleanForAcc = nm.replace(/[（(][^）)]*(?:缺|无|不含|不带)[^）)]*[）)]/g, "").replace(/(?:缺|无|不含|不带)(?:配件|电池|电源|线控|遥控|充电器|适配器)+/g, "").trim();
   const isUnbox = _isUnboxingMagnetText(combined);
 
   // 1. 优先识别显式音像/印刷品媒介（避免被型号前缀如 CCD/Beta 误判为主机）
@@ -8261,26 +8263,33 @@ function _classifyItemCustoms(itemName, parcelCat, isSingleItem) {
   }
 
   // 2. 优先识别主机附带配件（如「AIWA P50 CD +电源」「National RQ-J9（包含耳机）」）→ 直接归为影音主机 13%
-  const hasBundledHost = /(随身听|Walkman|Discman|卡座|功放|录像机|摄像机|相机|播放器|\bCD\b|\bMD\b|\bDAT\b|RQ-|WM-|MZ-|D-|GV-|CCD-|AG-).*(?:\+|含|配|带).*(?:电源|耳机|线控|遥控|电池|适配)/i.test(nm);
+  const hasBundledHost = /(随身听|Walkman|Discman|卡座|功放|录像机|摄像机|相机|播放器|\bCD\b|\bMD\b|\bDAT\b|RQ-|WM-|MZ-|D-|GV-|CCD-|AG-).*(?:\+|含|配|带).*(?:电源|耳机|线控|遥控|电池|适配)/i.test(nmCleanForAcc);
   if (hasBundledHost) {
     return { key: "AV_HOST", label: "影音主机 13%", shortLabel: "影音主机13%", rate: 0.13, isUnbox: false, isHost: true, isMintHost: true };
   }
-  // 3. 优先识别独立纯配件
-  const isPureAcc = /(线控|遥控器?|电池盖|电池盒|唱针|实木名牌|名牌|铭牌|底座|支架|线材|适配器|充电器|保护套|皮套|收纳包|配件|零件)(?:\s|$|[（(】\]])/i.test(nm);
+  // 3. 优先识别数码影像主机（含常见 DV/枪式摄像机/CCD 型号前缀）
+  if (/CCD|DSC-|DMC-|相机|Camera|摄像机|录像机|GR-DV|DMX-|Xacti|DCR-|TRV|NV-GS|NV-DS|NV-MX|GZ-|DZ-|PV-|IXY|Cyber-shot|FinePix|Coolpix|PowerShot|Exilim|Optio|Caplio|DV\b|DV\d|GV-D|GV-|AG-\d|EVW-|BVW-|UVW-|DSR-|HVR-|SLV-|EDV-|Hi-?8|HDR-|Handycam/i.test(combined)) {
+    return { key: "CAMERA", label: "数码影像 13%", shortLabel: "数码影像13%", rate: 0.13, isUnbox: false, isHost: true, isMintHost: true };
+  }
+  // 4. 优先识别独立纯配件（基于剔除缺件备注后的品名）
+  const isPureAcc = /(线控|遥控器?|电池盖|电池盒|唱针|实木名牌|名牌|铭牌|底座|支架|线材|适配器|充电器|保护套|皮套|收纳包|配件|零件)(?:\s|$|[（(】\]])/i.test(nmCleanForAcc);
   if (isPureAcc) {
     return { key: "ACC", label: "影音配件 20%", shortLabel: "影音配件20%", rate: 0.20, isUnbox: false, isHost: false, isMintHost: /原箱|原盒|箱说|贵重|名牌/i.test(combined) };
   }
 
-  // 3. 复用 TAX-04 税则字典 getWhItemCustomsMeta
+  // 5. 复用 TAX-04 税则字典 getWhItemCustomsMeta
   const meta = typeof getWhItemCustomsMeta === "function"
     ? getWhItemCustomsMeta({ name: nm, category: effectiveCat })
     : { rate: 0.20, label: "配件/一般物品20%" };
 
-  if (/数码影像/i.test(meta.label) || /CCD|DSC|相机|Camera|摄像机|录像机|DV\b|GV-D|GV-|AG-\d|EVW-|BVW-|UVW-|DSR-|HVR-|SLV-|EDV-|Hi-?8|HDR|Handycam/i.test(combined)) {
+  if (/数码影像/i.test(meta.label)) {
     return { key: "CAMERA", label: "数码影像 13%", shortLabel: "数码影像13%", rate: 0.13, isUnbox: false, isHost: true, isMintHost: true };
   }
   if (meta.rate >= 0.50) {
     return { key: "HIGH50", label: "高税品 50%", shortLabel: "高税50%", rate: 0.50, isUnbox: false, isHost: false, isMintHost: true };
+  }
+  if (/太阳眼镜|墨镜|眼镜|Ray-?Ban|服饰|鞋|帽|玩具|模型|手办|日用/i.test(combined)) {
+    return { key: "GENERAL20", label: "日用/配饰 20%", shortLabel: "日用/配饰20%", rate: 0.20, isUnbox: false, isHost: false, isMintHost: /原箱|原盒|箱说|贵重/i.test(combined) };
   }
   if (meta.rate >= 0.20) {
     return { key: "ACC", label: "影音配件 20%", shortLabel: "影音配件20%", rate: 0.20, isUnbox: false, isHost: false, isMintHost: /原箱|原盒|箱说|贵重/i.test(combined) };
@@ -8675,10 +8684,16 @@ function renderJpTransitConflictMatrix(list, allParcels) {
           const isCleared = getParcelStageBucket(p) === "released";
           const isAbn = p.status !== "DONE" && isParcelAbnormal(p);
           const isCust = p.status !== "DONE" && isCustomsStage(p.intl_stage);
-          const uniqTags = [...new Map(an.items.map(it => [it.key, it])).values()];
-          const taxHtml = uniqTags.map(it => {
+          const taxTagMap = new Map();
+          an.items.forEach(it => {
+            const prev = taxTagMap.get(it.key);
+            if (prev) prev.cnt += 1;
+            else taxTagMap.set(it.key, { it, cnt: 1 });
+          });
+          const taxHtml = [...taxTagMap.values()].map(({ it, cnt }) => {
             const shortLbl = it.shortLabel.replace(/^影音/, "").replace(/^数码/, "");
-            return it.rate >= 0.20 ? `<span class="t20">${esc(shortLbl)}</span>` : esc(shortLbl);
+            const txt = cnt > 1 ? `${shortLbl}×${cnt}` : shortLbl;
+            return it.rate >= 0.20 ? `<span class="t20">${esc(txt)}</span>` : esc(txt);
           }).join(" · ");
 
           // 每个包裹独立的单包诊断结论
@@ -9143,8 +9158,8 @@ function isWhItemLightForSameCat(x) {
 }
 function getWhItemGroupKey(x) {
   const s = ((x && x.category) || "") + " " + ((x && x.name) || "");
-  if (/CCD|DSC|相机|Camera/i.test(s)) return "CAMERA";
-  if (/摄像机|DV|Hi-8|HDR|Handycam/i.test(s)) return "CAMCORDER";
+  if (/CCD|DSC-|DMC-|IXY|Cyber-shot|FinePix|Coolpix|PowerShot|Exilim|Optio|Caplio|相机|Camera/i.test(s)) return "CAMERA";
+  if (/摄像机|GR-DV|DMX-|Xacti|DCR-|TRV|NV-GS|NV-DS|NV-MX|GZ-|DZ-|DV|Hi-?8|HDR|Handycam/i.test(s)) return "CAMCORDER";
   if (/MD|随身听|Walkman/i.test(s)) return "PORTABLE_AUDIO";
   if (/CD|Discman/i.test(s)) return "CD_PLAYER";
   if (/卡座|DAT|功放|录像机|收音头/i.test(s)) return "DECK_HEAVY";
@@ -9180,11 +9195,12 @@ function getWhItemCustomsMeta(x) {
     }
   }
   const s = rawCat + " " + ((x && x.name) || "");
+  const sClean = s.replace(/[（(][^）)]*(?:缺|无|不含|不带)[^）)]*[）)]/g, "").replace(/(?:缺|无|不含|不带)(?:配件|电池|电源|线控|遥控|充电器|适配器)+/g, "");
   if (/手表|腕表|香水|化妆品|名酒|威士忌/i.test(s)) return { rate: 0.50, label: "高税档50%" };
-  if (/线控|遥控|耳机|耳塞|电池|电源|适配器|充电|底座|支架|线材|配件|零件|套|包|盒/i.test(s) && !/机|随身听|Walkman|Discman|AM-|MZ-|WM-|D-|RQ-|\bCD\b|\bMD\b|DAT|卡座|功放|相机|CCD|DSC|摄像机|GV-/i.test(s)) {
+  if (/CCD|DSC-|DMC-|IXY|Cyber-shot|FinePix|Coolpix|PowerShot|Exilim|Optio|Caplio|相机|Camera|摄像机|GR-DV|DMX-|Xacti|DCR-|TRV|NV-GS|NV-DS|NV-MX|GZ-|DZ-|DV|Hi-?8|HDR|Handycam|GV-/i.test(s)) return { rate: 0.13, label: "数码影像13%" };
+  if (/线控|遥控|耳机|耳塞|电池|电源|适配器|充电|底座|支架|线材|配件|零件|套|包|盒/i.test(sClean) && !/机|随身听|Walkman|Discman|AM-|MZ-|WM-|D-|RQ-|\bCD\b|\bMD\b|DAT|卡座|功放|相机|CCD|DSC|摄像机|GV-|GR-DV|DMX-|Xacti/i.test(sClean)) {
     return { rate: 0.20, label: "配件类20%" };
   }
-  if (/CCD|DSC|相机|Camera|摄像机|DV|Hi-8|HDR|Handycam/i.test(s)) return { rate: 0.13, label: "数码影像13%" };
   if (/DAC|声卡|电脑|笔记本|Mac|iPad|显卡|主板/i.test(s)) return { rate: 0.13, label: "IT数码13%" };
   if (/MD|DAT|CD|磁带|随身听|Walkman|Discman|AM-|MZ-|WM-|D-|Player|播放器|卡座|功放|耳放|音箱|收音|收录机|迷你组合|录像机/i.test(s)) {
     return { rate: 0.13, label: "随身听/播放器13%" };
@@ -9192,6 +9208,7 @@ function getWhItemCustomsMeta(x) {
   if (/黑胶|LP|唱片|专辑|书|杂志|画册|录像带|实体媒介|耗材|空盘|碟|光盘|Beta/i.test(s)) {
     return { rate: 0.13, label: "音像/媒介耗材13%" };
   }
+  if (/太阳眼镜|墨镜|眼镜|Ray-?Ban|服饰|鞋|帽|玩具|模型|手办|日用/i.test(s)) return { rate: 0.20, label: "日用/配饰20%" };
   return { rate: 0.20, label: "配件/一般物品20%" };
 }
 function isWhItemAvAccessory(x) {
