@@ -75,8 +75,10 @@ jobs:
               "海关申报：待补充申报": 3,
               "海关申请：已补充申报，等待平台反馈": 4,
               "海关申报：等待用户缴税": 5,
+              "已放行": 6,
               "已放行/派送中": 6,
-              "已签收 DONE": 7,
+              "派送中": 7,
+              "已签收 DONE": 8,
           }
 
           STATUS_ZH_MAP = [
@@ -224,18 +226,20 @@ jobs:
                   return "已签收 DONE", "DONE", False
 
               if (
-                  "departure from inward office of exchange" in low
-                  or "processing at delivery post office" in low
+                  "processing at delivery post office" in low
                   or "out for delivery" in low
-                  or "returned from customs" in low
                   or "absence" in low
               ):
-                  return "已放行/派送中", "运输中", False
+                  return "派送中", "运输中", False
+
+              if (
+                  "departure from inward office of exchange" in low
+                  or "returned from customs" in low
+              ):
+                  return "已放行", "运输中", False
 
               if (
                   "held by import customs" in low
-                  or "presented to import customs" in low
-                  or "customs" in low
                   or "retention" in low
               ):
                   # 如果用户已在看板手动推进到“已补充申报”或“等待缴税”，不要覆盖回退
@@ -243,7 +247,10 @@ jobs:
                       return cur_stage, "运输中", True
                   return "海关申报：待补充申报", "运输中", True
 
-              if "arrival at inward office of exchange" in low:
+              if (
+                  "arrival at inward office of exchange" in low
+                  or "presented to import customs" in low
+              ):
                   if STAGE_ORDER.get(cur_stage, 0) < STAGE_ORDER["抵达中国互换局"]:
                       return "抵达中国互换局", "运输中", False
                   return cur_stage, "运输中", None
@@ -439,22 +446,27 @@ jobs:
 
           print(f"[{today_str}] Checked JP parcels: {checked}, skipped(non-JP/empty): {skipped}, changed: {len(changes)}, failed: {len(failed)}")
 
-          if changes and not dry_run:
-              db["_cloud_updated_at"] = now_ms
-              db["_cloud_synced_at"] = now_ms
-              if is_v2:
-                  root["updatedAt"] = now_ms
-                  root["device"] = "GitHub-Actions"
+          if not dry_run:
+              db["jp_track_last_sync"] = {
+                  "at": now_ms,
+                  "checked": checked,
+                  "changed": len(changes),
+                  "failed": len(failed),
+              }
+              if changes:
+                  db["_cloud_updated_at"] = now_ms
+                  db["_cloud_synced_at"] = now_ms
+                  if is_v2:
+                      root["updatedAt"] = now_ms
+                      root["device"] = "GitHub-Actions"
               try:
                   patch_gist_root(gist_id, gist_token, filename, root)
-                  print(f"Gist updated successfully ({len(changes)} parcel(s) updated).")
+                  print(f"Gist updated successfully (checked={checked}, changed={len(changes)}).")
               except Exception as e:
                   print(f"ERROR: Failed to patch Gist: {e}", file=sys.stderr)
                   sys.exit(1)
-          elif dry_run:
-              print("Dry run enabled: skipped Gist write.")
           else:
-              print("No parcel changes detected: skipped Gist write.")
+              print("Dry run enabled: skipped Gist write.")
 
           should_notify = (
               webhook_url

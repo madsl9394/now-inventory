@@ -3273,6 +3273,7 @@
           </select>
           <div style="display:flex;gap:6px;">
             <button id="jpCloudTrackBtn" class="btn" style="border-color:var(--green);color:var(--green);" onclick="triggerJpCloudTrackSync()" title="触发 GitHub Actions 立即抓取日本邮政最新轨迹并同步到云端">[ 云端抓物流 ]</button>
+            <span id="jpCloudTrackStatus" style="font-family:var(--font-mono);font-size:10.5px;color:var(--muted);align-self:center;white-space:nowrap;"></span>
             <button class="btn" style="border-color:var(--cyan);color:var(--cyan);" onclick="openJpBatchModal()" title="批量更新包裹进度">[ 批量更新 ]</button>
             <button class="btn" onclick="resetJpTrFilters()">[ 重置 ]</button>
           </div>
@@ -3440,7 +3441,7 @@
       <div class="form-group full"><label style="display:flex;justify-content:space-between;align-items:center;"><span>自定义英文申报内容（仅限英文）</span><span style="display:inline-flex;gap:8px;"><button type="button" class="jp-blade-edit" onclick="autoFillDeclEn('jpCat','jpDeclEn',true)">[ ↻ 词典匹配 ]</button><button type="button" class="jp-blade-edit" onclick="savePairToDeclDict('jpCat','jpDeclEn')">[ + 存入词典 ]</button><button type="button" class="jp-blade-edit" onclick="openJpDeclDictModal()">[ 编辑词典 ]</button></span></label><input id="jpDeclEn" placeholder="如 Pre-recorded Video Cassette Tapes" oninput="enforceEnDeclInput(this)"></div>
       <div class="form-group full"><label>包裹物品明细</label><textarea id="jpName" rows="2"></textarea></div>
       <div class="form-group"><label>平台日本本地进度</label><select id="jpLocalStg"><option>已完成出库</option><option>待付国际运费</option><option>平台审核中</option><option>拣货打包中</option><option>仓库加固中</option><option>预留暂存</option></select></div>
-      <div class="form-group"><label>国际运输进度</label><select id="jpIntlStg"><option>待发出</option><option>离开日本出口互换局</option><option>抵达中国互换局</option><option>海关申报：待补充申报</option><option>海关申请：已补充申报，等待平台反馈</option><option>海关申报：等待用户缴税</option><option>已放行/派送中</option><option>已签收 DONE</option></select></div>
+      <div class="form-group"><label>国际运输进度</label><select id="jpIntlStg"><option>待发出</option><option>离开日本出口互换局</option><option>抵达中国互换局</option><option>海关申报：待补充申报</option><option>海关申请：已补充申报，等待平台反馈</option><option>海关申报：等待用户缴税</option><option>已放行</option><option>派送中</option><option>已签收 DONE</option></select></div>
       <div class="form-group"><label>已运输天数</label><input type="number" id="jpDays" min="0" placeholder="如 14"></div>
       <div class="form-group"><label>包裹总状态</label><select id="jpStatus"><option>运输中</option><option>平台审核</option><option>待付款</option><option>异常</option><option>预留</option><option>DONE</option></select></div>
       <div class="form-group full"><label>最新物流轨迹原文（粘贴 17TRACK / 邮政最新节点）</label><textarea id="jpProg" rows="2" placeholder="如 2026-11-28 14:22 深圳市 51810349, 待收件人向海关提交申报材料"></textarea></div>
@@ -3491,7 +3492,7 @@
               <option>已完成出库</option><option>待付国际运费</option><option>平台审核中</option><option>拣货打包中</option><option>仓库加固中</option><option>预留暂存</option>
             </select></div>
             <div class="form-group"><label>国际运输进度</label><select id="jpBatchIntlStg">
-              <option>待发出</option><option>离开日本出口互换局</option><option>抵达中国互换局</option><option>海关申报：待补充申报</option><option>海关申请：已补充申报，等待平台反馈</option><option>海关申报：等待用户缴税</option><option>已放行/派送中</option><option>已签收 DONE</option>
+              <option>待发出</option><option>离开日本出口互换局</option><option>抵达中国互换局</option><option>海关申报：待补充申报</option><option>海关申请：已补充申报，等待平台反馈</option><option>海关申报：等待用户缴税</option><option>已放行</option><option>派送中</option><option>已签收 DONE</option>
             </select></div>
             <div class="form-group"><label>已运输天数（自动按当前在途天数填入，可手动修正）</label><input type="number" id="jpBatchDays" min="0" placeholder="如 14"></div>
             <div class="form-group"><label>最新物流轨迹原文（粘贴 17TRACK / 邮政最新节点）</label><textarea id="jpBatchProg" rows="3" placeholder="如 2026-11-28 14:22 深圳市 51810349, 待收件人向海关提交申报材料"></textarea></div>
@@ -4002,10 +4003,14 @@ async function triggerJpCloudTrackSync() {
       })
     });
     if (res.status === 204 || res.ok) {
+      const stEl = document.getElementById("jpCloudTrackStatus");
+      if (stEl) { stEl.style.color = "var(--yellow)"; stEl.textContent = "云端抓取中..."; }
       showToast("已触发 GitHub Actions 抓取日本邮政物流，约 25 秒后自动拉取最新进度...");
       setTimeout(() => {
         if (typeof cloudPullNow === "function") {
-          cloudPullNow(false).catch(() => {});
+          cloudPullNow(false).then(() => updateJpCloudTrackStatusUI()).catch(() => updateJpCloudTrackStatusUI());
+        } else {
+          updateJpCloudTrackStatusUI();
         }
       }, 28000);
     } else {
@@ -4024,6 +4029,26 @@ async function triggerJpCloudTrackSync() {
       if (btn) { btn.disabled = false; btn.textContent = "[ 云端抓物流 ]"; }
     }, 3000);
   }
+}
+
+function updateJpCloudTrackStatusUI() {
+  const el = document.getElementById("jpCloudTrackStatus");
+  if (!el) return;
+  const info = (typeof DB !== "undefined" && DB && DB.jp_track_last_sync) ? DB.jp_track_last_sync : null;
+  if (!info || !info.at) {
+    el.style.color = "var(--muted)";
+    el.textContent = "尚未记录抓取";
+    return;
+  }
+  const d = new Date(Number(info.at));
+  const pad = n => String(n).padStart(2, "0");
+  const ts = `${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  const chk = Number(info.checked || 0);
+  const chg = Number(info.changed || 0);
+  const fail = Number(info.failed || 0);
+  el.style.color = fail > 0 ? "var(--amber)" : "var(--green)";
+  el.textContent = `已同步 ${ts} · 查${chk}/更${chg}${fail > 0 ? `/败${fail}` : ""}`;
+  el.title = `最近一次 GitHub Actions 抓取：${ts}（检查 ${chk} 单，更新 ${chg} 单，失败 ${fail} 单）`;
 }
 
 function updateJpWebhookNavBtn() {
@@ -4390,7 +4415,7 @@ const JP_TERM_MAP = {
   "待发出": "PRE_DISPATCH", "离开日本出口互换局": "DEPARTED_JP_OE", "抵达中国互换局": "ARRIVED_CN_OE",
   "海关申报：待补充申报": "CUSTOMS_HOLD // DOCS_REQD", "海关查验/待申报": "CUSTOMS_HOLD // DOCS_REQD",
   "海关申请：已补充申报，等待平台反馈": "CUSTOMS_SUBMITTED // AWAIT_REPLY",
-  "海关申报：等待用户缴税": "CUSTOMS_TAX_DUE", "已放行/派送中": "CUSTOMS_CLEARED // OUT_FOR_DELIVERY",
+  "海关申报：等待用户缴税": "CUSTOMS_TAX_DUE", "已放行": "CUSTOMS_CLEARED", "派送中": "OUT_FOR_DELIVERY", "已放行/派送中": "CUSTOMS_CLEARED // OUT_FOR_DELIVERY",
   "已签收 DONE": "SIGNED_DONE",
   "日淘任意门": "RITAO", "乐淘一番": "LETAO", "日本代购": "JP_PROXY",
   "日本邮政海运/SAL": "JP_SEA_SAL", "EMS特快": "EMS_EXPRESS", "竹蜻蜓/含税专线": "TAX_INCL_AIR",
@@ -4426,7 +4451,7 @@ function isCustomsStage(stg) {
 }
 
 function isReleasedStage(p) {
-  return Boolean(p && p.intl_stage === "已放行/派送中" && p.status !== "异常" && p.status !== "平台审核" && p.status !== "待付款");
+  return Boolean(p && (p.intl_stage === "已放行" || p.intl_stage === "派送中" || p.intl_stage === "已放行/派送中") && p.status !== "异常" && p.status !== "平台审核" && p.status !== "待付款");
 }
 
 function isParcelNeedsAction(p) {
@@ -5596,11 +5621,11 @@ function cycleLocalStageQuick(idx) {
 
 function renderDualStageTrack(p, pidx) {
   const localMap = { "已入日本仓": 0, "预留暂存": 0, "待合箱申请": 0, "合箱打包中": 1, "拣货打包中": 1, "仓库加固中": 1, "平台审核中": 2, "待付国际运费": 3, "已完成出库": 4, "已移交国际承运": 4 };
-  const intlMap = { "待发出": 0, "离开日本出口互换局": 1, "抵达中国互换局": 2, "海关申报：待补充申报": 3, "海关申请：已补充申报，等待平台反馈": 3, "海关申报：等待用户缴税": 3, "海关查验/待申报": 3, "已放行/派送中": 3, "已签收 DONE": 4 };
+  const intlMap = { "待发出": 0, "离开日本出口互换局": 1, "抵达中国互换局": 2, "海关申报：待补充申报": 3, "海关申请：已补充申报，等待平台反馈": 3, "海关申报：等待用户缴税": 3, "海关查验/待申报": 3, "已放行": 3, "派送中": 3, "已放行/派送中": 3, "已签收 DONE": 4 };
   const lIdx = localMap[p.jp_local_stage] != null ? localMap[p.jp_local_stage] : (p.status === "DONE" ? 4 : 0);
   const iIdx = intlMap[p.intl_stage] != null ? intlMap[p.intl_stage] : (p.status === "DONE" ? 4 : 0);
   const lLabels = ["入仓", "合箱", "审核", "运费", "出库"];
-  const customsStepLbl = (p.intl_stage === "海关申报：待补充申报" || p.intl_stage === "海关查验/待申报") ? "待补充申报" : p.intl_stage === "海关申请：已补充申报，等待平台反馈" ? "等平台反馈" : p.intl_stage === "海关申报：等待用户缴税" ? "等待缴税" : p.intl_stage === "已放行/派送中" ? "已放行" : "海关申报";
+  const customsStepLbl = (p.intl_stage === "海关申报：待补充申报" || p.intl_stage === "海关查验/待申报") ? "待补充申报" : p.intl_stage === "海关申请：已补充申报，等待平台反馈" ? "等平台反馈" : p.intl_stage === "海关申报：等待用户缴税" ? "等待缴税" : p.intl_stage === "派送中" ? "派送中" : (p.intl_stage === "已放行" || p.intl_stage === "已放行/派送中") ? "已放行" : "海关申报";
   const iLabels = ["待发出", "离日出口", "抵华互换", customsStepLbl, "签收"];
   const isAbn = isParcelAbnormal(p);
   const isCust = isCustomsStage(p.intl_stage);
@@ -8233,6 +8258,7 @@ function renderJpTransit() {
 
   const sumEl = document.getElementById("jpTrSummary");
   if (sumEl) sumEl.innerHTML = `<span class="jp-pipe-full">当前显示：${list.length} 单包裹</span><span class="jp-pipe-short">${list.length}单</span>`;
+  updateJpCloudTrackStatusUI();
 
   const swEl = document.getElementById("jpTrViewSwitch");
   if (swEl) {
@@ -10016,7 +10042,7 @@ function openJpParcelModal(idx, focusId) {
   if (jpPriceEl) { jpPriceEl.value = p.price_jpy || ""; previewJpPrice("jpPriceJpy", "jpPriceCnyPreview"); }
   document.getElementById("jpName").value = p.name || "";
   document.getElementById("jpLocalStg").value = p.jp_local_stage || "已完成出库";
-  document.getElementById("jpIntlStg").value = p.intl_stage || "离开日本出口互换局";
+  document.getElementById("jpIntlStg").value = (p.intl_stage === "已放行/派送中" ? "已放行" : p.intl_stage) || "离开日本出口互换局";
   const curLiveT = p.transit_days != null && p.transit_days !== "" ? getLiveTransitDays(p) : "";
   document.getElementById("jpDays").value = curLiveT;
   document.getElementById("jpStatus").value = p.status || "运输中";
@@ -10041,7 +10067,7 @@ function saveJpParcel() {
   const intlStg = st === "DONE" ? "已签收 DONE" : document.getElementById("jpIntlStg").value;
   const notes = document.getElementById("jpNotes").value.trim();
   const daysVal = document.getElementById("jpDays").value;
-  const isRelSave = intlStg === "已放行/派送中";
+  const isRelSave = intlStg === "已放行" || intlStg === "派送中" || intlStg === "已放行/派送中";
   const needsAct = st !== "DONE" && (st === "异常" || st === "平台审核" || st === "待付款" || isCustomsStage(intlStg) || (!isRelSave && /待收件人向海关提交申报材料|presented to import Customs|待补充申报|等待用户缴税|待缴税|缴税|关税/.test(prog + " " + notes)) || /待付款|异常|退运|退回|扣留/.test(prog + " " + notes));
   const wLbl = document.getElementById("jpWeight").value.trim();
   const obj = {
@@ -10368,7 +10394,7 @@ function applyJpBatchEdit() {
   const intlStg = st === "DONE" ? "已签收 DONE" : document.getElementById("jpBatchIntlStg").value;
   const daysVal = document.getElementById("jpBatchDays").value;
 
-  const isRelSave = intlStg === "已放行/派送中";
+  const isRelSave = intlStg === "已放行" || intlStg === "派送中" || intlStg === "已放行/派送中";
   const needsAct = st !== "DONE" && (st === "异常" || st === "平台审核" || st === "待付款" || isCustomsStage(intlStg) || (!isRelSave && /待收件人向海关提交申报材料|presented to import Customs|待补充申报|等待用户缴税|待缴税|缴税|关税/.test(prog + " " + notes)) || /待付款|异常|退运|退回|扣留/.test(prog + " " + notes));
 
   p.status = st;
