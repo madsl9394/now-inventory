@@ -8110,8 +8110,13 @@ function jumpJpConflictToSmartPick(who, catKey, prefRoute, stayInWb) {
       }
     }
     if (!stayInWb) {
-      const wbEl = document.getElementById("jpWorkbench");
-      if (wbEl) wbEl.scrollIntoView({ behavior: "smooth", block: "start" });
+      requestAnimationFrame(() => setTimeout(() => {
+        const wbEl = document.getElementById("jpWorkbench");
+        if (!wbEl) return;
+        const rect = wbEl.getBoundingClientRect();
+        const targetY = Math.max(0, window.scrollY + rect.top - 110);
+        window.scrollTo({ top: targetY, behavior: "smooth" });
+      }, 160));
     }
     const firstCls = _classifyItemCustoms(picked[0].name || "", picked[0].category || "", true);
     const catLbl = String(firstCls.label || "").replace(/\s*\d+%$/, "").trim();
