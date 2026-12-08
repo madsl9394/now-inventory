@@ -647,11 +647,16 @@
   .filters .btn {
     height: 32px; box-sizing: border-box;
     display: inline-flex; align-items: center; justify-content: center;
-    background: #0D0B14; border: 1px solid var(--border); clip-path: none; border-radius: 0;
+    background: #0D0B14; border: 1px solid var(--border); clip-path: none; border-radius: 2px;
     font-family: var(--font-mono); font-size: 11px; color: var(--muted); padding: 0 11px;
+    transition: transform .12s ease, filter .12s ease, opacity .12s ease;
   }
   .filters .btn::before { display: none; }
-  .filters .btn:hover { border: 1px dashed var(--cyan); color: var(--cyan); background: #13111C; }
+  .filters .btn:hover { border-style: solid; border-color: var(--cyan); color: var(--cyan); background: rgba(0, 240, 255, 0.08); transform: translateY(-1px); filter: brightness(1.15); box-shadow: 0 0 10px rgba(0, 240, 255, 0.16); }
+  .filters .btn:active { transform: translateY(0); filter: brightness(0.95); }
+  .filters .btn:disabled { opacity: 0.65; cursor: wait; transform: none; filter: none; box-shadow: none; }
+  #jpCloudTrackBtn { background: rgba(42, 245, 152, 0.06); }
+  #jpCloudTrackBtn:hover:not(:disabled) { border-color: var(--green); color: var(--green); background: rgba(42, 245, 152, 0.15); box-shadow: 0 0 12px rgba(42, 245, 152, 0.24); }
   @media (max-width: 1024px) {
     .filters { flex-wrap: wrap !important; }
     .filters > select { flex: 1 1 calc(50% - 4px); }
@@ -3973,9 +3978,15 @@ async function sendViaGhActions(content) {
 }
 
 let jpCloudTrackBusy = false;
+let jpCloudTrackTimer = null;
+let jpCloudTrackPollTimer = null;
+function stopJpCloudTrackWatchers() {
+  if (jpCloudTrackTimer) { clearInterval(jpCloudTrackTimer); jpCloudTrackTimer = null; }
+  if (jpCloudTrackPollTimer) { clearInterval(jpCloudTrackPollTimer); jpCloudTrackPollTimer = null; }
+}
 async function triggerJpCloudTrackSync() {
   if (jpCloudTrackBusy) {
-    showToast("正在触发云端抓取，请稍候...");
+    showToast("云端抓取正在进行中，请稍候...");
     return;
   }
   const gh = getJpGhPushCfg();
@@ -3986,35 +3997,94 @@ async function triggerJpCloudTrackSync() {
   }
   const btn = document.getElementById("jpCloudTrackBtn");
   const mobBtn = document.getElementById("jpMobCloudTrackBtn");
+  const stEl = document.getElementById("jpCloudTrackStatus");
   jpCloudTrackBusy = true;
-  if (btn) { btn.disabled = true; btn.textContent = "[ 云端抓取中... ]"; }
-  if (mobBtn) { mobBtn.disabled = true; mobBtn.textContent = "抓取中..."; }
+  if (btn) { btn.disabled = true; btn.textContent = "[ 触发中... ]"; }
+  if (mobBtn) { mobBtn.disabled = true; mobBtn.textContent = "触发中..."; }
+  if (stEl) { stEl.style.color = "var(--yellow)"; stEl.textContent = "正在派发云端任务..."; }
+  const dispatchAt = Date.now();
+  const headers = {
+    "Authorization": `Bearer ${gh.token}`,
+    "Accept": "application/vnd.github+json",
+    "Content-Type": "application/json",
+    "X-GitHub-Api-Version": "2022-11-28"
+  };
+  const finishWatch = (ok, errText) => {
+    stopJpCloudTrackWatchers();
+    jpCloudTrackBusy = false;
+    if (btn) { btn.disabled = false; btn.textContent = "[ 云端抓物流 ]"; }
+    if (mobBtn) mobBtn.disabled = false;
+    if (ok) {
+      updateJpCloudTrackStatusUI();
+    } else {
+      if (stEl) { stEl.style.color = "var(--crimson)"; stEl.textContent = errText || "抓取失败"; }
+      if (mobBtn) mobBtn.textContent = "抓物流";
+    }
+  };
   try {
     const url = `https://api.github.com/repos/${gh.repo}/actions/workflows/jp-parcel-track.yml/dispatches`;
     const res = await fetch(url, {
       method: "POST",
-      headers: {
-        "Authorization": `Bearer ${gh.token}`,
-        "Accept": "application/vnd.github+json",
-        "Content-Type": "application/json",
-        "X-GitHub-Api-Version": "2022-11-28"
-      },
+      headers,
       body: JSON.stringify({
         ref: gh.branch || "main",
         inputs: { notify_mode: "none", dry_run: false }
       })
     });
     if (res.status === 204 || res.ok) {
-      const stEl = document.getElementById("jpCloudTrackStatus");
-      if (stEl) { stEl.style.color = "var(--yellow)"; stEl.textContent = "云端抓取中..."; }
-      showToast("已触发 GitHub Actions 抓取日本邮政物流，约 25 秒后自动拉取最新进度...");
-      setTimeout(() => {
-        if (typeof cloudPullNow === "function") {
-          cloudPullNow(false).then(() => updateJpCloudTrackStatusUI()).catch(() => updateJpCloudTrackStatusUI());
-        } else {
-          updateJpCloudTrackStatusUI();
+      showToast("已触发 GitHub Actions，正在实时追踪抓取进度...");
+      let phaseText = "排队中";
+      let mobPhase = "排队";
+      const renderTick = () => {
+        const sec = Math.max(1, Math.floor((Date.now() - dispatchAt) / 1000));
+        const dots = ".".repeat((sec % 3) + 1);
+        const curBtn = document.getElementById("jpCloudTrackBtn");
+        const curMob = document.getElementById("jpMobCloudTrackBtn");
+        const curSt = document.getElementById("jpCloudTrackStatus");
+        if (curBtn) curBtn.textContent = `[ 抓取中 ${sec}s ]`;
+        if (curMob) curMob.textContent = `${mobPhase} ${sec}s`;
+        if (curSt) {
+          curSt.style.color = "var(--yellow)";
+          curSt.textContent = `● ${phaseText} ${sec}s${dots}`;
         }
-      }, 28000);
+      };
+      renderTick();
+      stopJpCloudTrackWatchers();
+      jpCloudTrackTimer = setInterval(renderTick, 1000);
+      jpCloudTrackPollTimer = setInterval(async () => {
+        const elapsed = Math.floor((Date.now() - dispatchAt) / 1000);
+        if (elapsed > 95) {
+          if (typeof cloudPullNow === "function") await cloudPullNow(false).catch(() => {});
+          finishWatch(true);
+          showToast("云端抓取超时兜底拉取完成");
+          return;
+        }
+        try {
+          const r = await fetch(`https://api.github.com/repos/${gh.repo}/actions/workflows/jp-parcel-track.yml/runs?per_page=1`, { headers });
+          if (!r.ok) return;
+          const j = await r.json();
+          const run = j && Array.isArray(j.workflow_runs) ? j.workflow_runs[0] : null;
+          if (!run) return;
+          const runCreated = new Date(run.created_at).getTime();
+          if (runCreated < dispatchAt - 15000) return;
+          if (run.status === "queued" || run.status === "waiting" || run.status === "pending") {
+            phaseText = "GitHub 排队中"; mobPhase = "排队";
+          } else if (run.status === "in_progress") {
+            phaseText = "正在抓取日本邮政"; mobPhase = "抓取";
+          } else if (run.status === "completed") {
+            if (run.conclusion === "success") {
+              phaseText = "抓取完成，拉取数据中"; mobPhase = "同步";
+              renderTick();
+              if (typeof cloudPullNow === "function") await cloudPullNow(false).catch(() => {});
+              finishWatch(true);
+              showToast("云端物流抓取完成，已同步最新进度");
+            } else {
+              finishWatch(false, `抓取异常 (${run.conclusion || "failed"})`);
+              showToast(`GitHub Actions 抓取失败：${run.conclusion || "failed"}`);
+            }
+          }
+        } catch (e) {}
+      }, 4000);
     } else {
       const errJson = await res.json().catch(() => ({}));
       const msg = res.status === 401 ? "GitHub Token 无效或已过期"
@@ -4022,15 +4092,11 @@ async function triggerJpCloudTrackSync() {
         : res.status === 404 ? "未找到 jp-parcel-track.yml，请先推送云端部署仓库到 GitHub"
         : (errJson.message || `HTTP ${res.status}`);
       showToast("触发失败：" + msg);
+      finishWatch(false, "触发失败");
     }
   } catch (e) {
     showToast("触发失败：" + (e && e.message ? e.message : "网络异常"));
-  } finally {
-    setTimeout(() => {
-      jpCloudTrackBusy = false;
-      if (btn) { btn.disabled = false; btn.textContent = "[ 云端抓物流 ]"; }
-      if (mobBtn) { mobBtn.disabled = false; updateJpCloudTrackStatusUI(); }
-    }, 3000);
+    finishWatch(false, "网络异常");
   }
 }
 
@@ -4559,12 +4625,12 @@ function injectJpTrackStackStyles() {
     .jp-sub-name{flex:1;min-width:0;cursor:text;}
     .jp-sub-edit-btn{opacity:0;flex-shrink:0;padding:0 5px;border:1px solid transparent;border-radius:0;background:transparent;font-family:var(--font-mono);font-size:10px;color:var(--muted);cursor:pointer;transition:opacity .14s ease,color .14s ease,border-color .14s ease;}
     .jp-blade-item:hover .jp-sub-edit-btn,.jp-auto-row:hover .jp-sub-edit-btn{opacity:1;}
-    .jp-sub-edit-btn:hover{color:var(--cyan);border:1px dashed var(--cyan);}
+    .jp-sub-edit-btn:hover{color:var(--cyan);border:1px solid var(--cyan);background:rgba(0,240,255,0.08);}
     .jp-sub-input{flex:1;min-width:0;height:22px;padding:1px 6px;font-size:12px;font-weight:600;color:var(--ink);background:#08070C;border:1px solid var(--cyan);border-radius:0;outline:0;}
     .jp-blade-idx{font-family:var(--font-mono);font-size:12px;color:var(--ink);font-weight:600;margin-right:4px;}
     .jp-blade-edit{flex-shrink:0;padding:1px 6px;border:1px solid transparent;border-radius:0;background:transparent;font-family:var(--font-mono);font-size:10.5px;color:var(--muted);cursor:pointer;transition:color .14s ease,border-color .14s ease,background .14s ease;}
     .jp-blade:hover .jp-blade-edit{color:var(--cyan);}
-    .jp-blade-edit:hover{color:var(--cyan);border:1px dashed var(--cyan);background:rgba(0,240,255,0.06);}
+    .jp-blade-edit:hover{color:var(--cyan);border:1px solid var(--cyan);background:rgba(0,240,255,0.10);}
     .jp-blade-meta{margin-top:5px;font-family:var(--font-mono);font-size:10px;color:var(--muted);display:flex;flex-wrap:wrap;align-items:center;gap:3px 7px;opacity:0.85;}
     .jp-v-short{display:none;}
     .jp-blade-meta-row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:5px;}
@@ -4597,7 +4663,7 @@ function injectJpTrackStackStyles() {
     .jp-auto-tag{font-family:var(--font-mono);font-size:10px;font-weight:700;letter-spacing:0.06em;color:var(--cyan);display:inline-flex;align-items:center;gap:5px;}
     .jp-auto-ctrl{display:flex;align-items:center;gap:5px;flex-wrap:wrap;}
     .jp-auto-btn{appearance:none;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:0;color:var(--ink);font-family:var(--font-mono);font-size:10px;padding:2px 7px;cursor:pointer;display:inline-flex;align-items:center;gap:4px;transition:border-color .14s ease,color .14s ease,background .14s ease;}
-    .jp-auto-btn:hover{border:1px dashed var(--cyan);color:var(--cyan);background:rgba(0,240,255,0.07);}
+    .jp-auto-btn:hover{border:1px solid var(--cyan);color:var(--cyan);background:rgba(0,240,255,0.10);}
     .jp-auto-btn.is-mode{border-color:rgba(250,204,21,0.38);color:var(--yellow);background:rgba(250,204,21,0.06);}
     .jp-auto-btn.is-mode:hover{border-color:var(--yellow);background:rgba(250,204,21,0.14);}
     .jp-auto-sel{background:#0D0B14;border:1px solid var(--border);color:var(--ink);font-family:var(--font-mono);font-size:10px;padding:2px 6px;outline:0;cursor:pointer;max-width:165px;}
@@ -4636,7 +4702,7 @@ function injectJpTrackStackStyles() {
     .jp-dict-en-inp{height:26px;padding:2px 7px;font-family:var(--font-mono);font-size:11.5px;background:#08070C;border:1px solid var(--eb,rgba(255,255,255,0.1));border-radius:0;outline:0;transition:border-color .14s ease,box-shadow .14s ease;}
     .jp-dict-en-inp:hover{border:1px dashed rgba(0,240,255,0.65);}
     .jp-dict-en-inp:focus{border:1px solid var(--cyan);box-shadow:0 0 0 1px rgba(0,240,255,0.2);}
-    .jp-dict-del:hover{border:1px dashed var(--crimson)!important;color:var(--crimson)!important;background:rgba(255,0,60,0.08)!important;}
+    .jp-dict-del:hover{border:1px solid var(--crimson)!important;color:var(--crimson)!important;background:rgba(255,0,60,0.12)!important;}
     .jp-policy-fold summary{list-style:none;cursor:pointer;outline:none;display:flex;justify-content:space-between;align-items:center;font-family:var(--font-mono);font-size:10px;color:var(--muted);letter-spacing:0.06em;user-select:none;}
     .jp-policy-fold summary::-webkit-details-marker{display:none;}
     .jp-policy-fold .jp-policy-chev{display:inline-flex;align-items:center;margin-right:4px;transition:transform .16s ease;}
