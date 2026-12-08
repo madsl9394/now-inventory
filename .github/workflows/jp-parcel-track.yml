@@ -85,6 +85,7 @@ jobs:
               ("final delivery", "已妥投签收"),
               ("delivered", "已妥投签收"),
               ("processing at delivery post office", "到达投递局，准备派送"),
+              ("out for physical delivery", "正在派送中"),
               ("out for delivery", "正在派送中"),
               ("absence", "投递未妥投（收件人不在/待二次派送）"),
               ("departure from inward office of exchange", "海关放行，离开中国进口互换局"),
@@ -227,6 +228,7 @@ jobs:
 
               if (
                   "processing at delivery post office" in low
+                  or "out for physical delivery" in low
                   or "out for delivery" in low
                   or "absence" in low
               ):

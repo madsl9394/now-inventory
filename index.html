@@ -597,7 +597,7 @@
   .search-wrap:hover,
   .search-wrap:focus-within,
   .search-wrap:has(input:not(:placeholder-shown)) {
-    border: 1px dashed var(--cyan); background-color: #13111C; z-index: 40;
+    border: 1px solid var(--cyan); background-color: #13111C; z-index: 40;
   }
   .search-wrap:focus-within,
   .search-wrap:has(input:not(:placeholder-shown)) {
@@ -639,7 +639,7 @@
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 16 16' fill='none' stroke='%238E869E' stroke-width='1.8'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
     background-repeat: no-repeat; background-position: right 9px center;
   }
-  .filters input:hover, .filters select:hover { border: 1px dashed rgba(0, 240, 255, 0.7); background-color: #110F1A; }
+  .filters input:hover, .filters select:hover { border: 1px solid rgba(0, 240, 255, 0.75); background-color: #110F1A; }
   .filters input:focus, .filters select:focus { border: 1px solid var(--cyan); background-color: #13111C; }
   .filters select:focus {
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 16 16' fill='none' stroke='%2300F0FF' stroke-width='1.8'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
@@ -3174,10 +3174,10 @@
 
       <div class="jp-subnav-bar">
         <div class="jp-subtabs">
-          <button class="jp-subtab active" data-jptab="transit" onclick="switchJpSubTab('transit')"><svg class="hud-ico" viewBox="0 0 16 16"><path d="M1 11h11l3-4h-4V4H3v7M4 13.5a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM12 13.5a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/></svg><span class="lbl-full">包裹进度 & 国际追踪</span><span class="lbl-short">包裹进度</span> <span class="cnt" id="cntJpTr">0</span><span class="hud-code">// TRK-01</span></button>
-          <button class="jp-subtab" data-jptab="receivers" onclick="switchJpSubTab('receivers')"><svg class="hud-ico" viewBox="0 0 16 16"><path d="M8 1.5L2.5 4v4c0 3.4 2.3 5.8 5.5 6.8 3.2-1 5.5-3.4 5.5-6.8V4L8 1.5z"/><path d="M8 5v3.5M8 11h.01"/></svg><span class="lbl-full">收货人 & 风控调度</span><span class="lbl-short">收货人</span> <span class="cnt" id="cntJpRc">7</span><span class="hud-code">// SEC-02</span></button>
-          <button class="jp-subtab" data-jptab="warehouse" onclick="switchJpSubTab('warehouse')"><svg class="hud-ico" viewBox="0 0 16 16"><path d="M2 5l6-3 6 3v6l-6 3-6-3V5z"/><path d="M2 5l6 3 6-3M8 8v6"/></svg><span class="lbl-full">待发货 & 智能合箱</span><span class="lbl-short">待发货</span> <span class="cnt" id="cntJpWh">0</span><span class="hud-code">// WH-03</span></button>
-          <button class="jp-subtab" data-jptab="decldict" onclick="switchJpSubTab('decldict')"><svg class="hud-ico" viewBox="0 0 16 16"><path d="M2.5 3h11v10h-11zM5 6.5h6M5 9.5h4"/></svg><span class="lbl-full">清关税则 & 英文申报</span><span class="lbl-short">清关税则</span> <span class="cnt" id="cntJpDecl">0</span><span class="hud-code">// TAX-04</span></button>
+          <button class="jp-subtab active" data-jptab="transit" onclick="switchJpSubTab('transit')"><svg class="hud-ico" viewBox="0 0 16 16"><path d="M1 11h11l3-4h-4V4H3v7M4 13.5a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM12 13.5a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/></svg><span class="lbl-full">包裹追踪</span><span class="lbl-short">包裹追踪</span> <span class="cnt" id="cntJpTr">0</span><span class="hud-code">// TRK-01</span></button>
+          <button class="jp-subtab" data-jptab="receivers" onclick="switchJpSubTab('receivers')"><svg class="hud-ico" viewBox="0 0 16 16"><path d="M8 1.5L2.5 4v4c0 3.4 2.3 5.8 5.5 6.8 3.2-1 5.5-3.4 5.5-6.8V4L8 1.5z"/><path d="M8 5v3.5M8 11h.01"/></svg><span class="lbl-full">收货人</span><span class="lbl-short">收货人</span> <span class="cnt" id="cntJpRc">7</span><span class="hud-code">// SEC-02</span></button>
+          <button class="jp-subtab" data-jptab="warehouse" onclick="switchJpSubTab('warehouse')"><svg class="hud-ico" viewBox="0 0 16 16"><path d="M2 5l6-3 6 3v6l-6 3-6-3V5z"/><path d="M2 5l6 3 6-3M8 8v6"/></svg><span class="lbl-full">待发合箱</span><span class="lbl-short">待发货</span> <span class="cnt" id="cntJpWh">0</span><span class="hud-code">// WH-03</span></button>
+          <button class="jp-subtab" data-jptab="decldict" onclick="switchJpSubTab('decldict')"><svg class="hud-ico" viewBox="0 0 16 16"><path d="M2.5 3h11v10h-11zM5 6.5h6M5 9.5h4"/></svg><span class="lbl-full">清关申报</span><span class="lbl-short">清关申报</span> <span class="cnt" id="cntJpDecl">0</span><span class="hud-code">// TAX-04</span></button>
         </div>
         <div class="mob-compact-bar">
           <button type="button" class="btn mob-drawer-toggle" onclick="toggleMobDrawer('view-jppackages', this, '工具 / 推送')">工具 / 推送 ▾</button>
@@ -3278,7 +3278,7 @@
           </select>
           <div style="display:flex;gap:6px;">
             <button id="jpCloudTrackBtn" class="btn" style="border-color:var(--green);color:var(--green);" onclick="triggerJpCloudTrackSync()" title="触发 GitHub Actions 立即抓取日本邮政最新轨迹并同步到云端">[ 云端抓物流 ]</button>
-            <span id="jpCloudTrackStatus" style="font-family:var(--font-mono);font-size:10.5px;color:var(--muted);align-self:center;white-space:nowrap;"></span>
+            <span id="jpCloudTrackStatus" style="font-family:var(--font-mono);font-size:10px;line-height:1.25;color:var(--muted);display:inline-flex;flex-direction:column;justify-content:center;white-space:nowrap;"></span>
             <button class="btn" style="border-color:var(--cyan);color:var(--cyan);" onclick="openJpBatchModal()" title="批量更新包裹进度">[ 批量更新 ]</button>
             <button class="btn" onclick="resetJpTrFilters()">[ 重置 ]</button>
           </div>
@@ -3446,7 +3446,7 @@
       <div class="form-group full"><label style="display:flex;justify-content:space-between;align-items:center;"><span>自定义英文申报内容（仅限英文）</span><span style="display:inline-flex;gap:8px;"><button type="button" class="jp-blade-edit" onclick="autoFillDeclEn('jpCat','jpDeclEn',true)">[ ↻ 词典匹配 ]</button><button type="button" class="jp-blade-edit" onclick="savePairToDeclDict('jpCat','jpDeclEn')">[ + 存入词典 ]</button><button type="button" class="jp-blade-edit" onclick="openJpDeclDictModal()">[ 编辑词典 ]</button></span></label><input id="jpDeclEn" placeholder="如 Pre-recorded Video Cassette Tapes" oninput="enforceEnDeclInput(this)"></div>
       <div class="form-group full"><label>包裹物品明细</label><textarea id="jpName" rows="2"></textarea></div>
       <div class="form-group"><label>平台日本本地进度</label><select id="jpLocalStg"><option>已完成出库</option><option>待付国际运费</option><option>平台审核中</option><option>拣货打包中</option><option>仓库加固中</option><option>预留暂存</option></select></div>
-      <div class="form-group"><label>国际运输进度</label><select id="jpIntlStg"><option>待发出</option><option>离开日本出口互换局</option><option>抵达中国互换局</option><option>海关申报：待补充申报</option><option>海关申请：已补充申报，等待平台反馈</option><option>海关申报：等待用户缴税</option><option>已放行</option><option>派送中</option><option>已签收 DONE</option></select></div>
+      <div class="form-group"><label style="display:flex;align-items:center;justify-content:space-between;gap:6px;"><span>国际运输进度</span><button type="button" class="jp-blade-edit" style="font-size:10px;padding:1px 6px;" onclick="inferJpParcelStageFromProgress()" title="根据下方最新物流轨迹原文自动匹配进度阶段">[ ↻ 按轨迹匹配 ]</button></label><select id="jpIntlStg"><option>待发出</option><option>离开日本出口互换局</option><option>抵达中国互换局</option><option>海关申报：待补充申报</option><option>海关申请：已补充申报，等待平台反馈</option><option>海关申报：等待用户缴税</option><option>已放行</option><option>派送中</option><option>已签收 DONE</option></select></div>
       <div class="form-group"><label>已运输天数</label><input type="number" id="jpDays" min="0" placeholder="如 14"></div>
       <div class="form-group"><label>包裹总状态</label><select id="jpStatus"><option>运输中</option><option>平台审核</option><option>待付款</option><option>异常</option><option>预留</option><option>DONE</option></select></div>
       <div class="form-group full"><label>最新物流轨迹原文（粘贴 17TRACK / 邮政最新节点）</label><textarea id="jpProg" rows="2" placeholder="如 2026-11-28 14:22 深圳市 51810349, 待收件人向海关提交申报材料"></textarea></div>
@@ -4033,19 +4033,27 @@ async function triggerJpCloudTrackSync() {
     });
     if (res.status === 204 || res.ok) {
       showToast("已触发 GitHub Actions，正在实时追踪抓取进度...");
-      let phaseText = "排队中";
-      let mobPhase = "排队";
+      const totalTrack = ((typeof DB !== "undefined" && DB && Array.isArray(DB.jp_parcels)) ? DB.jp_parcels : [])
+        .filter(p => p && p.status !== "DONE" && /^[A-Z]{2}\d{9}JP$/i.test(String(p.tracking_no || "").replace(/\s+/g, ""))).length || 1;
+      let runPhase = "queued";
+      let inProgAt = 0;
       const renderTick = () => {
-        const sec = Math.max(1, Math.floor((Date.now() - dispatchAt) / 1000));
-        const dots = ".".repeat((sec % 3) + 1);
+        let cur = 0;
+        if (runPhase === "in_progress") {
+          const inSec = Math.max(0, (Date.now() - inProgAt) / 1000);
+          cur = Math.min(Math.max(totalTrack - 1, 1), Math.floor(inSec / 1.8) + 1);
+        } else if (runPhase === "syncing") {
+          cur = totalTrack;
+        }
         const curBtn = document.getElementById("jpCloudTrackBtn");
         const curMob = document.getElementById("jpMobCloudTrackBtn");
         const curSt = document.getElementById("jpCloudTrackStatus");
-        if (curBtn) curBtn.textContent = `[ 抓取中 ${sec}s ]`;
-        if (curMob) curMob.textContent = `${mobPhase} ${sec}s`;
+        const ratio = `${cur}/${totalTrack}`;
+        if (curBtn) curBtn.textContent = `[ 更新中 ${ratio} ]`;
+        if (curMob) curMob.textContent = `更新 ${ratio}`;
         if (curSt) {
           curSt.style.color = "var(--yellow)";
-          curSt.textContent = `● ${phaseText} ${sec}s${dots}`;
+          curSt.textContent = runPhase === "queued" ? `● 排队中 ${ratio}` : `● 更新中 ${ratio}`;
         }
       };
       renderTick();
@@ -4068,12 +4076,15 @@ async function triggerJpCloudTrackSync() {
           const runCreated = new Date(run.created_at).getTime();
           if (runCreated < dispatchAt - 15000) return;
           if (run.status === "queued" || run.status === "waiting" || run.status === "pending") {
-            phaseText = "GitHub 排队中"; mobPhase = "排队";
+            runPhase = "queued";
           } else if (run.status === "in_progress") {
-            phaseText = "正在抓取日本邮政"; mobPhase = "抓取";
+            if (runPhase !== "in_progress") {
+              runPhase = "in_progress";
+              inProgAt = Date.now();
+            }
           } else if (run.status === "completed") {
             if (run.conclusion === "success") {
-              phaseText = "抓取完成，拉取数据中"; mobPhase = "同步";
+              runPhase = "syncing";
               renderTick();
               if (typeof cloudPullNow === "function") await cloudPullNow(false).catch(() => {});
               finishWatch(true);
@@ -4121,7 +4132,7 @@ function updateJpCloudTrackStatusUI() {
   const fail = Number(info.failed || 0);
   if (el) {
     el.style.color = fail > 0 ? "var(--amber)" : "var(--green)";
-    el.textContent = `已同步 ${ts} · 查${chk}/更${chg}${fail > 0 ? `/败${fail}` : ""}`;
+    el.innerHTML = `<span>${ts}</span><span style="opacity:0.82;">更新${chg}/${chk}${fail > 0 ? ` · 败${fail}` : ""}</span>`;
     el.title = `最近一次 GitHub Actions 抓取：${ts}（检查 ${chk} 单，更新 ${chg} 单，失败 ${fail} 单）`;
   }
   if (mobBtn && !jpCloudTrackBusy) {
@@ -10137,6 +10148,42 @@ function openJpParcelModal(idx, focusId) {
   if (focusId) setTimeout(() => { const el = document.getElementById(focusId); if (el) el.focus(); }, 30);
 }
 function closeJpParcelModal() { document.getElementById("jpParcelModal").classList.remove("open"); }
+function inferJpParcelStageFromProgress() {
+  const progEl = document.getElementById("jpProg");
+  const stgEl = document.getElementById("jpIntlStg");
+  const stEl = document.getElementById("jpStatus");
+  const raw = ((progEl && progEl.value) || "").trim();
+  if (!raw) {
+    showToast("请先填写或抓取「最新物流轨迹原文」");
+    return;
+  }
+  const low = raw.toLowerCase();
+  let stage = "";
+  let status = "运输中";
+  if (/final delivery|delivered|已妥投|已签收/.test(low)) {
+    stage = "已签收 DONE"; status = "DONE";
+  } else if (/out for physical delivery|out for delivery|processing at delivery|absence|正在派送|准备派送|投递局|二次派送/.test(low)) {
+    stage = "派送中";
+  } else if (/departure from inward office|returned from customs|海关放行|已放行/.test(low)) {
+    stage = "已放行";
+  } else if (/等待用户缴税|待缴税|缴税/.test(low)) {
+    stage = "海关申报：等待用户缴税";
+  } else if (/held by import customs|retention|待补充申报|提交申报材料|海关查验\/待申报/.test(low)) {
+    stage = "海关申报：待补充申报";
+  } else if (/arrival at inward office|presented to import customs|抵达中国|送交进口海关/.test(low)) {
+    stage = "抵达中国互换局";
+  } else if (/dispatch from outward|arrival at outward|posting\/collection|离开日本|到达日本出口|收寄/.test(low)) {
+    stage = "离开日本出口互换局";
+  }
+  if (!stage) {
+    showToast("未能从当前轨迹识别出对应阶段，请手动选择");
+    return;
+  }
+  if (stgEl) stgEl.value = stage;
+  if (stEl) stEl.value = status;
+  showToast(`已按轨迹匹配进度：${stage}`);
+}
+
 function saveJpParcel() {
   const name = document.getElementById("jpName").value.trim();
   if (!name) { if (typeof showToast === "function") showToast("请填写包裹物品明细", "warn"); return; }
