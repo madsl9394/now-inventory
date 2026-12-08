@@ -5748,6 +5748,7 @@ function renderJpWorkbench() {
         }).join("")}
       </div>
       ${curRecObj && curRecObj.hitDupLabels && curRecObj.hitDupLabels.length ? `<div class="jp-wb-warn">▲ 通道同类预警：当前勾选含「${esc(curRecObj.hitDupLabels.join("、"))}」，与 ${esc(jpWbReceiver)} 在途或近30天已签品类重复，建议换收货人或点 ↻ 换件。</div>` : ""}
+      ${(() => { const fSel = selected.filter(x => typeof isWhItemFragileDevice === "function" && isWhItemFragileDevice(x)); return (fSel.length >= 2 && !fSel.some(isWhItemBoxed)) ? `<div class="jp-wb-warn">▲ 防磕碰提醒：当前合箱含 ${fSel.length} 件裸机/无原盒设备（相机/摄像机/随身听/播放器均无原箱），两件泡沫裸包易在箱内磕碰碎壳，建议至少搭配 1 件带原盒(ORIG_BOX)设备或勾选气泡柱加固。</div>` : ""; })()}
       ${totalCny > 2000 ? `<div class="jp-wb-warn">▲ 海关限值预警：当前合箱货值 ¥${totalJpy.toLocaleString()} JPY (≈¥${totalCny} CNY)，已超深圳邮局个人物品 RMB 2,000 限值，建议分箱或走包税专线。</div>` : ""}
       ${mixedPlat ? `<div class="jp-wb-warn">▲ 跨平台冲突：您同时勾选了【${plats.join(" + ")}】，不同代购平台无法物理合箱，请仅勾选同一平台单品。</div>` : ""}
       ${batteryItems.length ? `<div class="jp-wb-info">[BAT // 电池合规提醒]<br>${batteryItems.map(x => `• ${esc(x.name)}：${esc(x.battery_rule)}`).join("<br>")}</div>` : ""}
@@ -8119,7 +8120,17 @@ function jumpJpConflictToSmartPick(who, catKey, prefRoute, stayInWb) {
   let hasMagnet = false;
   let baseRate = null;
 
-  for (const it of pool) {
+  const isBoxedItem = it => (typeof isWhItemBoxed === "function" ? isWhItemBoxed(it) : Boolean(it && it.is_box));
+  const isFragileItem = it => (typeof isWhItemFragileDevice === "function" ? isWhItemFragileDevice(it) : false);
+  // 若首件为无原盒裸机，第 2 件优先从带箱/原盒候选中挑，避免双裸机泡沫包互相磕碰碎壳
+  const firstItem = pool[0];
+  const restPool = pool.slice(1);
+  if (firstItem && isFragileItem(firstItem) && !isBoxedItem(firstItem)) {
+    restPool.sort((a, b) => (isBoxedItem(b) ? 1 : 0) - (isBoxedItem(a) ? 1 : 0));
+  }
+  const orderedPool = firstItem ? [firstItem, ...restPool] : [];
+
+  for (const it of orderedPool) {
     if (picked.length >= 3) break;
     const jpy = Number(it.jpy_price || it.price_jpy || 0) || 0;
     const cny = Math.round(jpy * fx);
@@ -8155,12 +8166,13 @@ function jumpJpConflictToSmartPick(who, catKey, prefRoute, stayInWb) {
     baseRate = cls0.rate;
   }
 
-  // 若同品类没有可凑对的第 2 件轻件，再兜底做智能跨类同税合单（同平台 + 同税率 + 不撞收货人避开品类）
+  // 若同品类没有可凑对的第 2 件轻件，再兜底做智能跨类同税合单（同平台 + 同税率 + 不撞收货人避开品类；若首件无箱优先配带箱件防磕碰）
   if (picked.length === 1 && hasHost && sumCny <= 1700 && sumG <= 3500) {
     const guidesMap = typeof computeReceiverSmartGuidesMap === "function" ? computeReceiverSmartGuidesMap(DB.jp_parcels || []) : new Map();
     const recGuide = who ? guidesMap.get(who) : null;
     const blockedKeys = (recGuide && recGuide.blockedKeys) ? recGuide.blockedKeys : new Set();
     const pickedIds = new Set(picked.map(x => x.id));
+    const needBoxPartner = isFragileItem(picked[0]) && !isBoxedItem(picked[0]);
     const compPool = whList
       .filter(it => {
         if (!it || it.status === "已合箱发出" || pickedIds.has(it.id)) return false;
@@ -8178,6 +8190,10 @@ function jumpJpConflictToSmartPick(who, catKey, prefRoute, stayInWb) {
         return true;
       })
       .sort((a, b) => {
+        if (needBoxPartner) {
+          const bd = (isBoxedItem(b) ? 1 : 0) - (isBoxedItem(a) ? 1 : 0);
+          if (bd !== 0) return bd;
+        }
         const ra = typeof getWhItemRemainingDays === "function" ? getWhItemRemainingDays(a) : 999;
         const rb = typeof getWhItemRemainingDays === "function" ? getWhItemRemainingDays(b) : 999;
         return ra - rb;
@@ -8723,11 +8739,14 @@ function renderJpTransitConflictMatrix(list, allParcels) {
           const wLabel = wKg >= 1 ? `${Number(wKg.toFixed(1))}kg` : (wKg > 0 ? `${Math.round(wKg * 1000)}g` : "");
           const bQty = an.batchQty || 0;
           const hostKeyCntMap = {};
-          an.items.filter(x => x.isHost).forEach(x => { hostKeyCntMap[x.key] = (hostKeyCntMap[x.key] || 0) + 1; });
+          const hostItems = an.items.filter(x => x.isHost);
+          hostItems.forEach(x => { hostKeyCntMap[x.key] = (hostKeyCntMap[x.key] || 0) + 1; });
           const maxSameHostCnt = Object.values(hostKeyCntMap).reduce((m, c) => Math.max(m, c), 0);
           const isLightSameCatPair = an.items.length === 2 && maxSameHostCnt === 2 && wKg <= 2.5 && !isWhItemHeavy(p);
           const hostDupOverLimit = maxSameHostCnt >= 3;
           const hostDupHeavyOrMix = maxSameHostCnt === 2 && !isLightSameCatPair;
+          const hasAnyBoxedHost = Boolean(p.is_box) || hostItems.some(x => typeof isWhItemBoxed === "function" && isWhItemBoxed({ name: x.name }));
+          const unboxedFragileCollision = hostItems.length >= 2 && !hasAnyBoxedHost;
 
           let verdictCls = "is-ok";
           let verdictTxt = isLightSameCatPair
@@ -8760,6 +8779,8 @@ function renderJpTransitConflictMatrix(list, allParcels) {
             verdictCls = "is-warn"; verdictTxt = "同箱重件/混装同类多台 · 防核税";
           } else if (an.taxRateMix) {
             verdictCls = "is-warn"; verdictTxt = "跨税混装(13%+20%) · 建议拆箱";
+          } else if (unboxedFragileCollision) {
+            verdictCls = "is-warn"; verdictTxt = "双裸机无原盒 · 易磕碰碎壳(建议配1件带箱/加固)";
           } else if (bQty > 30) {
             verdictCls = "is-warn";
             verdictTxt = `大批量(${bQty}个)${wKg >= 6 ? `·${wLabel}` : ""} · 防判非自用/退运`;
@@ -9178,6 +9199,16 @@ function isWhItemHeavy(x) {
 function isWhItemLightForSameCat(x) {
   return Boolean(x && !isWhItemHeavy(x) && (Number(x.weight_g) || 0) <= 1500);
 }
+function isWhItemBoxed(x) {
+  if (!x) return false;
+  if (x.is_box) return true;
+  return /(?:^|[\s_\-（(])box(?:$|[\s_\-）)])|原箱|原盒|箱说|带盒|带箱/i.test(String(x.name || "") + " " + String(x.notes || ""));
+}
+function isWhItemFragileDevice(x) {
+  if (!x) return false;
+  const g = getWhItemGroupKey(x);
+  return g === "CAMERA" || g === "CAMCORDER" || g === "PORTABLE_AUDIO" || g === "CD_PLAYER" || g === "DECK_HEAVY" || g === "CAR_AUDIO";
+}
 function getWhItemGroupKey(x) {
   const s = ((x && x.category) || "") + " " + ((x && x.name) || "");
   if (/车载|车机|TZ-?5000|ALPINE|CLARION|CARROZZERIA/i.test(s)) return "CAR_AUDIO";
@@ -9434,6 +9465,12 @@ function buildAutoRecDraft(r, forceMode, excludeIds, forceRoute) {
     const noBat = platItems.filter(x => !isWhItemBattery(x));
     const baseSubsets = (forceRoute === "EMS空运" ? [noBat] : [noBat, platItems]).filter(arr => arr.length > 0);
     const trySubsets = [...baseSubsets];
+    // 带原盒优先候选：相机/摄像机/随身听/播放器合单尽量至少带 1 件原盒，避免双裸机泡沫包互相磕碰碎壳
+    baseSubsets.forEach(arr => {
+      if (arr.some(isWhItemBoxed) && arr.some(x => !isWhItemBoxed(x))) {
+        trySubsets.push([...arr].sort((a, b) => (isWhItemBoxed(b) ? 1 : 0) - (isWhItemBoxed(a) ? 1 : 0)));
+      }
+    });
     // 轻件同类合单候选（限 2 件）：平台填写申报内容时写「一个品类+数量」更不易卡
     baseSubsets.forEach(arr => {
       const byGrp = new Map();
@@ -9445,7 +9482,12 @@ function buildAutoRecDraft(r, forceMode, excludeIds, forceRoute) {
         byGrp.get(g).push(it);
       });
       byGrp.forEach(gArr => {
-        if (gArr.length >= 2) trySubsets.push(gArr);
+        if (gArr.length >= 2) {
+          trySubsets.push(gArr);
+          if (gArr.some(isWhItemBoxed) && gArr.some(x => !isWhItemBoxed(x))) {
+            trySubsets.push([...gArr].sort((a, b) => (isWhItemBoxed(b) ? 1 : 0) - (isWhItemBoxed(a) ? 1 : 0)));
+          }
+        }
       });
     });
     trySubsets.forEach(arr => {
@@ -9495,7 +9537,9 @@ function buildAutoRecDraft(r, forceMode, excludeIds, forceRoute) {
       const firstGrp = getWhItemGroupKey(picked[0]);
       const isSameCatLightPair = picked.length === 2 && firstGrp !== "MEDIA_ACC" && picked.every(x => getWhItemGroupKey(x) === firstGrp && isWhItemLightForSameCat(x)) && pickedSumG <= 2500;
       const sameCatDeclBonus = isSameCatLightPair ? 45 : 0;
-      const score = picked.length * 100 + urgentCntBonus + urgentDaysBonus + mineBonus + emsBonus + sameCatDeclBonus;
+      const fragilePicked = picked.filter(isWhItemFragileDevice);
+      const boxProtectBonus = fragilePicked.length >= 2 ? (fragilePicked.some(isWhItemBoxed) ? 75 : -85) : 0;
+      const score = picked.length * 100 + urgentCntBonus + urgentDaysBonus + mineBonus + emsBonus + sameCatDeclBonus + boxProtectBonus;
       if (score > bestScore) {
         bestScore = score;
         bestGroup = picked;
@@ -9707,7 +9751,15 @@ function addRecDraftSlot(who) {
     }
     return false;
   };
-  const ideal = sortByRem(samePlatPool.filter(x =>
+  const curNeedsBoxed = curItems.some(isWhItemFragileDevice) && !curItems.some(isWhItemBoxed);
+  const sortIdeal = arr => [...arr].sort((a, b) => {
+    if (curNeedsBoxed) {
+      const bd = (isWhItemBoxed(b) ? 1 : 0) - (isWhItemBoxed(a) ? 1 : 0);
+      if (bd !== 0) return bd;
+    }
+    return getWhItemRemainingDays(a) - getWhItemRemainingDays(b);
+  });
+  const ideal = sortIdeal(samePlatPool.filter(x =>
     !isWhItemHeavy(x) &&
     canPairSameCatLight(x) &&
     !(curBatCnt >= 1 && isWhItemBattery(x)) &&
