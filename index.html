@@ -3985,8 +3985,10 @@ async function triggerJpCloudTrackSync() {
     return;
   }
   const btn = document.getElementById("jpCloudTrackBtn");
+  const mobBtn = document.getElementById("jpMobCloudTrackBtn");
   jpCloudTrackBusy = true;
   if (btn) { btn.disabled = true; btn.textContent = "[ 云端抓取中... ]"; }
+  if (mobBtn) { mobBtn.disabled = true; mobBtn.textContent = "抓取中..."; }
   try {
     const url = `https://api.github.com/repos/${gh.repo}/actions/workflows/jp-parcel-track.yml/dispatches`;
     const res = await fetch(url, {
@@ -4027,28 +4029,39 @@ async function triggerJpCloudTrackSync() {
     setTimeout(() => {
       jpCloudTrackBusy = false;
       if (btn) { btn.disabled = false; btn.textContent = "[ 云端抓物流 ]"; }
+      if (mobBtn) { mobBtn.disabled = false; updateJpCloudTrackStatusUI(); }
     }, 3000);
   }
 }
 
 function updateJpCloudTrackStatusUI() {
   const el = document.getElementById("jpCloudTrackStatus");
-  if (!el) return;
+  const mobBtn = document.getElementById("jpMobCloudTrackBtn");
   const info = (typeof DB !== "undefined" && DB && DB.jp_track_last_sync) ? DB.jp_track_last_sync : null;
   if (!info || !info.at) {
-    el.style.color = "var(--muted)";
-    el.textContent = "尚未记录抓取";
+    if (el) {
+      el.style.color = "var(--muted)";
+      el.textContent = "尚未记录抓取";
+    }
+    if (mobBtn && !jpCloudTrackBusy) mobBtn.textContent = "抓物流";
     return;
   }
   const d = new Date(Number(info.at));
   const pad = n => String(n).padStart(2, "0");
-  const ts = `${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  const hm = `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  const ts = `${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${hm}`;
   const chk = Number(info.checked || 0);
   const chg = Number(info.changed || 0);
   const fail = Number(info.failed || 0);
-  el.style.color = fail > 0 ? "var(--amber)" : "var(--green)";
-  el.textContent = `已同步 ${ts} · 查${chk}/更${chg}${fail > 0 ? `/败${fail}` : ""}`;
-  el.title = `最近一次 GitHub Actions 抓取：${ts}（检查 ${chk} 单，更新 ${chg} 单，失败 ${fail} 单）`;
+  if (el) {
+    el.style.color = fail > 0 ? "var(--amber)" : "var(--green)";
+    el.textContent = `已同步 ${ts} · 查${chk}/更${chg}${fail > 0 ? `/败${fail}` : ""}`;
+    el.title = `最近一次 GitHub Actions 抓取：${ts}（检查 ${chk} 单，更新 ${chg} 单，失败 ${fail} 单）`;
+  }
+  if (mobBtn && !jpCloudTrackBusy) {
+    mobBtn.textContent = `抓物流·${hm}`;
+    mobBtn.title = `最近一次云端抓取：${ts}（查${chk}/更${chg}），点击立即重新抓取`;
+  }
 }
 
 function updateJpWebhookNavBtn() {
@@ -4955,6 +4968,8 @@ function injectJpTrackStackStyles() {
       .jp-tr-pipe-title{display:none;}
       .jp-tr-pipe-stats{gap:7px;font-size:10px;flex-wrap:nowrap;overflow:hidden;white-space:nowrap;}
       .jp-mob-filter-toggle{display:inline-flex;flex-shrink:0;}
+      .jp-mob-track-btn{display:inline-flex!important;align-items:center;gap:3px;padding:2px 7px;border:1px solid rgba(42,245,152,0.5);border-radius:2px;background:rgba(42,245,152,0.08);color:var(--green);font-family:var(--font-mono);font-size:10px;font-weight:700;line-height:1.25;white-space:nowrap;flex-shrink:0;cursor:pointer;}
+      .jp-mob-track-btn:disabled{opacity:0.65;color:var(--yellow);border-color:rgba(252,238,9,0.5);}
       .jp-tr-pipe-grid{grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;}
       .jp-tr-pipe-node{padding:3px 1px 5px;gap:1px;align-items:center;text-align:center;}
       .jp-tr-pipe-top{flex-direction:column-reverse;gap:1px;width:100%;}
@@ -6911,7 +6926,7 @@ function getParcelChineseStatus(p) {
     if (p.intl_stage === "海关申报：等待用户缴税") return "海关 · 等待缴税";
     return p.intl_stage;
   }
-  if (isReleasedStage(p)) return "已放行 · 国内派送中";
+  if (isReleasedStage(p)) return p.intl_stage === "派送中" ? "国内派送中" : "海关已放行";
   if (!isParcelShipped(p)) {
     return `日本仓 · ${p.jp_local_stage || p.status || "待出库"}`;
   }
@@ -7140,9 +7155,12 @@ function renderJpTransitPipeline(allParcels) {
         ${overdueCnt > 0 ? `<span style="color:var(--crimson);">超期 <b style="color:var(--crimson);">${overdueCnt}</b></span>` : ""}
         <span>均 <b>${avgDays}</b> 天</span>
       </div>
-      <button type="button" class="jp-mob-filter-toggle ${isMobOpen || hasAdvFilter ? "is-active" : ""}" onclick="toggleJpTrMobFilters()">
+      <div style="display:inline-flex;align-items:center;gap:5px;flex-shrink:0;">
+        <button type="button" id="jpMobCloudTrackBtn" class="jp-mob-track-btn" style="display:none;" onclick="triggerJpCloudTrackSync()" title="触发 GitHub Actions 抓取最新日本邮政物流">抓物流</button>
+        <button type="button" class="jp-mob-filter-toggle ${isMobOpen || hasAdvFilter ? "is-active" : ""}" onclick="toggleJpTrMobFilters()">
         <span>搜索/筛选</span><span>${isMobOpen ? "▴" : "▾"}</span>
       </button>
+      </div>
     </div>
     <div class="jp-tr-pipe-grid">
       ${nodes.map(n => {
