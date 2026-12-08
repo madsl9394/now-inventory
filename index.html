@@ -3285,9 +3285,9 @@
         </div>
         <div id="jpTrQuickPills" class="jp-tr-qbar"></div>
         </div>
-        <div class="result-meta jp-tr-metabar">
-          <div id="jpTrSummary">在途包裹：0 单</div>
-          <div id="jpTrViewSwitch" class="jp-tr-vswitch"></div>
+        <div class="result-meta jp-tr-metabar" style="gap:10px;">
+          <div id="jpTrViewSwitch" class="jp-tr-vswitch" style="flex:1;justify-content:space-between;"></div>
+          <div id="jpTrSummary" style="flex-shrink:0;font-size:11px;color:var(--muted);">0 单</div>
         </div>
         <div id="jpTrList"></div>
       </div>
@@ -4824,7 +4824,7 @@ function injectJpTrackStackStyles() {
     }
 
     /* === TRK-03 直观双段进度总览与卡片升级 === */
-    .jp-tr-pipeline{position:sticky;top:calc(var(--hud-h, 104px) + var(--jp-alert-h, 0px) + var(--jp-subnav-h, 66px));z-index:27;margin-bottom:10px;background:rgba(13,11,20,0.96);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--border);border-left:2px solid var(--cyan);padding:10px 12px;box-shadow:0 8px 22px rgba(0,0,0,0.62);}
+    .jp-tr-pipeline{position:static;margin-bottom:10px;background:rgba(13,11,20,0.96);border:1px solid var(--border);border-left:2px solid var(--cyan);padding:10px 12px;}
     #jp-sub-transit .jp-sticky-bar{position:static;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;}
     .jp-tr-pipe-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:9px;}
     .jp-tr-pipe-title{display:inline-flex;align-items:center;gap:6px;font-family:var(--font-mono);font-size:11.5px;font-weight:700;letter-spacing:0.05em;color:var(--ink);}
@@ -4846,11 +4846,15 @@ function injectJpTrackStackStyles() {
     .jp-tr-pipe-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:8px;padding-top:7px;border-top:1px dashed rgba(255,255,255,0.07);font-family:var(--font-mono);font-size:10.5px;color:var(--muted);}
     .jp-tr-pipe-done-btn{appearance:none;background:transparent;border:1px solid rgba(42,245,152,0.28);color:var(--green);font-family:var(--font-mono);font-size:10.5px;padding:2px 8px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:filter .14s ease;}
     .jp-tr-pipe-done-btn:hover,.jp-tr-pipe-done-btn.is-active{background:rgba(42,245,152,0.12);border-color:var(--green);}
-    .jp-tr-metabar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}
+    .jp-tr-metabar{position:sticky;top:calc(var(--hud-h, 104px) + var(--jp-alert-h, 0px) + var(--jp-subnav-h, 66px));z-index:27;background:rgba(13,11,20,0.95);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:6px 0;margin-bottom:8px;border-bottom:1px solid rgba(255,255,255,0.07);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}
     .jp-tr-vswitch{display:inline-flex;align-items:center;gap:4px;}
     .jp-tr-vbtn{appearance:none;background:transparent;border:1px solid var(--border);color:var(--muted);font-family:var(--font-mono);font-size:10.5px;padding:2px 9px;cursor:pointer;display:inline-flex;align-items:center;gap:4px;transition:filter .14s ease;}
     .jp-tr-vbtn:hover{color:var(--ink);border-color:rgba(0,240,255,0.45);}
     .jp-tr-vbtn.is-active{color:#120D05;background:var(--yellow);border-color:var(--yellow);font-weight:700;}
+    .jp-tr-vmain{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;}
+    .jp-tr-vtools{display:inline-flex;align-items:center;gap:4px;margin-left:auto;}
+    .jp-tr-vbtn.is-primary-mode{font-size:12px;padding:5px 12px;border-radius:2px;font-weight:600;color:var(--ink);border-color:rgba(255,255,255,0.16);}
+    .jp-tr-vbtn.is-primary-mode.is-active{color:#120D05;background:var(--yellow);border-color:var(--yellow);font-weight:700;}
     .jp-tr-group{display:flex;flex-direction:column;gap:7px;margin-bottom:14px;}
     .jp-tr-group:last-child{margin-bottom:0;}
     .jp-tr-group-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:5px 10px;background:rgba(255,255,255,0.025);border-left:3px solid var(--grp-c,var(--cyan));}
@@ -5535,7 +5539,7 @@ function renderJpWorkbench() {
     <div class="jp-wb-stat-row">
       <div class="jp-wb-stat"><div class="jp-wb-stat-k">SELECTED_UNITS</div><div class="jp-wb-stat-v">${selected.length}U</div></div>
       <div class="jp-wb-stat"><div class="jp-wb-stat-k">EST_BUNDLE_WT</div><div class="jp-wb-stat-v" style="color:${totalG >= 8000 ? "var(--crimson)" : "var(--yellow)"}">${formatWeight(totalG)}</div></div>
-      <div class="jp-wb-stat"><div class="jp-wb-stat-k">EST_VALUE</div><div class="jp-wb-stat-v" style="color:${totalCny > 2000 ? "var(--crimson)" : totalJpy > 0 ? "var(--amber)" : "var(--muted)"};font-size:15px;">${totalJpy > 0 ? `¥${totalJpy.toLocaleString()}<span style="font-size:10px;opacity:0.85;margin-left:3px;">(≈¥${totalCny})</span>` : "—"}</div></div>
+      <div class="jp-wb-stat"><div class="jp-wb-stat-k">EST_VALUE</div><div class="jp-wb-stat-v" style="color:${totalCny > 2000 ? "var(--crimson)" : totalJpy > 0 ? "var(--amber)" : "var(--muted)"};font-size:15px;">${totalJpy > 0 ? `¥${totalJpy.toLocaleString()}<span style="font-size:10px;opacity:0.85;margin-left:3px;">(≈¥${totalCny})</span>` : "—"}${totalJpy > 0 ? (() => { const estTax = Math.round(selected.reduce((s, x) => { const j = Number(x.price_jpy) || 0; const r = _classifyItemCustoms(x.name || "", x.category || "", true).rate || 0.13; return s + j * 0.048 * r; }, 0)); return estTax > 0 ? `<div style="font-size:10px;color:${estTax > 50 ? "var(--amber)" : "var(--green)"};margin-top:2px;font-weight:600;">预估关税 ≈¥${estTax}${estTax <= 50 ? " (免征)" : ""}</div>` : ""; })() : ""}</div></div>
     </div>
     ${!selected.length ? `
       <div style="font-size:12px;color:var(--muted);padding:10px 2px;line-height:1.6;">
@@ -5546,12 +5550,19 @@ function renderJpWorkbench() {
       </div>
     ` : `
       <div class="jp-wb-list">
-        ${selected.map(x => `
+        ${selected.map(x => {
+          const cls = _classifyItemCustoms(x.name || "", x.category || "", true);
+          const typeClr = cls.rate >= 0.20 ? "var(--amber)" : "var(--muted)";
+          return `
           <div class="jp-wb-item">
-            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${esc(x.name)}">${esc(x.name)}</span>
+            <span style="display:inline-flex;align-items:center;gap:6px;min-width:0;overflow:hidden;">
+              <span style="font-family:var(--font-mono);font-size:10px;color:${typeClr};background:rgba(255,255,255,0.04);padding:1px 5px;border-radius:2px;flex-shrink:0;">${esc(cls.label)}</span>
+              <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${esc(x.name)}">${esc(x.name)}</span>
+            </span>
             <span style="font-family:var(--font-mono);font-size:11px;color:var(--cyan);flex-shrink:0">${Number(x.price_jpy) > 0 ? `<span style="color:var(--amber);margin-right:6px;">¥${Number(x.price_jpy).toLocaleString()}</span>` : ""}${formatWeight(x.weight_g, x.weight_label)}</span>
           </div>
-        `).join("")}
+        `;
+        }).join("")}
       </div>
       ${totalCny > 2000 ? `<div class="jp-wb-warn">▲ 海关限值预警：当前合箱货值 ¥${totalJpy.toLocaleString()} JPY (≈¥${totalCny} CNY)，已超深圳邮局个人物品 RMB 2,000 限值，建议分箱或走包税专线。</div>` : ""}
       ${mixedPlat ? `<div class="jp-wb-warn">▲ 跨平台冲突：您同时勾选了【${plats.join(" + ")}】，不同代购平台无法物理合箱，请仅勾选同一平台单品。</div>` : ""}
@@ -7913,7 +7924,10 @@ function jumpJpConflictToSmartPick(who, catKey, prefRoute) {
     const emsPool = pool.filter(isEmsSafe);
     if (emsPool.length) pool = emsPool;
   }
-  // 贪心挑选最多 3 件同税类单品，控制总申报价 <= ¥2,000（按 0.048 汇率约 41,000 JPY）且不把磁带/纸品与主机混装
+  // 贪心挑选安全组合：
+  // 1) 同类主机最多只选 1 台（绝不把多台相机/摄像机/播放器塞同箱防核税）
+  // 2) 不把磁带/纸品与贵重主机混装
+  // 3) 总申报价 <= ¥2,000（约 41,000 JPY）
   const MAX_JPY = 41000;
   const picked = [];
   let sumJpy = 0;
@@ -7924,6 +7938,7 @@ function jumpJpConflictToSmartPick(who, catKey, prefRoute) {
     const jpy = Number(it.jpy_price || it.price_jpy || 0) || 0;
     const isMag = _isUnboxingMagnetText(it.name || "");
     const cls = _classifyItemCustoms(it.name || "", it.category || "", true);
+    if (hasHost && cls.isHost) continue;
     if (hasHost && isMag) continue;
     if (hasMagnet && cls.isHost) continue;
     if (picked.length > 0 && jpy > 0 && (sumJpy + jpy) > MAX_JPY) continue;
@@ -7938,9 +7953,20 @@ function jumpJpConflictToSmartPick(who, catKey, prefRoute) {
     jpSelectedWhIds.clear();
     picked.forEach(it => { if (it.id) jpSelectedWhIds.add(it.id); });
   }
+  if (who && typeof jpWbReceiver !== "undefined") {
+    jpWbReceiver = who;
+  }
   if (typeof switchJpSubTab === "function") switchJpSubTab("warehouse");
   setTimeout(() => {
     if (typeof renderJpWarehouse === "function") renderJpWarehouse();
+    if (prefRoute) {
+      const routeSel = document.getElementById("jpWbRoute");
+      if (routeSel) {
+        const want = prefRoute === "EMS空运" ? "EMS" : "海运";
+        const opt = [...routeSel.options].find(o => o.value.includes(want));
+        if (opt) routeSel.value = opt.value;
+      }
+    }
     const firstCls = _classifyItemCustoms(picked[0].name || "", picked[0].category || "", true);
     const catLbl = String(firstCls.label || "").replace(/\s*\d+%$/, "").trim();
     if (typeof showToast === "function") {
@@ -8442,7 +8468,6 @@ function renderJpTransitConflictMatrix(list, allParcels) {
             <span class="jp-cf-status ${badgeCls}">${badgeTxt}</span>
             ${crossTxt ? `<span class="jp-cf-advice-inline ${badgeCls}" style="color:var(--muted);">${esc(crossTxt)}</span>` : ""}
           </div>
-          ${autoBtnHtml}
         </div>
         <div class="jp-cf-guide">
           ${r.isStopped
@@ -8530,7 +8555,7 @@ function renderJpTransit() {
   jpTrLastOrderedIds = list.map(x => x.p.id);
 
   const sumEl = document.getElementById("jpTrSummary");
-  if (sumEl) sumEl.innerHTML = `<span class="jp-pipe-full">当前显示：${list.length} 单包裹</span><span class="jp-pipe-short">${list.length}单</span>`;
+  if (sumEl) sumEl.innerHTML = `${list.length} 单`;
   updateJpCloudTrackStatusUI();
 
   const swEl = document.getElementById("jpTrViewSwitch");
@@ -8542,17 +8567,16 @@ function renderJpTransit() {
       { id: "conflict", label: "冲突总览", short: "冲突" }
     ];
     const isConflictView = jpTrGroupMode === "conflict" && !jpTrStageFilter;
-    const densityBtns = `<span style="display:inline-flex;align-items:center;gap:inherit;${isConflictView ? "visibility:hidden;pointer-events:none;" : ""}">
-      <span class="jp-tr-vsep"></span>
+    const densityBtns = `<span class="jp-tr-vtools" style="${isConflictView ? "visibility:hidden;pointer-events:none;" : ""}">
       <button type="button" class="jp-tr-vbtn is-cyan ${jpTrDensity === "compact" ? "is-active" : ""}" onclick="setJpTrDensity('compact')" title="一屏高密度横向对比全部包裹进度"><span class="jp-pipe-full">紧凑对比</span><span class="jp-pipe-short">紧凑</span></button>
       <button type="button" class="jp-tr-vbtn is-cyan ${jpTrDensity === "card" ? "is-active" : ""}" onclick="setJpTrDensity('card')" title="展开完整大卡片与全部商品明细"><span class="jp-pipe-full">详细卡片</span><span class="jp-pipe-short">卡片</span></button>
       <span class="jp-tr-vsep jp-desk-only"></span>
       <button type="button" class="jp-tr-vbtn is-reorder jp-desk-only ${jpTrReorderMode ? "is-active" : ""}" onclick="toggleJpTrReorderMode()" title="${jpTrReorderMode ? "完成并保存自定义排序" : "进入手动拖拽 / 上下调序模式"}"><span class="jp-pipe-full">${jpTrReorderMode ? "完成排序" : "编辑排序"}</span><span class="jp-pipe-short">${jpTrReorderMode ? "完成" : "调序"}</span></button>
       <button type="button" class="jp-tr-vbtn is-cyan jp-desk-only ${jpTrColEditMode ? "is-active" : ""}" onclick="toggleJpTrColEdit()" title="自定义紧凑视图各列模块的前后顺序"><span class="jp-pipe-full">${jpTrColEditMode ? "完成列序" : "列顺序"}</span><span class="jp-pipe-short">${jpTrColEditMode ? "存列" : "列序"}</span></button>
     </span>`;
-    swEl.innerHTML = modes.map(m =>
-      `<button type="button" class="jp-tr-vbtn ${jpTrGroupMode === m.id ? "is-active" : ""}" onclick="setJpTrGroupMode('${m.id}')"><span class="jp-pipe-full">${m.label}</span><span class="jp-pipe-short">${m.short}</span></button>`
-    ).join("") + densityBtns;
+    swEl.innerHTML = `<span class="jp-tr-vmain">${modes.map(m =>
+      `<button type="button" class="jp-tr-vbtn is-primary-mode ${jpTrGroupMode === m.id ? "is-active" : ""}" onclick="setJpTrGroupMode('${m.id}')"><span class="jp-pipe-full">${m.label}</span><span class="jp-pipe-short">${m.short}</span></button>`
+    ).join("")}</span>` + densityBtns;
   }
 
   const container = document.getElementById("jpTrList");
@@ -8765,6 +8789,9 @@ function renderJpRecStrategyPanel() {
       ? `当前待发单品较少，<b>建议直接单独发货</b>或等待同平台轻量耗材凑单（单箱控重 ≤4.5kg）。`
       : `当前无 ≥4kg 重货，建议<b>按「无电 EMS 急件 + 含电/大件海运」拆箱小额合单</b>（单箱 2–4 件、≤4.5kg），避免混装触发整箱查验。`;
 
+  el.style.display = "none";
+  el.innerHTML = "";
+  return;
   el.innerHTML = `
       <div class="jp-wb-title">
         <span><svg class="hud-ico" style="stroke:var(--yellow);margin-right:4px;" viewBox="0 0 16 16"><path d="M8 1.5L2.5 4v4c0 3.4 2.3 5.8 5.5 6.8 3.2-1 5.5-3.4 5.5-6.8V4L8 1.5z"/><path d="M5.5 8l1.8 1.8L10.8 6.5"/></svg>DISPATCH_STRATEGY // 收货人调度策略</span>
