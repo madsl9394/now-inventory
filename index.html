@@ -5702,9 +5702,11 @@ function renderJpWorkbench() {
       </div>`;
 
   const prefRoute = window._jpWbPrefRoute || (curGuide ? curGuide.recRoute : "");
+  const isLetaoSel = plats.length === 1 && /乐淘/.test(plats[0]);
+  const emsProhibitedItems = selected.filter(x => typeof isWhItemEmsProhibited === "function" ? isWhItemEmsProhibited(x) : Boolean(x.battery_rule));
   const defaultRouteVal = totalG >= 8000 && jpWbReceiver === "L"
     ? "香港自提"
-    : (prefRoute === "EMS空运" && !batteryItems.length ? "EMS特快" : "日本邮政海运/SAL");
+    : (!isLetaoSel && prefRoute === "EMS空运" && !emsProhibitedItems.length ? "EMS特快" : "日本邮政海运/SAL");
 
   wb.innerHTML = `
     <div class="jp-wb-title">
@@ -5751,6 +5753,7 @@ function renderJpWorkbench() {
       ${(() => { const fSel = selected.filter(x => typeof isWhItemFragileDevice === "function" && isWhItemFragileDevice(x)); return (fSel.length >= 2 && !fSel.some(isWhItemBoxed)) ? `<div class="jp-wb-warn">▲ 防磕碰提醒：当前合箱含 ${fSel.length} 件裸机/无原盒设备（相机/摄像机/随身听/播放器均无原箱），两件泡沫裸包易在箱内磕碰碎壳，建议至少搭配 1 件带原盒(ORIG_BOX)设备或勾选气泡柱加固。</div>` : ""; })()}
       ${totalCny > 2000 ? `<div class="jp-wb-warn">▲ 海关限值预警：当前合箱货值 ¥${totalJpy.toLocaleString()} JPY (≈¥${totalCny} CNY)，已超深圳邮局个人物品 RMB 2,000 限值，建议分箱或走包税专线。</div>` : ""}
       ${mixedPlat ? `<div class="jp-wb-warn">▲ 跨平台冲突：您同时勾选了【${plats.join(" + ")}】，不同代购平台无法物理合箱，请仅勾选同一平台单品。</div>` : ""}
+      ${isLetaoSel ? `<div class="jp-wb-info" style="border-color:rgba(0,240,255,0.38);color:var(--cyan);background:rgba(0,240,255,0.06);">[LETAO // 乐淘一番路线策略] 乐淘一番基本默认走海运；若改发 EMS 空运，务必逐件确认不含任何电池或航空违禁品。</div>` : ""}
       ${batteryItems.length ? `<div class="jp-wb-info">[BAT // 电池合规提醒]<br>${batteryItems.map(x => `• ${esc(x.name)}：${esc(x.battery_rule)}`).join("<br>")}</div>` : ""}
       ${reinforceItems.length ? `<div class="jp-wb-info" style="border-color:rgba(0,240,255,0.4);color:var(--cyan);background:rgba(0,240,255,0.08);">[ARMOR // 包装建议] 含 ${reinforceItems.length} 件重物/易碎品，合箱时建议勾选气泡柱加固或保留原箱。</div>` : ""}
       ${recPickerHtml}
@@ -7980,7 +7983,23 @@ function renderJpTrQuickPills(allParcels) {
     const w = p.who || "未指派";
     whoMap.set(w, (whoMap.get(w) || 0) + 1);
   });
-  const whoList = [...whoMap.entries()].sort((a, b) => b[1] - a[1]);
+  const recOrder = ((typeof DB !== "undefined" && DB && Array.isArray(DB.jp_receivers)) ? DB.jp_receivers : []).map(r => r && r.who).filter(Boolean);
+  const orderedWhos = [];
+  const seenWho = new Set();
+  recOrder.forEach(w => {
+    if (whoMap.has(w) || fw === w) { orderedWhos.push([w, whoMap.get(w) || 0]); seenWho.add(w); }
+  });
+  [...whoMap.entries()].sort((a, b) => b[1] - a[1]).forEach(([w, c]) => {
+    if (!seenWho.has(w)) { orderedWhos.push([w, c]); seenWho.add(w); }
+  });
+
+  const whoHtml = orderedWhos.length
+    ? `<div class="jp-tr-qgrp" style="gap:5px;"><span class="jp-rec-jump-lbl">RECEIVERS //</span>${orderedWhos.map(([w, c]) => {
+        const rc = getReceiverRiskColor(w);
+        const isAct = fw === w;
+        return `<button type="button" class="jp-rec-jump-btn ${isAct ? "is-active" : ""}" style="--rc:${rc};padding:2px 6px 2px;font-size:11px;" onclick="toggleJpTrQuickWho('${esc(w)}')" title="点击${isAct ? "取消筛选" : "筛选收货人"}：${esc(w.toUpperCase())}"><span>${esc(w.toUpperCase())}</span><span class="jp-rec-jump-cnt">${c}</span></button>`;
+      }).join("")}</div>`
+    : "";
 
   let noTrackCnt = 0;
   let warnCnt = 0;
@@ -8010,7 +8029,7 @@ function renderJpTrQuickPills(allParcels) {
   ].filter(x => x.cnt > 0 || jpTrQuickFilter === x.id);
 
   const quickHtml = quickItems.length
-    ? `<div class="jp-tr-qgrp"><span class="jp-tr-qlbl">快捷</span>${quickItems.map(x =>
+    ? `${whoHtml ? `<span class="jp-tr-qsep"></span>` : ""}<div class="jp-tr-qgrp"><span class="jp-tr-qlbl">快捷</span>${quickItems.map(x =>
         `<button type="button" class="jp-tr-qpill ${x.warn ? "is-warn" : ""} ${jpTrQuickFilter === x.id ? "is-active" : ""}" onclick="toggleJpTrQuickFilter('${x.id}')"><span>${x.label}</span><b>${x.cnt}</b></button>`
       ).join("")}</div>`
     : "";
@@ -8021,12 +8040,12 @@ function renderJpTrQuickPills(allParcels) {
   ].filter(x => x.cnt > 0 || fp === x.val);
 
   const platHtml = platItems.length
-    ? `${quickHtml ? `<span class="jp-tr-qsep"></span>` : ""}<div class="jp-tr-qgrp"><span class="jp-tr-qlbl">平台</span>${platItems.map(x =>
+    ? `${(whoHtml || quickHtml) ? `<span class="jp-tr-qsep"></span>` : ""}<div class="jp-tr-qgrp"><span class="jp-tr-qlbl">平台</span>${platItems.map(x =>
         `<button type="button" class="jp-tr-qpill ${fp === x.val ? "is-active" : ""}" onclick="toggleJpTrQuickPlat('${x.val}')"><span>${x.label}</span><b>${x.cnt}</b></button>`
       ).join("")}</div>`
     : "";
 
-  host.innerHTML = quickHtml + platHtml;
+  host.innerHTML = whoHtml + quickHtml + platHtml;
   host.style.display = host.innerHTML ? "flex" : "none";
 }
 
@@ -8080,8 +8099,7 @@ function jumpJpConflictToSmartPick(who, catKey, prefRoute, stayInWb) {
   }
   const wantEms = prefRoute === "EMS空运";
   const isEmsSafe = it => {
-    const nm = String(it.name || "") + " " + String(it.note || "") + " " + String(it.battery_rule || "");
-    if (/锂电|内置电池|外置电池|含电池|不能选EMS|battery/i.test(nm)) return false;
+    if (typeof isWhItemEmsProhibited === "function" && isWhItemEmsProhibited(it)) return false;
     const kg = _parseParcelWeightKg(it) || ((Number(it.weight_g) || 0) / 1000);
     if (kg > 4) return false;
     return true;
@@ -8211,7 +8229,9 @@ function jumpJpConflictToSmartPick(who, catKey, prefRoute, stayInWb) {
     jpWbReceiver = who;
   }
   const hasBatPicked = picked.some(it => !isEmsSafe(it));
-  const finalPrefRoute = (wantEms && !hasBatPicked) ? "EMS空运" : (prefRoute || "");
+  const isLetaoPicked = /乐淘/.test(chosenPlat);
+  // 乐淘一番基本默认走海运；其他平台在无违禁品/电池时才走 EMS 空运
+  const finalPrefRoute = isLetaoPicked ? "海运/SAL" : ((wantEms && !hasBatPicked) ? "EMS空运" : (prefRoute || ""));
   window._jpWbPrefRoute = finalPrefRoute;
 
   const applyAfterRender = () => {
@@ -8402,9 +8422,8 @@ function computeReceiverSmartGuidesMap(allParcels, listEntriesOpt, filterWhoOpt)
     const cleanLbl = String(cls.label || "").replace(/\s*\d+%$/, "").trim();
     const rawPlat = String(it.platform || "").trim();
     const shortPlat = /任意门/.test(rawPlat) ? "任意门" : (/乐淘/.test(rawPlat) ? "乐淘" : (rawPlat || "其他"));
-    const nm = String(it.name || "") + " " + String(it.note || "") + " " + String(it.battery_rule || "");
     const kg = _parseParcelWeightKg(it) || ((Number(it.weight_g) || 0) / 1000);
-    const emsOk = !/锂电|内置电池|外置电池|含电池|不能选EMS|battery/i.test(nm) && kg <= 4;
+    const emsOk = !(typeof isWhItemEmsProhibited === "function" && isWhItemEmsProhibited(it)) && kg <= 4;
     whActiveItems.push({ it, key: cls.key, label: cleanLbl, rawPlat, shortPlat, emsOk });
   });
 
@@ -9425,12 +9444,21 @@ function getWhItemRemainingDays(x) {
 function isWhItemBattery(x) {
   return Boolean(x && (x.battery_rule || x.has_battery || x.battery_type));
 }
+function isWhItemEmsProhibited(x) {
+  if (!x) return false;
+  if (isWhItemBattery(x) || Number(x.battery_qty) > 0) return true;
+  const txt = [x.name, x.notes, x.note, x.battery_rule, x.category].filter(Boolean).join(" ");
+  const cleanTxt = txt
+    .replace(/[（(][^）)]*(?:缺|无|不含|不带)[^）)]*[）)]/g, "")
+    .replace(/(?:缺|无|不含|不带)(?:配件|电池|电源)+/g, "");
+  return /锂电|内置电池|外置电池|含电池|带电池|干电池|纽扣电池|钮扣电池|充电宝|移动电源|不能选EMS|禁空|禁运|违禁|不可空运|仅海运|只能海运|液体|喷雾|酒精|清洁液|润滑油|香水|易燃|打火机|强磁|磁铁|battery/i.test(cleanTxt);
+}
 function buildAutoRecDraft(r, forceMode, excludeIds, forceRoute) {
   const poolAll = getWhAvailablePool(r.who);
   const excl = excludeIds || new Set();
   const avail = poolAll.filter(x => !excl.has(x.id));
   const basePool = avail.length ? avail : poolAll;
-  const srcPool = forceRoute === "EMS空运" ? basePool.filter(x => !isWhItemBattery(x)) : basePool;
+  const srcPool = forceRoute === "EMS空运" ? basePool.filter(x => !isWhItemEmsProhibited(x)) : basePool;
   if (!srcPool.length) return { mode: forceMode || "bundle", route: forceRoute || "海运 / SAL", itemIds: [], touched: Boolean(forceMode || forceRoute) };
 
   const sortPriority = (arr) => [...arr].sort((a, b) => {
@@ -9462,7 +9490,8 @@ function buildAutoRecDraft(r, forceMode, excludeIds, forceRoute) {
 
   platforms.forEach(plat => {
     const platItems = baseList.filter(x => x.platform === plat);
-    const noBat = platItems.filter(x => !isWhItemBattery(x));
+    const isLetaoPlat = /乐淘/.test(plat);
+    const noBat = platItems.filter(x => !isWhItemEmsProhibited(x));
     const baseSubsets = (forceRoute === "EMS空运" ? [noBat] : [noBat, platItems]).filter(arr => arr.length > 0);
     const trySubsets = [...baseSubsets];
     // 带原盒优先候选：相机/摄像机/随身听/播放器合单尽量至少带 1 件原盒，避免双裸机泡沫包互相磕碰碎壳
@@ -9532,7 +9561,9 @@ function buildAutoRecDraft(r, forceMode, excludeIds, forceRoute) {
         return s + (rem < 999 ? Math.max(0, 90 - rem) * 5 : 0);
       }, 0);
       const pickedSumG = picked.reduce((s, x) => s + (Number(x.weight_g) || 0), 0);
-      const canEms = picked.every(x => !isWhItemBattery(x)) && pickedSumG <= 2000;
+      const emsSafeAll = picked.every(x => !isWhItemEmsProhibited(x)) && pickedSumG <= 2000;
+      // 乐淘一番基本默认走海运；其他平台在确保无违禁品/电池且 ≤2kg 时才自动建议 EMS
+      const canEms = !isLetaoPlat && emsSafeAll;
       const emsBonus = canEms ? 60 : 0;
       const firstGrp = getWhItemGroupKey(picked[0]);
       const isSameCatLightPair = picked.length === 2 && firstGrp !== "MEDIA_ACC" && picked.every(x => getWhItemGroupKey(x) === firstGrp && isWhItemLightForSameCat(x)) && pickedSumG <= 2500;
@@ -9550,7 +9581,7 @@ function buildAutoRecDraft(r, forceMode, excludeIds, forceRoute) {
 
   return {
     mode: "bundle",
-    route: forceRoute === "EMS空运" ? "EMS空运" : bestRoute,
+    route: (forceRoute === "EMS空运" && bestGroup.every(x => !isWhItemEmsProhibited(x))) ? "EMS空运" : bestRoute,
     itemIds: bestGroup.map(x => x.id),
     touched: Boolean(forceMode || forceRoute)
   };
@@ -9790,8 +9821,8 @@ function confirmRecDraftParcel(who) {
   if (isReceiverBlockedForPlatform(who, plats[0])) { if (typeof showToast === "function") showToast(`收货人「${who}」没有「${plats[0]}」实名地址信息，请更换单品或收货人`, "error"); return; }
   const totalG = selected.reduce((s, x) => s + (Number(x.weight_g) || 0), 0);
   const route = d.route || "海运 / SAL";
-  if (route === "EMS空运" && selected.some(isWhItemBattery)) {
-    if (typeof showToast === "function") showToast("箱内包含带电池单品，禁走 EMS 空运，请切换为「海运 / SAL」或重新匹配", "warn");
+  if (route === "EMS空运" && selected.some(isWhItemEmsProhibited)) {
+    if (typeof showToast === "function") showToast("箱内包含电池或航空违禁/禁空单品，禁走 EMS 空运，请切换为「海运 / SAL」或重新匹配", "warn");
     return;
   }
   const catStr = [...new Set(selected.map(x => x.category))].slice(0, 2).join(" + ") || "合箱包裹";
