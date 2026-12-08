@@ -4201,6 +4201,33 @@ function updateJpCloudTrackStatusUI() {
     mobBtn.textContent = `抓物流·${hm}`;
     mobBtn.title = `云端定时：${schedTxt} | 最近：${ts}（查${chk}/更${chg}），点击立即重新抓取`;
   }
+  if (!window._jpAutoCatchUpScheduled) {
+    window._jpAutoCatchUpScheduled = true;
+    setTimeout(maybeAutoCatchUpJpCloudTrack, 1200);
+  }
+}
+
+function maybeAutoCatchUpJpCloudTrack() {
+  if (jpCloudTrackBusy) return;
+  const gh = typeof getJpGhPushCfg === "function" ? getJpGhPushCfg() : {};
+  if (!gh || !gh.token || !gh.repo) return;
+  const now = new Date();
+  const slotHours = [
+    new Date(now.getFullYear(), now.getMonth(), now.getDate(), 8, 30, 0).getTime(),
+    new Date(now.getFullYear(), now.getMonth(), now.getDate(), 14, 30, 0).getTime(),
+    new Date(now.getFullYear(), now.getMonth(), now.getDate(), 20, 30, 0).getTime()
+  ];
+  const passedSlots = slotHours.filter(t => t <= now.getTime());
+  if (!passedSlots.length) return;
+  const latestSlot = passedSlots[passedSlots.length - 1];
+  const lastSyncAt = Number((typeof DB !== "undefined" && DB && DB.jp_track_last_sync && DB.jp_track_last_sync.at) || 0);
+  if (lastSyncAt >= latestSlot) return;
+  try {
+    const lastTry = Number(localStorage.getItem("NOW_JP_AUTO_TRACK_TRY_AT") || 0);
+    if (now.getTime() - lastTry < 20 * 60 * 1000) return;
+    localStorage.setItem("NOW_JP_AUTO_TRACK_TRY_AT", String(now.getTime()));
+  } catch (e) {}
+  triggerJpCloudTrackSync();
 }
 
 function updateJpWebhookNavBtn() {
