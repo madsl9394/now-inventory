@@ -8105,15 +8105,16 @@ function jumpJpConflictToSmartPick(who, catKey, prefRoute, stayInWb) {
     if (emsPool.length) pool = emsPool;
   }
   // 贪心挑选安全组合：
-  // 1) 同类主机最多只选 1 台（绝不把多台同类相机/随身听塞同箱防核税）
-  // 2) 不把磁带/纸品与贵重主机混装
-  // 3) 总申报价 <= ¥2,000（按当前汇率控在 ¥1,850 安全线内）
+  // 1) 轻件包裹允许同类合单（限 2 件，总重 ≤2.5kg）：平台按「单一品类+数量」申报更干净不易卡，只卡数量
+  //    重件同类主机仍最多 1 台；不把磁带/纸品与贵重主机混装
+  // 2) 总申报价 <= ¥2,000（按当前汇率控在 ¥1,850 安全线内）
   const fx = typeof getJpFxRate === "function" ? getJpFxRate() : 0.048;
   const MAX_CNY = 1850;
+  const isLightSame = it => (typeof isWhItemLightForSameCat === "function" ? isWhItemLightForSameCat(it) : (!isWhItemHeavy(it) && (Number(it.weight_g) || 0) <= 1500));
   const picked = [];
   let sumCny = 0;
   let sumG = 0;
-  const pickedHostKeys = new Set();
+  const pickedHostCounts = {};
   let hasHost = false;
   let hasMagnet = false;
   let baseRate = null;
@@ -8122,30 +8123,39 @@ function jumpJpConflictToSmartPick(who, catKey, prefRoute, stayInWb) {
     if (picked.length >= 3) break;
     const jpy = Number(it.jpy_price || it.price_jpy || 0) || 0;
     const cny = Math.round(jpy * fx);
+    const w = Number(it.weight_g) || 0;
     const isMag = _isUnboxingMagnetText(it.name || "");
     const cls = _classifyItemCustoms(it.name || "", it.category || "", true);
-    if (cls.isHost && pickedHostKeys.has(cls.key)) continue;
+    if (cls.isHost) {
+      const curCnt = pickedHostCounts[cls.key] || 0;
+      if (curCnt >= 2) continue;
+      if (curCnt === 1) {
+        // 轻件同类合单限 2 件，重件不可同类合单
+        if (!isLightSame(it) || !picked.every(isLightSame) || picked.length >= 2) continue;
+        if (sumG > 0 && w > 0 && (sumG + w) > 2500) continue;
+      }
+    }
     if (hasHost && isMag) continue;
     if (hasMagnet && cls.isHost) continue;
     if (picked.length > 0 && cny > 0 && (sumCny + cny) > MAX_CNY) continue;
     picked.push(it);
     sumCny += cny;
-    sumG += Number(it.weight_g) || 0;
-    if (cls.isHost) { hasHost = true; pickedHostKeys.add(cls.key); }
+    sumG += w;
+    if (cls.isHost) { hasHost = true; pickedHostCounts[cls.key] = (pickedHostCounts[cls.key] || 0) + 1; }
     if (isMag) hasMagnet = true;
     if (baseRate === null) baseRate = cls.rate;
+    if (hasHost && picked.length >= 2) break;
   }
   if (!picked.length) {
     picked.push(pool[0]);
     const cls0 = _classifyItemCustoms(pool[0].name || "", pool[0].category || "", true);
     sumCny += Math.round((Number(pool[0].jpy_price || pool[0].price_jpy || 0) || 0) * fx);
     sumG += Number(pool[0].weight_g) || 0;
-    if (cls0.isHost) { hasHost = true; pickedHostKeys.add(cls0.key); }
+    if (cls0.isHost) { hasHost = true; pickedHostCounts[cls0.key] = 1; }
     baseRate = cls0.rate;
   }
 
-  // 智能跨类同税合单：若当前只选了 1 件主机（如随身听 13%）且货值/重量仍有余量，
-  // 自动在「同平台 + 同税率(不跨13%/20%) + 不同类主机 + 不撞收货人避开品类」里配 1 件互补单品（如相机 13%）
+  // 若同品类没有可凑对的第 2 件轻件，再兜底做智能跨类同税合单（同平台 + 同税率 + 不撞收货人避开品类）
   if (picked.length === 1 && hasHost && sumCny <= 1700 && sumG <= 3500) {
     const guidesMap = typeof computeReceiverSmartGuidesMap === "function" ? computeReceiverSmartGuidesMap(DB.jp_parcels || []) : new Map();
     const recGuide = who ? guidesMap.get(who) : null;
@@ -8161,7 +8171,7 @@ function jumpJpConflictToSmartPick(who, catKey, prefRoute, stayInWb) {
         const cls = _classifyItemCustoms(it.name || "", it.category || "", true);
         if (cls.rate !== baseRate) return false;
         if (blockedKeys.has(cls.key)) return false;
-        if (cls.isHost && pickedHostKeys.has(cls.key)) return false;
+        if (cls.isHost && (pickedHostCounts[cls.key] || 0) >= 1) return false;
         const cny = Math.round((Number(it.jpy_price || it.price_jpy || 0) || 0) * fx);
         if (cny > 0 && (sumCny + cny) > MAX_CNY) return false;
         if ((sumG + (Number(it.weight_g) || 0)) > 4500) return false;
@@ -8209,8 +8219,9 @@ function jumpJpConflictToSmartPick(who, catKey, prefRoute, stayInWb) {
     }
     const firstCls = _classifyItemCustoms(picked[0].name || "", picked[0].category || "", true);
     const catLbl = String(firstCls.label || "").replace(/\s*\d+%$/, "").trim();
+    const isSameLightPair = picked.length === 2 && _classifyItemCustoms(picked[1].name || "", picked[1].category || "", true).key === firstCls.key;
     if (typeof showToast === "function") {
-      showToast(`已为 ${String(who || "").toUpperCase()} 智能选中 ${picked.length} 件「${catLbl}」（${chosenPlat}${finalPrefRoute ? ` · ${finalPrefRoute}` : ""}）`);
+      showToast(`已为 ${String(who || "").toUpperCase()} 智能选中 ${picked.length} 件「${catLbl}」${isSameLightPair ? "（轻件同类合单×2 · 单品类申报）" : ""}（${chosenPlat}${finalPrefRoute ? ` · ${finalPrefRoute}` : ""}）`);
     }
   };
 
@@ -8671,13 +8682,20 @@ function renderJpTransitConflictMatrix(list, allParcels) {
           }).join(" · ");
 
           // 每个包裹独立的单包诊断结论
-          let verdictCls = "is-ok";
-          let verdictTxt = an.items.length > 1 ? "合单安全 · 同税类" : "单件干净 · 易过关";
-          const hostDupInBox = an.items.filter(x => x.isHost).length >= 2 && new Set(an.items.filter(x => x.isHost).map(x => x.key)).size < an.items.filter(x => x.isHost).length;
-
           const wKg = an.weightKg || 0;
           const wLabel = wKg >= 1 ? `${Number(wKg.toFixed(1))}kg` : (wKg > 0 ? `${Math.round(wKg * 1000)}g` : "");
           const bQty = an.batchQty || 0;
+          const hostKeyCntMap = {};
+          an.items.filter(x => x.isHost).forEach(x => { hostKeyCntMap[x.key] = (hostKeyCntMap[x.key] || 0) + 1; });
+          const maxSameHostCnt = Object.values(hostKeyCntMap).reduce((m, c) => Math.max(m, c), 0);
+          const isLightSameCatPair = an.items.length === 2 && maxSameHostCnt === 2 && wKg <= 2.5 && !isWhItemHeavy(p);
+          const hostDupOverLimit = maxSameHostCnt >= 3;
+          const hostDupHeavyOrMix = maxSameHostCnt === 2 && !isLightSameCatPair;
+
+          let verdictCls = "is-ok";
+          let verdictTxt = isLightSameCatPair
+            ? "轻件同类合单(限2件) · 单品类申报易过关"
+            : (an.items.length > 1 ? "合单安全 · 同税类" : "单件干净 · 易过关");
 
           const bkt = getParcelStageBucket(p);
           const shipped = isParcelShipped(p);
@@ -8699,8 +8717,10 @@ function renderJpTransitConflictMatrix(list, allParcels) {
           } else if (wKg >= 10) {
             verdictCls = an.hasMintHost ? "is-high" : "is-warn";
             verdictTxt = an.hasMintHost ? `超重件(${wLabel}) · 极易开箱核价/磕碰` : `超重件(${wLabel}) · 易开箱抽查`;
-          } else if (hostDupInBox) {
-            verdictCls = "is-warn"; verdictTxt = "同箱多台同类主机 · 防核税";
+          } else if (hostDupOverLimit) {
+            verdictCls = "is-warn"; verdictTxt = `同箱同类主机${maxSameHostCnt}台(>2限额) · 易卡数量/核税`;
+          } else if (hostDupHeavyOrMix) {
+            verdictCls = "is-warn"; verdictTxt = "同箱重件/混装同类多台 · 防核税";
           } else if (an.taxRateMix) {
             verdictCls = "is-warn"; verdictTxt = "跨税混装(13%+20%) · 建议拆箱";
           } else if (bQty > 30) {
@@ -9118,6 +9138,9 @@ let jpRecDrafts = {};
 function isWhItemHeavy(x) {
   return Boolean(x && (x.is_heavy || (Number(x.weight_g) || 0) >= 3000 || /卡座|功放|录像机|音箱|重物/i.test((x.category || "") + " " + (x.name || ""))));
 }
+function isWhItemLightForSameCat(x) {
+  return Boolean(x && !isWhItemHeavy(x) && (Number(x.weight_g) || 0) <= 1500);
+}
 function getWhItemGroupKey(x) {
   const s = ((x && x.category) || "") + " " + ((x && x.name) || "");
   if (/CCD|DSC|相机|Camera/i.test(s)) return "CAMERA";
@@ -9217,7 +9240,8 @@ function estimateDraftCustomsDuty(items, receiver) {
   let baseDuty = 0;
   const breakdown = [];
   const rateSet = new Set();
-  const hostCountMap = {};
+  const hostItemsMap = {};
+  const totalWeightG = list.reduce((s, x) => s + (Number(x.weight_g) || 0), 0);
   list.forEach(it => {
     const pCny = Math.round((Number(it.price_jpy) || 0) * fx);
     const meta = getWhItemCustomsMeta(it);
@@ -9228,10 +9252,21 @@ function estimateDraftCustomsDuty(items, receiver) {
       breakdown.push(`${(it.name || "").slice(0, 14)}: ¥${pCny.toLocaleString()} × ${Math.round(meta.rate * 100)}%(${meta.label.replace(/\d+%/, "")}) = ¥${d}`);
     }
     const grp = getWhItemGroupKey(it);
-    if (grp !== "MEDIA_ACC") hostCountMap[grp] = (hostCountMap[grp] || 0) + 1;
+    if (grp !== "MEDIA_ACC") {
+      if (!hostItemsMap[grp]) hostItemsMap[grp] = [];
+      hostItemsMap[grp].push(it);
+    }
   });
   const rateTag = [...rateSet].sort().join("/");
-  const dupGroups = Object.entries(hostCountMap).filter(([, c]) => c >= 2);
+  // 轻件同类合单限 2 件（总重 ≤2.5kg）属于单品类+数量申报，不额外加收风控费；≥3 台或重件多台才触发风控
+  const dupGroups = Object.entries(hostItemsMap).filter(([, arr]) => {
+    if (arr.length >= 3) return true;
+    if (arr.length === 2) {
+      const isLightPair = list.length === 2 && totalWeightG <= 2500 && arr.every(isWhItemLightForSameCat);
+      return !isLightPair;
+    }
+    return false;
+  });
   const hasDupHosts = dupGroups.length > 0;
   const multiOverLimit = list.length > 1 && totalCny > 2000;
   const singleOverLimit = list.length === 1 && totalCny > 2000;
@@ -9256,8 +9291,8 @@ function estimateDraftCustomsDuty(items, receiver) {
     const extraFee = 200;
     return {
       totalCny, duty: baseDuty, extraFee, isHk: false, isExempt: false, level: "warn",
-      text: `预估关税 ≈¥${baseDuty.toLocaleString()} (${rateTag} · 同类多台风险+¥${extraFee})`,
-      detail: `同类多台主机易触发核税/商业报关（风险预留+¥${extraFee}）：${breakdown.join(" + ")}`
+      text: `预估关税 ≈¥${baseDuty.toLocaleString()} (${rateTag} · 同类超限/重件风险+¥${extraFee})`,
+      detail: `同类主机≥3台或重件多台易触发卡数量/核税（风险预留+¥${extraFee}）：${breakdown.join(" + ")}`
     };
   }
   return {
@@ -9357,10 +9392,25 @@ function buildAutoRecDraft(r, forceMode, excludeIds, forceRoute) {
   platforms.forEach(plat => {
     const platItems = baseList.filter(x => x.platform === plat);
     const noBat = platItems.filter(x => !isWhItemBattery(x));
-    const trySubsets = (forceRoute === "EMS空运" ? [noBat] : [noBat, platItems]).filter(arr => arr.length > 0);
+    const baseSubsets = (forceRoute === "EMS空运" ? [noBat] : [noBat, platItems]).filter(arr => arr.length > 0);
+    const trySubsets = [...baseSubsets];
+    // 轻件同类合单候选（限 2 件）：平台填写申报内容时写「一个品类+数量」更不易卡
+    baseSubsets.forEach(arr => {
+      const byGrp = new Map();
+      arr.forEach(it => {
+        if (!isWhItemLightForSameCat(it)) return;
+        const g = getWhItemGroupKey(it);
+        if (g === "MEDIA_ACC") return;
+        if (!byGrp.has(g)) byGrp.set(g, []);
+        byGrp.get(g).push(it);
+      });
+      byGrp.forEach(gArr => {
+        if (gArr.length >= 2) trySubsets.push(gArr);
+      });
+    });
     trySubsets.forEach(arr => {
       const picked = [];
-      const usedGroups = new Set();
+      const groupCounts = {};
       let sumG = 0;
       let sumJpy = 0;
       let batCnt = 0;
@@ -9375,14 +9425,22 @@ function buildAutoRecDraft(r, forceMode, excludeIds, forceRoute) {
         if (picked.length > 0 && isBat && batCnt >= 1) continue;
         // Avoid mixing 13% AV products with 20% high-tax AV accessories (mainland customs, bidirectional)
         if (picked.length > 0 && !r.hk_capable && ((picked.some(isWhItemAvProduct) && isWhItemAvAccessory(it)) || (picked.some(isWhItemAvAccessory) && isWhItemAvProduct(it)))) continue;
-        // Avoid bundling 2+ hardware devices of the same category (customs personal-use rule)
-        if (grp !== "MEDIA_ACC" && usedGroups.has(grp)) continue;
+        // 轻件同类合单限 2 件（单一品类+数量申报不易卡）；重件同类或超过 2 件仍禁止
+        if (grp !== "MEDIA_ACC") {
+          const curCnt = groupCounts[grp] || 0;
+          if (curCnt >= 2) continue;
+          if (curCnt === 1) {
+            if (!isWhItemLightForSameCat(it) || !picked.every(isWhItemLightForSameCat) || picked.length >= 2) continue;
+            if (sumG > 0 && w > 0 && sumG + w > 2500) continue;
+          }
+        }
         picked.push(it);
-        usedGroups.add(grp);
+        groupCounts[grp] = (groupCounts[grp] || 0) + 1;
         sumG += w;
         sumJpy += jpy;
         if (isBat) batCnt++;
-        if (picked.length >= 3) break;
+        const isSameCatPair = picked.length === 2 && grp !== "MEDIA_ACC" && groupCounts[grp] === 2;
+        if (isSameCatPair || picked.length >= 3) break;
       }
       if (!picked.length) picked.push(arr[0]);
       const mineBonus = picked.filter(x => x.assigned_who === r.who).length * 120;
@@ -9394,7 +9452,10 @@ function buildAutoRecDraft(r, forceMode, excludeIds, forceRoute) {
       const pickedSumG = picked.reduce((s, x) => s + (Number(x.weight_g) || 0), 0);
       const canEms = picked.every(x => !isWhItemBattery(x)) && pickedSumG <= 2000;
       const emsBonus = canEms ? 60 : 0;
-      const score = picked.length * 100 + urgentCntBonus + urgentDaysBonus + mineBonus + emsBonus;
+      const firstGrp = getWhItemGroupKey(picked[0]);
+      const isSameCatLightPair = picked.length === 2 && firstGrp !== "MEDIA_ACC" && picked.every(x => getWhItemGroupKey(x) === firstGrp && isWhItemLightForSameCat(x)) && pickedSumG <= 2500;
+      const sameCatDeclBonus = isSameCatLightPair ? 45 : 0;
+      const score = picked.length * 100 + urgentCntBonus + urgentDaysBonus + mineBonus + emsBonus + sameCatDeclBonus;
       if (score > bestScore) {
         bestScore = score;
         bestGroup = picked;
@@ -9570,8 +9631,14 @@ function addRecDraftSlot(who) {
   const wh = (DB.jp_warehouse || []).filter(x => x.status !== "已合箱发出" && !alreadyInParcel.has(String(x.name || "").trim().toLowerCase()));
   const first = wh.find(x => x.id === d.itemIds[0]);
   const used = new Set(d.itemIds);
-  const usedGroups = new Set(d.itemIds.map(id => getWhItemGroupKey(wh.find(x => x.id === id))).filter(g => g !== "MEDIA_ACC"));
-  const curSumJpy = d.itemIds.reduce((s, id) => s + (Number((wh.find(x => x.id === id) || {}).price_jpy) || 0), 0);
+  const curItems = d.itemIds.map(id => wh.find(x => x.id === id)).filter(Boolean);
+  const groupCounts = {};
+  curItems.forEach(it => {
+    const g = getWhItemGroupKey(it);
+    if (g !== "MEDIA_ACC") groupCounts[g] = (groupCounts[g] || 0) + 1;
+  });
+  const curSumJpy = curItems.reduce((s, it) => s + (Number(it.price_jpy) || 0), 0);
+  const curSumG = curItems.reduce((s, it) => s + (Number(it.weight_g) || 0), 0);
   const fx = getJpFxRate();
   const recObj = (DB.jp_receivers || []).find(r => r.who === who);
   const isHkRec = Boolean(recObj && recObj.hk_capable);
@@ -9586,13 +9653,23 @@ function addRecDraftSlot(who) {
     return;
   }
   const sortByRem = arr => [...arr].sort((a, b) => getWhItemRemainingDays(a) - getWhItemRemainingDays(b));
-  const curItems = d.itemIds.map(id => wh.find(x => x.id === id)).filter(Boolean);
   const curBatCnt = curItems.filter(isWhItemBattery).length;
   const curHasAvProd = curItems.some(isWhItemAvProduct);
   const curHasAvAcc = curItems.some(isWhItemAvAccessory);
+  const canPairSameCatLight = (x) => {
+    const g = getWhItemGroupKey(x);
+    if (g === "MEDIA_ACC") return true;
+    const cnt = groupCounts[g] || 0;
+    if (cnt === 0) return true;
+    if (cnt === 1 && curItems.length === 1 && isWhItemLightForSameCat(x) && curItems.every(isWhItemLightForSameCat)) {
+      const w = Number(x.weight_g) || 0;
+      return !(curSumG > 0 && w > 0 && curSumG + w > 2500);
+    }
+    return false;
+  };
   const ideal = sortByRem(samePlatPool.filter(x =>
     !isWhItemHeavy(x) &&
-    !usedGroups.has(getWhItemGroupKey(x)) &&
+    canPairSameCatLight(x) &&
     !(curBatCnt >= 1 && isWhItemBattery(x)) &&
     !(!isHkRec && ((curHasAvProd && isWhItemAvAccessory(x)) || (curHasAvAcc && isWhItemAvProduct(x)))) &&
     (isHkRec || Math.round((curSumJpy + (Number(x.price_jpy) || 0)) * fx) <= 1800)
@@ -9794,8 +9871,9 @@ function renderJpReceivers() {
     const emsBatWarn = draft.route === "EMS空运" && hasBatInDraft;
     const emsWtWarn = draft.route === "EMS空运" && draftTotalG > 2000;
     const platMixWarn = draftPlats.length > 1;
-    const devGroups = draftItems.map(getWhItemGroupKey).filter(g => g !== "MEDIA_ACC");
-    const dupCatWarn = new Set(devGroups).size < devGroups.length;
+    const devGroupCounts = {};
+    draftItems.forEach(x => { const g = getWhItemGroupKey(x); if (g !== "MEDIA_ACC") devGroupCounts[g] = (devGroupCounts[g] || 0) + 1; });
+    const dupCatWarn = Object.entries(devGroupCounts).some(([g, c]) => c >= 3 || (c === 2 && !(draftItems.length === 2 && draftTotalG <= 2500 && draftItems.every(isWhItemLightForSameCat))));
     const avAccMixWarn = !r.hk_capable && draftItems.length > 1 && draftItems.some(isWhItemAvProduct) && draftItems.some(isWhItemAvAccessory);
     const unboxMixWarn = !r.hk_capable && draftItems.length > 1 && draftItems.some(x => _isUnboxingMagnetText((x.category || "") + " " + (x.name || ""))) && draftItems.some(x => {
       const c = _classifyItemCustoms(x.name, x.category, true);
@@ -10205,7 +10283,7 @@ function renderJpDeclDictPage() {
             <div><b style="color:var(--cyan);">13% 档</b>：随身听/播放器（MD/CD/DAT/磁带/卡座/功放）、数码相机/CCD/摄像机、IT数码、音像书刊</div>
             <div><b style="color:#ff8c1a;">20% 档</b>：纯配件类（线控/遥控/耳机/电池/电源/线材/零件）及其他未归类物品</div>
             <div><b style="color:var(--green);">免征与限值</b>：单箱行邮税 ≤¥50 免征；多件合箱限值 ¥2,000（超额商业报关 +¥250）；HK-HUB ¥0</div>
-            <div><b style="color:var(--crimson);">同类风控</b>：同箱 ≥2 台同类主机易触发非自用核税（+¥200）；下方每项品类可直接改税率</div>
+            <div><b style="color:var(--crimson);">同类风控</b>：轻件同类可合单（限 2 件、单品类+数量申报不易卡）；≥3 件或重件多台易卡数量/核税（+¥200）</div>
           </div>
         </div>
 
