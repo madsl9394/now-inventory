@@ -2918,9 +2918,13 @@
     }
     .hud-sheet-foot .btn { min-height: 44px; font-size: 13px; width: 100%; justify-content: center; touch-action: manipulation; }
   }
-  /* 暂隐各页面顶部 KPI 栏（后续需要时删除此规则即可恢复） */
+  /* 暂隐各页面顶部 KPI 栏与包裹总览/快捷胶囊（后续需要时删除即可恢复） */
   .kpi-grid, .st-kpi-grid, .jp-kpi-grid, .av-kpi-grid,
-  .ml-kpi-grid, .rec-kpi-grid, .rw-kpi-grid, .ov-kpi-grid { display: none !important; }
+  .ml-kpi-grid, .rec-kpi-grid, .rw-kpi-grid, .ov-kpi-grid,
+  #jpTrPipeline, #jpTrQuickPills, .jp-tr-compact-hd { display: none !important; }
+  @media (max-width: 960px) {
+    #jp-sub-transit .jp-sticky-bar .filters { display: flex !important; }
+  }
 </style>
 </head>
 <body>
@@ -3260,6 +3264,16 @@
             <option value="DONE">已签收归档</option>
             <option value="all">全部包裹</option>
           </select>
+          <select id="jpTrStageSel" onchange="onJpTrStageSelChange(this.value)">
+            <option value="">包裹进度（全部）</option>
+            <option value="pre">日本仓待发</option>
+            <option value="departed">离日国际在途</option>
+            <option value="arrived_cn">抵华互换局</option>
+            <option value="customs">海关申报/缴税</option>
+            <option value="released">已放行派送中</option>
+            <option value="abnormal">异常警报</option>
+            <option value="done">已签收归档</option>
+          </select>
           <select id="jpTrWho" onchange="renderJpTransit()">
             <option value="">全部收货人</option>
             <option value="Fa">Fa</option><option value="Mo">Mo</option>
@@ -3284,7 +3298,7 @@
           <div style="display:flex;gap:6px;">
             <button id="jpCloudTrackBtn" class="btn" style="border-color:var(--green);color:var(--green);" onclick="triggerJpCloudTrackSync()" title="触发 GitHub Actions 立即抓取日本邮政最新轨迹并同步到云端">[ 云端抓物流 ]</button>
             <span id="jpCloudTrackStatus" style="font-family:var(--font-mono);font-size:10px;line-height:1.25;color:var(--muted);display:inline-flex;flex-direction:column;justify-content:center;white-space:nowrap;"></span>
-            <button class="btn" style="border-color:var(--cyan);color:var(--cyan);" onclick="openJpBatchModal()" title="批量更新包裹进度">[ 批量更新 ]</button>
+            <button class="btn" style="display:none;border-color:var(--cyan);color:var(--cyan);" onclick="openJpBatchModal()" title="批量更新包裹进度">[ 批量更新 ]</button>
             <button class="btn" onclick="resetJpTrFilters()">[ 重置 ]</button>
           </div>
         </div>
@@ -3577,6 +3591,16 @@
     </div>
     <div style="display:flex;flex-direction:column;gap:14px;">
       <div>
+        <div style="font-family:var(--font-mono);font-size:10.5px;color:var(--green);letter-spacing:0.06em;margin-bottom:8px;padding-left:7px;border-left:2px solid var(--green);">CLOUD_AUTO // 云端自动抓物流</div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 10px;background:rgba(42,245,152,0.05);border:1px solid rgba(42,245,152,0.22);border-radius:2px;font-family:var(--font-mono);font-size:11px;">
+          <div style="display:flex;flex-direction:column;gap:3px;">
+            <span style="color:var(--green);font-weight:700;">定时自动抓取 · 每天 08:30 / 14:30 / 20:30</span>
+            <span id="sysCloudTrackStatus" style="color:var(--muted);font-size:10.5px;">最近同步：尚未记录</span>
+          </div>
+          <button class="btn btn-sm" style="border-color:rgba(42,245,152,0.45);color:var(--green);" onclick="closeSystemHubModal();if(typeof triggerJpCloudTrackSync==='function')triggerJpCloudTrackSync()">立即抓取</button>
+        </div>
+      </div>
+      <div>
         <div style="font-family:var(--font-mono);font-size:10.5px;color:var(--cyan);letter-spacing:0.06em;margin-bottom:8px;padding-left:7px;border-left:2px solid var(--cyan);">FIELD &amp; LINK // 现场盘点、联动与快照</div>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:8px;">
           <button class="btn btn-cyan" style="justify-content:flex-start;padding:10px 12px;height:auto;" onclick="closeSystemHubModal();openFieldAuditModal()">
@@ -3831,12 +3855,29 @@ function getReceiverRiskColor(who) {
   return pol.riskLevel.includes("低风险") ? "var(--green)" : pol.riskLevel === "中风险" ? "var(--amber)" : "var(--crimson)";
 }
 
+function onJpTrStageSelChange(val) {
+  const stEl = document.getElementById("jpTrStatus");
+  if (val === "done") {
+    jpTrStageFilter = "";
+    if (stEl) stEl.value = "DONE";
+  } else if (!val) {
+    jpTrStageFilter = "";
+    if (stEl && stEl.value === "DONE") stEl.value = "active";
+  } else {
+    jpTrStageFilter = val;
+    if (stEl) stEl.value = "active";
+  }
+  renderJpTransit();
+}
+
 function resetJpTrFilters() {
   jpTrStageFilter = "";
   jpTrQuickFilter = "";
   jpTrReorderMode = false;
   document.getElementById("jpTrSearch").value = "";
   document.getElementById("jpTrStatus").value = "active";
+  const stgEl = document.getElementById("jpTrStageSel");
+  if (stgEl) stgEl.value = "";
   document.getElementById("jpTrWho").value = "";
   document.getElementById("jpTrPlat").value = "";
   const sortEl = document.getElementById("jpTrSort");
@@ -4127,12 +4168,16 @@ async function triggerJpCloudTrackSync() {
 function updateJpCloudTrackStatusUI() {
   const el = document.getElementById("jpCloudTrackStatus");
   const mobBtn = document.getElementById("jpMobCloudTrackBtn");
+  const sysEl = document.getElementById("sysCloudTrackStatus");
   const info = (typeof DB !== "undefined" && DB && DB.jp_track_last_sync) ? DB.jp_track_last_sync : null;
+  const schedTxt = "每天 08:30 / 14:30 / 20:30 自动抓取";
   if (!info || !info.at) {
     if (el) {
       el.style.color = "var(--muted)";
-      el.textContent = "尚未记录抓取";
+      el.innerHTML = `<span>自动 08:30/14:30/20:30</span><span style="opacity:0.75;">尚未记录抓取</span>`;
+      el.title = `云端定时任务：${schedTxt}`;
     }
+    if (sysEl) sysEl.textContent = "最近同步：尚未记录";
     if (mobBtn && !jpCloudTrackBusy) mobBtn.textContent = "抓物流";
     return;
   }
@@ -4146,11 +4191,15 @@ function updateJpCloudTrackStatusUI() {
   if (el) {
     el.style.color = fail > 0 ? "var(--amber)" : "var(--green)";
     el.innerHTML = `<span>${ts}</span><span style="opacity:0.82;">更新${chg}/${chk}${fail > 0 ? ` · 败${fail}` : ""}</span>`;
-    el.title = `最近一次 GitHub Actions 抓取：${ts}（检查 ${chk} 单，更新 ${chg} 单，失败 ${fail} 单）`;
+    el.title = `云端定时任务：${schedTxt}\n最近一次抓取：${ts}（检查 ${chk} 单，更新 ${chg} 单，失败 ${fail} 单）`;
+  }
+  if (sysEl) {
+    sysEl.style.color = fail > 0 ? "var(--amber)" : "var(--ink)";
+    sysEl.textContent = `最近同步：${ts} · 检查 ${chk} 单 / 更新 ${chg} 单${fail > 0 ? ` / 失败 ${fail} 单` : ""}`;
   }
   if (mobBtn && !jpCloudTrackBusy) {
     mobBtn.textContent = `抓物流·${hm}`;
-    mobBtn.title = `最近一次云端抓取：${ts}（查${chk}/更${chg}），点击立即重新抓取`;
+    mobBtn.title = `云端定时：${schedTxt} | 最近：${ts}（查${chk}/更${chg}），点击立即重新抓取`;
   }
 }
 
@@ -28492,6 +28541,7 @@ function exportCSV() {
 function openSystemHubModal() {
   if (typeof updateUndoBtnBadge === "function") updateUndoBtnBadge();
   if (typeof updateMonitorHeaderBadge === "function") updateMonitorHeaderBadge();
+  if (typeof updateJpCloudTrackStatusUI === "function") updateJpCloudTrackStatusUI();
   document.getElementById("systemHubModal").classList.add("open");
 }
 function closeSystemHubModal() {
