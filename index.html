@@ -3739,7 +3739,7 @@ let jpTrColDragKey = "";
 const JP_TR_COL_DEFS = {
   who: { key: "who", label: "收货人", short: "收货人", track: "58px", trackMd: "52px" },
   route: { key: "route", label: "路线", short: "路线", track: "82px", trackMd: "72px" },
-  prog: { key: "prog", label: "当前阶段 · 6段进度（点击直达）", short: "6段进度", track: "172px", trackMd: "148px" },
+  prog: { key: "prog", label: "当前阶段 · 6段进度", short: "6段进度", track: "172px", trackMd: "148px" },
   days: { key: "days", label: "在途", short: "在途", track: "96px", trackMd: "86px" },
   items: { key: "items", label: "商品明细 / 规格", short: "商品明细", track: "minmax(150px,1.25fr)", trackMd: "minmax(120px,1.2fr)" },
   track: { key: "track", label: "单号 / 最新轨迹", short: "单号轨迹", track: "minmax(150px,1.15fr)", trackMd: "minmax(110px,1fr)" },
@@ -4805,7 +4805,7 @@ function injectJpTrackStackStyles() {
     .jp-tr-compact-hd{display:grid;grid-template-columns:var(--tr-cols, 58px 82px 172px 96px minmax(150px,1.25fr) minmax(150px,1.15fr) 118px);align-items:center;gap:8px;padding:4px 10px;font-family:var(--font-mono);font-size:10px;color:var(--muted);letter-spacing:0.04em;border-bottom:1px solid rgba(255,255,255,0.08);margin-bottom:2px;}
     .jp-tr-sort-hd{appearance:none;background:transparent;border:0;padding:0;color:var(--muted);font-family:var(--font-mono);font-size:10px;letter-spacing:0.04em;cursor:pointer;display:inline-flex;align-items:center;gap:3px;transition:color .12s ease;}
     .jp-tr-sort-hd:hover,.jp-tr-sort-hd.is-active{color:var(--cyan);}
-    .jp-tr-row{display:grid;grid-template-columns:var(--tr-cols, 58px 82px 172px 96px minmax(150px,1.25fr) minmax(150px,1.15fr) 118px);align-items:center;gap:8px;padding:5px 10px;background:#0D0B14;border:1px solid var(--border);border-left:3px solid var(--blade-bar,var(--muted));cursor:pointer;transition:background .12s ease,border-color .12s ease;}
+    .jp-tr-row{display:grid;grid-template-columns:var(--tr-cols, 58px 82px 172px 96px minmax(150px,1.25fr) minmax(150px,1.15fr) 118px);align-items:center;gap:8px;padding:5px 10px;background:#0D0B14;border:1px solid var(--border);border-left:3px solid var(--blade-bar,var(--muted));cursor:default;transition:background .12s ease,border-color .12s ease;}
     .jp-tr-row:hover{background:#141120;border-color:rgba(0,240,255,0.45);border-left-color:var(--blade-bar,var(--cyan));}
     .jp-tr-row.is-done{opacity:0.65;}
     .jp-tr-row.is-done:hover{opacity:1;}
@@ -4913,7 +4913,7 @@ function injectJpTrackStackStyles() {
       .jp-tr-pipe-grid{grid-template-columns:repeat(4,minmax(0,1fr));}
       .jp-tr-body{grid-template-columns:1fr;gap:6px;}
       .jp-tr-compact-hd{display:none;}
-      .jp-tr-row{grid-template-columns:auto auto 1fr auto;grid-template-areas:"who route prog days" "items items items acts" "track track track acts";gap:4px 7px;padding:6px 8px;}
+      .jp-tr-row{grid-template-columns:var(--tr-mob-cols, auto auto 1fr auto);grid-template-areas:var(--tr-mob-areas, "who route prog days" "items items items acts" "track track track acts");gap:4px 7px;padding:6px 8px;}
       .jp-tr-row-who{grid-area:who;}
       .jp-tr-row-route{grid-area:route;}
       .jp-tr-row-prog{grid-area:prog;}
@@ -7022,6 +7022,7 @@ function toggleJpTrStageFilter(stageKey) {
 
 function setJpTrGroupMode(mode) {
   jpTrGroupMode = mode;
+  jpTrExpandedIds.clear();
   try { localStorage.setItem("NOW_JP_TR_GROUP_MODE", mode); } catch (e) {}
   renderJpTransit();
 }
@@ -7139,7 +7140,7 @@ function renderJpTransitPipeline(allParcels) {
       }).join("")}
     </div>
     <div class="jp-tr-pipe-foot ${isTipOnly ? "is-tip-only" : ""}">
-      <span>${stVal === "DONE" ? `当前查看：<b style="color:var(--green);">已签收归档 (${doneCnt})</b> <button type="button" class="jp-blade-edit" style="color:var(--yellow);" onclick="toggleJpTrStageFilter('done')">[ 返回在途 ]</button>` : (jpTrStageFilter ? `当前阶段筛选：<b style="color:var(--cyan);">${(nodes.find(x => x.key === jpTrStageFilter) || {}).label || jpTrStageFilter}</b> <button type="button" class="jp-blade-edit" style="color:var(--yellow);" onclick="toggleJpTrStageFilter('${jpTrStageFilter}')">[ 取消筛选 ]</button>` : "提示：点击包裹上的进度节点可直接跳转阶段，点击单号可一键复制")}</span>
+      <span>${stVal === "DONE" ? `当前查看：<b style="color:var(--green);">已签收归档 (${doneCnt})</b> <button type="button" class="jp-blade-edit" style="color:var(--yellow);" onclick="toggleJpTrStageFilter('done')">[ 返回在途 ]</button>` : (jpTrStageFilter ? `当前阶段筛选：<b style="color:var(--cyan);">${(nodes.find(x => x.key === jpTrStageFilter) || {}).label || jpTrStageFilter}</b> <button type="button" class="jp-blade-edit" style="color:var(--yellow);" onclick="toggleJpTrStageFilter('${jpTrStageFilter}')">[ 取消筛选 ]</button>` : "提示：物流进度由云端自动抓取，如需手动调整请点「编 / 编辑」，点击单号可一键复制")}</span>
     </div>
   `;
 }
@@ -7212,7 +7213,7 @@ function renderJpTransitCard(p, idx, pIdx) {
       <div class="jp-tr-card-hd">
         <div class="jp-tr-hd-left">
           ${p.status !== "DONE"
-            ? `<span class="jp-tr-stage-pill" style="--st-c:${barColor};" onclick="event.stopPropagation();${stageFn}" title="${stageTitle}">${esc(statusZh)} <span style="opacity:0.75;">↻</span></span>`
+            ? `<span class="jp-tr-stage-pill" style="--st-c:${barColor};cursor:default;">${esc(statusZh)}</span>`
             : `<span class="jp-tr-stage-pill" style="--st-c:${barColor};cursor:default;">${esc(statusZh)}</span>`}
           <span class="jp-tr-who-pill" style="--rc:${getReceiverRiskColor(p.who)};" title="收货人">${esc((p.who || "未指派").toUpperCase())}</span>
           <span class="jp-tr-route-pill" style="color:${rm.color};">${rm.icon}<span>${esc(sla.short)}</span></span>
@@ -7232,7 +7233,7 @@ function renderJpTransitCard(p, idx, pIdx) {
         ${stepper.steps.map((st, sIdx) => {
           const cls = sIdx < stepper.activeIdx ? "is-done" : sIdx === stepper.activeIdx ? "is-cur" : "";
           return `
-            <div class="jp-tr-step ${cls}" onclick="jumpParcelStageStep(${idx},'${st.key}')" title="${st.title}">
+            <div class="jp-tr-step ${cls}" style="cursor:default;" title="${st.title}">
               <span class="jp-tr-step-dot"></span>
               <span class="jp-tr-step-lbl">${esc(st.label)}</span>
               <span class="jp-tr-step-tag">${st.tag}</span>
@@ -7358,17 +7359,45 @@ function renderJpTransitCompactRow(p, idx) {
   const colsCss = cols.map(k => JP_TR_COL_DEFS[k].track).join(" ");
   const colsMdCss = cols.map(k => JP_TR_COL_DEFS[k].trackMd).join(" ");
 
+  // 移动端/iOS 3行紧凑布局：按可见列动态折叠隐藏列空位，不留白
+  const colSet = new Set(cols);
+  const mobTop = ["who", "route", "prog", "days"].filter(k => colSet.has(k));
+  const hasItems = colSet.has("items");
+  const hasTrack = colSet.has("track");
+  const hasActs = colSet.has("acts");
+  const mobN = Math.max(mobTop.length, hasActs ? 2 : 1);
+  let mobColTracks = mobTop.map(k => k === "prog" ? "minmax(0,1fr)" : "auto");
+  while (mobColTracks.length < mobN) mobColTracks.push(mobColTracks.length === 0 ? "minmax(0,1fr)" : "auto");
+  if (!mobColTracks.some(t => t.includes("1fr"))) mobColTracks[Math.max(0, mobN - 2)] = "minmax(0,1fr)";
+  const mobAreas = [];
+  if (mobTop.length > 0) {
+    const r1 = mobTop.slice();
+    while (r1.length < mobN) r1.push(r1[r1.length - 1]);
+    mobAreas.push(`"${r1.join(" ")}"`);
+  }
+  if (hasItems) {
+    const r2 = hasActs ? Array(mobN - 1).fill("items").concat("acts") : Array(mobN).fill("items");
+    mobAreas.push(`"${r2.join(" ")}"`);
+  }
+  if (hasTrack) {
+    const r3 = hasActs ? Array(mobN - 1).fill("track").concat("acts") : Array(mobN).fill("track");
+    mobAreas.push(`"${r3.join(" ")}"`);
+  }
+  if (!hasItems && !hasTrack && hasActs) {
+    mobAreas.push(`"${Array(mobN).fill("acts").join(" ")}"`);
+  }
+  const mobColsCss = mobColTracks.join(" ");
+  const mobAreasCss = mobAreas.join(" ") || '"who"';
+
   const cells = {
     who: `<span class="jp-tr-row-who" style="--rc:${getReceiverRiskColor(p.who)};" onclick="event.stopPropagation();${jpTrReorderMode ? "" : `toggleJpTrQuickWho('${esc(p.who || "")}')`}" title="${jpTrReorderMode ? "拖拽调整顺序" : `点击一键筛选收货人：${esc((p.who || "未指派").toUpperCase())}`}">${jpTrReorderMode ? '<span class="jp-tr-drag-ico">⋮⋮</span>' : ""}${esc((p.who || "未指派").toUpperCase())}</span>`,
     route: `<span class="jp-tr-row-route" style="color:${rm.color};" title="${esc(p.route || "")} · ${esc(p.platform || "")}">${rm.icon}<span>${esc(sla.short)}</span></span>`,
     prog: `<div class="jp-tr-row-prog" style="--st-c:${barColor};--step-c:${stepper.tone};">
-        ${p.status !== "DONE"
-          ? `<span class="jp-tr-row-stage is-clickable" onclick="event.stopPropagation();${stageFn}" title="点击快速推进阶段">${esc(statusZh)} <span style="opacity:0.65;">↻</span></span>`
-          : `<span class="jp-tr-row-stage">${esc(statusZh)}</span>`}
-        <div class="jp-tr-mini-bars" onclick="event.stopPropagation()">
+        <span class="jp-tr-row-stage">${esc(statusZh)}</span>
+        <div class="jp-tr-mini-bars">
           ${stepper.steps.map((st, sIdx) => {
             const cls = sIdx < stepper.activeIdx ? "is-done" : sIdx === stepper.activeIdx ? "is-cur" : "";
-            return `<span class="jp-tr-mini-seg ${cls}" onclick="jumpParcelStageStep(${idx},'${st.key}')" title="点击跳转到：${esc(st.label)}（${esc(st.title)}）"></span>`;
+            return `<span class="jp-tr-mini-seg ${cls}" style="cursor:default;" title="${esc(st.label)}（${esc(st.title)}）"></span>`;
           }).join("")}
         </div>
       </div>`,
@@ -7397,7 +7426,7 @@ function renderJpTransitCompactRow(p, idx) {
   };
 
   return `
-    <div class="jp-tr-row ${p.status === "DONE" ? "is-done" : ""} ${jpTrReorderMode ? "is-reorder" : ""}" style="--blade-bar:${barColor};--tr-cols:${colsCss};--tr-cols-md:${colsMdCss};" ${dragAttrs} onclick="${jpTrReorderMode ? "" : `toggleJpTrRowExpand('${esc(p.id)}')`}" title="${jpTrReorderMode ? "上下拖拽或点右侧箭头调整排序" : "点击展开完整详情卡片"}">
+    <div class="jp-tr-row ${p.status === "DONE" ? "is-done" : ""} ${jpTrReorderMode ? "is-reorder" : ""}" style="--blade-bar:${barColor};--tr-cols:${colsCss};--tr-cols-md:${colsMdCss};--tr-mob-cols:${mobColsCss};--tr-mob-areas:${mobAreasCss};" ${dragAttrs}${jpTrReorderMode ? ` title="上下拖拽或点右侧箭头调整排序"` : ""}>
       ${cols.map(k => cells[k] || "").join("")}
     </div>
   `;
@@ -7926,10 +7955,7 @@ function renderJpTransitConflictMatrix(list, allParcels) {
       crossTags.push({ cls: "is-unbox", text: `海关清关中 ${customsCnt}单` });
     }
     if (unboxMixPkgs.length > 0) hasHighRisk = true;
-    if (taxMixPkgs.length > 0) hasWarnRisk = true;
-    if (megaHeavyKg >= 10) hasWarnRisk = true;
-    if (maxBatchQty >= 100) hasHighRisk = true;
-    else if (maxBatchQty > 30) hasWarnRisk = true;
+    // 大批量 / 超重 / 跨税混装仅在单包诊断行提示，不拉黄或拉红整个收件人通道
     if (livePkgCnt >= 2) hasWarnRisk = true;
 
     let closeSea = false;
@@ -8281,7 +8307,7 @@ function renderJpTransit() {
   const hdCells = {
     who: `<button type="button" class="jp-tr-sort-hd ${sortBy === "who" ? "is-active" : ""}" onclick="toggleJpTrColSort('who')" title="点击按收货人排序">收货人${whoSortMark}</button>`,
     route: `<button type="button" class="jp-tr-sort-hd ${sortBy === "route" ? "is-active" : ""}" onclick="toggleJpTrColSort('route')" title="点击按物流路线排序">路线${routeSortMark}</button>`,
-    prog: `<span>当前阶段 · 6段进度（点击直达）</span>`,
+    prog: `<span>当前阶段 · 6段进度</span>`,
     days: `<button type="button" class="jp-tr-sort-hd ${sortBy === "days_desc" || sortBy === "days_asc" ? "is-active" : ""}" style="justify-content:center;" onclick="toggleJpTrColSort('days')" title="点击按在途天数升降序切换">在途${daysSortMark}</button>`,
     items: `<span>商品明细 / 规格</span>`,
     track: `<span>单号 / 最新轨迹</span>`,
