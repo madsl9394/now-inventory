@@ -3749,7 +3749,7 @@ const JP_TR_COL_DEFS = {
   days: { key: "days", label: "在途", short: "在途", track: "96px", trackMd: "86px" },
   items: { key: "items", label: "商品明细 / 规格", short: "商品明细", track: "minmax(150px,1.25fr)", trackMd: "minmax(120px,1.2fr)" },
   track: { key: "track", label: "单号 / 最新轨迹", short: "单号轨迹", track: "minmax(150px,1.15fr)", trackMd: "minmax(110px,1fr)" },
-  acts: { key: "acts", label: "操作", short: "操作", track: "118px", trackMd: "96px" }
+  acts: { key: "acts", label: "操作", short: "操作", track: "136px", trackMd: "118px" }
 };
 const JP_TR_DEFAULT_COLS = ["who", "route", "prog", "days", "items", "track", "acts"];
 
@@ -4625,6 +4625,8 @@ function injectJpTrackStackStyles() {
     .jp-blade-copy{display:inline-flex;align-items:center;gap:4px;padding:1px 4px;border:0;background:transparent;color:var(--ink);font-family:var(--font-mono);font-size:11px;font-weight:600;letter-spacing:0.03em;cursor:pointer;transition:color .14s ease;}
     .jp-blade-copy:hover{color:var(--cyan);}
     .jp-blade-copy.is-copied{color:var(--green);}
+    .jp-blade-copy .jp-copy-hint{width:11px;height:11px;opacity:0;transform:translateX(-2px);transition:opacity .14s ease,transform .14s ease;flex-shrink:0;pointer-events:none;}
+    .jp-blade-copy:hover .jp-copy-hint,.jp-blade-copy:focus-visible .jp-copy-hint{opacity:0.9;transform:translateX(0);}
     .jp-blade-mid{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-top:4px;}
     .jp-blade-title{font-size:14px;font-weight:700;color:var(--ink);line-height:1.4;min-width:0;flex:1;}
     .jp-blade-items{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1;}
@@ -7226,12 +7228,6 @@ function renderJpTransitPipeline(allParcels) {
         <svg class="hud-ico" style="color:var(--cyan);" viewBox="0 0 16 16"><path d="M2 8h12M10 4l4 4-4 4"/></svg>
         <span>全局包裹双段进度总览</span>
       </div>
-      <div class="jp-tr-pipe-stats">
-        <span>在途 <b>${active.length}</b> 单</span>
-        ${actionCnt > 0 ? `<span style="color:var(--amber);">待办 <b style="color:var(--amber);">${actionCnt}</b></span>` : `<span style="color:var(--green);">待办 0</span>`}
-        ${overdueCnt > 0 ? `<span style="color:var(--crimson);">超期 <b style="color:var(--crimson);">${overdueCnt}</b></span>` : ""}
-        <span>均 <b>${avgDays}</b> 天</span>
-      </div>
       <div style="display:inline-flex;align-items:center;gap:5px;flex-shrink:0;">
         <button type="button" id="jpMobCloudTrackBtn" class="jp-mob-track-btn" style="display:none;" onclick="triggerJpCloudTrackSync()" title="触发 GitHub Actions 抓取最新日本邮政物流">抓物流</button>
         <button type="button" class="jp-mob-filter-toggle ${isMobOpen || hasAdvFilter ? "is-active" : ""}" onclick="toggleJpTrMobFilters()">
@@ -7526,7 +7522,7 @@ function renderJpTransitCompactRow(p, idx) {
       </div>`,
     track: `<div class="jp-tr-row-track" onclick="event.stopPropagation()">
         ${p.tracking_no
-          ? `<button type="button" class="jp-blade-copy" style="padding:0;font-size:10.5px;justify-content:flex-start;" onclick="copyTrackWithFeedback(this,'${esc(p.tracking_no)}')" title="点击复制单号">${esc(p.tracking_no)}</button>`
+          ? `<button type="button" class="jp-blade-copy" style="padding:0;font-size:10.5px;justify-content:flex-start;" onclick="copyTrackWithFeedback(this,'${esc(p.tracking_no)}')" title="点击复制单号"><span>${esc(p.tracking_no)}</span><svg class="hud-ico jp-copy-hint" viewBox="0 0 16 16"><rect x="5" y="5" width="8.5" height="8.5"/><path d="M3 11V3h8"/></svg></button>`
           : `<button type="button" class="jp-track-empty" style="height:17px;padding:0 5px;font-size:9.5px;width:fit-content;" onclick="openJpParcelModal(${idx},'jpTrack')">+ 单号</button>`}
         <span class="jp-tr-row-latest" title="${esc(latestOneLine)}">${esc(latestOneLine || (p.notes ? "备注: " + p.notes : "暂无轨迹"))}</span>
       </div>`,
@@ -7537,7 +7533,7 @@ function renderJpTransitCompactRow(p, idx) {
           <button type="button" class="jp-tr-ord-btn" ${isLast ? "disabled" : ""} onclick="moveJpTrParcel('${esc(p.id)}','down')" title="下移">↓</button>
         ` : `
           ${p.status !== "DONE" ? `<button type="button" class="jp-blade-sign" style="padding:1px 6px;font-size:10px;" onclick="markParcelDone(${idx})" title="确认签收并同步入库"><svg viewBox="0 0 16 16"><path d="M8 2v7.5M5 6.8L8 9.8l3-3"/><path d="M2.5 10.5v2.5h11v-2.5"/></svg><span>签收</span></button>` : ""}
-          <button type="button" class="jp-tr-row-expbtn" onclick="openJpParcelModal(${idx})" title="编辑包裹">编</button>
+          <button type="button" class="jp-tr-row-expbtn" style="padding:2px 7px;" onclick="openJpParcelModal(${idx})" title="编辑包裹">编辑</button>
           <button type="button" class="jp-tr-row-expbtn" onclick="toggleJpTrRowExpand('${esc(p.id)}')" title="展开完整卡片">▾</button>
         `}
       </div>`
@@ -8362,14 +8358,14 @@ function renderJpTransit() {
       { id: "conflict", label: "冲突总览", short: "冲突" }
     ];
     const isConflictView = jpTrGroupMode === "conflict" && !jpTrStageFilter;
-    const densityBtns = isConflictView ? "" : `
+    const densityBtns = `<span style="display:inline-flex;align-items:center;gap:inherit;${isConflictView ? "visibility:hidden;pointer-events:none;" : ""}">
       <span class="jp-tr-vsep"></span>
       <button type="button" class="jp-tr-vbtn is-cyan ${jpTrDensity === "compact" ? "is-active" : ""}" onclick="setJpTrDensity('compact')" title="一屏高密度横向对比全部包裹进度"><span class="jp-pipe-full">紧凑对比</span><span class="jp-pipe-short">紧凑</span></button>
       <button type="button" class="jp-tr-vbtn is-cyan ${jpTrDensity === "card" ? "is-active" : ""}" onclick="setJpTrDensity('card')" title="展开完整大卡片与全部商品明细"><span class="jp-pipe-full">详细卡片</span><span class="jp-pipe-short">卡片</span></button>
       <span class="jp-tr-vsep jp-desk-only"></span>
       <button type="button" class="jp-tr-vbtn is-reorder jp-desk-only ${jpTrReorderMode ? "is-active" : ""}" onclick="toggleJpTrReorderMode()" title="${jpTrReorderMode ? "完成并保存自定义排序" : "进入手动拖拽 / 上下调序模式"}"><span class="jp-pipe-full">${jpTrReorderMode ? "完成排序" : "编辑排序"}</span><span class="jp-pipe-short">${jpTrReorderMode ? "完成" : "调序"}</span></button>
       <button type="button" class="jp-tr-vbtn is-cyan jp-desk-only ${jpTrColEditMode ? "is-active" : ""}" onclick="toggleJpTrColEdit()" title="自定义紧凑视图各列模块的前后顺序"><span class="jp-pipe-full">${jpTrColEditMode ? "完成列序" : "列顺序"}</span><span class="jp-pipe-short">${jpTrColEditMode ? "存列" : "列序"}</span></button>
-    `;
+    </span>`;
     swEl.innerHTML = modes.map(m =>
       `<button type="button" class="jp-tr-vbtn ${jpTrGroupMode === m.id ? "is-active" : ""}" onclick="setJpTrGroupMode('${m.id}')"><span class="jp-pipe-full">${m.label}</span><span class="jp-pipe-short">${m.short}</span></button>`
     ).join("") + densityBtns;
