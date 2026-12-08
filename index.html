@@ -2918,6 +2918,9 @@
     }
     .hud-sheet-foot .btn { min-height: 44px; font-size: 13px; width: 100%; justify-content: center; touch-action: manipulation; }
   }
+  /* 暂隐各页面顶部 KPI 栏（后续需要时删除此规则即可恢复） */
+  .kpi-grid, .st-kpi-grid, .jp-kpi-grid, .av-kpi-grid,
+  .ml-kpi-grid, .rec-kpi-grid, .rw-kpi-grid, .ov-kpi-grid { display: none !important; }
 </style>
 </head>
 <body>
@@ -3071,12 +3074,14 @@
               <div id="invFormPills" class="inv-form-pills"></div>
             </div>
           </div>
-          <div id="invSubPills" class="inv-chip-strip"></div>
           <div id="invActiveFilters" class="inv-active-bar"></div>
         </div>
-        <div class="result-meta">
-          <div id="invSummary">共 0 条</div>
-          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <div class="result-meta" style="gap:8px 12px;">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0;">
+            <div id="invSubPills" class="inv-chip-strip" style="margin:0;padding:0;border:0;"></div>
+            <div id="invSummary" style="font-size:11.5px;color:var(--muted);white-space:nowrap;">共 0 条</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
             <button class="btn btn-sm btn-cyan" onclick="openFieldAuditModal('filtered')" title="对当前筛选结果开启单手现场盘点卡片流">现场盘点</button>
             <button class="btn btn-sm" onclick="openLabelsForCurrentSelection()" title="为已勾选或当前筛选设备生成 SKU 二维码资产标签并打印">打印标签</button>
             <button class="btn btn-sm" id="invQuickModeBtn" onclick="toggleInvQuickMode()" title="开启后可在表格中直接修改状态/策略/位置，并支持批量勾选加入纸箱或仓库">[QE] 快速编辑</button>
@@ -3437,7 +3442,7 @@
     <div class="form-grid">
       <div class="form-group"><label>收货人 / 通道</label><select id="jpWho"><option>XY</option><option>ga-fa</option><option>ga-mo</option><option>L</option><option>Fa</option><option>Mo</option><option>gaga</option><option>未分配</option></select></div>
       <div class="form-group"><label>来源平台</label><select id="jpPlat" onchange="syncModalPlatformReceiverGuard('jpPlat','jpWho')"><option>日淘任意门</option><option>乐淘一番</option><option>日本代购</option></select></div>
-      <div class="form-group"><label>快递单号</label><input id="jpTrack" placeholder="如 CN000000000JP / EN000000000JP"></div>
+      <div class="form-group"><label>快递单号</label><input id="jpTrack" placeholder="如 CN000000000JP / EN000000000JP" oninput="if(typeof onJpModalTrackInput==='function')onJpModalTrackInput(this.value)"></div>
       <div class="form-group"><label>物流线路</label><select id="jpRoute"><option>日本邮政海运/SAL</option><option>EMS特快</option><option>竹蜻蜓/含税专线</option><option>国际航空小包</option><option>香港自提</option><option>待选线路</option></select></div>
       <div class="form-group"><label>品类</label><input id="jpCat" list="jpAllCatList" placeholder="如 磁带播放器 / 录像带合单 / MD / Hi-MD" oninput="autoFillDeclEn('jpCat','jpDeclEn')"><datalist id="jpAllCatList"></datalist></div>
       <div class="form-group"><label>重量标注</label><input id="jpWeight" placeholder="如 重物 / 6.7kg"></div>
@@ -3445,10 +3450,18 @@
       <div class="form-group"><label style="display:flex;justify-content:space-between;align-items:center;"><span>折合人民币 (CNY · 限值 ¥2,000)</span><span id="jpPriceCnyPreviewHint" style="font-family:var(--font-mono);font-size:10.5px;color:var(--muted);"></span></label><input type="number" id="jpPriceCnyPreview" min="0" step="10" placeholder="如 1344 · 汇率联动" oninput="syncJpPriceFromCny('jpPriceJpy','jpPriceCnyPreview')"></div>
       <div class="form-group full"><label style="display:flex;justify-content:space-between;align-items:center;"><span>自定义英文申报内容（仅限英文）</span><span style="display:inline-flex;gap:8px;"><button type="button" class="jp-blade-edit" onclick="autoFillDeclEn('jpCat','jpDeclEn',true)">[ ↻ 词典匹配 ]</button><button type="button" class="jp-blade-edit" onclick="savePairToDeclDict('jpCat','jpDeclEn')">[ + 存入词典 ]</button><button type="button" class="jp-blade-edit" onclick="openJpDeclDictModal()">[ 编辑词典 ]</button></span></label><input id="jpDeclEn" placeholder="如 Pre-recorded Video Cassette Tapes" oninput="enforceEnDeclInput(this)"></div>
       <div class="form-group full"><label>包裹物品明细</label><textarea id="jpName" rows="2"></textarea></div>
-      <div class="form-group"><label>平台日本本地进度</label><select id="jpLocalStg"><option>已完成出库</option><option>待付国际运费</option><option>平台审核中</option><option>拣货打包中</option><option>仓库加固中</option><option>预留暂存</option></select></div>
-      <div class="form-group"><label style="display:flex;align-items:center;justify-content:space-between;gap:6px;"><span>国际运输进度</span><button type="button" class="jp-blade-edit" style="font-size:10px;padding:1px 6px;" onclick="inferJpParcelStageFromProgress()" title="根据下方最新物流轨迹原文自动匹配进度阶段">[ ↻ 按轨迹匹配 ]</button></label><select id="jpIntlStg"><option>待发出</option><option>离开日本出口互换局</option><option>抵达中国互换局</option><option>海关申报：待补充申报</option><option>海关申请：已补充申报，等待平台反馈</option><option>海关申报：等待用户缴税</option><option>已放行</option><option>派送中</option><option>已签收 DONE</option></select></div>
-      <div class="form-group"><label>已运输天数</label><input type="number" id="jpDays" min="0" placeholder="如 14"></div>
-      <div class="form-group"><label>包裹总状态</label><select id="jpStatus"><option>运输中</option><option>平台审核</option><option>待付款</option><option>异常</option><option>预留</option><option>DONE</option></select></div>
+      <details id="jpParcelAdvStatus" class="form-group full" style="border:1px solid rgba(255,255,255,0.08);border-radius:2px;padding:6px 10px;background:rgba(255,255,255,0.015);">
+        <summary style="cursor:pointer;font-family:var(--font-mono);font-size:11px;color:var(--muted);user-select:none;display:flex;align-items:center;justify-content:space-between;">
+          <span>手动调整进度 / 状态（有单号时由云端自动同步）</span>
+          <span style="font-size:10px;color:var(--cyan);">展开</span>
+        </summary>
+        <div class="form-grid" style="margin-top:10px;">
+          <div class="form-group"><label>平台日本本地进度</label><select id="jpLocalStg"><option>已完成出库</option><option>待付国际运费</option><option>平台审核中</option><option>拣货打包中</option><option>仓库加固中</option><option>预留暂存</option></select></div>
+          <div class="form-group"><label style="display:flex;align-items:center;justify-content:space-between;gap:6px;"><span>国际运输进度</span><button type="button" class="jp-blade-edit" style="font-size:10px;padding:1px 6px;" onclick="inferJpParcelStageFromProgress()" title="根据下方最新物流轨迹原文自动匹配进度阶段">[ ↻ 按轨迹匹配 ]</button></label><select id="jpIntlStg"><option>待发出</option><option>离开日本出口互换局</option><option>抵达中国互换局</option><option>海关申报：待补充申报</option><option>海关申请：已补充申报，等待平台反馈</option><option>海关申报：等待用户缴税</option><option>已放行</option><option>派送中</option><option>已签收 DONE</option></select></div>
+          <div class="form-group"><label>已运输天数</label><input type="number" id="jpDays" min="0" placeholder="如 14"></div>
+          <div class="form-group"><label>包裹总状态</label><select id="jpStatus"><option>运输中</option><option>平台审核</option><option>待付款</option><option>异常</option><option>预留</option><option>DONE</option></select></div>
+        </div>
+      </details>
       <div class="form-group full"><label>最新物流轨迹原文（粘贴 17TRACK / 邮政最新节点）</label><textarea id="jpProg" rows="2" placeholder="如 2026-11-28 14:22 深圳市 51810349, 待收件人向海关提交申报材料"></textarea></div>
       <div class="form-group full"><label>备注（含申报品名 / 放行日期 / 注意事项）</label><textarea id="jpNotes" rows="2"></textarea></div>
     </div>
@@ -10429,6 +10442,17 @@ function openJpParcelModal(idx, focusId) {
   if (focusId) setTimeout(() => { const el = document.getElementById(focusId); if (el) el.focus(); }, 30);
 }
 function closeJpParcelModal() { document.getElementById("jpParcelModal").classList.remove("open"); }
+function onJpModalTrackInput(val) {
+  const s = String(val || "").trim();
+  if (s.length < 8) return;
+  const locEl = document.getElementById("jpLocalStg");
+  const intlEl = document.getElementById("jpIntlStg");
+  const stEl = document.getElementById("jpStatus");
+  if (locEl) locEl.value = "已完成出库";
+  if (intlEl && intlEl.value === "待发出") intlEl.value = "离开日本出口互换局";
+  if (stEl && (stEl.value === "平台审核" || stEl.value === "待付款" || stEl.value === "预留")) stEl.value = "运输中";
+}
+
 function inferJpParcelStageFromProgress() {
   const progEl = document.getElementById("jpProg");
   const stgEl = document.getElementById("jpIntlStg");
