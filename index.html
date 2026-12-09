@@ -4856,8 +4856,44 @@ function injectJpTrackStackStyles() {
     .jp-cf-pre-tag.is-aud{color:#6EB5FF;background:rgba(110,181,255,0.14);border:1px solid rgba(110,181,255,0.45);}
     .jp-cf-pre-tag.is-pay{color:var(--amber);background:rgba(255,184,0,0.14);border:1px solid rgba(255,184,0,0.45);}
     .jp-cf-pre-tag.is-pre{color:var(--muted);background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.16);}
+    .jp-cf-pre-tag.is-sb-near{color:var(--green);background:rgba(74,222,128,0.12);border:1px dashed rgba(74,222,128,0.6);}
+    .jp-cf-pre-tag.is-sb-next{color:var(--amber);background:rgba(255,184,0,0.12);border:1px dashed rgba(255,184,0,0.6);}
+    .jp-cf-pre-tag.is-sb-far{color:#D4A5FF;background:rgba(184,107,255,0.14);border:1px dashed rgba(184,107,255,0.6);}
     .jp-cf-pkg-row.is-pre-rsv{background:rgba(184,107,255,0.05);border-left:2px solid #B86BFF;padding-left:6px;}
     .jp-cf-pkg-row.is-pre-aud{background:rgba(110,181,255,0.04);border-left:2px solid #6EB5FF;padding-left:6px;}
+    .jp-cf-pkg-row.is-sandbox{border-top:1px dashed rgba(184,107,255,0.28);border-bottom:1px dashed rgba(184,107,255,0.28);border-left:2px dashed #B86BFF;padding-left:6px;background:rgba(184,107,255,0.045);}
+    .jp-cf-pkg-row.is-sandbox.is-sb-near{border-left-color:var(--green);background:rgba(74,222,128,0.04);}
+    .jp-cf-pkg-row.is-sandbox.is-sb-next{border-left-color:var(--amber);background:rgba(255,184,0,0.04);}
+    .jp-cf-pkg-row.is-sandbox:hover{background:rgba(184,107,255,0.1);}
+    .jp-cf-overlay-bar{display:inline-flex;align-items:center;gap:4px;padding:2px 6px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.1);border-radius:2px;}
+    .jp-cf-ov-btn{appearance:none;background:transparent;border:1px solid transparent;color:var(--muted);font-family:var(--font-mono);font-size:10.5px;padding:2px 7px;cursor:pointer;border-radius:2px;transition:all .12s ease;}
+    .jp-cf-ov-btn:hover{color:var(--ink);border-color:rgba(255,255,255,0.18);}
+    .jp-cf-ov-btn.is-active{color:#D4A5FF;background:rgba(184,107,255,0.18);border-color:rgba(184,107,255,0.55);font-weight:700;}
+    .jp-tr-sb-fold{margin:4px 0 6px;border:1px dashed rgba(184,107,255,0.4);background:rgba(184,107,255,0.05);padding:5px 9px;}
+    .jp-tr-sb-fold-sum{display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;list-style:none;font-family:var(--font-mono);font-size:11px;color:var(--ink2);flex-wrap:wrap;}
+    .jp-tr-sb-fold-sum::-webkit-details-marker{display:none;}
+    .jp-tr-sb-fold-body{display:flex;flex-direction:column;gap:4px;margin-top:6px;padding-top:6px;border-top:1px dashed rgba(255,255,255,0.08);}
+    .jp-tr-sb-mini-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 7px;background:rgba(13,11,20,0.55);border:1px dashed rgba(255,255,255,0.1);cursor:pointer;font-size:11.5px;flex-wrap:wrap;}
+    .jp-tr-sb-mini-row:hover{border-color:rgba(184,107,255,0.55);background:rgba(184,107,255,0.1);}
+    .jp-tr-sb-mini-name{color:var(--ink);flex:1;min-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+    .jp-tr-sb-mini-meta{font-family:var(--font-mono);font-size:10.5px;color:var(--muted);flex-shrink:0;}
+    .jp-tr-sb-jump{appearance:none;background:rgba(184,107,255,0.14);border:1px solid rgba(184,107,255,0.45);color:#D4A5FF;font-family:var(--font-mono);font-size:10px;padding:2px 7px;cursor:pointer;}
+    .jp-tr-sb-jump:hover{background:rgba(184,107,255,0.28);color:#fff;}
+    .jp-tr-sb-stage-grp summary::-webkit-details-marker{display:none;}
+    .jp-tr-sb-stage-list{display:flex;flex-direction:column;gap:5px;padding:6px 0 2px;}
+    .jp-tr-sb-stage-card{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 10px;background:rgba(184,107,255,0.045);border:1px dashed rgba(184,107,255,0.38);border-left:2px dashed #B86BFF;flex-wrap:wrap;}
+    .jp-tr-sb-stage-card.is-sb-near{border-left-color:var(--green);background:rgba(74,222,128,0.04);}
+    .jp-tr-sb-stage-card.is-sb-next{border-left-color:var(--amber);background:rgba(255,184,0,0.04);}
+    .jp-tr-sb-stage-main{display:flex;align-items:center;gap:8px;flex:1;min-width:220px;cursor:pointer;flex-wrap:wrap;}
+    .jp-tr-sb-who{font-family:var(--font-mono);font-size:11.5px;font-weight:700;}
+    .jp-tr-sb-route{font-family:var(--font-mono);font-size:10.5px;}
+    .jp-tr-sb-names{font-size:12px;color:var(--ink);flex:1;min-width:140px;}
+    .jp-tr-sb-stage-right{display:flex;align-items:center;gap:6px;flex-shrink:0;}
+    .jp-tr-sb-stat{font-family:var(--font-mono);font-size:10.5px;color:var(--muted);}
+    .jp-tr-sb-btn{appearance:none;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.2);color:var(--ink);font-family:var(--font-mono);font-size:10.5px;padding:3px 8px;cursor:pointer;}
+    .jp-tr-sb-btn:hover{border-color:var(--cyan);color:var(--cyan);}
+    .jp-tr-sb-btn.is-go{border-color:rgba(74,222,128,0.55);color:var(--green);background:rgba(74,222,128,0.1);}
+    .jp-tr-sb-btn.is-go:hover{background:rgba(74,222,128,0.22);color:#fff;}
     .jp-sticky-bar{position:sticky;top:calc(var(--hud-h, 104px) + var(--jp-alert-h, 0px) + var(--jp-subnav-h, 66px));z-index:26;background:rgba(13,11,20,0.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--border);border-left:2px solid var(--cyan);padding:8px 10px;margin-bottom:10px;box-shadow:0 8px 20px rgba(0,0,0,0.55);}
     .jp-sticky-bar .filters{margin-bottom:0;}
     .jp-rec-jump-lbl{font-family:var(--font-mono);font-size:10px;color:var(--muted);letter-spacing:0.06em;margin-right:2px;}
@@ -8781,13 +8817,28 @@ function renderJpTransitConflictMatrix(list, allParcels) {
   const freeUsers = rows.filter(r => r.severity === 0).length;
   const totalPkgs = rows.reduce((s, r) => s + r.pkgCnt, 0);
   const totalUnits = rows.reduce((s, r) => s + r.totalItems, 0);
+  const allSandboxPlans = getJpSandboxPlansResolved(fw || "");
+  const nearSandboxCnt = allSandboxPlans.filter(x => x.win === "近期").length;
+  const sbMode = _jpCfPlanOverlayMode || "all";
+
+  const overlayBarHtml = `
+    <span class="jp-cf-overlay-bar" title="切换是否在冲突总览中叠加收货人沙盘预排箱（不计入真实单数）">
+      <span style="color:var(--muted);font-size:10px;margin-right:2px;">沙盘叠加:</span>
+      <button type="button" class="jp-cf-ov-btn ${sbMode === "none" ? "is-active" : ""}" onclick="setJpCfPlanOverlayMode('none')">仅真实</button>
+      <button type="button" class="jp-cf-ov-btn ${sbMode === "near" ? "is-active" : ""}" onclick="setJpCfPlanOverlayMode('near')">+近期${nearSandboxCnt ? ` ${nearSandboxCnt}` : ""}</button>
+      <button type="button" class="jp-cf-ov-btn ${sbMode === "all" ? "is-active" : ""}" onclick="setJpCfPlanOverlayMode('all')">+全部沙盘${allSandboxPlans.length ? ` ${allSandboxPlans.length}` : ""}</button>
+    </span>
+  `;
 
   const summaryHtml = `
     <div class="jp-cf-summary">
       <span>逐包防开箱诊断与发货建议 · 共 <b>${rows.length}</b> 人（${totalPkgs} 单 / ${totalUnits} 件）</span>
-      <span>
-        ${conflictUsers > 0 ? `<b style="color:var(--amber);">风险预警 ${conflictUsers} 人</b> · ` : ""}
-        <b style="color:var(--green);">无冲突可排单 ${freeUsers} 人</b>
+      <span style="display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        ${overlayBarHtml}
+        <span>
+          ${conflictUsers > 0 ? `<b style="color:var(--amber);">风险预警 ${conflictUsers} 人</b> · ` : ""}
+          <b style="color:var(--green);">无冲突可排单 ${freeUsers} 人</b>
+        </span>
       </span>
     </div>
     <div class="jp-cf-tbl-hd">
@@ -8828,6 +8879,86 @@ function renderJpTransitConflictMatrix(list, allParcels) {
     const cityTxt = r.rec && r.rec.city ? ` · ${r.rec.city}` : "";
     const crossTxt = r.crossTags.length ? `（${r.crossTags.map(t => t.text).join(" · ")}）` : "";
 
+    const whoPlans = sbMode === "none" ? [] : allSandboxPlans.filter(sb => sb.who === r.who && (sbMode === "all" || sb.win === "近期"));
+    const nextMonthHostCounts = new Map();
+    whoPlans.filter(sb => sb.win === "下月").forEach(sb => {
+      const keys = new Set(sb.an.items.filter(x => x.isHost).map(x => x.key));
+      keys.forEach(k => nextMonthHostCounts.set(k, (nextMonthHostCounts.get(k) || 0) + 1));
+    });
+
+    const sandboxRowsHtml = whoPlans.map(sb => {
+      const an = sb.an;
+      const rm = getRouteMeta(sb.plan.route);
+      const sla = getParcelRouteSla(sb.plan.route);
+      const wKg = sb.totalG / 1000;
+      const wLabel = wKg >= 1 ? `${Number(wKg.toFixed(1))}kg` : (sb.totalG > 0 ? `${Math.round(sb.totalG)}g` : "");
+      const taxTagMap = new Map();
+      an.items.forEach(it => {
+        const prev = taxTagMap.get(it.key);
+        if (prev) prev.cnt += 1;
+        else taxTagMap.set(it.key, { it, cnt: 1 });
+      });
+      const taxHtml = [...taxTagMap.values()].map(({ it, cnt }) => {
+        const shortLbl = it.shortLabel.replace(/^影音/, "").replace(/^数码/, "");
+        const txt = cnt > 1 ? `${shortLbl}×${cnt}` : shortLbl;
+        return it.rate >= 0.20 ? `<span class="t20">${esc(txt)}</span>` : esc(txt);
+      }).join(" · ");
+
+      const hostItems = an.items.filter(x => x.isHost);
+      const hostKeyCntMap = {};
+      hostItems.forEach(x => { hostKeyCntMap[x.key] = (hostKeyCntMap[x.key] || 0) + 1; });
+      const maxSameHostCnt = Object.values(hostKeyCntMap).reduce((m, c) => Math.max(m, c), 0);
+      const isLightSameCatPair = an.items.length === 2 && maxSameHostCnt === 2 && wKg <= 2.5 && !sb.items.some(isWhItemHeavy);
+      const hasAnyBoxedHost = sb.items.some(x => x.is_box) || hostItems.some(x => typeof isWhItemBoxed === "function" && isWhItemBoxed({ name: x.name }));
+      const unboxedFragileCollision = hostItems.length >= 2 && !hasAnyBoxedHost;
+      const emsBlocked = (sb.plan.route === "EMS空运") && sb.items.some(isWhItemEmsProhibited);
+      const nearBlockedHost = sb.win === "近期" && hostItems.some(x => r.blockedKeys && r.blockedKeys.has(x.key));
+      const nearEmsClash = sb.win === "近期" && sb.plan.route === "EMS空运" && r.avoidEms;
+      const nextMonthDup = sb.win === "下月" && hostItems.some(x => (nextMonthHostCounts.get(x.key) || 0) > 1);
+
+      let vCls = "is-ok";
+      let vTxt = sb.win === "1-2月后"
+        ? "远期占位 · 单箱合规（不占当期额度）"
+        : sb.win === "下月"
+          ? "下月排期 · 单箱合规"
+          : (isLightSameCatPair ? "近期可发 · 轻件同类(限2件)" : "近期可发 · 与在途无冲突");
+
+      if (sb.plats.length > 1) {
+        vCls = "is-high"; vTxt = "跨平台无法物理合箱 · 需拆单";
+      } else if (emsBlocked) {
+        vCls = "is-high"; vTxt = "含电池/禁空件 · 禁发 EMS（改海运）";
+      } else if (sb.totalCny > 2000) {
+        vCls = "is-high"; vTxt = `超 ¥2,000（¥${sb.totalCny}）· 建议拆箱`;
+      } else if (an.unboxMix) {
+        vCls = "is-high"; vTxt = "引雷混装（易开箱品+主机）";
+      } else if (sb.win === "近期" && r.isStopped) {
+        vCls = "is-warn"; vTxt = "与当前在途冲突 · 建议改排下月";
+      } else if (nearEmsClash) {
+        vCls = "is-warn"; vTxt = "近期 EMS 易与在途海运撞车 · 改海运或下月";
+      } else if (nearBlockedHost) {
+        vCls = "is-warn"; vTxt = "与当期在途同类主机重复 · 建议错峰下月";
+      } else if (nextMonthDup) {
+        vCls = "is-warn"; vTxt = "下月多箱同类主机重复 · 建议拆开时间窗";
+      } else if (an.taxRateMix) {
+        vCls = "is-warn"; vTxt = "跨税混装(13%+20%) · 建议拆箱";
+      } else if (unboxedFragileCollision) {
+        vCls = "is-warn"; vTxt = "双裸机无原盒 · 建议配1件带箱防磕碰";
+      } else if (maxSameHostCnt >= 3 || (maxSameHostCnt === 2 && !isLightSameCatPair)) {
+        vCls = "is-warn"; vTxt = "同箱同类主机偏多 · 防核税";
+      } else if (wKg >= 6) {
+        vCls = "is-warn"; vTxt = `重件(${wLabel}) · 开箱率偏高`;
+      }
+
+      const winClr = sb.win === "近期" ? "var(--green)" : sb.win === "下月" ? "var(--amber)" : "#D4A5FF";
+      return `<div class="jp-cf-pkg-row is-sandbox ${sb.winCls}" onclick="jumpToRecSandbox('${esc(r.who)}')" title="沙盘预排草稿（点击跳转收货人沙盘拆/合或转正）">
+        <span class="jp-cf-pkg-name"><span class="jp-cf-pre-tag ${sb.winCls}">沙盘·${esc(sb.win)}</span>${esc(sb.items.map(x => x.name).join(" / "))}</span>
+        <span class="jp-cf-pkg-cnt">${sb.items.length}件${wLabel ? `·${wLabel}` : ""}</span>
+        <span class="jp-cf-pkg-tax">${taxHtml}</span>
+        <span class="jp-cf-pkg-route"><span style="color:${rm.color};">${esc(sla.short)}</span> · <span style="color:${winClr};font-weight:700;">预排草稿</span></span>
+        <span class="jp-cf-pkg-verdict ${vCls}">${esc(vTxt)}</span>
+      </div>`;
+    }).join("");
+
     const sortedArr = [...r.arr].sort((a, b) => {
       const ra = getConflictRowRank(a.p);
       const rb = getConflictRowRank(b.p);
@@ -8838,8 +8969,7 @@ function renderJpTransitConflictMatrix(list, allParcels) {
       return b.idx - a.idx;
     });
 
-    const pkgsHtml = sortedArr.length > 0
-      ? `<div class="jp-cf-pkgs">${sortedArr.map(({ p, idx, an }) => {
+    const realRowsHtml = sortedArr.map(({ p, idx, an }) => {
           const rm = getRouteMeta(p.route);
           const sla = getParcelRouteSla(p.route);
           const d = getLiveTransitDays(p);
@@ -8918,10 +9048,11 @@ function renderJpTransitConflictMatrix(list, allParcels) {
           const isReservedPre = !shipped && p.status === "预留";
           const isAuditPre = !shipped && !isReservedPre && (p.status === "平台审核" || locStg.includes("审核"));
           const isPayPre = !shipped && !isReservedPre && !isAuditPre && (p.status === "待付款" || locStg.includes("待付"));
+          const planWinSuffix = p.plan_window ? `·${p.plan_window}` : "";
           const preTagHtml = isReservedPre
-            ? `<span class="jp-cf-pre-tag is-rsv" title="预留/预排状态，尚未正式提交平台">预留</span>`
+            ? `<span class="jp-cf-pre-tag is-rsv" title="预留/预排状态，尚未正式提交平台">预留${esc(planWinSuffix)}</span>`
             : isAuditPre
-              ? `<span class="jp-cf-pre-tag is-aud" title="刚合单，平台审核中">刚合单·审核</span>`
+              ? `<span class="jp-cf-pre-tag is-aud" title="刚合单，平台审核中">刚合单·审核${p.plan_window ? `(${esc(p.plan_window)})` : ""}</span>`
               : isPayPre
                 ? `<span class="jp-cf-pre-tag is-pay" title="已打包，待付国际运费">待付款</span>`
                 : (!shipped && !isAbn && !isCust ? `<span class="jp-cf-pre-tag is-pre" title="尚未发出">未发</span>` : "");
@@ -8930,7 +9061,7 @@ function renderJpTransitConflictMatrix(list, allParcels) {
             : bkt === "released" ? (String(p.intl_stage || "").includes("派送") ? "派送中" : "已放行")
             : bkt === "arrived_cn" ? "已抵华"
             : bkt === "departed" ? "运输中"
-            : isReservedPre ? "预留/预排"
+            : isReservedPre ? (p.plan_window ? `预留·${p.plan_window}` : "预留/预排")
             : isAuditPre ? "平台审核"
             : isPayPre ? "待付运费"
             : "待发出";
@@ -8950,7 +9081,10 @@ function renderJpTransitConflictMatrix(list, allParcels) {
             <span class="jp-cf-pkg-route"><span style="color:${rm.color};">${esc(sla.short)}</span> · <span style="color:${stageClr};font-weight:${!shipped ? "700" : "400"};">${esc(stageTxt)}</span>${d > 0 ? ` ${d}天` : ""}</span>
             <span class="jp-cf-pkg-verdict ${verdictCls}">${esc(verdictTxt)}</span>
           </div>`;
-        }).join("")}</div>`
+        }).join("");
+
+    const pkgsHtml = (sandboxRowsHtml || realRowsHtml)
+      ? `<div class="jp-cf-pkgs">${sandboxRowsHtml}${realRowsHtml}</div>`
       : "";
 
     const autoBtnLabel = r.severity === 0
@@ -9154,6 +9288,7 @@ function renderJpTransit() {
       const maxD = arr.reduce((m, x) => Math.max(m, getLiveTransitDays(x.p)), 0);
       const grpColor = custN > 0 ? "var(--amber)" : "var(--cyan)";
       const cardsHtml = arr.map(({ p, idx }) => renderJpTransitItem(p, idx, globalIdx++)).join("");
+      const sbBarHtml = renderJpTransitWhoSandboxBarHtml(who);
       return `
         <div class="jp-tr-group ${isCompact ? "is-compact" : ""}">
           <div class="jp-tr-group-hd" style="--grp-c:${grpColor};">
@@ -9163,6 +9298,7 @@ function renderJpTransit() {
             </div>
             <div class="jp-tr-group-meta">${custN > 0 ? `含待办/海关 ${custN} 单 · ` : ""}${maxD > 0 ? `最长在途 ${maxD} 天` : "均未发出"}</div>
           </div>
+          ${sbBarHtml}
           ${cardsHtml}
         </div>
       `;
@@ -9189,7 +9325,8 @@ function renderJpTransit() {
   });
 
   let globalIdx = 0;
-  container.innerHTML = compactHeadHtml + stageDefs
+  const sbStageHtml = renderJpTransitSandboxStageHtml(fw);
+  container.innerHTML = compactHeadHtml + sbStageHtml + stageDefs
     .filter(s => grouped[s.key] && grouped[s.key].length > 0)
     .map(s => {
       const arr = grouped[s.key];
@@ -10290,6 +10427,7 @@ function confirmJpRecPlanBox(planId) {
     transit_days: 0,
     days_anchor: getJpLocalDateStr(),
     status: "平台审核",
+    plan_window: plan.window || "近期",
     needs_action: true,
     notes: selected.filter(x => x.battery_rule).map(x => `${x.name}:${x.battery_rule}`).join(" | ")
   };
@@ -10300,8 +10438,134 @@ function confirmJpRecPlanBox(planId) {
     x.assigned_who = plan.who;
   });
   plans.splice(idx, 1);
-  persistDB(`✓ 已将 ${plan.who} 预排箱正式转为包裹 ${newPkg.id}（${selected.length}件）`);
+  persistDB(`✓ 已将 ${plan.who} 预排箱（${plan.window || "近期"}）正式转为包裹 ${newPkg.id}（${selected.length}件）`);
   pushParcelToYouthWebhook(newPkg, selected, "预排沙盘");
+}
+
+let _jpCfPlanOverlayMode = (typeof localStorage !== "undefined" && localStorage.getItem("NOW_JP_CF_PLAN_OVERLAY")) || "all";
+
+function setJpCfPlanOverlayMode(mode) {
+  _jpCfPlanOverlayMode = mode || "all";
+  try { localStorage.setItem("NOW_JP_CF_PLAN_OVERLAY", _jpCfPlanOverlayMode); } catch (_) {}
+  renderJpTransit();
+}
+
+function getJpSandboxPlansResolved(whoFilter) {
+  const plans = getJpRecPlans();
+  const whAvail = (DB.jp_warehouse || []).filter(x => x && x.status !== "已合箱发出");
+  const whById = new Map(whAvail.map(x => [x.id, x]));
+  const fx = getJpFxRate();
+  const winRank = w => w === "近期" ? 0 : w === "下月" ? 1 : 2;
+  const out = [];
+  plans.forEach((plan, pIdx) => {
+    if (whoFilter && plan.who !== whoFilter) return;
+    const items = (plan.itemIds || []).map(id => whById.get(id)).filter(Boolean);
+    if (!items.length) return;
+    const totalG = items.reduce((s, x) => s + (Number(x.weight_g) || 0), 0);
+    const totalJpy = items.reduce((s, x) => s + (Number(x.price_jpy) || 0), 0);
+    const totalCny = Math.round(totalJpy * fx);
+    const plats = [...new Set(items.map(x => x.platform).filter(Boolean))];
+    const fakePkg = {
+      id: plan.id,
+      who: plan.who,
+      platform: plats[0] || "",
+      route: plan.route || "海运 / SAL",
+      name: items.map(x => x.name).join("\n"),
+      weight_g: totalG,
+      is_box: items.some(x => x.is_box),
+      category: [...new Set(items.map(x => x.category).filter(Boolean))].join(" + ")
+    };
+    const an = _analyzeParcelCustoms(fakePkg);
+    const win = plan.window || "近期";
+    out.push({
+      plan,
+      pIdx,
+      who: plan.who,
+      win,
+      winIdx: winRank(win),
+      winCls: win === "近期" ? "is-sb-near" : win === "下月" ? "is-sb-next" : "is-sb-far",
+      items,
+      totalG,
+      totalJpy,
+      totalCny,
+      plats,
+      an
+    });
+  });
+  out.sort((a, b) => (a.winIdx - b.winIdx) || (a.who || "").localeCompare(b.who || "") || (a.pIdx - b.pIdx));
+  return out;
+}
+
+function renderJpTransitWhoSandboxBarHtml(who) {
+  const list = getJpSandboxPlansResolved(who);
+  if (!list.length) return "";
+  const cntNear = list.filter(x => x.win === "近期").length;
+  const cntNext = list.filter(x => x.win === "下月").length;
+  const cntFar = list.filter(x => x.win === "1-2月后").length;
+  const parts = [];
+  if (cntNear) parts.push(`<span style="color:var(--green);">近期 ${cntNear}箱</span>`);
+  if (cntNext) parts.push(`<span style="color:var(--amber);">下月 ${cntNext}箱</span>`);
+  if (cntFar) parts.push(`<span style="color:#D4A5FF;">1-2月后 ${cntFar}箱</span>`);
+  const rowsHtml = list.map(sb => {
+    const rm = getRouteMeta(sb.plan.route);
+    const sla = getParcelRouteSla(sb.plan.route);
+    const wLabel = sb.totalG >= 1000 ? `${Number((sb.totalG / 1000).toFixed(1))}kg` : `${Math.round(sb.totalG)}g`;
+    return `<div class="jp-tr-sb-mini-row" onclick="jumpToRecSandbox('${esc(who)}')" title="点击跳转到收货人沙盘编辑">
+      <span class="jp-cf-pre-tag ${sb.winCls}">沙盘·${esc(sb.win)}</span>
+      <span class="jp-tr-sb-mini-name">${esc(sb.items.map(x => x.name).join(" / "))}</span>
+      <span class="jp-tr-sb-mini-meta">${sb.items.length}件 · ${wLabel} · ¥${sb.totalCny} · <span style="color:${rm.color};">${esc(sla.short)}</span></span>
+    </div>`;
+  }).join("");
+  return `<details class="jp-tr-sb-fold">
+    <summary class="jp-tr-sb-fold-sum">
+      <span>沙盘排期：${parts.join(" · ")}</span>
+      <span style="display:inline-flex;align-items:center;gap:8px;">
+        <button type="button" class="jp-tr-sb-jump" onclick="event.stopPropagation();jumpToRecSandbox('${esc(who)}')">去沙盘调整 →</button>
+        <span style="color:var(--muted);font-size:10px;">▾ 展开预览</span>
+      </span>
+    </summary>
+    <div class="jp-tr-sb-fold-body">${rowsHtml}</div>
+  </details>`;
+}
+
+function renderJpTransitSandboxStageHtml(whoFilter) {
+  const list = getJpSandboxPlansResolved(whoFilter || "");
+  if (!list.length) return "";
+  const cntNear = list.filter(x => x.win === "近期").length;
+  const cntNext = list.filter(x => x.win === "下月").length;
+  const cntFar = list.filter(x => x.win === "1-2月后").length;
+  const metaParts = [];
+  if (cntNear) metaParts.push(`近期 ${cntNear}`);
+  if (cntNext) metaParts.push(`下月 ${cntNext}`);
+  if (cntFar) metaParts.push(`1-2月后 ${cntFar}`);
+  const cardsHtml = list.map(sb => {
+    const rm = getRouteMeta(sb.plan.route);
+    const sla = getParcelRouteSla(sb.plan.route);
+    const wLabel = sb.totalG >= 1000 ? `${Number((sb.totalG / 1000).toFixed(1))}kg` : `${Math.round(sb.totalG)}g`;
+    return `<div class="jp-tr-sb-stage-card ${sb.winCls}">
+      <div class="jp-tr-sb-stage-main" onclick="jumpToRecSandbox('${esc(sb.who)}')" title="点击去收货人沙盘拆/合">
+        <span class="jp-cf-pre-tag ${sb.winCls}">沙盘·${esc(sb.win)}</span>
+        <span class="jp-tr-sb-who" style="color:${getReceiverRiskColor(sb.who)};">${esc(sb.who.toUpperCase())}</span>
+        <span class="jp-tr-sb-route" style="color:${rm.color};">${esc(sla.short)}</span>
+        <span class="jp-tr-sb-names">${esc(sb.items.map(x => x.name).join(" / "))}</span>
+      </div>
+      <div class="jp-tr-sb-stage-right">
+        <span class="jp-tr-sb-stat">${sb.items.length}件 · ${wLabel} · ¥${sb.totalCny}</span>
+        <button type="button" class="jp-tr-sb-btn" onclick="jumpToRecSandbox('${esc(sb.who)}')">编辑</button>
+        <button type="button" class="jp-tr-sb-btn is-go" onclick="confirmJpRecPlanBox('${esc(sb.plan.id)}')">转正</button>
+      </div>
+    </div>`;
+  }).join("");
+  return `<details class="jp-tr-group jp-tr-sb-stage-grp" open>
+    <summary class="jp-tr-group-hd" style="--grp-c:#B86BFF;cursor:pointer;list-style:none;">
+      <div class="jp-tr-group-title">
+        <span>沙盘预排（近期 / 下月 / 1-2月后）</span>
+        <span class="jp-tr-group-cnt" style="border-color:rgba(184,107,255,0.5);color:#D4A5FF;">${list.length} 箱草稿</span>
+      </div>
+      <div class="jp-tr-group-meta">${metaParts.join(" · ")} · 不计入真实单数 ▾</div>
+    </summary>
+    <div class="jp-tr-sb-stage-list">${cardsHtml}</div>
+  </details>`;
 }
 
 function renderJpRecSandboxHtml(r, whAvail, whPlanMap, allRecs) {
