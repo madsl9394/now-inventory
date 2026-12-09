@@ -3481,7 +3481,7 @@
       <div class="form-group full"><label>最新物流轨迹原文（粘贴 17TRACK / 邮政最新节点）</label><textarea id="jpProg" rows="2" placeholder="如 2026-11-28 14:22 深圳市 51810349, 待收件人向海关提交申报材料"></textarea></div>
       <div class="form-group full"><label>备注（含申报品名 / 放行日期 / 注意事项）</label><textarea id="jpNotes" rows="2"></textarea></div>
     </div>
-    <div class="modal-footer"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;"><button class="btn btn-danger" id="btnDelJp" onclick="deleteJpParcel()">删除包裹</button><button class="btn" id="btnToReservedJp" style="border-color:#B86BFF;color:#D4A5FF;" onclick="convertEditingJpParcelToReserved()" title="将当前未发包裹转为「预留（预安排）」状态">转为预留</button><button class="btn" id="btnRevertJp" style="border-color:var(--amber);color:var(--amber);" onclick="revertJpParcelToWarehouse()" title="删除此包裹，并将关联单品恢复为日本仓「未安排」状态">撤回至日本仓</button></div><div style="display:flex;gap:8px;"><button class="btn" onclick="closeJpParcelModal()">取消</button><button class="btn btn-primary" onclick="saveJpParcel()">保存更新</button></div></div>
+    <div class="modal-footer"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;"><button class="btn btn-danger" id="btnDelJp" onclick="deleteJpParcel()">删除包裹</button><button class="btn" id="btnToReservedJp" style="border-color:#B86BFF;color:#D4A5FF;" onclick="convertEditingJpParcelToReserved()" title="将当前未发包裹转为「预安排」状态">转为预安排</button><button class="btn" id="btnRevertJp" style="border-color:var(--amber);color:var(--amber);" onclick="revertJpParcelToWarehouse()" title="删除此包裹，并将关联单品恢复为日本仓「未安排」状态">撤回至日本仓</button></div><div style="display:flex;gap:8px;"><button class="btn" onclick="closeJpParcelModal()">取消</button><button class="btn btn-primary" onclick="saveJpParcel()">保存更新</button></div></div>
   </div>
 </div>
 
@@ -5161,7 +5161,7 @@ function injectJpTrackStackStyles() {
     .jp-tr-colbtn:hover{color:var(--yellow);}
     .jp-tr-colbtn:disabled{opacity:0.25;cursor:default;pointer-events:none;}
     .jp-cf-summary{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:6px 10px;margin-bottom:6px;background:rgba(0,240,255,0.04);border-left:2px solid var(--cyan);font-family:var(--font-mono);font-size:11px;color:var(--ink);}
-    .jp-cf-tbl-hd{display:grid;grid-template-columns:minmax(220px,1.5fr) 74px minmax(140px,0.9fr) 168px minmax(190px,1fr);align-items:center;gap:10px;padding:4px 10px;font-family:var(--font-mono);font-size:10px;color:var(--muted);letter-spacing:0.04em;border-bottom:1px solid rgba(255,255,255,0.08);margin-bottom:6px;}
+    .jp-cf-tbl-hd{display:grid;grid-template-columns:minmax(210px,1.4fr) 70px minmax(130px,0.85fr) 246px minmax(185px,1fr);align-items:center;gap:10px;padding:4px 10px;font-family:var(--font-mono);font-size:10px;color:var(--muted);letter-spacing:0.04em;border-bottom:1px solid rgba(255,255,255,0.08);margin-bottom:6px;}
     .jp-cf-grid{display:flex;flex-direction:column;gap:8px;}
     .jp-cf-card{background:#0D0B14;border:1px solid var(--border);border-left:3px solid var(--cf-c,var(--green));display:flex;flex-direction:column;}
     .jp-cf-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 10px;background:rgba(255,255,255,0.02);border-bottom:1px solid rgba(255,255,255,0.06);flex-wrap:wrap;}
@@ -5196,14 +5196,14 @@ function injectJpTrackStackStyles() {
     .jp-cf-auto-btn.is-muted{background:transparent;border-color:var(--border);color:var(--muted);}
     .jp-cf-auto-btn.is-muted:hover{color:var(--ink);border-color:rgba(255,255,255,0.28);background:rgba(255,255,255,0.04);}
     .jp-cf-pkgs{display:flex;flex-direction:column;}
-    .jp-cf-pkg-row{display:grid;grid-template-columns:minmax(220px,1.5fr) 74px minmax(140px,0.9fr) 168px minmax(190px,1fr);align-items:center;gap:10px;padding:6px 10px;border-top:1px solid rgba(255,255,255,0.04);font-size:11.5px;cursor:pointer;transition:background .12s ease;}
+    .jp-cf-pkg-row{display:grid;grid-template-columns:minmax(210px,1.4fr) 70px minmax(130px,0.85fr) 246px minmax(185px,1fr);align-items:center;gap:10px;padding:6px 10px;border-top:1px solid rgba(255,255,255,0.04);font-size:11.5px;cursor:pointer;transition:background .12s ease;}
     .jp-cf-pkg-row:first-child{border-top:0;}
     .jp-cf-pkg-row:hover{background:#141120;}
     .jp-cf-pkg-name{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink);font-weight:500;}
     .jp-cf-pkg-cnt{font-family:var(--font-mono);font-size:11px;color:var(--muted);text-align:center;white-space:nowrap;}
     .jp-cf-pkg-tax{font-family:var(--font-mono);font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
     .jp-cf-pkg-tax .t20{color:#ff8c1a;font-weight:600;}
-    .jp-cf-pkg-route{font-family:var(--font-mono);font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .jp-cf-pkg-route{display:flex;align-items:center;gap:4px;font-family:var(--font-mono);font-size:11px;color:var(--muted);white-space:nowrap;overflow:visible;}
     .jp-cf-pkg-verdict{font-family:var(--font-mono);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
     .jp-cf-pkg-verdict.is-high{color:var(--crimson);font-weight:700;}
     .jp-cf-pkg-verdict.is-warn{color:var(--amber);}
@@ -9100,7 +9100,7 @@ function renderJpTransitConflictMatrix(list, allParcels) {
           }
           const planWinSuffix = pw && pw !== "近期" ? `·${pw}` : "";
           const preTagHtml = isReservedPre
-            ? `<span class="jp-cf-pre-tag is-rsv" title="预留/预排状态，尚未正式提交平台">预留${esc(planWinSuffix)}</span>`
+            ? `<span class="jp-cf-pre-tag is-rsv" title="预安排状态，尚未正式提交平台">预安排${esc(planWinSuffix)}</span>`
             : isAuditPre
               ? `<span class="jp-cf-pre-tag is-aud" title="刚合单，平台审核中">刚合单·审核${pw && pw !== "近期" ? `(${esc(pw)})` : ""}</span>`
               : isPayPre
@@ -9111,7 +9111,7 @@ function renderJpTransitConflictMatrix(list, allParcels) {
             : bkt === "released" ? (String(p.intl_stage || "").includes("派送") ? "派送中" : "已放行")
             : bkt === "arrived_cn" ? "已抵华"
             : bkt === "departed" ? "运输中"
-            : isReservedPre ? (pw && pw !== "近期" ? `预留·${pw}` : "预留/预排")
+            : isReservedPre ? "预安排"
             : isAuditPre ? "平台审核"
             : isPayPre ? "待付运费"
             : "待发出";
@@ -9132,7 +9132,7 @@ function renderJpTransitConflictMatrix(list, allParcels) {
                   <option value="月底" ${curSelWin === "月底" ? "selected" : ""}>月底</option>
                   <option value="下月" ${curSelWin === "下月" ? "selected" : ""}>下月</option>
                   <option value="1-2月后" ${curSelWin === "1-2月后" ? "selected" : ""}>1-2月后</option>
-                </select>${!isReservedPre ? `<button type="button" class="jp-cf-to-rsv-btn" onclick="convertJpParcelToReserved(${idx})" title="将此刚合单/待发包裹转为「预留（预安排）」状态">转预留</button>` : ""}
+                </select>${!isReservedPre ? `<button type="button" class="jp-cf-to-rsv-btn" onclick="convertJpParcelToReserved(${idx})" title="将此刚合单/待发包裹转为「预安排」状态">转预排</button>` : ""}
               </span>`
             : "";
           const rowPreCls = (isReservedPre ? " is-pre-rsv" : (isAuditPre || isPayPre) ? " is-pre-aud" : "") + (isFarDeferred ? " is-deferred" : "");
@@ -9140,13 +9140,13 @@ function renderJpTransitConflictMatrix(list, allParcels) {
             <span class="jp-cf-pkg-name">${preTagHtml}${esc(an.items.map(x => x.name).join(" / "))}</span>
             <span class="jp-cf-pkg-cnt">${an.items.length}件${wLabel ? `·${wLabel}` : ""}</span>
             <span class="jp-cf-pkg-tax">${taxHtml}</span>
-            <span class="jp-cf-pkg-route"><span style="color:${rm.color};">${esc(sla.short)}</span> · <span style="color:${stageClr};font-weight:${!shipped ? "700" : "400"};">${esc(stageTxt)}</span>${d > 0 ? ` ${d}天` : ""}${inlinePlanCtrlHtml}</span>
+            <span class="jp-cf-pkg-route"><span style="color:${rm.color};">${esc(sla.short)}</span> · <span style="color:${stageClr};font-weight:${!shipped ? "700" : "400"};">${esc(stageTxt)}</span>${shipped && d > 0 ? ` ${d}天` : ""}${inlinePlanCtrlHtml}</span>
             <span class="jp-cf-pkg-verdict ${verdictCls}">${esc(verdictTxt)}</span>
           </div>`;
         }).join("");
 
     const hiddenNoteHtml = hiddenRowCnt > 0
-      ? `<div style="padding:5px 8px;font-family:var(--font-mono);font-size:10.5px;color:var(--muted);border-top:1px dashed rgba(255,255,255,0.07);display:flex;align-items:center;justify-content:space-between;"><span>已隐藏 ${hiddenRowCnt} 条${sbMode === "none" ? "预安排（预留/沙盘）" : "延后至下月/1-2月后的远期排期"}</span><button type="button" class="jp-cf-ov-btn" style="color:#D4A5FF;border-color:rgba(184,107,255,0.4);" onclick="setJpCfPlanOverlayMode('all')">切回全部展开</button></div>`
+      ? `<div style="padding:5px 8px;font-family:var(--font-mono);font-size:10.5px;color:var(--muted);border-top:1px dashed rgba(255,255,255,0.07);display:flex;align-items:center;justify-content:space-between;"><span>已隐藏 ${hiddenRowCnt} 条${sbMode === "none" ? "预安排" : "延后至下月/1-2月后的远期排期"}</span><button type="button" class="jp-cf-ov-btn" style="color:#D4A5FF;border-color:rgba(184,107,255,0.4);" onclick="setJpCfPlanOverlayMode('all')">切回全部展开</button></div>`
       : "";
 
     const pkgsHtml = (sandboxRowsHtml || realRowsHtml || hiddenNoteHtml)
