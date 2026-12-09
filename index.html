@@ -4813,6 +4813,44 @@ function injectJpTrackStackStyles() {
     .jp-policy-fold .jp-policy-body{margin-top:5px;}
     .jp-rec-jumpbar{position:sticky;top:calc(var(--hud-h, 104px) + var(--jp-alert-h, 0px) + var(--jp-subnav-h, 66px));z-index:25;display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 9px;margin-bottom:9px;background:rgba(13,11,20,0.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--border);border-left:2px solid var(--cyan);box-shadow:0 6px 18px rgba(0,0,0,0.55);}
     #jpTrRecJumpBar{position:static;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;margin-bottom:8px;}
+    .jp-rec-active-fold{border:1px solid rgba(255,255,255,0.08);background:rgba(13,11,20,0.55);border-radius:2px;}
+    .jp-rec-active-fold > summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;font-family:var(--font-mono);font-size:11px;color:var(--ink2);user-select:none;flex-wrap:wrap;}
+    .jp-rec-active-fold > summary::-webkit-details-marker{display:none;}
+    .jp-rec-active-fold[open] > summary{border-bottom:1px solid rgba(255,255,255,0.07);background:rgba(0,240,255,0.04);}
+    .jp-rec-active-fold[open] .jp-rec-fold-chev{transform:rotate(90deg);}
+    .jp-rec-fold-chev{display:inline-flex;transition:transform .15s;color:var(--cyan);margin-right:4px;}
+    .jp-rec-active-body{padding:7px;display:flex;flex-direction:column;gap:7px;}
+    .jp-sandbox-wrap{border:1px solid rgba(0,240,255,0.22);border-left:2px solid var(--cyan);background:rgba(11,16,28,0.68);padding:8px 10px;display:flex;flex-direction:column;gap:8px;}
+    .jp-sandbox-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}
+    .jp-sandbox-title{font-family:var(--font-mono);font-size:11px;font-weight:700;letter-spacing:0.06em;color:var(--cyan);display:inline-flex;align-items:center;gap:6px;}
+    .jp-sandbox-hd-acts{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+    .jp-sandbox-btn{appearance:none;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.16);color:var(--ink);font-family:var(--font-mono);font-size:10.5px;padding:3px 8px;cursor:pointer;line-height:1.2;transition:all .12s;}
+    .jp-sandbox-btn:hover{border-color:var(--cyan);color:var(--cyan);background:rgba(0,240,255,0.08);}
+    .jp-sandbox-btn.is-primary{border-color:rgba(0,240,255,0.55);color:var(--cyan);background:rgba(0,240,255,0.1);}
+    .jp-sandbox-btn.is-go{border-color:rgba(74,222,128,0.6);color:var(--green);background:rgba(74,222,128,0.12);font-weight:700;}
+    .jp-sandbox-btn.is-go:hover{background:rgba(74,222,128,0.22);color:#fff;}
+    .jp-sandbox-btn.is-danger{border-color:rgba(255,61,113,0.4);color:var(--crimson);}
+    .jp-sandbox-btn.is-danger:hover{background:rgba(255,61,113,0.14);border-color:var(--crimson);}
+    .jp-sandbox-box{border:1px solid rgba(255,255,255,0.11);background:rgba(13,11,20,0.82);padding:7px 9px;display:flex;flex-direction:column;gap:6px;}
+    .jp-sandbox-box-hd{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;border-bottom:1px dashed rgba(255,255,255,0.09);padding-bottom:5px;}
+    .jp-sandbox-win{font-family:var(--font-mono);font-size:10px;font-weight:700;padding:2px 6px;border:1px solid var(--amber);color:var(--amber);background:rgba(255,184,0,0.1);cursor:pointer;}
+    .jp-sandbox-win.is-near{border-color:var(--green);color:var(--green);background:rgba(74,222,128,0.1);}
+    .jp-sandbox-win.is-far{border-color:#B86BFF;color:#D4A5FF;background:rgba(184,107,255,0.12);}
+    .jp-sandbox-route{font-family:var(--font-mono);font-size:10px;padding:2px 6px;border:1px solid rgba(0,240,255,0.4);color:var(--cyan);background:rgba(0,240,255,0.08);cursor:pointer;}
+    .jp-sandbox-items{display:flex;flex-direction:column;gap:4px;}
+    .jp-sandbox-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 7px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);font-size:11.5px;flex-wrap:wrap;}
+    .jp-sandbox-item-main{display:flex;align-items:center;gap:6px;min-width:0;flex:1;flex-wrap:wrap;}
+    .jp-sandbox-item-acts{display:flex;align-items:center;gap:4px;flex-shrink:0;}
+    .jp-sandbox-sel{background:#0D0B14;color:var(--ink);border:1px solid rgba(255,255,255,0.18);font-family:var(--font-mono);font-size:10.5px;padding:2px 6px;max-width:100%;}
+    .jp-sandbox-metrics{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-family:var(--font-mono);font-size:10.5px;color:var(--ink2);padding-top:2px;}
+    .jp-sandbox-warns{display:flex;flex-direction:column;gap:3px;font-size:11px;}
+    .jp-sandbox-warn{color:var(--amber);background:rgba(255,184,0,0.08);border-left:2px solid var(--amber);padding:2px 7px;}
+    .jp-sandbox-warn.is-err{color:var(--crimson);background:rgba(255,61,113,0.1);border-left-color:var(--crimson);}
+    .jp-sandbox-ok{color:var(--green);font-family:var(--font-mono);font-size:10.5px;}
+    .jp-sandbox-foot{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;padding-top:4px;border-top:1px dashed rgba(255,255,255,0.08);}
+    .jp-wh-plan-badge{display:inline-flex;align-items:center;gap:4px;padding:1px 6px;font-family:var(--font-mono);font-size:10px;font-weight:700;color:#D4A5FF;background:rgba(184,107,255,0.14);border:1px solid rgba(184,107,255,0.45);cursor:pointer;}
+    .jp-wh-plan-badge:hover{background:rgba(184,107,255,0.26);color:#fff;}
+    .jp-wh-plan-sel{background:#0D0B14;color:var(--cyan);border:1px solid rgba(0,240,255,0.35);font-family:var(--font-mono);font-size:10px;padding:2px 5px;cursor:pointer;}
     .jp-sticky-bar{position:sticky;top:calc(var(--hud-h, 104px) + var(--jp-alert-h, 0px) + var(--jp-subnav-h, 66px));z-index:26;background:rgba(13,11,20,0.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--border);border-left:2px solid var(--cyan);padding:8px 10px;margin-bottom:10px;box-shadow:0 8px 20px rgba(0,0,0,0.55);}
     .jp-sticky-bar .filters{margin-bottom:0;}
     .jp-rec-jump-lbl{font-family:var(--font-mono);font-size:10px;color:var(--muted);letter-spacing:0.06em;margin-right:2px;}
@@ -5506,8 +5544,12 @@ function renderJpWarehouse() {
   else if (sort === "weight_desc") list.sort((a, b) => (Number(b.it.weight_g) || 0) - (Number(a.it.weight_g) || 0));
   else if (sort === "platform") list.sort((a, b) => a.it.platform.localeCompare(b.it.platform) || (getLiveStorageDays(b.it) ?? -1) - (getLiveStorageDays(a.it) ?? -1));
 
+  const whPlanMap = typeof getJpWhPlanMap === "function" ? getJpWhPlanMap() : new Map();
+  const plannedCnt = list.filter(({ it }) => whPlanMap.has(it.id)).length;
+  const unplannedCnt = Math.max(0, list.length - plannedCnt);
+  const allRecNames = (DB.jp_receivers || []).map(r => r && r.who).filter(Boolean);
   const sumG = list.reduce((s, x) => s + (Number(x.it.weight_g) || 0), 0);
-  document.getElementById("jpWhSummary").textContent = `FILTERED: ${list.length} UNITS // EST_WT: ${formatWeight(sumG)} // SELECTED: ${jpSelectedWhIds.size}`;
+  document.getElementById("jpWhSummary").textContent = `FILTERED: ${list.length} UNITS // 已预排: ${plannedCnt} · 未排期: ${unplannedCnt} // EST_WT: ${formatWeight(sumG)} // SELECTED: ${jpSelectedWhIds.size}`;
 
   const firstSelItem = jpSelectedWhIds.size > 0 ? (DB.jp_warehouse || []).find(x => jpSelectedWhIds.has(x.id)) : null;
   const lockedPlat = firstSelItem ? firstSelItem.platform : "";
@@ -5523,12 +5565,20 @@ function renderJpWarehouse() {
       const diffPlatLocked = Boolean(lockedPlat && it.platform !== lockedPlat);
       const isUrgent = exp.urgent && it.status !== "已合箱发出";
       const isCcdBat = it.status !== "已合箱发出" && /ccd|相机/i.test(`${it.category || ""} ${it.name || ""}`) && Boolean(it.has_battery || it.battery_type || it.battery_rule || Number(it.battery_qty) > 0);
-      const barColor = checked ? "var(--cyan)" : isUrgent ? "var(--crimson)" : isCcdBat ? "var(--yellow)" : it.status === "平台审核" ? "var(--amber)" : it.status === "已合箱发出" ? "var(--green)" : (it.platform === "日淘任意门" ? "var(--cyan)" : "#B86BFF");
+      const planInfo = whPlanMap.get(it.id) || null;
+      const barColor = checked ? "var(--cyan)" : isUrgent ? "var(--crimson)" : isCcdBat ? "var(--yellow)" : planInfo ? "#B86BFF" : it.status === "平台审核" ? "var(--amber)" : it.status === "已合箱发出" ? "var(--green)" : (it.platform === "日淘任意门" ? "var(--cyan)" : "#B86BFF");
       const statusColor = isCcdBat ? "var(--yellow)" : barColor;
       const statusTxt = `${esc(it.status || "未安排")}${it.jp_local_stage ? ` // ${esc(it.jp_local_stage)}` : ""}`;
+      const eligibleRecs = it.status !== "已合箱发出" ? allRecNames.filter(w => !isReceiverBlockedForPlatform(w, it.platform)) : [];
+      const quickPlanHtml = it.status !== "已合箱发出"
+        ? (planInfo
+            ? `<button type="button" class="jp-blade-edit" style="color:#D4A5FF;border-color:rgba(184,107,255,0.4);" onclick="event.stopPropagation();removeItemFromJpRecPlan('${esc(planInfo.plan.id)}','${esc(it.id)}')" title="从 ${esc(planInfo.who)} 的预排沙盘拆出">[ 移出沙盘 ]</button>`
+            : (eligibleRecs.length ? `<select class="jp-wh-plan-sel" onclick="event.stopPropagation()" onchange="if(this.value){quickAssignWhToRecPlan('${esc(it.id)}',this.value);this.value='';}" title="快速放进某位收件人的预排沙盘"><option value="">+ 预排给...</option>${eligibleRecs.map(w => `<option value="${esc(w)}">${esc(w)}</option>`).join("")}</select>` : ""))
+        : "";
       const metaParts = [
         `<span class="jp-k">SRC: </span>${toTermCode(it.platform)}`,
         `<span class="jp-k">CAT: </span>${esc(it.category)}`,
+        planInfo ? `<button type="button" class="jp-wh-plan-badge" onclick="event.stopPropagation();jumpToRecSandbox('${esc(planInfo.who)}')" title="已排入 ${esc(planInfo.who)} 的预排沙盘（点击跳转调整）">沙盘: ${esc(planInfo.who)} · ${esc(planInfo.window)} #${planInfo.boxNum}</button>` : "",
         it.assigned_who ? `<span class="jp-k">RSV: </span>${esc(it.assigned_who)}` : "",
         it.is_box ? '<span style="color:var(--green);font-weight:700;"><span class="jp-v-full">ORIG_BOX</span><span class="jp-v-short">原盒</span></span>' : "",
         isJpConsumableItem(it) ? '<span style="color:var(--cyan);font-weight:700;"><span class="jp-k">MEDIA // </span>耗材</span>' : "",
@@ -5558,7 +5608,7 @@ function renderJpWarehouse() {
             </div>
             <div class="jp-blade-mid">
               <div class="jp-blade-title"><span class="jp-blade-idx">[${String(wIdx + 1).padStart(2, "0")}]</span><span>${esc(it.name)}</span></div>
-              <button type="button" class="jp-blade-edit" onclick="openJpWhModal(${idx})">[ EDIT ]</button>
+              <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">${quickPlanHtml}<button type="button" class="jp-blade-edit" onclick="openJpWhModal(${idx})">[ EDIT ]</button></div>
             </div>
             <div class="jp-blade-log is-editable ${it.notes ? "" : "is-empty"}" onclick="event.stopPropagation();editJpInlineNote(this,'wh',${idx})" title="点击快速编辑备注">${it.notes ? `LOG // ${esc(it.notes)}` : `LOG // + ADD_NOTE`}</div>
           </div>
@@ -9963,6 +10013,353 @@ function isParcelDone(p) {
   return st === "DONE" || st === "已签收" || st === "已签收 DONE" || intl.includes("已签收") || /\bDONE\b/i.test(intl);
 }
 
+const JP_SANDBOX_WINDOWS = ["近期", "下月", "1-2月后"];
+
+function getJpRecPlans() {
+  if (!DB) return [];
+  if (!Array.isArray(DB.jp_rec_plans)) DB.jp_rec_plans = [];
+  const packedNames = typeof getActiveParcelItemNames === "function" ? getActiveParcelItemNames() : new Set();
+  const validWhIds = new Set((DB.jp_warehouse || []).filter(x => x && x.status !== "已合箱发出" && !packedNames.has(String(x.name || "").trim().toLowerCase())).map(x => x.id));
+  const seenItems = new Set();
+  DB.jp_rec_plans.forEach(p => {
+    if (!p || typeof p !== "object") return;
+    if (!p.id) p.id = "PLAN-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6);
+    if (!p.window) p.window = "近期";
+    if (!p.route) p.route = "海运 / SAL";
+    p.itemIds = (Array.isArray(p.itemIds) ? p.itemIds : []).filter(id => {
+      if (!validWhIds.has(id) || seenItems.has(id)) return false;
+      seenItems.add(id);
+      return true;
+    });
+  });
+  return DB.jp_rec_plans;
+}
+
+function getJpWhPlanMap() {
+  const plans = getJpRecPlans();
+  const map = new Map();
+  const perWhoCnt = new Map();
+  plans.forEach(plan => {
+    const n = (perWhoCnt.get(plan.who) || 0) + 1;
+    perWhoCnt.set(plan.who, n);
+    (plan.itemIds || []).forEach(id => {
+      map.set(id, { plan, who: plan.who, window: plan.window || "近期", boxNum: n });
+    });
+  });
+  return map;
+}
+
+function jumpToRecSandbox(who) {
+  if (typeof switchJpSubTab === "function") switchJpSubTab("receivers");
+  setTimeout(() => { if (typeof jumpToReceiverCard === "function") jumpToReceiverCard(who); }, 60);
+}
+
+function addJpRecPlanBox(who, winLabel) {
+  const plans = getJpRecPlans();
+  const myCount = plans.filter(p => p.who === who).length;
+  const win = winLabel || JP_SANDBOX_WINDOWS[Math.min(myCount, JP_SANDBOX_WINDOWS.length - 1)];
+  plans.push({ id: "PLAN-" + Date.now() + "-" + Math.random().toString(36).slice(2, 5), who, window: win, route: "海运 / SAL", itemIds: [] });
+  persistDB(`已为 ${who} 新建预排箱（${win}）`);
+}
+
+function autoBuildJpRecPlanBox(who) {
+  const r = (DB.jp_receivers || []).find(x => x.who === who);
+  if (!r) return;
+  const plans = getJpRecPlans();
+  const usedIds = new Set();
+  plans.forEach(p => (p.itemIds || []).forEach(id => usedIds.add(id)));
+  const built = buildAutoRecDraft(r, null, usedIds);
+  if (!built || !built.itemIds || !built.itemIds.length) {
+    showToast(`货池暂无适合 ${who} 的未排期单品`, "warn");
+    return;
+  }
+  const myCount = plans.filter(p => p.who === who).length;
+  const win = JP_SANDBOX_WINDOWS[Math.min(myCount, JP_SANDBOX_WINDOWS.length - 1)];
+  plans.push({
+    id: "PLAN-" + Date.now() + "-" + Math.random().toString(36).slice(2, 5),
+    who,
+    window: win,
+    route: built.route || "海运 / SAL",
+    itemIds: [...built.itemIds]
+  });
+  persistDB(`已为 ${who} 自动试凑 1 个预排箱（${built.itemIds.length} 件 · ${win}）`);
+}
+
+function deleteJpRecPlanBox(planId) {
+  const plans = getJpRecPlans();
+  const idx = plans.findIndex(p => p.id === planId);
+  if (idx < 0) return;
+  const removed = plans.splice(idx, 1)[0];
+  persistDB(`已拆散 ${removed.who} 的预排箱（${(removed.itemIds || []).length} 件已退回货池）`);
+}
+
+function cycleJpRecPlanWindow(planId) {
+  const plans = getJpRecPlans();
+  const p = plans.find(x => x.id === planId);
+  if (!p) return;
+  const curIdx = JP_SANDBOX_WINDOWS.indexOf(p.window);
+  p.window = JP_SANDBOX_WINDOWS[(curIdx + 1) % JP_SANDBOX_WINDOWS.length];
+  persistDB(`预排时间窗已切换为：${p.window}`);
+}
+
+function toggleJpRecPlanRoute(planId) {
+  const plans = getJpRecPlans();
+  const p = plans.find(x => x.id === planId);
+  if (!p) return;
+  p.route = p.route === "EMS空运" ? "海运 / SAL" : "EMS空运";
+  persistDB(`预排路线已切换为：${p.route}`);
+}
+
+function addItemToJpRecPlan(planId, itemId) {
+  if (!itemId) return;
+  const plans = getJpRecPlans();
+  const target = plans.find(x => x.id === planId);
+  if (!target) return;
+  const it = (DB.jp_warehouse || []).find(x => x.id === itemId && x.status !== "已合箱发出");
+  if (!it) return;
+  if (isReceiverBlockedForPlatform(target.who, it.platform)) {
+    showToast(`收货人「${target.who}」无「${it.platform}」实名地址`, "error");
+    return;
+  }
+  plans.forEach(p => { p.itemIds = (p.itemIds || []).filter(id => id !== itemId); });
+  target.itemIds.push(itemId);
+  if (target.route === "EMS空运" && isWhItemEmsProhibited(it)) target.route = "海运 / SAL";
+  persistDB(`已将「${it.name}」加入 ${target.who} 预排箱`);
+}
+
+function removeItemFromJpRecPlan(planId, itemId) {
+  const plans = getJpRecPlans();
+  const target = plans.find(x => x.id === planId);
+  if (!target) return;
+  target.itemIds = (target.itemIds || []).filter(id => id !== itemId);
+  const it = (DB.jp_warehouse || []).find(x => x.id === itemId);
+  persistDB(`已拆出「${it ? it.name : itemId}」并退回未排期货池`);
+}
+
+function moveItemBetweenJpRecPlans(fromPlanId, itemId, targetWho) {
+  if (!targetWho) return;
+  const plans = getJpRecPlans();
+  const fromPlan = plans.find(x => x.id === fromPlanId);
+  const it = (DB.jp_warehouse || []).find(x => x.id === itemId && x.status !== "已合箱发出");
+  if (!fromPlan || !it) return;
+  if (isReceiverBlockedForPlatform(targetWho, it.platform)) {
+    showToast(`收货人「${targetWho}」无「${it.platform}」实名地址，无法移入`, "error");
+    return;
+  }
+  fromPlan.itemIds = (fromPlan.itemIds || []).filter(id => id !== itemId);
+  const whMap = new Map((DB.jp_warehouse || []).map(x => [x.id, x]));
+  let dest = plans.find(p => p.who === targetWho && (!p.itemIds.length || p.itemIds.every(id => whMap.get(id) && whMap.get(id).platform === it.platform)));
+  if (!dest) {
+    const myCnt = plans.filter(p => p.who === targetWho).length;
+    dest = { id: "PLAN-" + Date.now() + "-" + Math.random().toString(36).slice(2, 5), who: targetWho, window: JP_SANDBOX_WINDOWS[Math.min(myCnt, JP_SANDBOX_WINDOWS.length - 1)], route: "海运 / SAL", itemIds: [] };
+    plans.push(dest);
+  }
+  dest.itemIds.push(itemId);
+  if (dest.route === "EMS空运" && isWhItemEmsProhibited(it)) dest.route = "海运 / SAL";
+  persistDB(`已将「${it.name}」从 ${fromPlan.who} 挪至 ${targetWho} 预排箱`);
+}
+
+function moveJpRecPlanBoxToWho(planId, targetWho) {
+  if (!targetWho) return;
+  const plans = getJpRecPlans();
+  const plan = plans.find(x => x.id === planId);
+  if (!plan || plan.who === targetWho) return;
+  const items = (plan.itemIds || []).map(id => (DB.jp_warehouse || []).find(x => x.id === id)).filter(Boolean);
+  const blocked = items.find(x => isReceiverBlockedForPlatform(targetWho, x.platform));
+  if (blocked) {
+    showToast(`收货人「${targetWho}」无「${blocked.platform}」实名地址，无法整箱移交`, "error");
+    return;
+  }
+  const oldWho = plan.who;
+  plan.who = targetWho;
+  persistDB(`已将整箱预排从 ${oldWho} 移交给 ${targetWho}`);
+}
+
+function quickAssignWhToRecPlan(itemId, targetWho) {
+  if (!itemId || !targetWho) return;
+  const plans = getJpRecPlans();
+  const it = (DB.jp_warehouse || []).find(x => x.id === itemId && x.status !== "已合箱发出");
+  if (!it) return;
+  if (isReceiverBlockedForPlatform(targetWho, it.platform)) {
+    showToast(`收货人「${targetWho}」无「${it.platform}」实名地址`, "error");
+    return;
+  }
+  plans.forEach(p => { p.itemIds = (p.itemIds || []).filter(id => id !== itemId); });
+  const whMap = new Map((DB.jp_warehouse || []).map(x => [x.id, x]));
+  let dest = plans.find(p => p.who === targetWho && (!p.itemIds.length || p.itemIds.every(id => whMap.get(id) && whMap.get(id).platform === it.platform)));
+  if (!dest) {
+    const myCnt = plans.filter(p => p.who === targetWho).length;
+    dest = { id: "PLAN-" + Date.now() + "-" + Math.random().toString(36).slice(2, 5), who: targetWho, window: JP_SANDBOX_WINDOWS[Math.min(myCnt, JP_SANDBOX_WINDOWS.length - 1)], route: "海运 / SAL", itemIds: [] };
+    plans.push(dest);
+  }
+  dest.itemIds.push(itemId);
+  if (dest.route === "EMS空运" && isWhItemEmsProhibited(it)) dest.route = "海运 / SAL";
+  persistDB(`已将「${it.name}」放入 ${targetWho} 预排沙盘（${dest.window}）`);
+}
+
+function confirmJpRecPlanBox(planId) {
+  const plans = getJpRecPlans();
+  const idx = plans.findIndex(x => x.id === planId);
+  if (idx < 0) return;
+  const plan = plans[idx];
+  const selected = (plan.itemIds || []).map(id => (DB.jp_warehouse || []).find(x => x.id === id && x.status !== "已合箱发出")).filter(Boolean);
+  if (!selected.length) { showToast("该预排箱还没有单品，请先从货池加货", "warn"); return; }
+  const plats = [...new Set(selected.map(x => x.platform))];
+  if (plats.length > 1) { showToast("不同平台的商品不能物理合箱，请先拆出跨平台单品", "warn"); return; }
+  if (isReceiverBlockedForPlatform(plan.who, plats[0])) { showToast(`收货人「${plan.who}」无「${plats[0]}」实名地址，请更换收货人`, "error"); return; }
+  const route = plan.route || "海运 / SAL";
+  if (route === "EMS空运" && selected.some(isWhItemEmsProhibited)) {
+    showToast("箱内包含电池或航空违禁/禁空单品，禁走 EMS 空运，请切换为「海运 / SAL」", "warn");
+    return;
+  }
+  const totalG = selected.reduce((s, x) => s + (Number(x.weight_g) || 0), 0);
+  const catStr = [...new Set(selected.map(x => x.category))].slice(0, 2).join(" + ") || "合箱包裹";
+  const declEnStr = [...new Set(selected.map(x => sanitizeEnDecl(x.decl_en || resolveEnDeclForCat(x.category)).trim()).filter(Boolean))].slice(0, 2).join(" / ") || resolveEnDeclForCat(catStr);
+  const newPkg = {
+    id: "PKG-" + String((DB.jp_parcels || []).length + 1).padStart(3, "0"),
+    who: plan.who,
+    platform: plats[0],
+    route,
+    item_ids: selected.map(x => x.id),
+    category: catStr,
+    decl_en: declEnStr,
+    name: selected.map(x => x.name).join("\n"),
+    weight_label: formatWeight(totalG),
+    weight_g: totalG,
+    price_jpy: selected.reduce((s, x) => s + (Number(x.price_jpy) || 0), 0),
+    is_heavy: totalG >= 3000 || selected.some(isWhItemHeavy),
+    is_box: selected.some(x => x.is_box),
+    tracking_no: "",
+    jp_local_stage: "平台审核中",
+    intl_stage: "待发出",
+    latest_progress: `${getJpLocalDateStr()} 已通过【预排沙盘】提交【${plats[0]}】${selected.length > 1 ? `合箱审核 (${selected.length}件)` : "单发审核"}`,
+    transit_days: 0,
+    days_anchor: getJpLocalDateStr(),
+    status: "平台审核",
+    needs_action: true,
+    notes: selected.filter(x => x.battery_rule).map(x => `${x.name}:${x.battery_rule}`).join(" | ")
+  };
+  DB.jp_parcels.unshift(newPkg);
+  selected.forEach(x => {
+    x.status = "已合箱发出";
+    x.jp_local_stage = "平台审核中";
+    x.assigned_who = plan.who;
+  });
+  plans.splice(idx, 1);
+  persistDB(`✓ 已将 ${plan.who} 预排箱正式转为包裹 ${newPkg.id}（${selected.length}件）`);
+  pushParcelToYouthWebhook(newPkg, selected, "预排沙盘");
+}
+
+function renderJpRecSandboxHtml(r, whAvail, whPlanMap, allRecs) {
+  const plans = getJpRecPlans().filter(p => p.who === r.who);
+  const whById = new Map(whAvail.map(x => [x.id, x]));
+  const fx = getJpFxRate();
+  const otherRecs = allRecs.filter(x => x.who !== r.who);
+  const freePool = whAvail.filter(x => !whPlanMap.has(x.id) && !isReceiverBlockedForPlatform(r.who, x.platform));
+
+  const boxesHtml = plans.length ? plans.map((plan, bIdx) => {
+    const items = (plan.itemIds || []).map(id => whById.get(id)).filter(Boolean);
+    const totalG = items.reduce((s, x) => s + (Number(x.weight_g) || 0), 0);
+    const totalJpy = items.reduce((s, x) => s + (Number(x.price_jpy) || 0), 0);
+    const totalCny = Math.round(totalJpy * fx);
+    const plats = [...new Set(items.map(x => x.platform))];
+    const boxPlat = plats.length === 1 ? plats[0] : "";
+    const warns = [];
+    if (plats.length > 1) warns.push({ err: true, txt: `跨平台冲突（${plats.join(" + ")}），不同平台无法物理合箱` });
+    if (plan.route === "EMS空运" && items.some(isWhItemEmsProhibited)) warns.push({ err: true, txt: "含电池或航空禁运单品，禁走 EMS 空运，建议切换海运" });
+    if (plan.route === "EMS空运" && plats.some(p => /乐淘/.test(p))) warns.push({ err: false, txt: "乐淘一番默认建议走海运，发 EMS 请二次确认无违禁品/电池" });
+    if (plan.route === "EMS空运" && totalG > 2000) warns.push({ err: false, txt: `EMS 总重 ${formatWeight(totalG)} 偏重，运费较高` });
+    if (!r.hk_capable && items.length > 1 && totalCny > 2000) warns.push({ err: true, txt: `多件合箱总价约 ¥${totalCny.toLocaleString()}，超过内地行邮 ¥2,000 限值` });
+    const grpCounts = {};
+    items.forEach(x => { const g = getWhItemGroupKey(x); if (g !== "MEDIA_ACC") grpCounts[g] = (grpCounts[g] || 0) + 1; });
+    if (Object.values(grpCounts).some(c => c >= 3) || Object.entries(grpCounts).some(([, c]) => c === 2 && !(items.length === 2 && totalG <= 2500 && items.every(isWhItemLightForSameCat)))) {
+      warns.push({ err: false, txt: "同品类主机数量偏多（轻物同品类建议上限 2 件）" });
+    }
+    const fragileItems = items.filter(isWhItemFragileDevice);
+    if (fragileItems.length >= 2 && !fragileItems.some(isWhItemBoxed)) {
+      warns.push({ err: false, txt: "多台相机/随身听/播放器均无原盒，合箱易磕碰外壳，建议至少配 1 件原盒" });
+    }
+    if (!r.hk_capable && items.length > 1 && items.some(isWhItemAvProduct) && items.some(isWhItemAvAccessory)) {
+      warns.push({ err: false, txt: "影音主机与配件混装可能拉高整箱税率判定" });
+    }
+    const taxMap = new Map();
+    items.forEach(x => {
+      const c = _classifyItemCustoms(x.name || "", x.category || "", true);
+      const k = `${c.label}${c.rate}%`;
+      taxMap.set(k, (taxMap.get(k) || 0) + 1);
+    });
+    const taxStr = [...taxMap.entries()].map(([k, n]) => n > 1 ? `${k}×${n}` : k).join(" · ");
+    const addCandidates = freePool.slice().sort((a, b) => {
+      const aSame = boxPlat && a.platform === boxPlat ? 1 : 0;
+      const bSame = boxPlat && b.platform === boxPlat ? 1 : 0;
+      return bSame - aSame || (Number(a.weight_g) || 0) - (Number(b.weight_g) || 0);
+    });
+    const winCls = plan.window === "近期" ? "is-near" : plan.window === "1-2月后" ? "is-far" : "";
+    return `
+      <div class="jp-sandbox-box">
+        <div class="jp-sandbox-box-hd">
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <span style="font-family:var(--font-mono);font-size:11px;font-weight:700;color:var(--ink);">PRE-BOX #${bIdx + 1}</span>
+            <button type="button" class="jp-sandbox-win ${winCls}" onclick="cycleJpRecPlanWindow('${esc(plan.id)}')" title="点击切换预排时间窗：近期 → 下月 → 1-2月后">${esc(plan.window)}</button>
+            <button type="button" class="jp-sandbox-route" onclick="toggleJpRecPlanRoute('${esc(plan.id)}')" title="点击切换海运/EMS">${esc(plan.route)}</button>
+            ${boxPlat ? `<span style="font-family:var(--font-mono);font-size:10px;color:var(--muted);">${esc(boxPlat)}</span>` : ""}
+          </div>
+          <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+            ${otherRecs.length ? `<select class="jp-sandbox-sel" onchange="if(this.value){moveJpRecPlanBoxToWho('${esc(plan.id)}',this.value);this.value='';}" title="整箱移交给其他收件人"><option value="">整箱移交 ▾</option>${otherRecs.map(o => `<option value="${esc(o.who)}">${esc(o.who)}</option>`).join("")}</select>` : ""}
+            <button type="button" class="jp-sandbox-btn is-danger" onclick="deleteJpRecPlanBox('${esc(plan.id)}')" title="拆散此预排箱，货品退回未排期货池">拆散</button>
+          </div>
+        </div>
+        <div class="jp-sandbox-items">
+          ${items.length ? items.map(it => `
+            <div class="jp-sandbox-item">
+              <div class="jp-sandbox-item-main">
+                <span style="color:var(--ink);font-weight:600;">${esc(it.name)}</span>
+                <span style="font-family:var(--font-mono);font-size:10px;color:var(--muted);">${esc(it.platform)} · ${formatWeight(it.weight_g, it.weight_label)}${Number(it.price_jpy) > 0 ? ` · ¥${Number(it.price_jpy).toLocaleString()}` : ""}</span>
+                ${it.is_box ? '<span style="font-family:var(--font-mono);font-size:9.5px;color:var(--green);">原盒</span>' : ""}
+                ${isWhItemBattery(it) ? '<span style="font-family:var(--font-mono);font-size:9.5px;color:var(--yellow);">含电</span>' : ""}
+              </div>
+              <div class="jp-sandbox-item-acts">
+                ${otherRecs.length ? `<select class="jp-sandbox-sel" onchange="if(this.value){moveItemBetweenJpRecPlans('${esc(plan.id)}','${esc(it.id)}',this.value);this.value='';}" title="把这件货挪给其他收件人"><option value="">挪给 ▾</option>${otherRecs.filter(o => !isReceiverBlockedForPlatform(o.who, it.platform)).map(o => `<option value="${esc(o.who)}">${esc(o.who)}</option>`).join("")}</select>` : ""}
+                <button type="button" class="jp-sandbox-btn is-danger" onclick="removeItemFromJpRecPlan('${esc(plan.id)}','${esc(it.id)}')" title="拆出此单品退回货池">✕ 拆出</button>
+              </div>
+            </div>
+          `).join("") : `<div style="font-size:11px;color:var(--muted);padding:3px 2px;">空预排箱 — 从下方货池挑单品加入试合</div>`}
+        </div>
+        ${items.length ? `
+          <div class="jp-sandbox-metrics">
+            <span>共 <b>${items.length}</b> 件</span>
+            <span>·</span>
+            <span>重 <b>${formatWeight(totalG)}</b></span>
+            ${totalJpy > 0 ? `<span>·</span><span style="color:${!r.hk_capable && items.length > 1 && totalCny > 2000 ? "var(--crimson)" : "var(--amber)"};">¥${totalJpy.toLocaleString()} (≈¥${totalCny.toLocaleString()})</span>` : ""}
+            ${taxStr ? `<span>·</span><span style="color:var(--cyan);">${esc(taxStr)}</span>` : ""}
+          </div>
+          ${warns.length ? `<div class="jp-sandbox-warns">${warns.map(w => `<div class="jp-sandbox-warn ${w.err ? "is-err" : ""}">${w.err ? "⛔" : "⚠"} ${esc(w.txt)}</div>`).join("")}</div>` : `<div class="jp-sandbox-ok">✓ 规则体检通过：无平台/电池/税率/磕碰冲突</div>`}
+        ` : ""}
+        <div class="jp-sandbox-foot">
+          <select class="jp-sandbox-sel" style="flex:1;min-width:160px;" onchange="if(this.value){addItemToJpRecPlan('${esc(plan.id)}',this.value);this.value='';}">
+            <option value="">+ 从未排期货池加货（可选 ${addCandidates.length} 件）...</option>
+            ${addCandidates.map(c => `<option value="${esc(c.id)}">${boxPlat && c.platform !== boxPlat ? "[跨平台] " : ""}${esc(c.name)} (${esc(c.platform)} · ${formatWeight(c.weight_g, c.weight_label)}${c.is_box ? " · 原盒" : ""}${isWhItemBattery(c) ? " · 含电" : ""})</option>`).join("")}
+          </select>
+          ${items.length ? `<button type="button" class="jp-sandbox-btn is-go" onclick="confirmJpRecPlanBox('${esc(plan.id)}')" title="确认方案，正式生成国际包裹并移入包裹追踪">正式合箱发出 →</button>` : ""}
+        </div>
+      </div>
+    `;
+  }).join("") : `<div style="font-size:11px;color:var(--muted);line-height:1.45;">暂无预排箱 · 点击右上角「+ 新建预排箱」或「⚡ 自动试凑」开始排期（草稿自动保存，可随时合/拆或跨人挪货）</div>`;
+
+  return `
+    <div class="jp-sandbox-wrap">
+      <div class="jp-sandbox-hd">
+        <span class="jp-sandbox-title">SANDBOX // 预排合单沙盘 (${plans.length} 箱)</span>
+        <div class="jp-sandbox-hd-acts">
+          <button type="button" class="jp-sandbox-btn is-primary" onclick="autoBuildJpRecPlanBox('${esc(r.who)}')" title="从未排期货池自动试凑一箱安全组合">⚡ 自动试凑1箱</button>
+          <button type="button" class="jp-sandbox-btn" onclick="addJpRecPlanBox('${esc(r.who)}')" title="新建空白预排箱，自由挑选单品">+ 新建预排箱</button>
+        </div>
+      </div>
+      ${boxesHtml}
+    </div>
+  `;
+}
+
 function renderJpReceivers() {
   injectJpTrackStackStyles();
   renderJpRecStrategyPanel();
@@ -10045,8 +10442,21 @@ function renderJpReceivers() {
         </div>
         <div class="jp-rec-body" style="display:flex;flex-direction:column;gap:8px;align-items:stretch;">
           <div>
-            ${active.length ? `
-              <div style="display:flex;flex-direction:column;gap:7px;">
+            ${active.length ? (() => {
+              const maxDays = active.reduce((m, { p }) => Math.max(m, getLiveTransitDays(p)), 0);
+              const summaryParts = [
+                `在途/待办 <b style="color:var(--ink);">${active.length}</b> 单`,
+                customsCnt > 0 ? `<span style="color:var(--amber);font-weight:700;">海关 ${customsCnt}</span>` : "",
+                platformPending > 0 ? `<span style="color:var(--cyan);">待审/待付 ${platformPending}</span>` : "",
+                maxDays > 0 ? `最长在途 ${maxDays}D` : ""
+              ].filter(Boolean).join(" · ");
+              return `
+              <details class="jp-rec-active-fold">
+                <summary>
+                  <span style="display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;"><span class="jp-rec-fold-chev">▸</span><span>IN_TRANSIT // ${summaryParts}</span></span>
+                  <span style="color:var(--muted);font-size:10px;">点击展开明细 · 或右上角去追踪</span>
+                </summary>
+                <div class="jp-rec-active-body">
                 ${active.map(({ p, pidx }, aIdx) => {
                   const rm = getRouteMeta(p.route);
                   const items = getParcelItems(p.name);
@@ -10120,9 +10530,11 @@ function renderJpReceivers() {
                     </div>
                   </div>`;
                 }).join("")}
-              </div>
-            ` : `<div style="font-size:12px;color:var(--green);padding:6px 0;">✓ 当前无在途/待审包裹，通道空闲</div>`}
+                </div>
+              </details>`;
+            })() : `<div style="font-size:12px;color:var(--green);padding:4px 0;">✓ 当前无在途/待审包裹，通道空闲</div>`}
           </div>
+          ${renderJpRecSandboxHtml(r, whAvail, getJpWhPlanMap(), sortedRecs.map(x => x.r))}
           <div class="jp-rec-rule" style="padding:8px 11px;">
             <details class="jp-policy-fold">
               <summary>
