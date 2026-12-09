@@ -3477,10 +3477,11 @@
           <div class="form-group"><label>包裹总状态</label><select id="jpStatus"><option>运输中</option><option>平台审核</option><option>待付款</option><option>异常</option><option>预留</option><option>DONE</option></select></div>
         </div>
       </details>
+      <div class="form-group full"><label>计划发货窗口（未发延后排期 · 选「下月 / 1-2月后」不占当期冲突额度）</label><select id="jpPlanWin"><option value="">正常 / 近期发</option><option value="下周">延后 · 下周发</option><option value="月底">延后 · 月底发</option><option value="下月">延后 · 下月发（不占当期额度）</option><option value="1-2月后">延后 · 1-2月后（不占当期额度）</option></select></div>
       <div class="form-group full"><label>最新物流轨迹原文（粘贴 17TRACK / 邮政最新节点）</label><textarea id="jpProg" rows="2" placeholder="如 2026-11-28 14:22 深圳市 51810349, 待收件人向海关提交申报材料"></textarea></div>
       <div class="form-group full"><label>备注（含申报品名 / 放行日期 / 注意事项）</label><textarea id="jpNotes" rows="2"></textarea></div>
     </div>
-    <div class="modal-footer"><div style="display:flex;gap:8px;align-items:center;"><button class="btn btn-danger" id="btnDelJp" onclick="deleteJpParcel()">删除包裹</button><button class="btn" id="btnRevertJp" style="border-color:var(--amber);color:var(--amber);" onclick="revertJpParcelToWarehouse()" title="删除此包裹，并将关联单品恢复为日本仓「未安排」状态">撤回至日本仓</button></div><div style="display:flex;gap:8px;"><button class="btn" onclick="closeJpParcelModal()">取消</button><button class="btn btn-primary" onclick="saveJpParcel()">保存更新</button></div></div>
+    <div class="modal-footer"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;"><button class="btn btn-danger" id="btnDelJp" onclick="deleteJpParcel()">删除包裹</button><button class="btn" id="btnToReservedJp" style="border-color:#B86BFF;color:#D4A5FF;" onclick="convertEditingJpParcelToReserved()" title="将当前未发包裹转为「预留（预安排）」状态">转为预留</button><button class="btn" id="btnRevertJp" style="border-color:var(--amber);color:var(--amber);" onclick="revertJpParcelToWarehouse()" title="删除此包裹，并将关联单品恢复为日本仓「未安排」状态">撤回至日本仓</button></div><div style="display:flex;gap:8px;"><button class="btn" onclick="closeJpParcelModal()">取消</button><button class="btn btn-primary" onclick="saveJpParcel()">保存更新</button></div></div>
   </div>
 </div>
 
@@ -4865,6 +4866,14 @@ function injectJpTrackStackStyles() {
     .jp-cf-pkg-row.is-sandbox.is-sb-near{border-left-color:var(--green);background:rgba(74,222,128,0.04);}
     .jp-cf-pkg-row.is-sandbox.is-sb-next{border-left-color:var(--amber);background:rgba(255,184,0,0.04);}
     .jp-cf-pkg-row.is-sandbox:hover{background:rgba(184,107,255,0.1);}
+    .jp-cf-pkg-row.is-deferred{opacity:0.86;}
+    .jp-cf-inline-ops{display:inline-flex;align-items:center;gap:4px;margin-left:6px;vertical-align:middle;}
+    .jp-cf-win-sel{background:#0D0B14;color:var(--ink2);border:1px solid rgba(255,255,255,0.2);font-family:var(--font-mono);font-size:10px;padding:1px 4px;border-radius:2px;cursor:pointer;line-height:1.3;}
+    .jp-cf-win-sel:hover{border-color:var(--cyan);color:var(--ink);}
+    .jp-cf-win-sel.is-near{border-color:rgba(255,184,0,0.55);color:var(--amber);background:rgba(255,184,0,0.08);}
+    .jp-cf-win-sel.is-far{border-color:rgba(184,107,255,0.6);color:#D4A5FF;background:rgba(184,107,255,0.12);}
+    .jp-cf-to-rsv-btn{appearance:none;background:rgba(184,107,255,0.14);border:1px solid rgba(184,107,255,0.5);color:#D4A5FF;font-family:var(--font-mono);font-size:9.5px;font-weight:700;padding:1px 5px;border-radius:2px;cursor:pointer;line-height:1.35;}
+    .jp-cf-to-rsv-btn:hover{background:rgba(184,107,255,0.28);color:#fff;}
     .jp-cf-overlay-bar{display:inline-flex;align-items:center;gap:4px;padding:2px 6px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.1);border-radius:2px;}
     .jp-cf-ov-btn{appearance:none;background:transparent;border:1px solid transparent;color:var(--muted);font-family:var(--font-mono);font-size:10.5px;padding:2px 7px;cursor:pointer;border-radius:2px;transition:all .12s ease;}
     .jp-cf-ov-btn:hover{color:var(--ink);border-color:rgba(255,255,255,0.18);}
@@ -8605,6 +8614,9 @@ function computeReceiverSmartGuidesMap(allParcels, listEntriesOpt, filterWhoOpt)
         releasedCnt++;
         return;
       }
+      if (!isParcelShipped(p) && (p.plan_window === "下月" || p.plan_window === "1-2月后")) {
+        return;
+      }
       livePkgCnt++;
       if (isParcelShipped(p)) shippedLiveCnt++;
       else preShipCnt++;
@@ -9048,20 +9060,33 @@ function renderJpTransitConflictMatrix(list, allParcels) {
           const isReservedPre = !shipped && p.status === "预留";
           const isAuditPre = !shipped && !isReservedPre && (p.status === "平台审核" || locStg.includes("审核"));
           const isPayPre = !shipped && !isReservedPre && !isAuditPre && (p.status === "待付款" || locStg.includes("待付"));
-          const planWinSuffix = p.plan_window ? `·${p.plan_window}` : "";
+          const pw = !shipped ? String(p.plan_window || "").trim() : "";
+          const isFarDeferred = pw === "下月" || pw === "1-2月后";
+          const isNearDeferred = pw === "下周" || pw === "月底";
+          if (isFarDeferred) {
+            if (verdictCls === "is-ok" || verdictCls === "is-info") {
+              verdictCls = "is-info";
+              verdictTxt = `已延后至${pw} · 不占当期额度`;
+            } else {
+              verdictTxt = `${verdictTxt} · 延至${pw}`;
+            }
+          } else if (isNearDeferred && (verdictCls === "is-ok" || verdictCls === "is-info")) {
+            verdictTxt = `已延后至${pw} · ${verdictTxt}`;
+          }
+          const planWinSuffix = pw && pw !== "近期" ? `·${pw}` : "";
           const preTagHtml = isReservedPre
             ? `<span class="jp-cf-pre-tag is-rsv" title="预留/预排状态，尚未正式提交平台">预留${esc(planWinSuffix)}</span>`
             : isAuditPre
-              ? `<span class="jp-cf-pre-tag is-aud" title="刚合单，平台审核中">刚合单·审核${p.plan_window ? `(${esc(p.plan_window)})` : ""}</span>`
+              ? `<span class="jp-cf-pre-tag is-aud" title="刚合单，平台审核中">刚合单·审核${pw && pw !== "近期" ? `(${esc(pw)})` : ""}</span>`
               : isPayPre
-                ? `<span class="jp-cf-pre-tag is-pay" title="已打包，待付国际运费">待付款</span>`
-                : (!shipped && !isAbn && !isCust ? `<span class="jp-cf-pre-tag is-pre" title="尚未发出">未发</span>` : "");
+                ? `<span class="jp-cf-pre-tag is-pay" title="已打包，待付国际运费">待付款${pw && pw !== "近期" ? `(${esc(pw)})` : ""}</span>`
+                : (!shipped && !isAbn && !isCust ? `<span class="jp-cf-pre-tag is-pre" title="尚未发出">未发${pw && pw !== "近期" ? `(${esc(pw)})` : ""}</span>` : "");
           const stageTxt = isAbn ? "异常"
             : isCust ? "清关中"
             : bkt === "released" ? (String(p.intl_stage || "").includes("派送") ? "派送中" : "已放行")
             : bkt === "arrived_cn" ? "已抵华"
             : bkt === "departed" ? "运输中"
-            : isReservedPre ? (p.plan_window ? `预留·${p.plan_window}` : "预留/预排")
+            : isReservedPre ? (pw && pw !== "近期" ? `预留·${pw}` : "预留/预排")
             : isAuditPre ? "平台审核"
             : isPayPre ? "待付运费"
             : "待发出";
@@ -9073,12 +9098,24 @@ function renderJpTransitConflictMatrix(list, allParcels) {
             : isAuditPre ? "#6EB5FF"
             : isPayPre ? "var(--amber)"
             : "var(--muted)";
-          const rowPreCls = isReservedPre ? " is-pre-rsv" : (isAuditPre || isPayPre) ? " is-pre-aud" : "";
+          const curSelWin = pw === "近期" ? "" : pw;
+          const inlinePlanCtrlHtml = (!shipped && !isAbn && !isCust)
+            ? `<span class="jp-cf-inline-ops" onclick="event.stopPropagation()">
+                <select class="jp-cf-win-sel ${isFarDeferred ? "is-far" : isNearDeferred ? "is-near" : ""}" onchange="setJpParcelPlanWindow(${idx}, this.value)" title="原地调整该未发包裹的计划发货窗口（选「下月 / 1-2月后」不占当期额度）">
+                  <option value="" ${curSelWin === "" ? "selected" : ""}>近期发</option>
+                  <option value="下周" ${curSelWin === "下周" ? "selected" : ""}>下周</option>
+                  <option value="月底" ${curSelWin === "月底" ? "selected" : ""}>月底</option>
+                  <option value="下月" ${curSelWin === "下月" ? "selected" : ""}>下月</option>
+                  <option value="1-2月后" ${curSelWin === "1-2月后" ? "selected" : ""}>1-2月后</option>
+                </select>${!isReservedPre ? `<button type="button" class="jp-cf-to-rsv-btn" onclick="convertJpParcelToReserved(${idx})" title="将此刚合单/待发包裹转为「预留（预安排）」状态">转预留</button>` : ""}
+              </span>`
+            : "";
+          const rowPreCls = (isReservedPre ? " is-pre-rsv" : (isAuditPre || isPayPre) ? " is-pre-aud" : "") + (isFarDeferred ? " is-deferred" : "");
           return `<div class="jp-cf-pkg-row${rowPreCls}" onclick="openJpParcelModal(${idx})" title="点击编辑包裹">
             <span class="jp-cf-pkg-name">${preTagHtml}${esc(an.items.map(x => x.name).join(" / "))}</span>
             <span class="jp-cf-pkg-cnt">${an.items.length}件${wLabel ? `·${wLabel}` : ""}</span>
             <span class="jp-cf-pkg-tax">${taxHtml}</span>
-            <span class="jp-cf-pkg-route"><span style="color:${rm.color};">${esc(sla.short)}</span> · <span style="color:${stageClr};font-weight:${!shipped ? "700" : "400"};">${esc(stageTxt)}</span>${d > 0 ? ` ${d}天` : ""}</span>
+            <span class="jp-cf-pkg-route"><span style="color:${rm.color};">${esc(sla.short)}</span> · <span style="color:${stageClr};font-weight:${!shipped ? "700" : "400"};">${esc(stageTxt)}</span>${d > 0 ? ` ${d}天` : ""}${inlinePlanCtrlHtml}</span>
             <span class="jp-cf-pkg-verdict ${verdictCls}">${esc(verdictTxt)}</span>
           </div>`;
         }).join("");
@@ -11441,6 +11478,8 @@ function openJpParcelModal(idx, focusId) {
   document.getElementById("btnDelJp").style.display = isNew ? "none" : "inline-flex";
   const revertBtn = document.getElementById("btnRevertJp");
   if (revertBtn) revertBtn.style.display = (!isNew && p.status !== "DONE") ? "inline-flex" : "none";
+  const toRsvBtn = document.getElementById("btnToReservedJp");
+  if (toRsvBtn) toRsvBtn.style.display = (!isNew && !isParcelShipped(p) && p.status !== "预留") ? "inline-flex" : "none";
   document.getElementById("jpWho").value = p.who || "XY";
   document.getElementById("jpPlat").value = p.platform || "日淘任意门";
   document.getElementById("jpTrack").value = p.tracking_no || "";
@@ -11461,6 +11500,8 @@ function openJpParcelModal(idx, focusId) {
   const curLiveT = p.transit_days != null && p.transit_days !== "" ? getLiveTransitDays(p) : "";
   document.getElementById("jpDays").value = curLiveT;
   document.getElementById("jpStatus").value = p.status || "运输中";
+  const planWinEl = document.getElementById("jpPlanWin");
+  if (planWinEl) planWinEl.value = (!isParcelShipped(p) && p.plan_window && p.plan_window !== "近期") ? p.plan_window : "";
   document.getElementById("jpProg").value = p.latest_progress || "";
   document.getElementById("jpNotes").value = p.notes || "";
   syncModalPlatformReceiverGuard("jpPlat", "jpWho");
@@ -11474,9 +11515,11 @@ function onJpModalTrackInput(val) {
   const locEl = document.getElementById("jpLocalStg");
   const intlEl = document.getElementById("jpIntlStg");
   const stEl = document.getElementById("jpStatus");
+  const planEl = document.getElementById("jpPlanWin");
   if (locEl) locEl.value = "已完成出库";
   if (intlEl && intlEl.value === "待发出") intlEl.value = "离开日本出口互换局";
   if (stEl && (stEl.value === "平台审核" || stEl.value === "待付款" || stEl.value === "预留")) stEl.value = "运输中";
+  if (planEl) planEl.value = "";
 }
 
 function inferJpParcelStageFromProgress() {
@@ -11532,10 +11575,13 @@ function saveJpParcel() {
   const isRelSave = intlStg === "已放行" || intlStg === "派送中" || intlStg === "已放行/派送中";
   const needsAct = st !== "DONE" && (st === "异常" || st === "平台审核" || st === "待付款" || isCustomsStage(intlStg) || (!isRelSave && /待收件人向海关提交申报材料|presented to import Customs|待补充申报|等待用户缴税|待缴税|缴税|关税/.test(prog + " " + notes)) || /待付款|异常|退运|退回|扣留/.test(prog + " " + notes));
   const wLbl = document.getElementById("jpWeight").value.trim();
+  const trackNo = document.getElementById("jpTrack").value.trim();
+  const rawPlanWin = (document.getElementById("jpPlanWin")?.value || "").trim();
+  const isShippedSave = Boolean(trackNo) || st === "运输中" || st === "DONE" || (intlStg && intlStg !== "待发出");
   const obj = {
     id: editingJpParcelIdx >= 0 ? DB.jp_parcels[editingJpParcelIdx].id : ("PKG-" + String(DB.jp_parcels.length + 1).padStart(3, "0")),
     who: document.getElementById("jpWho").value, platform: document.getElementById("jpPlat").value,
-    tracking_no: document.getElementById("jpTrack").value.trim(), route: document.getElementById("jpRoute").value,
+    tracking_no: trackNo, route: document.getElementById("jpRoute").value,
     category: document.getElementById("jpCat").value.trim() || "综合包裹",
     decl_en: sanitizeEnDecl(document.getElementById("jpDeclEn")?.value || "").trim(),
     weight_label: wLbl,
@@ -11544,11 +11590,47 @@ function saveJpParcel() {
     is_heavy: wLbl.includes("重物"), is_box: editingJpParcelIdx >= 0 ? !!DB.jp_parcels[editingJpParcelIdx].is_box : false,
     name, jp_local_stage: document.getElementById("jpLocalStg").value, intl_stage: intlStg,
     transit_days: daysVal === "" ? null : parseInt(daysVal, 10), days_anchor: getJpLocalDateStr(), status: st, needs_action: needsAct,
+    plan_window: isShippedSave ? "" : rawPlanWin,
     latest_progress: prog, notes
   };
   if (editingJpParcelIdx >= 0) DB.jp_parcels[editingJpParcelIdx] = obj; else DB.jp_parcels.unshift(obj);
   closeJpParcelModal();
   persistDB("国际包裹已更新");
+}
+
+function setJpParcelPlanWindow(idx, winVal) {
+  const p = DB && Array.isArray(DB.jp_parcels) ? DB.jp_parcels[idx] : null;
+  if (!p) return;
+  const v = String(winVal || "").trim();
+  p.plan_window = v;
+  persistDB(v ? `已将「${p.id}」排期调整为【${v}】` : `已恢复「${p.id}」为正常/近期发货`);
+}
+
+function convertJpParcelToReserved(idx) {
+  const p = DB && Array.isArray(DB.jp_parcels) ? DB.jp_parcels[idx] : null;
+  if (!p) return;
+  if (isParcelShipped(p)) {
+    if (typeof showToast === "function") showToast("已发出的在途包裹不能转为预留", "warn");
+    return;
+  }
+  p.status = "预留";
+  p.jp_local_stage = "预留暂存";
+  p.intl_stage = "待发出";
+  p.needs_action = false;
+  const winTag = p.plan_window ? `（${p.plan_window}）` : "";
+  p.latest_progress = `${getJpLocalDateStr()} 已转为【预留/预安排】${winTag}`;
+  persistDB(`✓ 已将「${p.id}」转为【预留/预安排】${winTag}`);
+}
+
+function convertEditingJpParcelToReserved() {
+  if (editingJpParcelIdx < 0) return;
+  const idx = editingJpParcelIdx;
+  const planEl = document.getElementById("jpPlanWin");
+  if (planEl && DB.jp_parcels[idx]) {
+    DB.jp_parcels[idx].plan_window = (planEl.value || "").trim();
+  }
+  closeJpParcelModal();
+  convertJpParcelToReserved(idx);
 }
 async function deleteJpParcel() {
   if (editingJpParcelIdx < 0) return;
