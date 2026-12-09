@@ -8830,24 +8830,29 @@ function renderJpTransitConflictMatrix(list, allParcels) {
   const totalPkgs = rows.reduce((s, r) => s + r.pkgCnt, 0);
   const totalUnits = rows.reduce((s, r) => s + r.totalItems, 0);
   const allSandboxPlans = getJpSandboxPlansResolved(fw || "");
-  const nearSandboxCnt = allSandboxPlans.filter(x => x.win === "近期").length;
+  const reservedRealCnt = rows.reduce((s, r) => s + r.arr.filter(a => !isParcelShipped(a.p) && a.p.status === "预留").length, 0);
+  const prePlanCnt = reservedRealCnt + allSandboxPlans.length;
   const farDeferredRealCnt = rows.reduce((s, r) => s + r.arr.filter(a => !isParcelShipped(a.p) && (a.p.plan_window === "下月" || a.p.plan_window === "1-2月后")).length, 0);
-  const totalDeferredAndSb = farDeferredRealCnt + allSandboxPlans.length;
+  const farSandboxCnt = allSandboxPlans.filter(x => x.win !== "近期").length;
+  const farTotalCnt = farDeferredRealCnt + farSandboxCnt;
   let sbMode = _jpCfPlanOverlayMode || "all";
-  if (sbMode === "none" && allSandboxPlans.length === 0) sbMode = "all";
+  if (sbMode === "none" && prePlanCnt === 0) sbMode = "all";
+  if (sbMode === "near" && farTotalCnt === 0) sbMode = "all";
 
-  const overlayBarHtml = totalDeferredAndSb === 0
-    ? `<span class="jp-cf-overlay-bar" title="在收货人沙盘建箱，或把下方未发真单延后至下月/1-2月后，此处会自动开启排期视角切换">
-        <span style="color:var(--muted);font-size:10.5px;">排期视角: 暂无延后/沙盘</span>
-        <button type="button" class="jp-cf-ov-btn" style="color:#D4A5FF;border-color:rgba(184,107,255,0.4);" onclick="switchJpSubTab('receivers')">去建沙盘 →</button>
+  const allLabelParts = [];
+  if (prePlanCnt > 0) allLabelParts.push(`预安排 ${prePlanCnt}`);
+  if (farTotalCnt > 0) allLabelParts.push(`延后 ${farTotalCnt}`);
+
+  const overlayBarHtml = (prePlanCnt === 0 && farTotalCnt === 0)
+    ? `<span class="jp-cf-overlay-bar" title="在收货人沙盘建箱，或把下方包裹转为预留/延后至下月后，此处会自动开启排期视角切换">
+        <span style="color:var(--muted);font-size:10.5px;">排期视角: 暂无预安排</span>
+        <button type="button" class="jp-cf-ov-btn" style="color:#D4A5FF;border-color:rgba(184,107,255,0.4);" onclick="switchJpSubTab('receivers')">去建预排 →</button>
       </span>`
-    : `<span class="jp-cf-overlay-bar" title="统一控制真单延后（下月/1-2月后）与收货人沙盘草稿的显示视角">
+    : `<span class="jp-cf-overlay-bar" title="统一管理预安排（预留 + 沙盘）与延后排期的显示视角">
         <span style="color:var(--muted);font-size:10px;margin-right:2px;">排期视角:</span>
-        <button type="button" class="jp-cf-ov-btn ${sbMode === "near" ? "is-active" : ""}" onclick="setJpCfPlanOverlayMode('near')">仅当期${nearSandboxCnt ? `(+${nearSandboxCnt}沙盘)` : ""}</button>
-        <button type="button" class="jp-cf-ov-btn ${sbMode === "all" ? "is-active" : ""}" onclick="setJpCfPlanOverlayMode('all')">全部排期 +${totalDeferredAndSb}</button>
-        ${allSandboxPlans.length > 0
-          ? `<button type="button" class="jp-cf-ov-btn ${sbMode === "none" ? "is-active" : ""}" onclick="setJpCfPlanOverlayMode('none')">仅真单</button>`
-          : `<button type="button" class="jp-cf-ov-btn" style="color:var(--muted);" onclick="switchJpSubTab('receivers')" title="当前收货人沙盘为 0 箱，点击前往创建">沙盘 0箱 →</button>`}
+        <button type="button" class="jp-cf-ov-btn ${sbMode === "all" ? "is-active" : ""}" onclick="setJpCfPlanOverlayMode('all')">全部${allLabelParts.length ? ` · ${allLabelParts.join(" / ")}` : ""}</button>
+        ${farTotalCnt > 0 ? `<button type="button" class="jp-cf-ov-btn ${sbMode === "near" ? "is-active" : ""}" onclick="setJpCfPlanOverlayMode('near')">仅当期</button>` : ""}
+        ${prePlanCnt > 0 ? `<button type="button" class="jp-cf-ov-btn ${sbMode === "none" ? "is-active" : ""}" onclick="setJpCfPlanOverlayMode('none')">隐藏预安排</button>` : ""}
       </span>`;
 
   const summaryHtml = `
@@ -8979,9 +8984,17 @@ function renderJpTransitConflictMatrix(list, allParcels) {
       </div>`;
     }).join("");
 
+    const isPrePlanReal = (p) => !isParcelShipped(p) && p.status === "预留";
     const isFarDefReal = (p) => !isParcelShipped(p) && (p.plan_window === "下月" || p.plan_window === "1-2月后");
-    const hiddenFarCnt = sbMode === "near" ? r.arr.filter(a => isFarDefReal(a.p)).length : 0;
-    const visibleRealArr = sbMode === "near" ? r.arr.filter(a => !isFarDefReal(a.p)) : r.arr;
+    const whoAllSbCnt = allSandboxPlans.filter(sb => sb.who === r.who).length;
+    const hiddenSbCnt = sbMode === "none" ? whoAllSbCnt : (sbMode === "near" ? allSandboxPlans.filter(sb => sb.who === r.who && sb.win !== "近期").length : 0);
+    const hiddenRealCnt = sbMode === "none"
+      ? r.arr.filter(a => isPrePlanReal(a.p)).length
+      : (sbMode === "near" ? r.arr.filter(a => isFarDefReal(a.p)).length : 0);
+    const hiddenRowCnt = hiddenRealCnt + hiddenSbCnt;
+    const visibleRealArr = sbMode === "none"
+      ? r.arr.filter(a => !isPrePlanReal(a.p))
+      : (sbMode === "near" ? r.arr.filter(a => !isFarDefReal(a.p)) : r.arr);
 
     const sortedArr = [...visibleRealArr].sort((a, b) => {
       const ra = getConflictRowRank(a.p);
@@ -9132,12 +9145,12 @@ function renderJpTransitConflictMatrix(list, allParcels) {
           </div>`;
         }).join("");
 
-    const hiddenFarHtml = hiddenFarCnt > 0
-      ? `<div style="padding:5px 8px;font-family:var(--font-mono);font-size:10.5px;color:var(--muted);border-top:1px dashed rgba(255,255,255,0.07);display:flex;align-items:center;justify-content:space-between;"><span>已隐藏 ${hiddenFarCnt} 单延后至下月/1-2月后的远期包裹</span><button type="button" class="jp-cf-ov-btn" style="color:#D4A5FF;border-color:rgba(184,107,255,0.4);" onclick="setJpCfPlanOverlayMode('all')">切回全部排期展开</button></div>`
+    const hiddenNoteHtml = hiddenRowCnt > 0
+      ? `<div style="padding:5px 8px;font-family:var(--font-mono);font-size:10.5px;color:var(--muted);border-top:1px dashed rgba(255,255,255,0.07);display:flex;align-items:center;justify-content:space-between;"><span>已隐藏 ${hiddenRowCnt} 条${sbMode === "none" ? "预安排（预留/沙盘）" : "延后至下月/1-2月后的远期排期"}</span><button type="button" class="jp-cf-ov-btn" style="color:#D4A5FF;border-color:rgba(184,107,255,0.4);" onclick="setJpCfPlanOverlayMode('all')">切回全部展开</button></div>`
       : "";
 
-    const pkgsHtml = (sandboxRowsHtml || realRowsHtml || hiddenFarHtml)
-      ? `<div class="jp-cf-pkgs">${sandboxRowsHtml}${realRowsHtml}${hiddenFarHtml}</div>`
+    const pkgsHtml = (sandboxRowsHtml || realRowsHtml || hiddenNoteHtml)
+      ? `<div class="jp-cf-pkgs">${sandboxRowsHtml}${realRowsHtml}${hiddenNoteHtml}</div>`
       : "";
 
     const autoBtnLabel = r.severity === 0
