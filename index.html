@@ -8799,6 +8799,25 @@ function renderJpTransitConflictMatrix(list, allParcels) {
     </div>
   `;
 
+  const getConflictRowRank = (p) => {
+    const shipped = isParcelShipped(p);
+    const locStg = String(p.jp_local_stage || "");
+    const bkt = getParcelStageBucket(p);
+    const isAbn = p.status !== "DONE" && isParcelAbnormal(p);
+    const isCust = p.status !== "DONE" && isCustomsStage(p.intl_stage);
+    if (!shipped) {
+      if (p.status === "预留") return 0;
+      if (p.status === "平台审核" || locStg.includes("审核")) return 1;
+      if (p.status === "待付款" || locStg.includes("待付")) return 2;
+      if (!isAbn && !isCust) return 3;
+    }
+    if (bkt === "departed") return 4;
+    if (bkt === "arrived_cn") return 5;
+    if (isCust || isAbn) return 6;
+    if (bkt === "released") return 7;
+    return 8;
+  };
+
   const cardsHtml = rows.map(r => {
     const toneColor = r.severity === 2 ? "var(--crimson)" : r.severity === 1 ? "var(--amber)" : "var(--green)";
     const badgeCls = r.severity === 2 ? "is-high" : r.severity === 1 ? "is-warn" : "is-ok";
@@ -8809,8 +8828,18 @@ function renderJpTransitConflictMatrix(list, allParcels) {
     const cityTxt = r.rec && r.rec.city ? ` · ${r.rec.city}` : "";
     const crossTxt = r.crossTags.length ? `（${r.crossTags.map(t => t.text).join(" · ")}）` : "";
 
-    const pkgsHtml = r.arr.length > 0
-      ? `<div class="jp-cf-pkgs">${r.arr.map(({ p, idx, an }) => {
+    const sortedArr = [...r.arr].sort((a, b) => {
+      const ra = getConflictRowRank(a.p);
+      const rb = getConflictRowRank(b.p);
+      if (ra !== rb) return ra - rb;
+      const da = getLiveTransitDays(a.p) || 0;
+      const db = getLiveTransitDays(b.p) || 0;
+      if (da !== db) return da - db;
+      return b.idx - a.idx;
+    });
+
+    const pkgsHtml = sortedArr.length > 0
+      ? `<div class="jp-cf-pkgs">${sortedArr.map(({ p, idx, an }) => {
           const rm = getRouteMeta(p.route);
           const sla = getParcelRouteSla(p.route);
           const d = getLiveTransitDays(p);
