@@ -4851,6 +4851,13 @@ function injectJpTrackStackStyles() {
     .jp-wh-plan-badge{display:inline-flex;align-items:center;gap:4px;padding:1px 6px;font-family:var(--font-mono);font-size:10px;font-weight:700;color:#D4A5FF;background:rgba(184,107,255,0.14);border:1px solid rgba(184,107,255,0.45);cursor:pointer;}
     .jp-wh-plan-badge:hover{background:rgba(184,107,255,0.26);color:#fff;}
     .jp-wh-plan-sel{background:#0D0B14;color:var(--cyan);border:1px solid rgba(0,240,255,0.35);font-family:var(--font-mono);font-size:10px;padding:2px 5px;cursor:pointer;}
+    .jp-cf-pre-tag{display:inline-flex;align-items:center;padding:1px 5px;margin-right:6px;font-family:var(--font-mono);font-size:9.5px;font-weight:700;line-height:1.25;border-radius:2px;vertical-align:middle;letter-spacing:0.03em;}
+    .jp-cf-pre-tag.is-rsv{color:#D4A5FF;background:rgba(184,107,255,0.16);border:1px solid rgba(184,107,255,0.5);}
+    .jp-cf-pre-tag.is-aud{color:#6EB5FF;background:rgba(110,181,255,0.14);border:1px solid rgba(110,181,255,0.45);}
+    .jp-cf-pre-tag.is-pay{color:var(--amber);background:rgba(255,184,0,0.14);border:1px solid rgba(255,184,0,0.45);}
+    .jp-cf-pre-tag.is-pre{color:var(--muted);background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.16);}
+    .jp-cf-pkg-row.is-pre-rsv{background:rgba(184,107,255,0.05);border-left:2px solid #B86BFF;padding-left:6px;}
+    .jp-cf-pkg-row.is-pre-aud{background:rgba(110,181,255,0.04);border-left:2px solid #6EB5FF;padding-left:6px;}
     .jp-sticky-bar{position:sticky;top:calc(var(--hud-h, 104px) + var(--jp-alert-h, 0px) + var(--jp-subnav-h, 66px));z-index:26;background:rgba(13,11,20,0.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--border);border-left:2px solid var(--cyan);padding:8px 10px;margin-bottom:10px;box-shadow:0 8px 20px rgba(0,0,0,0.55);}
     .jp-sticky-bar .filters{margin-bottom:0;}
     .jp-rec-jump-lbl{font-family:var(--font-mono);font-size:10px;color:var(--muted);letter-spacing:0.06em;margin-right:2px;}
@@ -8878,22 +8885,40 @@ function renderJpTransitConflictMatrix(list, allParcels) {
             verdictCls = "is-info"; verdictTxt = "纯耗材/易开箱(无主机，无损)";
           }
 
+          const locStg = String(p.jp_local_stage || "");
+          const isReservedPre = !shipped && p.status === "预留";
+          const isAuditPre = !shipped && !isReservedPre && (p.status === "平台审核" || locStg.includes("审核"));
+          const isPayPre = !shipped && !isReservedPre && !isAuditPre && (p.status === "待付款" || locStg.includes("待付"));
+          const preTagHtml = isReservedPre
+            ? `<span class="jp-cf-pre-tag is-rsv" title="预留/预排状态，尚未正式提交平台">预留</span>`
+            : isAuditPre
+              ? `<span class="jp-cf-pre-tag is-aud" title="刚合单，平台审核中">刚合单·审核</span>`
+              : isPayPre
+                ? `<span class="jp-cf-pre-tag is-pay" title="已打包，待付国际运费">待付款</span>`
+                : (!shipped && !isAbn && !isCust ? `<span class="jp-cf-pre-tag is-pre" title="尚未发出">未发</span>` : "");
           const stageTxt = isAbn ? "异常"
             : isCust ? "清关中"
             : bkt === "released" ? (String(p.intl_stage || "").includes("派送") ? "派送中" : "已放行")
             : bkt === "arrived_cn" ? "已抵华"
             : bkt === "departed" ? "运输中"
+            : isReservedPre ? "预留/预排"
+            : isAuditPre ? "平台审核"
+            : isPayPre ? "待付运费"
             : "待发出";
           const stageClr = isAbn ? "var(--crimson)"
             : isCust ? "var(--amber)"
             : bkt === "released" ? "var(--green)"
             : bkt === "arrived_cn" ? "var(--cyan)"
+            : isReservedPre ? "#D4A5FF"
+            : isAuditPre ? "#6EB5FF"
+            : isPayPre ? "var(--amber)"
             : "var(--muted)";
-          return `<div class="jp-cf-pkg-row" onclick="openJpParcelModal(${idx})" title="点击编辑包裹">
-            <span class="jp-cf-pkg-name">${esc(an.items.map(x => x.name).join(" / "))}</span>
+          const rowPreCls = isReservedPre ? " is-pre-rsv" : (isAuditPre || isPayPre) ? " is-pre-aud" : "";
+          return `<div class="jp-cf-pkg-row${rowPreCls}" onclick="openJpParcelModal(${idx})" title="点击编辑包裹">
+            <span class="jp-cf-pkg-name">${preTagHtml}${esc(an.items.map(x => x.name).join(" / "))}</span>
             <span class="jp-cf-pkg-cnt">${an.items.length}件${wLabel ? `·${wLabel}` : ""}</span>
             <span class="jp-cf-pkg-tax">${taxHtml}</span>
-            <span class="jp-cf-pkg-route"><span style="color:${rm.color};">${esc(sla.short)}</span> · <span style="color:${stageClr};">${esc(stageTxt)}</span>${d > 0 ? ` ${d}天` : ""}</span>
+            <span class="jp-cf-pkg-route"><span style="color:${rm.color};">${esc(sla.short)}</span> · <span style="color:${stageClr};font-weight:${!shipped ? "700" : "400"};">${esc(stageTxt)}</span>${d > 0 ? ` ${d}天` : ""}</span>
             <span class="jp-cf-pkg-verdict ${verdictCls}">${esc(verdictTxt)}</span>
           </div>`;
         }).join("")}</div>`
