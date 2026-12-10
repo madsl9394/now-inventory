@@ -4632,7 +4632,7 @@ function getExpiryMeta(days, limit) {
 }
 
 function isCustomsStage(stg) {
-  return stg === "海关查验中（待通知）" || stg === "海关申报：待补充申报" || stg === "海关申请：已补充申报，等待平台反馈" || stg === "海关申报：等待用户缴税" || stg === "海关查验/待申报";
+  return stg === "海关申报：待补充申报" || stg === "海关申请：已补充申报，等待平台反馈" || stg === "海关申报：等待用户缴税" || stg === "海关查验/待申报";
 }
 
 function isCustomsActionStage(stg) {
@@ -5141,7 +5141,11 @@ function injectJpTrackStackStyles() {
     .jp-tr-row-meta{font-family:var(--font-mono);font-size:10px;color:var(--muted);white-space:nowrap;flex-shrink:0;}
     .jp-tr-row-track{display:flex;flex-direction:column;gap:1px;min-width:0;}
     .jp-tr-row-tno{display:inline-flex;align-items:center;gap:3px;font-family:var(--font-mono);font-size:10.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-    .jp-tr-row-latest{font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .jp-tr-row-latest{font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:inline-flex;align-items:center;gap:4px;min-width:0;}
+    .jp-src-tag{display:inline-flex;align-items:center;padding:0 4px;border-radius:2px;font-family:var(--font-mono);font-size:9.5px;font-weight:700;line-height:1.35;flex-shrink:0;letter-spacing:0.02em;}
+    .jp-src-tag.is-cn{color:var(--green);border:1px solid rgba(42,245,152,0.42);background:rgba(42,245,152,0.09);}
+    .jp-src-tag.is-dual{color:#6EB5FF;border:1px solid rgba(110,181,255,0.45);background:rgba(110,181,255,0.1);}
+    .jp-src-tag.is-jp{color:var(--muted);border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.04);}
     .jp-tr-row-acts{display:flex;align-items:center;justify-content:flex-end;gap:4px;flex-shrink:0;}
     .jp-tr-row-expbtn{appearance:none;background:transparent;border:1px solid var(--border);border-radius:2px;color:var(--muted);font-family:var(--font-mono);font-size:10px;padding:1px 6px;cursor:pointer;line-height:1.4;transition:color .12s ease,border-color .12s ease;}
     .jp-tr-row-expbtn:hover{color:var(--cyan);border-color:var(--cyan);}
@@ -7303,7 +7307,7 @@ function getParcelStageBucket(p) {
   if (isCustomsStage(p.intl_stage)) return "customs";
   if (isReleasedStage(p)) return "released";
   if (!isParcelShipped(p)) return "pre";
-  if (p.intl_stage === "抵达中国互换局") return "arrived_cn";
+  if (p.intl_stage === "抵达中国互换局" || p.intl_stage === "海关查验中（待通知）") return "arrived_cn";
   return "departed";
 }
 
@@ -7316,23 +7320,51 @@ function getParcelRouteSla(route) {
   return { warn: 20, over: 32, short: JP_ROUTE_SHORT_MAP[r] || r || "待选线路" };
 }
 
+function getParcelTrackSourceMeta(p) {
+  const raw = String((p && p.track_source) || "").trim().toUpperCase();
+  if (raw === "CN") return { label: "中邮", cls: "is-cn", title: "数据来源：中国邮政 EMS（阿里云国内接口）" };
+  if (raw === "JP+CN") return { label: "双源", cls: "is-dual", title: "数据来源：中国邮政地点 + 日本邮政送交海关状态融合" };
+  if (raw === "JP") return { label: "日邮", cls: "is-jp", title: "数据来源：日本邮政 Japan Post" };
+  const prog = String((p && p.latest_progress) || "");
+  if (!prog) return null;
+  if (/互换局|揽投部|投递部|等待用户缴税|待收件人向海关提交申报材料|已放行|运输中[，,]?\s*已出库|正在派送|已代收|广东省|深圳市|广州市/.test(prog)) {
+    return { label: "中邮", cls: "is-cn", title: "数据来源：中国邮政 EMS" };
+  }
+  if (/SHENZHEN|GUANGZHOU|Customs|Dispatch|Arrival|Posting|Delivery|JAPAN|TOKYO|OSAKA|KAWASAKI|已送交进口海关/i.test(prog)) {
+    return { label: "日邮", cls: "is-jp", title: "数据来源：日本邮政 Japan Post" };
+  }
+  return null;
+}
+
+function renderTrackSourceBadge(p) {
+  const m = getParcelTrackSourceMeta(p);
+  if (!m) return "";
+  return `<span class="jp-src-tag ${m.cls}" title="${esc(m.title)}">${m.label}</span>`;
+}
+
 function getParcelChineseStatus(p) {
-  if (p.status === "DONE") return "已签收归档";
+  if (p.status === "DONE") return "已签收";
   if (isParcelAbnormal(p)) return `异常警报 · ${p.intl_stage || p.status || "待排查"}`;
+  if (p.intl_stage === "海关查验中（待通知）") return "已抵华 · 送交海关";
+  if (p.intl_stage === "抵达中国互换局") return "已抵华 · 互换局";
   if (isCustomsStage(p.intl_stage)) {
-    if (p.intl_stage === "海关查验中（待通知）") return "海关 · 查验中（待通知）";
-    if (p.intl_stage === "海关申报：待补充申报" || p.intl_stage === "海关查验/待申报") return "海关 · 待补充申报";
-    if (p.intl_stage === "海关申请：已补充申报，等待平台反馈") return "海关 · 已申报等反馈";
-    if (p.intl_stage === "海关申报：等待用户缴税") return "海关 · 等待缴税";
+    if (p.intl_stage === "海关申报：待补充申报" || p.intl_stage === "海关查验/待申报") return "海关待办 · 待补充申报";
+    if (p.intl_stage === "海关申请：已补充申报，等待平台反馈") return "海关待办 · 等平台反馈";
+    if (p.intl_stage === "海关申报：等待用户缴税") return "海关待办 · 等待缴税";
     return p.intl_stage;
   }
-  if (isReleasedStage(p)) return p.intl_stage === "派送中" ? "国内派送中" : "海关已放行";
+  if (isReleasedStage(p)) {
+    if (p.intl_stage === "派送中") return "国内派送中";
+    if (p.intl_stage === "已放行/派送中") return "已放行 · 派送中";
+    return "已放行 · 待派送";
+  }
   if (!isParcelShipped(p)) {
-    return `日本仓 · ${p.jp_local_stage || p.status || "待出库"}`;
+    return `日本仓 · ${p.jp_local_stage || p.status || "待发"}`;
   }
   if (isParcelNeedsAction(p)) {
-    return `${p.intl_stage || "国际在途"} · ${getActionReason(p)}`;
+    return `${p.intl_stage || "国际运输中"} · ${getActionReason(p)}`;
   }
+  if (p.intl_stage === "离开日本出口互换局") return "国际运输中";
   return p.intl_stage || "国际运输中";
 }
 
@@ -7340,6 +7372,7 @@ function getParcelStepperState(p) {
   const isAbn = isParcelAbnormal(p);
   const isCust = p.status !== "DONE" && isCustomsStage(p.intl_stage);
   const isRel = p.status !== "DONE" && isReleasedStage(p);
+  const isArrCn = p.status !== "DONE" && (p.intl_stage === "抵达中国互换局" || p.intl_stage === "海关查验中（待通知）");
   const shipped = isParcelShipped(p);
   const needsAct = isParcelNeedsAction(p);
 
@@ -7347,23 +7380,25 @@ function getParcelStepperState(p) {
     ? (p.jp_local_stage === "平台审核中" ? "审核中"
       : p.jp_local_stage === "待付国际运费" ? "待付运费"
       : p.jp_local_stage === "合箱打包中" || p.jp_local_stage === "拣货打包中" ? "打包中"
-      : p.jp_local_stage === "预留暂存" ? "预留中" : "日本仓")
-    : "日本仓";
+      : p.jp_local_stage === "预留暂存" ? "预留中" : "待发")
+    : "已出库";
 
-  const custLbl = p.intl_stage === "海关查验中（待通知）" ? "查验中"
-    : (p.intl_stage === "海关申报：待补充申报" || p.intl_stage === "海关查验/待申报") ? "待申报"
+  const cnArrLbl = p.intl_stage === "海关查验中（待通知）" ? "送交海关" : "抵华";
+
+  const custLbl = (p.intl_stage === "海关申报：待补充申报" || p.intl_stage === "海关查验/待申报") ? "待申报"
     : p.intl_stage === "海关申请：已补充申报，等待平台反馈" ? "等反馈"
     : p.intl_stage === "海关申报：等待用户缴税" ? "待缴税"
     : "清关";
 
-  const finalLbl = p.status === "DONE" ? "已签收" : isRel ? "派送中" : "放行/签收";
+  const delivLbl = p.intl_stage === "派送中" ? "派送中"
+    : p.intl_stage === "已放行" ? "已放行"
+    : "派送";
 
   let activeIdx = 0;
   if (p.status === "DONE") activeIdx = 5;
-  else if (isRel) activeIdx = 5;
-  else if (isCust) activeIdx = 4;
-  else if (p.intl_stage === "抵达中国互换局") activeIdx = 3;
-  else if (p.intl_stage === "离开日本出口互换局") activeIdx = 2;
+  else if (isRel) activeIdx = 4;
+  else if (isCust) activeIdx = 3;
+  else if (isArrCn) activeIdx = 2;
   else if (shipped) activeIdx = 1;
   else activeIdx = 0;
 
@@ -7372,15 +7407,16 @@ function getParcelStepperState(p) {
     : !shipped ? "#94A3B8"
     : (isCust || needsAct) ? "var(--amber)"
     : isRel ? "var(--green)"
+    : isArrCn ? "#6EB5FF"
     : "var(--cyan)";
 
   const steps = [
-    { key: "jp_wh", label: jpLbl, tag: "JP", title: "点击设为：日本仓待出库（合箱/打包）" },
-    { key: "jp_out", label: "已出库", tag: "JP", title: "点击设为：已完成出库（待发国际）" },
-    { key: "departed", label: "离日", tag: "INTL", title: "点击设为：离开日本出口互换局" },
-    { key: "arrived_cn", label: "抵华", tag: "INTL", title: "点击设为：抵达中国互换局" },
-    { key: "customs", label: custLbl, tag: "CUST", title: "点击切换海关阶段：查验中 → 待补充申报 → 等反馈 → 待缴税" },
-    { key: "released", label: finalLbl, tag: "END", title: "点击设为：已放行/派送中" }
+    { key: "jp_wh", label: jpLbl, tag: "JP", title: "日本仓待发 / 出库" },
+    { key: "departed", label: "离日", tag: "INTL", title: "离开日本出口互换局（国际运输中）" },
+    { key: "arrived_cn", label: cnArrLbl, tag: "CN", title: "抵达中国互换局 / 已送交进口海关" },
+    { key: "customs", label: custLbl, tag: "CUST", title: "海关待办（待补充申报 / 等反馈 / 等待缴税）" },
+    { key: "released", label: delivLbl, tag: "CN", title: "海关已放行 / 国内派送中" },
+    { key: "done", label: "签收", tag: "DONE", title: "已签收 / 已代收归档" }
   ];
   return { steps, activeIdx, tone };
 }
@@ -7393,43 +7429,35 @@ function jumpParcelStageStep(idx, stepKey) {
     p.intl_stage = "待发出";
     p.status = "预留";
     p.needs_action = false;
-    persistDB(`已切换至：日本仓打包中`);
-  } else if (stepKey === "jp_out") {
-    p.jp_local_stage = "已完成出库";
-    p.intl_stage = "待发出";
-    p.status = "运输中";
-    p.needs_action = false;
-    persistDB(`已切换至：已完成出库`);
+    persistDB(`已切换至：日本仓待发`);
   } else if (stepKey === "departed") {
     p.jp_local_stage = "已完成出库";
     p.intl_stage = "离开日本出口互换局";
     p.status = "运输中";
     p.needs_action = isParcelAbnormal(p);
-    persistDB(`已切换至：离开日本出口互换局`);
+    persistDB(`已切换至：国际运输中`);
   } else if (stepKey === "arrived_cn") {
     p.jp_local_stage = "已完成出库";
-    p.intl_stage = "抵达中国互换局";
+    p.intl_stage = p.intl_stage === "抵达中国互换局" ? "海关查验中（待通知）" : "抵达中国互换局";
     p.status = "运输中";
     p.needs_action = isParcelAbnormal(p);
-    persistDB(`已切换至：抵达中国互换局`);
+    persistDB(`已切换至：${p.intl_stage === "海关查验中（待通知）" ? "已抵华 · 送交海关" : "已抵华 · 互换局"}`);
   } else if (stepKey === "customs") {
     p.jp_local_stage = "已完成出库";
-    const cSeq = ["海关查验中（待通知）", "海关申报：待补充申报", "海关申请：已补充申报，等待平台反馈", "海关申报：等待用户缴税"];
+    const cSeq = ["海关申报：待补充申报", "海关申请：已补充申报，等待平台反馈", "海关申报：等待用户缴税"];
     const ci = cSeq.indexOf(p.intl_stage);
     p.intl_stage = cSeq[(ci + 1) % cSeq.length];
     p.status = "运输中";
-    p.needs_action = isCustomsActionStage(p.intl_stage) || isParcelAbnormal(p);
+    p.needs_action = true;
     persistDB(`已切换至：${p.intl_stage}`);
   } else if (stepKey === "released") {
-    if (p.intl_stage === "已放行/派送中" && p.status !== "DONE") {
-      markParcelDone(idx);
-      return;
-    }
     p.jp_local_stage = "已完成出库";
-    p.intl_stage = "已放行/派送中";
+    p.intl_stage = p.intl_stage === "已放行" ? "派送中" : "已放行";
     p.status = "运输中";
     p.needs_action = false;
-    persistDB(`已切换至：已放行/派送中`);
+    persistDB(`已切换至：${p.intl_stage}`);
+  } else if (stepKey === "done") {
+    markParcelDone(idx);
   }
 }
 
@@ -7468,8 +7496,9 @@ function setJpTrGroupMode(mode) {
   renderJpTransit();
 }
 
-function formatLatestProgressHtml(raw, color) {
+function formatLatestProgressHtml(raw, color, p) {
   const txt = (raw || "").trim();
+  const srcBadge = p ? renderTrackSourceBadge(p) : "";
   if (!txt) {
     return `<div class="jp-tr-latest is-empty"><span class="jp-tr-latest-txt">暂无物流轨迹 · 点击卡片更新</span></div>`;
   }
@@ -7479,12 +7508,12 @@ function formatLatestProgressHtml(raw, color) {
   const m = lines[0].match(/^(\d{4}-\d{2}-\d{2}(?:\s+\d{2}:\d{2})?|\d{2}-\d{2}\s+\d{2}:\d{2})/);
   if (m) {
     timePart = m[1].replace(/^\d{4}-/, "");
-    const restFirst = lines[0].slice(m[0].length).trim();
+    const restFirst = lines[0].slice(m[0].length).replace(/^\s*·\s*/, "").trim();
     bodyPart = [restFirst, ...lines.slice(1)].filter(Boolean).join(" · ");
   }
   return `
     <div class="jp-tr-latest" style="--st-c:${color};" title="${esc(txt)}">
-      ${timePart ? `<span class="jp-tr-latest-time">${esc(timePart)}</span>` : ""}
+      ${(timePart || srcBadge) ? `<span class="jp-tr-latest-time" style="display:inline-flex;align-items:center;gap:5px;">${srcBadge}${timePart ? esc(timePart) : ""}</span>` : ""}
       <span class="jp-tr-latest-txt">${esc(bodyPart || txt)}</span>
     </div>
   `;
@@ -7524,13 +7553,13 @@ function renderJpTransitPipeline(allParcels) {
   const donePct = allParcels.length ? Math.round((doneCnt / allParcels.length) * 100) : 0;
 
   const nodes = [
-    { key: "pre", label: "日本仓待发", short: "待发", color: "var(--cyan)", ico: '<svg class="hud-ico" viewBox="0 0 16 16"><path d="M2 5l6-3 6 3v6l-6 3-6-3V5z"/><path d="M2 5l6 3 6-3M8 8v6"/></svg>' },
-    { key: "departed", label: "离日国际在途", short: "在途", color: "var(--cyan)", ico: '<svg class="hud-ico" viewBox="0 0 16 16"><path d="M14.5 2.5L2 7.5l4.5 2 2 4.5 6-11.5zM6.5 9.5l3-3"/></svg>' },
-    { key: "arrived_cn", label: "抵华互换局", short: "抵华", color: "var(--cyan)", ico: '<svg class="hud-ico" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M2.5 8h11M8 2.5a8 8 0 010 11M8 2.5a8 8 0 000 11"/></svg>' },
-    { key: "customs", label: "海关申报/缴税", short: "清关", color: "var(--amber)", ico: '<svg class="hud-ico" viewBox="0 0 16 16"><path d="M8 1.5L2.5 4v4c0 3.4 2.3 5.8 5.5 6.8 3.2-1 5.5-3.4 5.5-6.8V4L8 1.5z"/><path d="M8 5.5v3M8 11h.01"/></svg>' },
-    { key: "released", label: "已放行派送中", short: "派送", color: "var(--cyan)", ico: '<svg class="hud-ico" viewBox="0 0 16 16"><path d="M1 11h11l3-4h-4V4H3v7M4 13.5a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM12 13.5a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/></svg>' },
+    { key: "pre", label: "日本仓待发", short: "待发", color: "#94A3B8", ico: '<svg class="hud-ico" viewBox="0 0 16 16"><path d="M2 5l6-3 6 3v6l-6 3-6-3V5z"/><path d="M2 5l6 3 6-3M8 8v6"/></svg>' },
+    { key: "departed", label: "国际运输中", short: "在途", color: "var(--cyan)", ico: '<svg class="hud-ico" viewBox="0 0 16 16"><path d="M14.5 2.5L2 7.5l4.5 2 2 4.5 6-11.5zM6.5 9.5l3-3"/></svg>' },
+    { key: "arrived_cn", label: "已抵华·待清关", short: "抵华", color: "#6EB5FF", ico: '<svg class="hud-ico" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M2.5 8h11M8 2.5a8 8 0 010 11M8 2.5a8 8 0 000 11"/></svg>' },
+    { key: "customs", label: "海关待办", short: "待办", color: "var(--amber)", ico: '<svg class="hud-ico" viewBox="0 0 16 16"><path d="M8 1.5L2.5 4v4c0 3.4 2.3 5.8 5.5 6.8 3.2-1 5.5-3.4 5.5-6.8V4L8 1.5z"/><path d="M8 5.5v3M8 11h.01"/></svg>' },
+    { key: "released", label: "已放行·派送中", short: "派送", color: "var(--green)", ico: '<svg class="hud-ico" viewBox="0 0 16 16"><path d="M1 11h11l3-4h-4V4H3v7M4 13.5a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM12 13.5a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/></svg>' },
     { key: "abnormal", label: "异常警报", short: "异常", color: "var(--crimson)", ico: '<svg class="hud-ico" viewBox="0 0 16 16"><path d="M8 2L1.5 13.5h13L8 2z"/><path d="M8 6.5v3.2M8 11.5h.01"/></svg>' },
-    { key: "done", label: "已签收归档", short: "归档", color: "var(--muted)", ico: '<svg class="hud-ico" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M5.2 8.2l2 2 3.8-4.2"/></svg>' }
+    { key: "done", label: "已签收", short: "签收", color: "var(--muted)", ico: '<svg class="hud-ico" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M5.2 8.2l2 2 3.8-4.2"/></svg>' }
   ];
 
   const stickyBar = document.querySelector("#jp-sub-transit .jp-sticky-bar");
@@ -7694,7 +7723,7 @@ function renderJpTransitCard(p, idx, pIdx) {
                 <button type="button" class="jp-sub-edit-btn" onclick="openJpParcelModal(${idx})" title="编辑包裹本身">[ 编辑 ]</button>
               </div>`}
         </div>
-        ${formatLatestProgressHtml(p.latest_progress, barColor)}
+        ${formatLatestProgressHtml(p.latest_progress, barColor, p)}
       </div>
 
       <div class="jp-tr-foot">
@@ -7845,7 +7874,7 @@ function renderJpTransitCompactRow(p, idx) {
         ${p.tracking_no
           ? `<button type="button" class="jp-blade-copy" style="padding:0;font-size:10.5px;justify-content:flex-start;" onclick="copyTrackWithFeedback(this,'${esc(p.tracking_no)}')" title="点击复制单号"><span>${esc(p.tracking_no)}</span><svg class="hud-ico jp-copy-hint" viewBox="0 0 16 16"><rect x="5" y="5" width="8.5" height="8.5"/><path d="M3 11V3h8"/></svg></button>`
           : `<button type="button" class="jp-track-empty" style="height:17px;padding:0 5px;font-size:9.5px;width:fit-content;" onclick="openJpParcelModal(${idx},'jpTrack')">+ 单号</button>`}
-        <span class="jp-tr-row-latest" title="${esc(latestOneLine)}">${esc(latestOneLine || (p.notes ? "备注: " + p.notes : "暂无轨迹"))}</span>
+        <span class="jp-tr-row-latest" title="${esc(latestOneLine)}">${renderTrackSourceBadge(p)}<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(latestOneLine || (p.notes ? "备注: " + p.notes : "暂无轨迹"))}</span></span>
       </div>`,
     acts: `<div class="jp-tr-row-acts" onclick="event.stopPropagation()">
         ${jpTrReorderMode ? `
@@ -9390,11 +9419,11 @@ function renderJpTransit() {
   // Default: stage grouping
   const stageDefs = [
     { key: "abnormal", title: "异常警报 · 需立即排查", color: "var(--crimson)" },
-    { key: "customs", title: "海关申报 / 缴税待办", color: "var(--amber)" },
+    { key: "customs", title: "海关待办 · 申报 / 缴税", color: "var(--amber)" },
     { key: "released", title: "已放行 · 国内派送中", color: "var(--green)" },
     { key: "arrived_cn", title: "已抵华 · 等待海关处理", color: "#6EB5FF" },
-    { key: "departed", title: "离日国际运输中", color: "var(--cyan)" },
-    { key: "pre", title: "日本仓待出库 / 预留审核", color: "#94A3B8" },
+    { key: "departed", title: "国际运输中", color: "var(--cyan)" },
+    { key: "pre", title: "日本仓待发 · 预留 / 审核", color: "#94A3B8" },
     { key: "done", title: "已签收归档", color: "var(--green)" }
   ];
   const grouped = {};
@@ -11578,21 +11607,23 @@ function inferJpParcelStageFromProgress() {
   const low = raw.toLowerCase();
   let stage = "";
   let status = "运输中";
-  if (/final delivery|delivered|已妥投|已签收/.test(low)) {
+  if (/final delivery|delivered|已妥投|已签收|本人签收|代签收|已代收|签收成功/.test(low)) {
     stage = "已签收 DONE"; status = "DONE";
-  } else if (/out for physical delivery|out for delivery|processing at delivery|absence|正在派送|准备派送|投递局|二次派送/.test(low)) {
+  } else if (/out for physical delivery|out for delivery|processing at delivery|absence|正在派送|派送中|派件中|准备派送|投递局|揽投部|投递部|二次派送/.test(low)) {
     stage = "派送中";
-  } else if (/departure from inward office|returned from customs|海关放行|已放行/.test(low)) {
+  } else if (!/未放行|待放行|暂不放行/.test(low) && /departure from inward office|returned from customs|returned from import customs|海关放行|进口海关放行|海关已放行|通关放行|已放行|运输中[，,]?\s*已出库|海关已出库/.test(low)) {
     stage = "已放行";
-  } else if (/等待用户缴税|待缴税|缴税|支付税款|纳税/.test(low)) {
+  } else if (/等待用户缴税|待用户缴税|待缴税|等待缴税|缴纳关税|支付税款|海关征税|通知缴税/.test(low)) {
     stage = "海关申报：等待用户缴税";
-  } else if (/待补充申报|提交申报材料|补充申报|海关查验\/待申报/.test(low)) {
+  } else if (/已补充申报|已提交申报|申报审核中|等待平台反馈/.test(low)) {
+    stage = "海关申请：已补充申报，等待平台反馈";
+  } else if (/待补充申报|需要补充申报|待收件人向海关提交申报材料|提交申报材料|补充申报|办理申报手续|待申报|海关查验\/待申报/.test(low)) {
     stage = "海关申报：待补充申报";
-  } else if (/held by import customs|presented to import customs|retention|送交进口海关|进口海关留存|海关查验|海关留存/.test(low)) {
+  } else if (/held by import customs|presented to import customs|retention|送交进口海关|送交海关|进口海关留存|海关查验|海关留存/.test(low)) {
     stage = "海关查验中（待通知）";
-  } else if (/arrival at inward office|抵达中国/.test(low)) {
+  } else if (!/境外出口互换局|尚未抵达中国/.test(low) && /arrival at inward office|抵达中国|国际互换局/.test(low)) {
     stage = "抵达中国互换局";
-  } else if (/dispatch from outward|arrival at outward|posting\/collection|离开日本|到达日本出口|收寄/.test(low)) {
+  } else if (/dispatch from outward|arrival at outward|posting\/collection|离开日本|到达日本出口|境外出口互换局|已收件|收寄/.test(low)) {
     stage = "离开日本出口互换局";
   }
   if (!stage) {
@@ -12098,6 +12129,8 @@ function batchNextPkg() {
         intl_stage: p.intl_stage || "",
         jp_local_stage: p.jp_local_stage || "",
         latest_progress: p.latest_progress || "",
+        track_source: p.track_source || "",
+        cn_checked_at: Number(p.cn_checked_at || 0),
         needs_action: Boolean(p.needs_action),
         transit_days: p.transit_days,
         days_anchor: p.days_anchor || ""
@@ -12176,8 +12209,11 @@ function batchNextPkg() {
       };
 
       const sec = ((Date.now() - t0) / 1000).toFixed(1);
+      const cnStat = (data.cn_calls != null || data.cn_skipped != null)
+        ? ` · 国内查${Number(data.cn_calls || 0)}次${Number(data.cn_skipped || 0) > 0 ? `/冷却省${Number(data.cn_skipped)}次` : ""}`
+        : "";
       if (typeof persistDB === "function") {
-        persistDB(`✓ CF 极速抓取完成 (${sec}s)：检查 ${checked} 单，更新 ${changed} 单${failed > 0 ? `，失败 ${failed} 单` : ""}`);
+        persistDB(`✓ CF 极速抓取完成 (${sec}s)：检查 ${checked} 单，更新 ${changed} 单${failed > 0 ? `，失败 ${failed} 单` : ""}${cnStat}`);
       }
       if (typeof renderJpModule === "function") renderJpModule();
       finish(true);
