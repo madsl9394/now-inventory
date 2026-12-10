@@ -3296,7 +3296,7 @@
             <option value="route">按物流线路</option>
           </select>
           <div style="display:flex;gap:6px;">
-            <button id="jpCloudTrackBtn" class="btn" style="border-color:var(--green);color:var(--green);" onclick="triggerJpCloudTrackSync()" title="触发 GitHub Actions 立即抓取日本邮政最新轨迹并同步到云端">[ 云端抓物流 ]</button>
+            <button id="jpCloudTrackBtn" class="btn" style="border-color:var(--green);color:var(--green);" onclick="triggerJpCloudTrackSync()" title="立即抓取日本邮政最新轨迹并同步到云端（配置 Cloudflare Worker 后 1~3 秒完成，未配置自动回退 GitHub Actions）">[ 云端抓物流 ]</button>
             <span id="jpCloudTrackStatus" style="font-family:var(--font-mono);font-size:10px;line-height:1.25;color:var(--muted);display:inline-flex;flex-direction:column;justify-content:center;white-space:nowrap;"></span>
             <button class="btn" style="display:none;border-color:var(--cyan);color:var(--cyan);" onclick="openJpBatchModal()" title="批量更新包裹进度">[ 批量更新 ]</button>
             <button class="btn" onclick="resetJpTrFilters()">[ 重置 ]</button>
@@ -3599,7 +3599,10 @@
             <span style="color:var(--green);font-weight:700;">定时自动抓取 · 每天 08:30 / 14:30 / 20:30</span>
             <span id="sysCloudTrackStatus" style="color:var(--muted);font-size:10.5px;">最近同步：尚未记录</span>
           </div>
-          <button class="btn btn-sm" style="border-color:rgba(42,245,152,0.45);color:var(--green);" onclick="closeSystemHubModal();if(typeof triggerJpCloudTrackSync==='function')triggerJpCloudTrackSync()">立即抓取</button>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn btn-sm btn-cyan" onclick="closeSystemHubModal();if(typeof configureJpCfTracker==='function')configureJpCfTracker()" title="配置 Cloudflare Worker 极速通道（1~3秒抓取）">配置 CF</button>
+            <button class="btn btn-sm" style="border-color:rgba(42,245,152,0.45);color:var(--green);" onclick="closeSystemHubModal();if(typeof triggerJpCloudTrackSync==='function')triggerJpCloudTrackSync()">立即抓取</button>
+          </div>
         </div>
       </div>
       <div>
@@ -11994,6 +11997,273 @@ function batchNextPkg() {
   selectJpBatchPkg(list[nextPos].idx);
 }
 
+</script>
+<script>
+/* ===== CLOUDFLARE WORKER 极速物流抓取直连模块 (1~3s Fast-Path + GitHub Actions Fallback) ===== */
+(function initJpCfTrackerBridge() {
+  const CF_URL_KEY = "NOW_JP_CF_TRACK_URL";
+  const CF_SECRET_KEY = "NOW_JP_CF_TRACK_SECRET";
+  const _origTriggerJpCloudTrackSync = typeof triggerJpCloudTrackSync === "function" ? triggerJpCloudTrackSync : null;
+
+  function normalizeCfUrl(raw) {
+    return String(raw || "").trim().replace(/\/+$/, "");
+  }
+
+  window.getJpCfTrackCfg = function getJpCfTrackCfg() {
+    let url = "";
+    let secret = "";
+    try { url = normalizeCfUrl(localStorage.getItem(CF_URL_KEY) || ""); } catch (e) {}
+    if (!url && typeof DB !== "undefined" && DB && DB.jp_cf_track_url) {
+      url = normalizeCfUrl(DB.jp_cf_track_url);
+    }
+    try { secret = String(localStorage.getItem(CF_SECRET_KEY) || "").trim(); } catch (e) {}
+    return { url, secret };
+  };
+
+  window.configureJpCfTracker = async function configureJpCfTracker() {
+    const cur = getJpCfTrackCfg();
+    if (typeof uiFormSheet !== "function") {
+      showToast("当前页面未加载表单组件");
+      return;
+    }
+    const res = await uiFormSheet({
+      title: "CF_TRACKER // Cloudflare Worker 极速抓物流配置",
+      subtitle: "配置后点击「云端抓物流」将直连 Worker（约 1~3 秒完成）；URL 会随云端同步共享给 iPhone，访问密钥仅保存在本机",
+      confirmText: "保存配置",
+      fields: [
+        { name: "url", label: "Worker 网址（留空则自动回退 GitHub Actions）", type: "text", value: cur.url, placeholder: "https://now-jp-tracker.your-subdomain.workers.dev" },
+        { name: "secret", label: "Worker 访问密钥 WORKER_SECRET（选填，仅本机保存）", type: "password", value: cur.secret, placeholder: "与 Cloudflare 环境变量 WORKER_SECRET 一致" },
+        { name: "test_now", label: "连通性测试", type: "checkbox", checkboxLabel: "保存后立即测试 Worker 连通性与鉴权 (/health)", value: Boolean(!cur.url) }
+      ]
+    });
+    if (!res) return;
+    const cleanUrl = normalizeCfUrl(res.url);
+    const cleanSecret = String(res.secret || "").trim();
+    if (cleanUrl && !/^https?:\/\//i.test(cleanUrl)) {
+      showToast("Worker 网址需以 https:// 开头", "error");
+      return;
+    }
+    try {
+      if (cleanUrl) localStorage.setItem(CF_URL_KEY, cleanUrl);
+      else localStorage.removeItem(CF_URL_KEY);
+      if (cleanSecret) localStorage.setItem(CF_SECRET_KEY, cleanSecret);
+      else localStorage.removeItem(CF_SECRET_KEY);
+    } catch (e) {}
+    if (typeof DB !== "undefined" && DB) DB.jp_cf_track_url = cleanUrl;
+    if (typeof persistDB === "function") {
+      persistDB(cleanUrl ? "✓ 已启用 Cloudflare Worker 极速抓物流通道" : "✓ 已清空 Worker 地址（将回退 GitHub Actions）");
+    }
+    if (typeof updateJpCloudTrackStatusUI === "function") updateJpCloudTrackStatusUI();
+
+    if (res.test_now && cleanUrl) {
+      const t0 = Date.now();
+      try {
+        const headers = {};
+        if (cleanSecret) headers["X-Worker-Secret"] = cleanSecret;
+        const r = await fetch(`${cleanUrl}/health`, { method: "GET", headers });
+        const j = await r.json().catch(() => ({}));
+        const ms = Date.now() - t0;
+        if (r.ok && j.ok) showToast(`✓ Worker 连通正常 (${ms}ms)`);
+        else if (r.status === 401 || r.status === 403) showToast("⚠ Worker 鉴权失败：请核对 WORKER_SECRET", "error");
+        else showToast(`⚠ Worker 测试异常：HTTP ${r.status}${j.error ? " · " + j.error : ""}`, "error");
+      } catch (e) {
+        showToast("⚠ 无法连接 Worker：" + (e && e.message ? e.message : "网络或 CORS 异常"), "error");
+      }
+    }
+  };
+
+  window.runJpCfTrackFastPath = async function runJpCfTrackFastPath(cf) {
+    const allParcels = (typeof DB !== "undefined" && DB && Array.isArray(DB.jp_parcels)) ? DB.jp_parcels : [];
+    const activeTargets = allParcels
+      .filter(p => p && p.status !== "DONE" && /^[A-Z]{2}\d{9}JP$/i.test(String(p.tracking_no || "").replace(/\s+/g, "")))
+      .map(p => ({
+        id: p.id || "",
+        tracking_no: String(p.tracking_no || "").replace(/\s+/g, "").toUpperCase(),
+        who: p.who || "",
+        status: p.status || "",
+        intl_stage: p.intl_stage || "",
+        jp_local_stage: p.jp_local_stage || "",
+        latest_progress: p.latest_progress || "",
+        needs_action: Boolean(p.needs_action),
+        transit_days: p.transit_days,
+        days_anchor: p.days_anchor || ""
+      }));
+    if (!activeTargets.length) {
+      showToast("当前没有可抓取的日本邮政在途单号");
+      return;
+    }
+
+    const btn = document.getElementById("jpCloudTrackBtn");
+    const mobBtn = document.getElementById("jpMobCloudTrackBtn");
+    const stEl = document.getElementById("jpCloudTrackStatus");
+    jpCloudTrackBusy = true;
+    const t0 = Date.now();
+    if (btn) { btn.disabled = true; btn.textContent = `[ CF 抓取 0/${activeTargets.length} ]`; }
+    if (mobBtn) { mobBtn.disabled = true; mobBtn.textContent = "CF 抓取..."; }
+    if (stEl) { stEl.style.color = "var(--cyan)"; stEl.textContent = `● CF 极速抓取 ${activeTargets.length} 单...`; }
+
+    const finish = (ok, errText) => {
+      jpCloudTrackBusy = false;
+      if (btn) { btn.disabled = false; btn.textContent = "[ 云端抓物流 ]"; }
+      if (mobBtn) mobBtn.disabled = false;
+      if (ok) updateJpCloudTrackStatusUI();
+      else {
+        if (stEl) { stEl.style.color = "var(--crimson)"; stEl.textContent = errText || "CF 抓取失败"; }
+        if (mobBtn) mobBtn.textContent = "抓物流";
+      }
+    };
+
+    try {
+      const headers = { "Content-Type": "application/json" };
+      if (cf.secret) headers["X-Worker-Secret"] = cf.secret;
+      const res = await fetch(`${cf.url}/track`, {
+        method: "POST",
+        headers,
+        body: JSON.stringify({ parcels: activeTargets })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok) {
+        const msg = (res.status === 401 || res.status === 403)
+          ? "Worker 密钥校验失败，请在 System → 配置 CF 中核对 WORKER_SECRET"
+          : (data.error || `HTTP ${res.status}`);
+        showToast("CF 抓取失败：" + msg, "error");
+        finish(false, res.status === 401 || res.status === 403 ? "密钥错误" : "抓取失败");
+        return;
+      }
+
+      const updates = Array.isArray(data.updates) ? data.updates : [];
+      const byId = new Map();
+      const byTrack = new Map();
+      allParcels.forEach(p => {
+        if (!p) return;
+        if (p.id) byId.set(p.id, p);
+        const tn = String(p.tracking_no || "").replace(/\s+/g, "").toUpperCase();
+        if (tn) byTrack.set(tn, p);
+      });
+
+      let appliedCount = 0;
+      updates.forEach(u => {
+        if (!u || !u.patch) return;
+        const target = (u.id && byId.get(u.id)) || (u.tracking_no && byTrack.get(String(u.tracking_no).toUpperCase()));
+        if (!target) return;
+        Object.assign(target, u.patch);
+        appliedCount++;
+      });
+
+      const checked = Number(data.checked || activeTargets.length);
+      const changed = Number(data.changed != null ? data.changed : appliedCount);
+      const failed = Number(data.failed || 0);
+      DB.jp_track_last_sync = {
+        at: Number(data.at || Date.now()),
+        checked,
+        changed,
+        failed,
+        source: "cloudflare"
+      };
+
+      const sec = ((Date.now() - t0) / 1000).toFixed(1);
+      if (typeof persistDB === "function") {
+        persistDB(`✓ CF 极速抓取完成 (${sec}s)：检查 ${checked} 单，更新 ${changed} 单${failed > 0 ? `，失败 ${failed} 单` : ""}`);
+      }
+      if (typeof renderJpModule === "function") renderJpModule();
+      finish(true);
+    } catch (e) {
+      showToast("CF 抓取网络异常：" + (e && e.message ? e.message : "请检查 Worker 地址与网络"), "error");
+      finish(false, "网络异常");
+    }
+  };
+
+  window.triggerJpCloudTrackSync = async function triggerJpCloudTrackSync() {
+    if (jpCloudTrackBusy) {
+      showToast("云端抓取正在进行中，请稍候...");
+      return;
+    }
+    const cf = getJpCfTrackCfg();
+    if (cf.url) {
+      await runJpCfTrackFastPath(cf);
+      return;
+    }
+    const gh = typeof getJpGhPushCfg === "function" ? getJpGhPushCfg() : {};
+    if (gh && gh.token && gh.repo && _origTriggerJpCloudTrackSync) {
+      await _origTriggerJpCloudTrackSync();
+      return;
+    }
+    showToast("请先配置 Cloudflare Worker 极速通道（或 GitHub Token）");
+    configureJpCfTracker();
+  };
+
+  window.updateJpCloudTrackStatusUI = function updateJpCloudTrackStatusUI() {
+    const el = document.getElementById("jpCloudTrackStatus");
+    const mobBtn = document.getElementById("jpMobCloudTrackBtn");
+    const sysEl = document.getElementById("sysCloudTrackStatus");
+    const cf = getJpCfTrackCfg();
+    const engineTag = cf.url ? "CF 极速" : "GitHub Actions";
+    const info = (typeof DB !== "undefined" && DB && DB.jp_track_last_sync) ? DB.jp_track_last_sync : null;
+    const schedTxt = "每天 08:30 / 14:30 / 20:30 自动抓取";
+    if (!info || !info.at) {
+      if (el) {
+        el.style.color = "var(--muted)";
+        el.innerHTML = `<span>自动 08:30/14:30/20:30</span><span style="opacity:0.75;">${cf.url ? "CF 极速已就绪" : "尚未记录抓取"}</span>`;
+        el.title = `当前引擎：${engineTag}\n云端定时任务：${schedTxt}`;
+      }
+      if (sysEl) sysEl.textContent = `当前引擎：${engineTag} · 最近同步：尚未记录`;
+      if (mobBtn && !jpCloudTrackBusy) {
+        mobBtn.textContent = "抓物流";
+        mobBtn.title = `当前引擎：${engineTag} | ${schedTxt}`;
+      }
+      return;
+    }
+    const d = new Date(Number(info.at));
+    const pad = n => String(n).padStart(2, "0");
+    const hm = `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    const ts = `${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${hm}`;
+    const chk = Number(info.checked || 0);
+    const chg = Number(info.changed || 0);
+    const fail = Number(info.failed || 0);
+    const srcLabel = info.source === "cloudflare" ? "CF" : "GH";
+    if (el) {
+      el.style.color = fail > 0 ? "var(--amber)" : "var(--green)";
+      el.innerHTML = `<span>${ts}</span><span style="opacity:0.82;">更新${chg}/${chk}${fail > 0 ? ` · 败${fail}` : ""}</span>`;
+      el.title = `当前引擎：${engineTag}（上次来源：${srcLabel}）\n云端定时任务：${schedTxt}\n最近一次抓取：${ts}（检查 ${chk} 单，更新 ${chg} 单，失败 ${fail} 单）`;
+    }
+    if (sysEl) {
+      sysEl.style.color = fail > 0 ? "var(--amber)" : "var(--ink)";
+      sysEl.textContent = `引擎：${engineTag} · 最近：${ts}（查${chk}/更${chg}${fail > 0 ? `/败${fail}` : ""}）`;
+    }
+    if (mobBtn && !jpCloudTrackBusy) {
+      mobBtn.textContent = `抓物流·${hm}`;
+      mobBtn.title = `当前引擎：${engineTag} | 云端定时：${schedTxt} | 最近：${ts}（查${chk}/更${chg}），点击立即重新抓取`;
+    }
+    if (!window._jpAutoCatchUpScheduled) {
+      window._jpAutoCatchUpScheduled = true;
+      setTimeout(maybeAutoCatchUpJpCloudTrack, 1200);
+    }
+  };
+
+  window.maybeAutoCatchUpJpCloudTrack = function maybeAutoCatchUpJpCloudTrack() {
+    if (jpCloudTrackBusy) return;
+    const cf = getJpCfTrackCfg();
+    const gh = typeof getJpGhPushCfg === "function" ? getJpGhPushCfg() : {};
+    if (!cf.url && (!gh || !gh.token || !gh.repo)) return;
+    const now = new Date();
+    const slotHours = [
+      new Date(now.getFullYear(), now.getMonth(), now.getDate(), 8, 30, 0).getTime(),
+      new Date(now.getFullYear(), now.getMonth(), now.getDate(), 14, 30, 0).getTime(),
+      new Date(now.getFullYear(), now.getMonth(), now.getDate(), 20, 30, 0).getTime()
+    ];
+    const passedSlots = slotHours.filter(t => t <= now.getTime());
+    if (!passedSlots.length) return;
+    const latestSlot = passedSlots[passedSlots.length - 1];
+    const lastSyncAt = Number((typeof DB !== "undefined" && DB && DB.jp_track_last_sync && DB.jp_track_last_sync.at) || 0);
+    if (lastSyncAt >= latestSlot) return;
+    try {
+      const lastTry = Number(localStorage.getItem("NOW_JP_AUTO_TRACK_TRY_AT") || 0);
+      if (now.getTime() - lastTry < 20 * 60 * 1000) return;
+      localStorage.setItem("NOW_JP_AUTO_TRACK_TRY_AT", String(now.getTime()));
+    } catch (e) {}
+    triggerJpCloudTrackSync();
+  };
+})();
 </script>
 <script>
 window.EMBEDDED_MONITOR_SNAPSHOT = {"updated_at": 0, "source": "cloud_shell", "tasks": []};
