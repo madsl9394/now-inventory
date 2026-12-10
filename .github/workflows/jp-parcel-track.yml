@@ -71,14 +71,15 @@ jobs:
               "待发出": 0,
               "离开日本出口互换局": 1,
               "抵达中国互换局": 2,
-              "海关查验/待申报": 3,
-              "海关申报：待补充申报": 3,
-              "海关申请：已补充申报，等待平台反馈": 4,
-              "海关申报：等待用户缴税": 5,
-              "已放行": 6,
-              "已放行/派送中": 6,
-              "派送中": 7,
-              "已签收 DONE": 8,
+              "海关查验中（待通知）": 3,
+              "海关查验/待申报": 4,
+              "海关申报：待补充申报": 4,
+              "海关申请：已补充申报，等待平台反馈": 5,
+              "海关申报：等待用户缴税": 6,
+              "已放行": 7,
+              "已放行/派送中": 7,
+              "派送中": 8,
+              "已签收 DONE": 9,
           }
 
           STATUS_ZH_MAP = [
@@ -90,9 +91,9 @@ jobs:
               ("absence", "投递未妥投（收件人不在/待二次派送）"),
               ("departure from inward office of exchange", "海关放行，离开中国进口互换局"),
               ("returned from customs", "海关放行"),
-              ("held by import customs", "海关查验/待申报"),
-              ("retention", "邮局留存/待处理"),
-              ("presented to import customs", "已送交进口海关查验"),
+              ("held by import customs", "海关查验中（待通知）"),
+              ("retention", "海关/邮局留存（待通知）"),
+              ("presented to import customs", "已送交进口海关查验（待通知）"),
               ("arrival at inward office of exchange", "抵达中国进口互换局"),
               ("dispatch from outward office of exchange", "离开日本出口互换局"),
               ("arrival at outward office of exchange", "到达日本出口互换局"),
@@ -240,19 +241,29 @@ jobs:
               ):
                   return "已放行", "运输中", False
 
-              if (
-                  "held by import customs" in low
-                  or "retention" in low
-              ):
-                  # 如果用户已在看板手动推进到“已补充申报”或“等待缴税”，不要覆盖回退
+              if any(k in low for k in ("等待用户缴税", "待缴税", "缴税", "支付税款", "纳税")):
+                  return "海关申报：等待用户缴税", "运输中", True
+
+              if any(k in low for k in ("待补充申报", "提交申报材料", "补充申报")):
                   if cur_stage in ("海关申请：已补充申报，等待平台反馈", "海关申报：等待用户缴税"):
                       return cur_stage, "运输中", True
                   return "海关申报：待补充申报", "运输中", True
 
               if (
-                  "arrival at inward office of exchange" in low
+                  "held by import customs" in low
+                  or "retention" in low
                   or "presented to import customs" in low
               ):
+                  # 如果用户已在看板手动推进到“待补充申报 / 已补充申报 / 等待缴税”，不要覆盖回退
+                  if cur_stage in (
+                      "海关申报：待补充申报",
+                      "海关申请：已补充申报，等待平台反馈",
+                      "海关申报：等待用户缴税",
+                  ):
+                      return cur_stage, "运输中", True
+                  return "海关查验中（待通知）", "运输中", False
+
+              if "arrival at inward office of exchange" in low:
                   if STAGE_ORDER.get(cur_stage, 0) < STAGE_ORDER["抵达中国互换局"]:
                       return "抵达中国互换局", "运输中", False
                   return cur_stage, "运输中", None

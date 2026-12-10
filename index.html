@@ -3472,7 +3472,7 @@
         </summary>
         <div class="form-grid" style="margin-top:10px;">
           <div class="form-group"><label>平台日本本地进度</label><select id="jpLocalStg"><option>已完成出库</option><option>待付国际运费</option><option>平台审核中</option><option>拣货打包中</option><option>仓库加固中</option><option>预留暂存</option></select></div>
-          <div class="form-group"><label style="display:flex;align-items:center;justify-content:space-between;gap:6px;"><span>国际运输进度</span><button type="button" class="jp-blade-edit" style="font-size:10px;padding:1px 6px;" onclick="inferJpParcelStageFromProgress()" title="根据下方最新物流轨迹原文自动匹配进度阶段">[ ↻ 按轨迹匹配 ]</button></label><select id="jpIntlStg"><option>待发出</option><option>离开日本出口互换局</option><option>抵达中国互换局</option><option>海关申报：待补充申报</option><option>海关申请：已补充申报，等待平台反馈</option><option>海关申报：等待用户缴税</option><option>已放行</option><option>派送中</option><option>已签收 DONE</option></select></div>
+          <div class="form-group"><label style="display:flex;align-items:center;justify-content:space-between;gap:6px;"><span>国际运输进度</span><button type="button" class="jp-blade-edit" style="font-size:10px;padding:1px 6px;" onclick="inferJpParcelStageFromProgress()" title="根据下方最新物流轨迹原文自动匹配进度阶段">[ ↻ 按轨迹匹配 ]</button></label><select id="jpIntlStg"><option>待发出</option><option>离开日本出口互换局</option><option>抵达中国互换局</option><option>海关查验中（待通知）</option><option>海关申报：待补充申报</option><option>海关申请：已补充申报，等待平台反馈</option><option>海关申报：等待用户缴税</option><option>已放行</option><option>派送中</option><option>已签收 DONE</option></select></div>
           <div class="form-group"><label>已运输天数</label><input type="number" id="jpDays" min="0" placeholder="如 14"></div>
           <div class="form-group"><label>包裹总状态</label><select id="jpStatus"><option>运输中</option><option>平台审核</option><option>待付款</option><option>异常</option><option>预留</option><option>DONE</option></select></div>
         </div>
@@ -3526,7 +3526,7 @@
               <option>已完成出库</option><option>待付国际运费</option><option>平台审核中</option><option>拣货打包中</option><option>仓库加固中</option><option>预留暂存</option>
             </select></div>
             <div class="form-group"><label>国际运输进度</label><select id="jpBatchIntlStg">
-              <option>待发出</option><option>离开日本出口互换局</option><option>抵达中国互换局</option><option>海关申报：待补充申报</option><option>海关申请：已补充申报，等待平台反馈</option><option>海关申报：等待用户缴税</option><option>已放行</option><option>派送中</option><option>已签收 DONE</option>
+              <option>待发出</option><option>离开日本出口互换局</option><option>抵达中国互换局</option><option>海关查验中（待通知）</option><option>海关申报：待补充申报</option><option>海关申请：已补充申报，等待平台反馈</option><option>海关申报：等待用户缴税</option><option>已放行</option><option>派送中</option><option>已签收 DONE</option>
             </select></div>
             <div class="form-group"><label>已运输天数（自动按当前在途天数填入，可手动修正）</label><input type="number" id="jpBatchDays" min="0" placeholder="如 14"></div>
             <div class="form-group"><label>最新物流轨迹原文（粘贴 17TRACK / 邮政最新节点）</label><textarea id="jpBatchProg" rows="3" placeholder="如 2026-11-28 14:22 深圳市 51810349, 待收件人向海关提交申报材料"></textarea></div>
@@ -4597,6 +4597,7 @@ const JP_TERM_MAP = {
   "平台审核中": "AUDIT_IN_PROGRESS", "待付国际运费": "FREIGHT_UNPAID",
   "已完成出库": "CARRIER_HANDOFF", "已移交国际承运": "CARRIER_HANDOFF",
   "待发出": "PRE_DISPATCH", "离开日本出口互换局": "DEPARTED_JP_OE", "抵达中国互换局": "ARRIVED_CN_OE",
+  "海关查验中（待通知）": "CUSTOMS_INSPECT // AWAIT_NOTICE",
   "海关申报：待补充申报": "CUSTOMS_HOLD // DOCS_REQD", "海关查验/待申报": "CUSTOMS_HOLD // DOCS_REQD",
   "海关申请：已补充申报，等待平台反馈": "CUSTOMS_SUBMITTED // AWAIT_REPLY",
   "海关申报：等待用户缴税": "CUSTOMS_TAX_DUE", "已放行": "CUSTOMS_CLEARED", "派送中": "OUT_FOR_DELIVERY", "已放行/派送中": "CUSTOMS_CLEARED // OUT_FOR_DELIVERY",
@@ -4631,6 +4632,10 @@ function getExpiryMeta(days, limit) {
 }
 
 function isCustomsStage(stg) {
+  return stg === "海关查验中（待通知）" || stg === "海关申报：待补充申报" || stg === "海关申请：已补充申报，等待平台反馈" || stg === "海关申报：等待用户缴税" || stg === "海关查验/待申报";
+}
+
+function isCustomsActionStage(stg) {
   return stg === "海关申报：待补充申报" || stg === "海关申请：已补充申报，等待平台反馈" || stg === "海关申报：等待用户缴税" || stg === "海关查验/待申报";
 }
 
@@ -4651,6 +4656,7 @@ function isParcelAbnormal(p) {
 }
 
 function getCustomsSubLabel(stg) {
+  if (stg === "海关查验中（待通知）") return "海关查验中 · 待通知（未明确申报/缴税）";
   if (stg === "海关申报：待补充申报" || stg === "海关查验/待申报") return "待补充申报 (待交材料)";
   if (stg === "海关申请：已补充申报，等待平台反馈") return "已补充申报 · 等待平台反馈";
   if (stg === "海关申报：等待用户缴税") return "等待用户缴税";
@@ -5310,9 +5316,11 @@ function renderJpModule() {
   const parcels = DB.jp_parcels || [];
   const inTransit = parcels.filter(x => x.status === "运输中");
   const customsParcels = parcels.filter(x => x.status !== "DONE" && isCustomsStage(x.intl_stage));
+  const customsInspectCnt = customsParcels.filter(x => x.intl_stage === "海关查验中（待通知）").length;
   const customsDocCnt = customsParcels.filter(x => x.intl_stage === "海关申报：待补充申报" || x.intl_stage === "海关查验/待申报").length;
   const customsTaxCnt = customsParcels.filter(x => x.intl_stage === "海关申报：等待用户缴税").length;
   const needAct = parcels.filter(x => isParcelNeedsAction(x));
+  const customsHoldVal = parcels.filter(x => isParcelNeedsAction(x) || (x.status !== "DONE" && isCustomsStage(x.intl_stage))).length;
   const doneCnt = parcels.filter(x => x.status === "DONE").length;
   const maxDays = inTransit.reduce((m, x) => Math.max(m, getLiveTransitDays(x)), 0);
   const avgDays = inTransit.length ? Math.round(inTransit.reduce((s, x) => s + getLiveTransitDays(x), 0) / inTransit.length) : 0;
@@ -5375,7 +5383,7 @@ function renderJpModule() {
     {
       idx: "04",
       ico: `<svg class="jp-kpi-ico" viewBox="0 0 16 16"><path d="M8 1.5L2.5 4v4c0 3.4 2.3 5.8 5.5 6.8 3.2-1 5.5-3.4 5.5-6.8V4L8 1.5z"/><path d="M8 5v3.5M8 11h.01"/></svg>`,
-      label: "CUSTOMS_HOLD", val: needAct.length, sub: `DECL:${n(customsDocCnt)} // TAX:${n(customsTaxCnt)}`, tone: needAct.length > 0 ? "is-warn" : "",
+      label: "CUSTOMS_HOLD", val: customsHoldVal, sub: customsInspectCnt > 0 ? `INSP:${n(customsInspectCnt)} // DECL:${n(customsDocCnt)} // TAX:${n(customsTaxCnt)}` : `DECL:${n(customsDocCnt)} // TAX:${n(customsTaxCnt)}`, tone: customsHoldVal > 0 ? "is-warn" : "",
       active: jpActiveSubTab === "transit" && (trStatusVal === "customs" || trStatusVal === "action"),
       fn: () => {
         const target = customsParcels.length ? "customs" : "action";
@@ -5971,11 +5979,12 @@ function quickAdvanceStage(idx, track, stepIdx) {
   }
   if (stepIdx === 4) { markParcelDone(idx); return; }
   if (stepIdx === 3) {
-    if (p.intl_stage === "海关申报：待补充申报" || p.intl_stage === "海关查验/待申报") { p.intl_stage = "海关申请：已补充申报，等待平台反馈"; p.needs_action = true; }
+    if (p.intl_stage === "海关查验中（待通知）") { p.intl_stage = "海关申报：待补充申报"; p.needs_action = true; }
+    else if (p.intl_stage === "海关申报：待补充申报" || p.intl_stage === "海关查验/待申报") { p.intl_stage = "海关申请：已补充申报，等待平台反馈"; p.needs_action = true; }
     else if (p.intl_stage === "海关申请：已补充申报，等待平台反馈") { p.intl_stage = "海关申报：等待用户缴税"; p.needs_action = true; }
     else if (p.intl_stage === "海关申报：等待用户缴税") { p.intl_stage = "已放行/派送中"; p.needs_action = false; }
-    else if (p.intl_stage === "已放行/派送中") { p.intl_stage = "海关申报：待补充申报"; p.needs_action = true; }
-    else { p.intl_stage = "海关申报：待补充申报"; p.needs_action = true; }
+    else if (p.intl_stage === "已放行/派送中") { p.intl_stage = "海关查验中（待通知）"; p.needs_action = false; }
+    else { p.intl_stage = "海关查验中（待通知）"; p.needs_action = false; }
     p.status = "运输中";
     persistDB(`已更新国际进度：${p.intl_stage}`);
     return;
@@ -5996,6 +6005,7 @@ function cycleIntlStageQuick(idx) {
     "待发出",
     "离开日本出口互换局",
     "抵达中国互换局",
+    "海关查验中（待通知）",
     "海关申报：待补充申报",
     "海关申请：已补充申报，等待平台反馈",
     "海关申报：等待用户缴税",
@@ -6006,7 +6016,7 @@ function cycleIntlStageQuick(idx) {
   p.intl_stage = next;
   if (next !== "待发出") p.jp_local_stage = "已完成出库";
   p.status = "运输中";
-  p.needs_action = isCustomsStage(next) || isParcelAbnormal(p);
+  p.needs_action = isCustomsActionStage(next) || isParcelAbnormal(p);
   persistDB(`已切换国际进度：${next}`);
 }
 
@@ -6019,17 +6029,17 @@ function cycleLocalStageQuick(idx) {
   p.jp_local_stage = next;
   if (next === "平台审核中") { p.status = "平台审核"; p.needs_action = true; }
   else if (next === "待付国际运费") { p.needs_action = true; }
-  else if (next === "已完成出库") { p.status = "运输中"; p.needs_action = isCustomsStage(p.intl_stage) || isParcelAbnormal(p); }
+  else if (next === "已完成出库") { p.status = "运输中"; p.needs_action = isCustomsActionStage(p.intl_stage) || isParcelAbnormal(p); }
   persistDB(`已切换日本端进度：${next}`);
 }
 
 function renderDualStageTrack(p, pidx) {
   const localMap = { "已入日本仓": 0, "预留暂存": 0, "待合箱申请": 0, "合箱打包中": 1, "拣货打包中": 1, "仓库加固中": 1, "平台审核中": 2, "待付国际运费": 3, "已完成出库": 4, "已移交国际承运": 4 };
-  const intlMap = { "待发出": 0, "离开日本出口互换局": 1, "抵达中国互换局": 2, "海关申报：待补充申报": 3, "海关申请：已补充申报，等待平台反馈": 3, "海关申报：等待用户缴税": 3, "海关查验/待申报": 3, "已放行": 3, "派送中": 3, "已放行/派送中": 3, "已签收 DONE": 4 };
+  const intlMap = { "待发出": 0, "离开日本出口互换局": 1, "抵达中国互换局": 2, "海关查验中（待通知）": 3, "海关申报：待补充申报": 3, "海关申请：已补充申报，等待平台反馈": 3, "海关申报：等待用户缴税": 3, "海关查验/待申报": 3, "已放行": 3, "派送中": 3, "已放行/派送中": 3, "已签收 DONE": 4 };
   const lIdx = localMap[p.jp_local_stage] != null ? localMap[p.jp_local_stage] : (p.status === "DONE" ? 4 : 0);
   const iIdx = intlMap[p.intl_stage] != null ? intlMap[p.intl_stage] : (p.status === "DONE" ? 4 : 0);
   const lLabels = ["入仓", "合箱", "审核", "运费", "出库"];
-  const customsStepLbl = (p.intl_stage === "海关申报：待补充申报" || p.intl_stage === "海关查验/待申报") ? "待补充申报" : p.intl_stage === "海关申请：已补充申报，等待平台反馈" ? "等平台反馈" : p.intl_stage === "海关申报：等待用户缴税" ? "等待缴税" : p.intl_stage === "派送中" ? "派送中" : (p.intl_stage === "已放行" || p.intl_stage === "已放行/派送中") ? "已放行" : "海关申报";
+  const customsStepLbl = p.intl_stage === "海关查验中（待通知）" ? "查验中" : (p.intl_stage === "海关申报：待补充申报" || p.intl_stage === "海关查验/待申报") ? "待补充申报" : p.intl_stage === "海关申请：已补充申报，等待平台反馈" ? "等平台反馈" : p.intl_stage === "海关申报：等待用户缴税" ? "等待缴税" : p.intl_stage === "派送中" ? "派送中" : (p.intl_stage === "已放行" || p.intl_stage === "已放行/派送中") ? "已放行" : "海关申报";
   const iLabels = ["待发出", "离日出口", "抵华互换", customsStepLbl, "签收"];
   const isAbn = isParcelAbnormal(p);
   const isCust = isCustomsStage(p.intl_stage);
@@ -7310,6 +7320,7 @@ function getParcelChineseStatus(p) {
   if (p.status === "DONE") return "已签收归档";
   if (isParcelAbnormal(p)) return `异常警报 · ${p.intl_stage || p.status || "待排查"}`;
   if (isCustomsStage(p.intl_stage)) {
+    if (p.intl_stage === "海关查验中（待通知）") return "海关 · 查验中（待通知）";
     if (p.intl_stage === "海关申报：待补充申报" || p.intl_stage === "海关查验/待申报") return "海关 · 待补充申报";
     if (p.intl_stage === "海关申请：已补充申报，等待平台反馈") return "海关 · 已申报等反馈";
     if (p.intl_stage === "海关申报：等待用户缴税") return "海关 · 等待缴税";
@@ -7339,7 +7350,8 @@ function getParcelStepperState(p) {
       : p.jp_local_stage === "预留暂存" ? "预留中" : "日本仓")
     : "日本仓";
 
-  const custLbl = (p.intl_stage === "海关申报：待补充申报" || p.intl_stage === "海关查验/待申报") ? "待申报"
+  const custLbl = p.intl_stage === "海关查验中（待通知）" ? "查验中"
+    : (p.intl_stage === "海关申报：待补充申报" || p.intl_stage === "海关查验/待申报") ? "待申报"
     : p.intl_stage === "海关申请：已补充申报，等待平台反馈" ? "等反馈"
     : p.intl_stage === "海关申报：等待用户缴税" ? "待缴税"
     : "清关";
@@ -7367,7 +7379,7 @@ function getParcelStepperState(p) {
     { key: "jp_out", label: "已出库", tag: "JP", title: "点击设为：已完成出库（待发国际）" },
     { key: "departed", label: "离日", tag: "INTL", title: "点击设为：离开日本出口互换局" },
     { key: "arrived_cn", label: "抵华", tag: "INTL", title: "点击设为：抵达中国互换局" },
-    { key: "customs", label: custLbl, tag: "CUST", title: "点击设为：海关申报（待补充申报）" },
+    { key: "customs", label: custLbl, tag: "CUST", title: "点击切换海关阶段：查验中 → 待补充申报 → 等反馈 → 待缴税" },
     { key: "released", label: finalLbl, tag: "END", title: "点击设为：已放行/派送中" }
   ];
   return { steps, activeIdx, tone };
@@ -7402,11 +7414,11 @@ function jumpParcelStageStep(idx, stepKey) {
     persistDB(`已切换至：抵达中国互换局`);
   } else if (stepKey === "customs") {
     p.jp_local_stage = "已完成出库";
-    const cSeq = ["海关申报：待补充申报", "海关申请：已补充申报，等待平台反馈", "海关申报：等待用户缴税"];
+    const cSeq = ["海关查验中（待通知）", "海关申报：待补充申报", "海关申请：已补充申报，等待平台反馈", "海关申报：等待用户缴税"];
     const ci = cSeq.indexOf(p.intl_stage);
     p.intl_stage = cSeq[(ci + 1) % cSeq.length];
     p.status = "运输中";
-    p.needs_action = true;
+    p.needs_action = isCustomsActionStage(p.intl_stage) || isParcelAbnormal(p);
     persistDB(`已切换至：${p.intl_stage}`);
   } else if (stepKey === "released") {
     if (p.intl_stage === "已放行/派送中" && p.status !== "DONE") {
@@ -11572,11 +11584,13 @@ function inferJpParcelStageFromProgress() {
     stage = "派送中";
   } else if (/departure from inward office|returned from customs|海关放行|已放行/.test(low)) {
     stage = "已放行";
-  } else if (/等待用户缴税|待缴税|缴税/.test(low)) {
+  } else if (/等待用户缴税|待缴税|缴税|支付税款|纳税/.test(low)) {
     stage = "海关申报：等待用户缴税";
-  } else if (/held by import customs|retention|待补充申报|提交申报材料|海关查验\/待申报/.test(low)) {
+  } else if (/待补充申报|提交申报材料|补充申报|海关查验\/待申报/.test(low)) {
     stage = "海关申报：待补充申报";
-  } else if (/arrival at inward office|presented to import customs|抵达中国|送交进口海关/.test(low)) {
+  } else if (/held by import customs|presented to import customs|retention|送交进口海关|进口海关留存|海关查验|海关留存/.test(low)) {
+    stage = "海关查验中（待通知）";
+  } else if (/arrival at inward office|抵达中国/.test(low)) {
     stage = "抵达中国互换局";
   } else if (/dispatch from outward|arrival at outward|posting\/collection|离开日本|到达日本出口|收寄/.test(low)) {
     stage = "离开日本出口互换局";
@@ -11605,7 +11619,7 @@ function saveJpParcel() {
   const notes = document.getElementById("jpNotes").value.trim();
   const daysVal = document.getElementById("jpDays").value;
   const isRelSave = intlStg === "已放行" || intlStg === "派送中" || intlStg === "已放行/派送中";
-  const needsAct = st !== "DONE" && (st === "异常" || st === "平台审核" || st === "待付款" || isCustomsStage(intlStg) || (!isRelSave && /待收件人向海关提交申报材料|presented to import Customs|待补充申报|等待用户缴税|待缴税|缴税|关税/.test(prog + " " + notes)) || /待付款|异常|退运|退回|扣留/.test(prog + " " + notes));
+  const needsAct = st !== "DONE" && (st === "异常" || st === "平台审核" || st === "待付款" || isCustomsActionStage(intlStg) || (!isRelSave && /待收件人向海关提交申报材料|待补充申报|等待用户缴税|待缴税|缴税|关税/.test(prog + " " + notes)) || /待付款|异常|退运|退回|扣留/.test(prog + " " + notes));
   const wLbl = document.getElementById("jpWeight").value.trim();
   const trackNo = document.getElementById("jpTrack").value.trim();
   const rawPlanWin = (document.getElementById("jpPlanWin")?.value || "").trim();
@@ -11971,7 +11985,7 @@ function applyJpBatchEdit() {
   const daysVal = document.getElementById("jpBatchDays").value;
 
   const isRelSave = intlStg === "已放行" || intlStg === "派送中" || intlStg === "已放行/派送中";
-  const needsAct = st !== "DONE" && (st === "异常" || st === "平台审核" || st === "待付款" || isCustomsStage(intlStg) || (!isRelSave && /待收件人向海关提交申报材料|presented to import Customs|待补充申报|等待用户缴税|待缴税|缴税|关税/.test(prog + " " + notes)) || /待付款|异常|退运|退回|扣留/.test(prog + " " + notes));
+  const needsAct = st !== "DONE" && (st === "异常" || st === "平台审核" || st === "待付款" || isCustomsActionStage(intlStg) || (!isRelSave && /待收件人向海关提交申报材料|待补充申报|等待用户缴税|待缴税|缴税|关税/.test(prog + " " + notes)) || /待付款|异常|退运|退回|扣留/.test(prog + " " + notes));
 
   p.status = st;
   p.jp_local_stage = document.getElementById("jpBatchLocalStg").value;
@@ -27632,7 +27646,7 @@ function initApp() {
     }
   })();
   if (!Array.isArray(DB.jp_parcels)) DB.jp_parcels = JSON.parse(JSON.stringify(EMBEDDED_JP_DATA.jp_parcels || []));
-  DB.jp_parcels.forEach(p => { if (p.intl_stage === "海关查验/待申报") p.intl_stage = "海关申报：待补充申报"; });
+  DB.jp_parcels.forEach(p => { if (p.intl_stage === "海关查验/待申报") p.intl_stage = "海关查验中（待通知）"; });
   if (!Array.isArray(DB.jp_receivers)) DB.jp_receivers = JSON.parse(JSON.stringify(EMBEDDED_JP_DATA.jp_receivers || []));
   populateDropdowns();
   updateToggleBtns();
