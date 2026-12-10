@@ -5,14 +5,14 @@
 
 DOMAIN-SUFFIX,safebrowsing.apple,Proxies
 # === GitHub ===
-DOMAIN-SUFFIX,github.com,SG
-DOMAIN-SUFFIX,githubusercontent.com,SG
-DOMAIN-SUFFIX,githubassets.com,SG
-DOMAIN-SUFFIX,github.io,SG
-DOMAIN-SUFFIX,github.dev,SG
-DOMAIN-SUFFIX,githubapp.com,SG
-DOMAIN-SUFFIX,ghcr.io,SG
-DOMAIN-SUFFIX,githubcopilot.com,SG
+DOMAIN-SUFFIX,github.com,US
+DOMAIN-SUFFIX,githubusercontent.com,US
+DOMAIN-SUFFIX,githubassets.com,US
+DOMAIN-SUFFIX,github.io,US
+DOMAIN-SUFFIX,github.dev,US
+DOMAIN-SUFFIX,githubapp.com,US
+DOMAIN-SUFFIX,ghcr.io,US
+DOMAIN-SUFFIX,githubcopilot.com,US
 
 # === Google & Gemini 分流规则 ===
 DOMAIN-SUFFIX,gemini.google.com,Google
