@@ -319,11 +319,21 @@ jobs:
                       raw_text = raw_resp.read().decode("utf-8")
               else:
                   raw_text = file_obj.get("content") or "{}"
-              return filename, json.loads(raw_text)
+              meta_obj = None
+              if "now_sync_meta.json" in files:
+                  try:
+                      meta_raw = files["now_sync_meta.json"].get("content") or "{}"
+                      meta_obj = json.loads(meta_raw)
+                  except Exception:
+                      meta_obj = None
+              return filename, json.loads(raw_text), meta_obj
 
-          def patch_gist_root(gid: str, token: str, filename: str, root: dict):
+          def patch_gist_root(gid: str, token: str, filename: str, root: dict, meta: dict = None):
+              patch_files = {filename: {"content": json.dumps(root, ensure_ascii=False)}}
+              if isinstance(meta, dict):
+                  patch_files["now_sync_meta.json"] = {"content": json.dumps(meta, ensure_ascii=False)}
               payload = json.dumps(
-                  {"files": {filename: {"content": json.dumps(root, ensure_ascii=False)}}},
+                  {"files": patch_files},
                   ensure_ascii=False,
               ).encode("utf-8")
               req = urllib.request.Request(
@@ -364,7 +374,7 @@ jobs:
           now_ms = int(time.time() * 1000)
 
           try:
-              filename, root = fetch_gist_root(gist_id, gist_token)
+              filename, root, existing_meta = fetch_gist_root(gist_id, gist_token)
           except Exception as e:
               print(f"ERROR: Failed to fetch Gist DB: {e}", file=sys.stderr)
               sys.exit(1)
@@ -466,14 +476,31 @@ jobs:
                   "changed": len(changes),
                   "failed": len(failed),
               }
+              meta_to_write = None
               if changes:
                   db["_cloud_updated_at"] = now_ms
                   db["_cloud_synced_at"] = now_ms
                   if is_v2:
                       root["updatedAt"] = now_ms
                       root["device"] = "GitHub-Actions"
+                  if isinstance(existing_meta, dict) or root.get("version", 0) >= 3:
+                      base_meta = existing_meta if isinstance(existing_meta, dict) else {}
+                      meta_to_write = {
+                          "version": 3,
+                          "updatedAt": now_ms,
+                          "device": "GitHub-Actions",
+                          "mediaHash": base_meta.get("mediaHash") or root.get("mediaHash") or "",
+                          "mediaCount": base_meta.get("mediaCount", root.get("mediaCount", 0)),
+                          "counts": {
+                              "inventory": len(db.get("inventory") or []),
+                              "tapes": len(db.get("tapes") or []),
+                              "jp_warehouse": len(db.get("jp_warehouse") or []),
+                              "jp_parcels": len(db.get("jp_parcels") or []),
+                              "recording_sessions": len(db.get("recording_sessions") or []),
+                          },
+                      }
               try:
-                  patch_gist_root(gist_id, gist_token, filename, root)
+                  patch_gist_root(gist_id, gist_token, filename, root, meta_to_write)
                   print(f"Gist updated successfully (checked={checked}, changed={len(changes)}).")
               except Exception as e:
                   print(f"ERROR: Failed to patch Gist: {e}", file=sys.stderr)

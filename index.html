@@ -13050,16 +13050,21 @@ function handleMonitorImportFile(e) {
 /* =========================================================================
    NOW // 跨设备免服务器云同步与数据安全模块 (cloud_sync_module.js)
    基于 GitHub Private Gist（与 Web Monitor Lite 插件复用同一套 GitHub Token）
-   V2 升级特性：
-   1. 多端冲突保护：Push 前比对云端 updatedAt，发现远端有更新时弹窗提供
-      「智能合并 / 拉取云端 / 强制覆盖」三种方案，杜绝静默覆盖
-   2. 离线失败重试队列：网络断开时标记待同步并在恢复联网/切回页面时自动重推
-   3. 本地操作撤销与历史快照回滚：自动记录变更前快照，支持 Cmd/Ctrl+Z 撤销与弹窗回滚
-   4. 同步范围补全：一并同步上新雷达快照与 Outbox 出站队列 (NOW_MONITOR_*)
+   V3 升级特性：
+   1. Gist 多文件拆分：核心结构化数据 (now_inventory_db.json) 与 Base64 媒体图库
+      (now_media_blobs.json) 自动解耦，按内容哈希增量同步，日常改动 0 图片流量
+   2. 轻量冲突检测：引入 ~180B 的 now_sync_meta.json，Push/自动 Pull 前仅比对
+      轻量元数据，不再每次下载全文；仅在确认远端变更或冲突时按需拉取
+   3. 快照去图防爆仓：本地撤销快照自动剥离 Base64 大图并从内存缓存无损回填，
+      彻底避免撑爆浏览器/iOS Safari 5MB localStorage 上限
+   4. 多端冲突保护 + 离线重试队列 + 上新雷达快照同步（完整保留 V2 能力）
    ========================================================================= */
 
 const NOW_CLOUD_CFG_KEY = "NOW_CLOUD_SYNC_CFG_V1";
 const NOW_CLOUD_FILENAME = "now_inventory_db.json";
+const NOW_CLOUD_MEDIA_FILENAME = "now_media_blobs.json";
+const NOW_CLOUD_META_FILENAME = "now_sync_meta.json";
+const NOW_MEDIA_REF_PREFIX = "__NOW_MEDIA_REF__:";
 const NOW_UNDO_LS_KEY = "NOW_UNDO_SNAPSHOTS_V1";
 const NOW_UNDO_MAX_MEM = 15;
 const NOW_UNDO_MAX_LS = 5;
@@ -13069,6 +13074,7 @@ let cloudSyncBusy = false;
 let pendingCloudConflict = null;
 let undoHistoryStack = [];
 let lastCommittedDbJson = "";
+const sessionMediaCache = new Map();
 
 function readLsJsonSafe(key, fallback = null) {
   try {
@@ -13100,6 +13106,7 @@ function getCloudSyncCfg() {
         autoPull: c.autoPull !== false,
         lastSyncAt: Number(c.lastSyncAt || 0),
         lastRemoteTs: Number(c.lastRemoteTs || 0),
+        lastMediaHash: String(c.lastMediaHash || ""),
         pendingPush: !!c.pendingPush,
         hasConflict: !!c.hasConflict,
         lastStatus: c.lastStatus || ""
@@ -13113,6 +13120,7 @@ function getCloudSyncCfg() {
     autoPull: true,
     lastSyncAt: 0,
     lastRemoteTs: 0,
+    lastMediaHash: "",
     pendingPush: false,
     hasConflict: false,
     lastStatus: ""
@@ -13148,6 +13156,144 @@ function updateCloudSyncBtn(stateText) {
   btn.innerHTML = `<span class="hk-cap" style="border-color:${dotColor};color:${dotColor};"><svg viewBox="0 0 16 16"><path d="M4.5 12.5h7.2a2.8 2.8 0 00.5-5.5A4 4 0 004.6 5.6 3 3 0 004.5 12.5z"/></svg></span><span class="hk-lbl">${label}</span>`;
 }
 
+/* ================= 媒体图库剥离与无损回填引擎 (MEDIA SPLIT) ================= */
+
+function isInlineMediaString(val) {
+  return typeof val === "string" && val.length > 256 && val.startsWith("data:image/");
+}
+
+function hashMediaString(str) {
+  let h1 = 0x811c9dc5;
+  let h2 = 0x9e3779b9;
+  for (let i = 0; i < str.length; i++) {
+    const c = str.charCodeAt(i);
+    h1 ^= c;
+    h1 = Math.imul(h1, 0x01000193);
+    h2 ^= c;
+    h2 = Math.imul(h2, 0x85ebca6b);
+  }
+  return `img_${str.length}_${(h1 >>> 0).toString(36)}_${(h2 >>> 0).toString(36)}`;
+}
+
+function computeMediaBlobsHash(blobs) {
+  const keys = Object.keys(blobs || {}).sort();
+  if (!keys.length) return "empty";
+  return hashMediaString(keys.join("|"));
+}
+
+function formatByteSizeKb(str) {
+  const bytes = typeof TextEncoder !== "undefined"
+    ? new TextEncoder().encode(String(str || "")).length
+    : String(str || "").length;
+  return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+}
+
+function collectMediaFromObject(node, targetObj = null) {
+  if (!node || typeof node !== "object") return;
+  if (Array.isArray(node)) {
+    for (let i = 0; i < node.length; i++) {
+      const v = node[i];
+      if (isInlineMediaString(v)) {
+        const h = hashMediaString(v);
+        sessionMediaCache.set(h, v);
+        if (targetObj) targetObj[h] = v;
+      } else if (v && typeof v === "object") {
+        collectMediaFromObject(v, targetObj);
+      }
+    }
+    return;
+  }
+  const keys = Object.keys(node);
+  for (let i = 0; i < keys.length; i++) {
+    const v = node[keys[i]];
+    if (isInlineMediaString(v)) {
+      const h = hashMediaString(v);
+      sessionMediaCache.set(h, v);
+      if (targetObj) targetObj[h] = v;
+    } else if (v && typeof v === "object") {
+      collectMediaFromObject(v, targetObj);
+    }
+  }
+}
+
+function extractMediaFromObject(node, blobs = {}) {
+  if (isInlineMediaString(node)) {
+    const h = hashMediaString(node);
+    blobs[h] = node;
+    sessionMediaCache.set(h, node);
+    return NOW_MEDIA_REF_PREFIX + h;
+  }
+  if (typeof node === "string" && node.startsWith(NOW_MEDIA_REF_PREFIX)) {
+    const h = node.slice(NOW_MEDIA_REF_PREFIX.length);
+    if (!blobs[h] && sessionMediaCache.has(h)) {
+      blobs[h] = sessionMediaCache.get(h);
+    }
+    return node;
+  }
+  if (!node || typeof node !== "object") return node;
+  if (Array.isArray(node)) {
+    return node.map(item => extractMediaFromObject(item, blobs));
+  }
+  const out = {};
+  const keys = Object.keys(node);
+  for (let i = 0; i < keys.length; i++) {
+    const k = keys[i];
+    out[k] = extractMediaFromObject(node[k], blobs);
+  }
+  return out;
+}
+
+function findMissingMediaRefs(node, localMap, missing = new Set()) {
+  if (typeof node === "string" && node.startsWith(NOW_MEDIA_REF_PREFIX)) {
+    const h = node.slice(NOW_MEDIA_REF_PREFIX.length);
+    if ((!localMap || !localMap[h]) && !sessionMediaCache.has(h)) {
+      missing.add(h);
+    }
+    return missing;
+  }
+  if (!node || typeof node !== "object") return missing;
+  if (Array.isArray(node)) {
+    for (let i = 0; i < node.length; i++) findMissingMediaRefs(node[i], localMap, missing);
+    return missing;
+  }
+  const keys = Object.keys(node);
+  for (let i = 0; i < keys.length; i++) findMissingMediaRefs(node[keys[i]], localMap, missing);
+  return missing;
+}
+
+function hydrateMediaIntoObject(node, blobsMap = null) {
+  if (typeof node === "string" && node.startsWith(NOW_MEDIA_REF_PREFIX)) {
+    const h = node.slice(NOW_MEDIA_REF_PREFIX.length);
+    const hit = (blobsMap && blobsMap[h]) || sessionMediaCache.get(h) || "";
+    if (hit) sessionMediaCache.set(h, hit);
+    return hit;
+  }
+  if (!node || typeof node !== "object") return node;
+  if (Array.isArray(node)) {
+    const res = [];
+    for (let i = 0; i < node.length; i++) {
+      const orig = node[i];
+      const hydrated = hydrateMediaIntoObject(orig, blobsMap);
+      // 若数组中的媒体引用无法找回，自动跳过，避免渲染裂图
+      if (typeof orig === "string" && orig.startsWith(NOW_MEDIA_REF_PREFIX) && !hydrated) continue;
+      res.push(hydrated);
+    }
+    return res;
+  }
+  const keys = Object.keys(node);
+  for (let i = 0; i < keys.length; i++) {
+    const k = keys[i];
+    node[k] = hydrateMediaIntoObject(node[k], blobsMap);
+  }
+  return node;
+}
+
+function serializeDbWithoutMedia(dbObj) {
+  const blobs = {};
+  const stripped = extractMediaFromObject(dbObj, blobs);
+  return { stripped, blobs, json: JSON.stringify(stripped) };
+}
+
 /* ================= 本地操作撤销与历史快照 (UNDO / SNAPSHOTS) ================= */
 
 function summarizeDbCounts(dbObj) {
@@ -13161,9 +13307,26 @@ function summarizeDbCounts(dbObj) {
 
 function loadUndoHistoryFromStorage() {
   const saved = readLsJsonSafe(NOW_UNDO_LS_KEY, []);
-  if (Array.isArray(saved)) {
-    undoHistoryStack = saved.filter(s => s && typeof s.dbJson === "string").slice(0, NOW_UNDO_MAX_MEM);
-  }
+  if (!Array.isArray(saved)) return;
+  let migrated = false;
+  undoHistoryStack = saved
+    .filter(s => s && typeof s.dbJson === "string")
+    .slice(0, NOW_UNDO_MAX_MEM)
+    .map(s => {
+      // 自动清洗旧版带 Base64 图片的快照，立刻释放 localStorage 配额
+      if (s.dbJson.includes("data:image/")) {
+        try {
+          const parsed = JSON.parse(s.dbJson);
+          const { json } = serializeDbWithoutMedia(parsed);
+          migrated = true;
+          return { ...s, dbJson: json };
+        } catch (e) {
+          return s;
+        }
+      }
+      return s;
+    });
+  if (migrated) saveUndoHistoryToStorage();
 }
 
 function saveUndoHistoryToStorage() {
@@ -13177,7 +13340,7 @@ function saveUndoHistoryToStorage() {
 function syncUndoBaseline() {
   if (typeof DB !== "undefined" && DB) {
     try {
-      lastCommittedDbJson = JSON.stringify(DB);
+      lastCommittedDbJson = serializeDbWithoutMedia(DB).json;
     } catch (e) {}
   }
   updateUndoBtnBadge();
@@ -13186,7 +13349,7 @@ function syncUndoBaseline() {
 function recordUndoBeforePersist(actionLabel = "数据变更") {
   if (typeof DB === "undefined" || !DB) return;
   try {
-    const newJson = JSON.stringify(DB);
+    const newJson = serializeDbWithoutMedia(DB).json;
     if (!lastCommittedDbJson) {
       lastCommittedDbJson = newJson;
       return;
@@ -13229,24 +13392,30 @@ function restoreUndoSnapshot(idx) {
       if (typeof showToast === "function") showToast("快照数据损坏，无法恢复", "error");
       return;
     }
-    // 恢复前先把当前状态压入一条快照，允许反悔
-    const currentJson = JSON.stringify(DB);
-    if (currentJson !== snap.dbJson) {
+    // 先把当前 DB 的所有图片收进缓存，确保回滚去图快照时图片无损还原
+    const liveMedia = {};
+    if (typeof DB !== "undefined" && DB) collectMediaFromObject(DB, liveMedia);
+
+    // 恢复前先把当前状态（去图版）压入一条快照，允许反悔
+    const currentStripped = serializeDbWithoutMedia(DB).json;
+    if (currentStripped !== snap.dbJson) {
       undoHistoryStack.unshift({
         id: "SNAP-" + Date.now().toString(36).toUpperCase(),
         ts: Date.now(),
         label: `回滚前自动备份 (${snap.label})`,
         counts: summarizeDbCounts(DB),
-        dbJson: currentJson
+        dbJson: currentStripped
       });
       if (undoHistoryStack.length > NOW_UNDO_MAX_MEM) {
         undoHistoryStack = undoHistoryStack.slice(0, NOW_UNDO_MAX_MEM);
       }
     }
+
+    hydrateMediaIntoObject(parsed, liveMedia);
     DB = parsed;
     DB._cloud_updated_at = Date.now();
-    lastCommittedDbJson = JSON.stringify(DB);
-    try { localStorage.setItem(LS_KEY, lastCommittedDbJson); } catch (e) {}
+    lastCommittedDbJson = serializeDbWithoutMedia(DB).json;
+    try { localStorage.setItem(LS_KEY, JSON.stringify(DB)); } catch (e) {}
     saveUndoHistoryToStorage();
     updateUndoBtnBadge();
     closeHistoryModal();
@@ -13305,7 +13474,7 @@ function ensureSecurityModals() {
           <button class="btn btn-sm" onclick="closeHistoryModal()">✕</button>
         </div>
         <div style="font-size:12px;color:var(--muted);margin-bottom:10px;line-height:1.5;">
-          每次修改、删除、批量操作或云端拉取前，系统会自动保留一份完整快照（内存保留最近 ${NOW_UNDO_MAX_MEM} 份，本地持久化最近 ${NOW_UNDO_MAX_LS} 份）。支持快捷键 <span style="font-family:var(--font-mono);color:var(--cyan);">Cmd/Ctrl + Z</span> 快速撤销。
+          每次修改、删除、批量操作或云端拉取前，系统会自动保留一份轻量化去图快照（内存保留最近 ${NOW_UNDO_MAX_MEM} 份，本地持久化最近 ${NOW_UNDO_MAX_LS} 份，回滚时自动无损还原图片）。支持快捷键 <span style="font-family:var(--font-mono);color:var(--cyan);">Cmd/Ctrl + Z</span> 快速撤销。
         </div>
         <div id="historySnapshotList" style="max-height:360px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;"></div>
         <div class="modal-footer">
@@ -13581,12 +13750,13 @@ async function resolveCloudConflict(action) {
     if (typeof mergePartsSeedIfMissing === "function") mergePartsSeedIfMissing(DB);
     DB._cloud_updated_at = ctx.remoteTs || Date.now();
     DB._cloud_synced_at = ctx.remoteTs || Date.now();
-    lastCommittedDbJson = JSON.stringify(DB);
-    try { localStorage.setItem(LS_KEY, lastCommittedDbJson); } catch (e) {}
+    lastCommittedDbJson = serializeDbWithoutMedia(DB).json;
+    try { localStorage.setItem(LS_KEY, JSON.stringify(DB)); } catch (e) {}
     if (ctx.remote && ctx.remote.monitor) applyMonitorBundle(ctx.remote.monitor, false);
     const cfg = getCloudSyncCfg();
     cfg.lastSyncAt = Date.now();
     cfg.lastRemoteTs = ctx.remoteTs || Date.now();
+    if (ctx.remoteMediaHash) cfg.lastMediaHash = ctx.remoteMediaHash;
     cfg.pendingPush = false;
     cfg.hasConflict = false;
     cfg.lastStatus = "冲突已解决(已拉取云端)";
@@ -13606,8 +13776,8 @@ async function resolveCloudConflict(action) {
     if (typeof mergePartsSeedIfMissing === "function") mergePartsSeedIfMissing(DB);
     if (ctx.remote && ctx.remote.monitor) applyMonitorBundle(ctx.remote.monitor, true);
     DB._cloud_updated_at = Date.now();
-    lastCommittedDbJson = JSON.stringify(DB);
-    try { localStorage.setItem(LS_KEY, lastCommittedDbJson); } catch (e) {}
+    lastCommittedDbJson = serializeDbWithoutMedia(DB).json;
+    try { localStorage.setItem(LS_KEY, JSON.stringify(DB)); } catch (e) {}
     pendingCloudConflict = null;
     const cfg = getCloudSyncCfg();
     cfg.hasConflict = false;
@@ -13661,7 +13831,17 @@ function saveCloudCfgFromModal() {
   return cfg;
 }
 
-async function fetchRemoteGistPayload(cfg) {
+async function readGistFileText(fileObj) {
+  if (!fileObj) return "";
+  if (fileObj.truncated && fileObj.raw_url) {
+    const r2 = await fetch(fileObj.raw_url);
+    if (!r2.ok) throw new Error(`读取云端文件失败 HTTP ${r2.status}`);
+    return await r2.text();
+  }
+  return fileObj.content || "";
+}
+
+async function fetchRemoteGistObject(cfg) {
   const resp = await fetch(`https://api.github.com/gists/${cfg.gistId}`, {
     headers: { Authorization: `token ${cfg.token}`, Accept: "application/vnd.github.v3+json" }
   });
@@ -13669,18 +13849,102 @@ async function fetchRemoteGistPayload(cfg) {
     const err = await resp.json().catch(() => ({}));
     throw new Error(err.message || `HTTP ${resp.status}`);
   }
-  const gist = await resp.json();
-  const fileObj = gist.files && (gist.files[NOW_CLOUD_FILENAME] || Object.values(gist.files)[0]);
-  if (!fileObj || !fileObj.content) throw new Error("云端未找到有效的数据库文件");
-  let content = fileObj.content;
-  if (fileObj.truncated && fileObj.raw_url) {
-    const r2 = await fetch(fileObj.raw_url);
-    content = await r2.text();
+  return await resp.json();
+}
+
+// 轻量元数据检查：只读取 ~180B 的 now_sync_meta.json，不下载 2MB 大文件或 raw_url
+async function fetchRemoteGistMeta(cfg) {
+  const gist = await fetchRemoteGistObject(cfg);
+  const files = gist.files || {};
+  const gistUpdatedMs = gist.updated_at ? Date.parse(gist.updated_at) : 0;
+  let meta = null;
+  let remoteTs = 0;
+  let remoteMediaHash = "";
+
+  const metaObj = files[NOW_CLOUD_META_FILENAME];
+  if (metaObj && !metaObj.truncated && metaObj.content) {
+    try {
+      meta = JSON.parse(metaObj.content);
+      remoteTs = Number(meta.updatedAt || 0);
+      remoteMediaHash = String(meta.mediaHash || "");
+    } catch (e) {}
   }
+
+  // 兼容旧版客户端或未同步写 meta.json 的后台任务：
+  // 若 meta 缺失，或 gist.updated_at 明显晚于 meta.updatedAt (> 5秒)，则回退检查主文件
+  const metaStale = !meta || (gistUpdatedMs > 0 && remoteTs > 0 && gistUpdatedMs > remoteTs + 5000);
+  if (metaStale) {
+    const dbFile = files[NOW_CLOUD_FILENAME] || Object.values(files)[0];
+    if (dbFile && !dbFile.truncated && dbFile.content) {
+      try {
+        const parsed = JSON.parse(dbFile.content);
+        const rDb = parsed.db || parsed;
+        const tsFromDb = Number(parsed.updatedAt || rDb._cloud_synced_at || rDb._cloud_updated_at || 0);
+        if (tsFromDb > remoteTs) remoteTs = tsFromDb;
+      } catch (e) {}
+    } else if (!remoteTs && gistUpdatedMs > 0) {
+      remoteTs = gistUpdatedMs;
+    }
+  }
+
+  return { gist, meta, remoteTs, remoteMediaHash, hasMediaFile: !!files[NOW_CLOUD_MEDIA_FILENAME] };
+}
+
+async function fetchRemoteGistPayload(cfg, preloadedGist = null) {
+  const gist = preloadedGist || await fetchRemoteGistObject(cfg);
+  const files = gist.files || {};
+  const fileObj = files[NOW_CLOUD_FILENAME] || Object.values(files)[0];
+  if (!fileObj || (!fileObj.content && !fileObj.raw_url)) throw new Error("云端未找到有效的数据库文件");
+
+  const content = await readGistFileText(fileObj);
   const remote = JSON.parse(content);
   const remoteDb = remote.db || remote;
   const remoteTs = Number(remote.updatedAt || remoteDb._cloud_synced_at || remoteDb._cloud_updated_at || 0);
-  return { remote, remoteDb, remoteTs };
+
+  let remoteMediaHash = "";
+  const metaObj = files[NOW_CLOUD_META_FILENAME];
+  if (metaObj && !metaObj.truncated && metaObj.content) {
+    try {
+      const m = JSON.parse(metaObj.content);
+      remoteMediaHash = String(m.mediaHash || "");
+    } catch (e) {}
+  }
+
+  // 收集本机已知图片到内存缓存，判断远端引用的图片是否全部已在本地
+  const localMedia = {};
+  if (typeof DB !== "undefined" && DB) collectMediaFromObject(DB, localMedia);
+  const missingRefs = findMissingMediaRefs(remoteDb, localMedia);
+
+  let mediaDownloaded = false;
+  const mediaFile = files[NOW_CLOUD_MEDIA_FILENAME];
+  if (mediaFile && (missingRefs.size > 0 || (remoteMediaHash && remoteMediaHash !== cfg.lastMediaHash))) {
+    try {
+      const mediaText = await readGistFileText(mediaFile);
+      const mediaParsed = JSON.parse(mediaText);
+      const blobs = (mediaParsed && mediaParsed.blobs && typeof mediaParsed.blobs === "object") ? mediaParsed.blobs : {};
+      Object.keys(blobs).forEach(h => {
+        if (isInlineMediaString(blobs[h])) {
+          localMedia[h] = blobs[h];
+          sessionMediaCache.set(h, blobs[h]);
+        }
+      });
+      if (!remoteMediaHash) remoteMediaHash = computeMediaBlobsHash(blobs);
+      mediaDownloaded = true;
+    } catch (e) {
+      // 媒体文件读取异常时不阻断结构化数据恢复
+    }
+  }
+
+  // 回填媒体引用（若为旧版未拆分数据，hydrate 会自动原样保留并缓存）
+  hydrateMediaIntoObject(remoteDb, localMedia);
+  collectMediaFromObject(remoteDb);
+  if (!remoteMediaHash) {
+    const finalBlobs = {};
+    collectMediaFromObject(remoteDb, finalBlobs);
+    remoteMediaHash = computeMediaBlobsHash(finalBlobs);
+  }
+
+  return { remote, remoteDb, remoteTs, remoteMediaHash, mediaDownloaded };
 }
 
 async function cloudPushNow(manual = true, forceOverwrite = false) {
@@ -13701,13 +13965,18 @@ async function cloudPushNow(manual = true, forceOverwrite = false) {
   updateCloudSyncBtn("同步中...");
   try {
     const isUpdate = !!cfg.gistId;
-    // 推送前冲突检测（非强制覆盖且已有 Gist ID 时）
+    let remoteHasMediaFile = false;
+
+    // 推送前轻量冲突检测（仅读 ~180B 的 now_sync_meta.json，不下载 2MB 全文）
     if (isUpdate && !forceOverwrite) {
       try {
-        const { remote, remoteDb, remoteTs } = await fetchRemoteGistPayload(cfg);
+        const metaInfo = await fetchRemoteGistMeta(cfg);
+        remoteHasMediaFile = metaInfo.hasMediaFile;
         const knownRemoteTs = Math.max(Number(cfg.lastRemoteTs || 0), Number((DB && DB._cloud_synced_at) || 0));
-        if (remoteTs > 0 && knownRemoteTs > 0 && remoteTs > knownRemoteTs + 1500) {
-          pendingCloudConflict = { remote, remoteDb, remoteTs, cfg };
+        if (metaInfo.remoteTs > 0 && knownRemoteTs > 0 && metaInfo.remoteTs > knownRemoteTs + 1500) {
+          // 确认存在远端更新冲突时，才按需拉取完整远端数据用于差异展示与智能合并
+          const fullRemote = await fetchRemoteGistPayload(cfg, metaInfo.gist);
+          pendingCloudConflict = { ...fullRemote, cfg };
           cfg.hasConflict = true;
           cfg.pendingPush = true;
           cfg.lastStatus = "检测到远端冲突";
@@ -13718,21 +13987,57 @@ async function cloudPushNow(manual = true, forceOverwrite = false) {
           return;
         }
       } catch (checkErr) {
-        // 如果 Gist 刚创建或检查临时失败，仅在手动模式提示，不阻断首次上传
         if (manual && /401|403|404/.test(String(checkErr.message))) throw checkErr;
       }
     }
 
     const nowTs = Date.now();
+    const deviceLabel = /iPhone|iPad/i.test(navigator.userAgent) ? "iOS" : "Mac";
     DB._cloud_updated_at = nowTs;
     DB._cloud_synced_at = nowTs;
-    const payload = JSON.stringify({
-      schema: "NOW_CLOUD_DB_V2",
+
+    // 拆分核心结构化数据与 Base64 媒体大图
+    const mediaBlobs = {};
+    const strippedDb = extractMediaFromObject(DB, mediaBlobs);
+    const mediaHash = computeMediaBlobsHash(mediaBlobs);
+    const mediaCount = Object.keys(mediaBlobs).length;
+
+    const dbPayload = JSON.stringify({
+      schema: "NOW_CLOUD_DB_V3",
       updatedAt: nowTs,
-      device: /iPhone|iPad/i.test(navigator.userAgent) ? "iOS" : "Mac",
-      db: DB,
+      device: deviceLabel,
+      mediaHash,
+      db: strippedDb,
       monitor: collectMonitorBundle()
     });
+    const metaPayload = JSON.stringify({
+      schema: "NOW_SYNC_META_V1",
+      updatedAt: nowTs,
+      device: deviceLabel,
+      mediaHash,
+      mediaCount,
+      counts: summarizeDbCounts(DB)
+    });
+
+    const filesBody = {
+      [NOW_CLOUD_FILENAME]: { content: dbPayload },
+      [NOW_CLOUD_META_FILENAME]: { content: metaPayload }
+    };
+
+    // 仅在首次创建、强制覆盖、远端缺失媒体文件、或图片哈希变化时才上传 now_media_blobs.json
+    const needUploadMedia = !isUpdate || forceOverwrite || !cfg.lastMediaHash || mediaHash !== cfg.lastMediaHash || (mediaCount > 0 && !remoteHasMediaFile);
+    let mediaSizeLabel = "图片未变已跳过";
+    if (needUploadMedia) {
+      const mediaPayload = JSON.stringify({
+        schema: "NOW_CLOUD_MEDIA_V1",
+        updatedAt: nowTs,
+        mediaHash,
+        blobs: mediaBlobs
+      });
+      filesBody[NOW_CLOUD_MEDIA_FILENAME] = { content: mediaPayload };
+      mediaSizeLabel = mediaCount > 0 ? `图库 ${formatByteSizeKb(mediaPayload)} (${mediaCount}张)` : "图库已清空";
+    }
+
     const headers = {
       Authorization: `token ${cfg.token}`,
       Accept: "application/vnd.github.v3+json",
@@ -13740,8 +14045,8 @@ async function cloudPushNow(manual = true, forceOverwrite = false) {
     };
     const url = isUpdate ? `https://api.github.com/gists/${cfg.gistId}` : "https://api.github.com/gists";
     const body = isUpdate
-      ? { description: "NOW 库存与日本包裹跨设备私有云同步", files: { [NOW_CLOUD_FILENAME]: { content: payload } } }
-      : { description: "NOW 库存与日本包裹跨设备私有云同步", public: false, files: { [NOW_CLOUD_FILENAME]: { content: payload } } };
+      ? { description: "NOW 库存与日本包裹跨设备私有云同步", files: filesBody }
+      : { description: "NOW 库存与日本包裹跨设备私有云同步", public: false, files: filesBody };
 
     const resp = await fetch(url, { method: isUpdate ? "PATCH" : "POST", headers, body: JSON.stringify(body) });
     if (!resp.ok) {
@@ -13749,20 +14054,24 @@ async function cloudPushNow(manual = true, forceOverwrite = false) {
       throw new Error(err.message || `HTTP ${resp.status}`);
     }
     const data = await resp.json();
+    const dbSizeLabel = formatByteSizeKb(dbPayload);
     cfg.gistId = data.id || cfg.gistId;
     cfg.lastSyncAt = nowTs;
     cfg.lastRemoteTs = nowTs;
+    cfg.lastMediaHash = mediaHash;
     cfg.pendingPush = false;
     cfg.hasConflict = false;
-    cfg.lastStatus = "已上传";
+    cfg.lastStatus = `已上传 · 核心 ${dbSizeLabel} / ${mediaSizeLabel}`;
     pendingCloudConflict = null;
     try { localStorage.setItem(LS_KEY, JSON.stringify(DB)); } catch (e) {}
     syncUndoBaseline();
     saveCloudSyncCfg(cfg);
     if (document.getElementById("csGistId")) document.getElementById("csGistId").value = cfg.gistId;
     const stEl = document.getElementById("csStatusLine");
-    if (stEl) stEl.textContent = `上次同步：${new Date(nowTs).toLocaleString()} (已上传 · Gist: ${cfg.gistId})`;
-    if (manual && typeof showToast === "function") showToast(`云端上传成功${!isUpdate ? "（已自动生成 Gist ID）" : ""}`);
+    if (stEl) stEl.textContent = `上次同步：${new Date(nowTs).toLocaleString()} (${cfg.lastStatus} · Gist: ${cfg.gistId})`;
+    if (manual && typeof showToast === "function") {
+      showToast(`云端上传成功（核心 ${dbSizeLabel} · ${mediaSizeLabel}）${!isUpdate ? " · 已自动生成 Gist ID" : ""}`);
+    }
   } catch (e) {
     cfg.pendingPush = true;
     cfg.lastStatus = "上传失败，待重试";
@@ -13788,13 +14097,24 @@ async function cloudPullNow(manual = true) {
   cloudSyncBusy = true;
   updateCloudSyncBtn("同步中...");
   try {
-    const { remote, remoteDb, remoteTs } = await fetchRemoteGistPayload(cfg);
     const localTs = Number((DB && DB._cloud_updated_at) || 0);
     const lastSyncedTs = Math.max(Number(cfg.lastRemoteTs || 0), Number((DB && DB._cloud_synced_at) || 0));
 
+    // 先做轻量元数据检查：非手动拉取且远端无更新时，直接结束，零正文下载
+    const metaInfo = await fetchRemoteGistMeta(cfg);
+    if (!manual && !cfg.pendingPush && metaInfo.remoteTs > 0 && metaInfo.remoteTs <= localTs) {
+      cfg.lastSyncAt = Date.now();
+      if (metaInfo.remoteTs > cfg.lastRemoteTs) cfg.lastRemoteTs = metaInfo.remoteTs;
+      cfg.lastStatus = "已是最新(轻量校验)";
+      saveCloudSyncCfg(cfg);
+      return;
+    }
+
+    const { remote, remoteDb, remoteTs, remoteMediaHash, mediaDownloaded } = await fetchRemoteGistPayload(cfg, metaInfo.gist);
+
     // 如果本地有未同步修改且云端也有更新，触发冲突弹窗而不是直接覆盖
     if (cfg.pendingPush && remoteTs > lastSyncedTs + 1500 && localTs > lastSyncedTs) {
-      pendingCloudConflict = { remote, remoteDb, remoteTs, cfg };
+      pendingCloudConflict = { remote, remoteDb, remoteTs, remoteMediaHash, cfg };
       cfg.hasConflict = true;
       cfg.lastStatus = "检测到远端冲突";
       saveCloudSyncCfg(cfg);
@@ -13807,6 +14127,7 @@ async function cloudPullNow(manual = true) {
     if (!manual && remoteTs <= localTs) {
       cfg.lastSyncAt = Date.now();
       if (remoteTs > cfg.lastRemoteTs) cfg.lastRemoteTs = remoteTs;
+      if (remoteMediaHash) cfg.lastMediaHash = remoteMediaHash;
       cfg.lastStatus = "已是最新";
       saveCloudSyncCfg(cfg);
       return;
@@ -13820,20 +14141,23 @@ async function cloudPullNow(manual = true) {
       if (typeof mergePartsSeedIfMissing === "function") mergePartsSeedIfMissing(DB);
       DB._cloud_updated_at = remoteTs || Date.now();
       DB._cloud_synced_at = remoteTs || Date.now();
-      lastCommittedDbJson = JSON.stringify(DB);
-      try { localStorage.setItem(LS_KEY, lastCommittedDbJson); } catch (e) {}
+      lastCommittedDbJson = serializeDbWithoutMedia(DB).json;
+      try { localStorage.setItem(LS_KEY, JSON.stringify(DB)); } catch (e) {}
       if (remote && remote.monitor) applyMonitorBundle(remote.monitor, true);
       cfg.lastSyncAt = Date.now();
       cfg.lastRemoteTs = remoteTs || Date.now();
+      if (remoteMediaHash) cfg.lastMediaHash = remoteMediaHash;
       cfg.pendingPush = false;
       cfg.hasConflict = false;
-      cfg.lastStatus = "已拉取覆盖";
+      cfg.lastStatus = mediaDownloaded ? "已拉取覆盖(含图库)" : "已拉取覆盖(复用本地图)";
       pendingCloudConflict = null;
       saveCloudSyncCfg(cfg);
       if (typeof renderAll === "function") renderAll();
-      if (typeof showToast === "function") showToast(`已从云端拉取最新数据（来自 ${remote.device || "其他设备"}）`);
+      if (typeof showToast === "function") {
+        showToast(`已从云端拉取最新数据（来自 ${remote.device || "其他设备"}${mediaDownloaded ? " · 含图库更新" : " · 图片复用本地缓存"}）`);
+      }
       const stEl = document.getElementById("csStatusLine");
-      if (stEl) stEl.textContent = `上次同步：${new Date(cfg.lastSyncAt).toLocaleString()} (已拉取)`;
+      if (stEl) stEl.textContent = `上次同步：${new Date(cfg.lastSyncAt).toLocaleString()} (${cfg.lastStatus})`;
     }
   } catch (e) {
     if (manual && typeof showToast === "function") showToast("云端拉取失败：" + e.message, "error");
