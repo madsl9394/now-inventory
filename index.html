@@ -5141,11 +5141,7 @@ function injectJpTrackStackStyles() {
     .jp-tr-row-meta{font-family:var(--font-mono);font-size:10px;color:var(--muted);white-space:nowrap;flex-shrink:0;}
     .jp-tr-row-track{display:flex;flex-direction:column;gap:1px;min-width:0;}
     .jp-tr-row-tno{display:inline-flex;align-items:center;gap:3px;font-family:var(--font-mono);font-size:10.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-    .jp-tr-row-latest{font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:inline-flex;align-items:center;gap:4px;min-width:0;}
-    .jp-src-tag{display:inline-flex;align-items:center;padding:0 4px;border-radius:2px;font-family:var(--font-mono);font-size:9.5px;font-weight:700;line-height:1.35;flex-shrink:0;letter-spacing:0.02em;}
-    .jp-src-tag.is-cn{color:var(--green);border:1px solid rgba(42,245,152,0.42);background:rgba(42,245,152,0.09);}
-    .jp-src-tag.is-dual{color:#6EB5FF;border:1px solid rgba(110,181,255,0.45);background:rgba(110,181,255,0.1);}
-    .jp-src-tag.is-jp{color:var(--muted);border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.04);}
+    .jp-tr-row-latest{font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
     .jp-tr-row-acts{display:flex;align-items:center;justify-content:flex-end;gap:4px;flex-shrink:0;}
     .jp-tr-row-expbtn{appearance:none;background:transparent;border:1px solid var(--border);border-radius:2px;color:var(--muted);font-family:var(--font-mono);font-size:10px;padding:1px 6px;cursor:pointer;line-height:1.4;transition:color .12s ease,border-color .12s ease;}
     .jp-tr-row-expbtn:hover{color:var(--cyan);border-color:var(--cyan);}
@@ -7320,27 +7316,6 @@ function getParcelRouteSla(route) {
   return { warn: 20, over: 32, short: JP_ROUTE_SHORT_MAP[r] || r || "待选线路" };
 }
 
-function getParcelTrackSourceMeta(p) {
-  const raw = String((p && p.track_source) || "").trim().toUpperCase();
-  if (raw === "CN") return { label: "中邮", cls: "is-cn", title: "数据来源：中国邮政 EMS（阿里云国内接口）" };
-  if (raw === "JP+CN") return { label: "双源", cls: "is-dual", title: "数据来源：中国邮政地点 + 日本邮政送交海关状态融合" };
-  if (raw === "JP") return { label: "日邮", cls: "is-jp", title: "数据来源：日本邮政 Japan Post" };
-  const prog = String((p && p.latest_progress) || "");
-  if (!prog) return null;
-  if (/互换局|揽投部|投递部|等待用户缴税|待收件人向海关提交申报材料|已放行|运输中[，,]?\s*已出库|正在派送|已代收|广东省|深圳市|广州市/.test(prog)) {
-    return { label: "中邮", cls: "is-cn", title: "数据来源：中国邮政 EMS" };
-  }
-  if (/SHENZHEN|GUANGZHOU|Customs|Dispatch|Arrival|Posting|Delivery|JAPAN|TOKYO|OSAKA|KAWASAKI|已送交进口海关/i.test(prog)) {
-    return { label: "日邮", cls: "is-jp", title: "数据来源：日本邮政 Japan Post" };
-  }
-  return null;
-}
-
-function renderTrackSourceBadge(p) {
-  const m = getParcelTrackSourceMeta(p);
-  if (!m) return "";
-  return `<span class="jp-src-tag ${m.cls}" title="${esc(m.title)}">${m.label}</span>`;
-}
 
 function getParcelChineseStatus(p) {
   if (p.status === "DONE") return "已签收";
@@ -7496,9 +7471,8 @@ function setJpTrGroupMode(mode) {
   renderJpTransit();
 }
 
-function formatLatestProgressHtml(raw, color, p) {
+function formatLatestProgressHtml(raw, color) {
   const txt = (raw || "").trim();
-  const srcBadge = p ? renderTrackSourceBadge(p) : "";
   if (!txt) {
     return `<div class="jp-tr-latest is-empty"><span class="jp-tr-latest-txt">暂无物流轨迹 · 点击卡片更新</span></div>`;
   }
@@ -7513,7 +7487,7 @@ function formatLatestProgressHtml(raw, color, p) {
   }
   return `
     <div class="jp-tr-latest" style="--st-c:${color};" title="${esc(txt)}">
-      ${(timePart || srcBadge) ? `<span class="jp-tr-latest-time" style="display:inline-flex;align-items:center;gap:5px;">${srcBadge}${timePart ? esc(timePart) : ""}</span>` : ""}
+      ${timePart ? `<span class="jp-tr-latest-time">${esc(timePart)}</span>` : ""}
       <span class="jp-tr-latest-txt">${esc(bodyPart || txt)}</span>
     </div>
   `;
@@ -7874,7 +7848,7 @@ function renderJpTransitCompactRow(p, idx) {
         ${p.tracking_no
           ? `<button type="button" class="jp-blade-copy" style="padding:0;font-size:10.5px;justify-content:flex-start;" onclick="copyTrackWithFeedback(this,'${esc(p.tracking_no)}')" title="点击复制单号"><span>${esc(p.tracking_no)}</span><svg class="hud-ico jp-copy-hint" viewBox="0 0 16 16"><rect x="5" y="5" width="8.5" height="8.5"/><path d="M3 11V3h8"/></svg></button>`
           : `<button type="button" class="jp-track-empty" style="height:17px;padding:0 5px;font-size:9.5px;width:fit-content;" onclick="openJpParcelModal(${idx},'jpTrack')">+ 单号</button>`}
-        <span class="jp-tr-row-latest" title="${esc(latestOneLine)}">${renderTrackSourceBadge(p)}<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(latestOneLine || (p.notes ? "备注: " + p.notes : "暂无轨迹"))}</span></span>
+        <span class="jp-tr-row-latest" title="${esc(latestOneLine)}">${esc(latestOneLine || (p.notes ? "备注: " + p.notes : "暂无轨迹"))}</span>
       </div>`,
     acts: `<div class="jp-tr-row-acts" onclick="event.stopPropagation()">
         ${jpTrReorderMode ? `
