@@ -4384,8 +4384,8 @@ async function pushParcelToYouthWebhook(pkg, selectedItems, sourceLabel) {
   const emsProhibited = typeof isWhBoxEmsProhibited === "function" ? isWhBoxEmsProhibited(items) : hasBat;
   const totalG = Number(pkg.weight_g) || items.reduce((s, x) => s + (Number(x.weight_g) || 0), 0);
   const routeReason = pkg.route === "EMS空运"
-    ? (hasBat ? "日淘任意门内置1块电池且≤2kg，可发EMS空运" : "纯无电且≤2kg，可快速空运")
-    : emsProhibited ? "含禁空/超限电池件，建议走海运/SAL" : totalG > 2000 ? "总重>2kg，海运性价比更高" : "按当前通道策略推荐";
+    ? (hasBat ? "内置电池合规且≤2kg，可发EMS空运" : "纯无电且≤2kg，可快速空运")
+    : emsProhibited ? "含禁空/外置或多块电池件，建议走海运/SAL" : totalG > 2000 ? "总重>2kg，海运性价比更高" : "按当前通道策略推荐";
   const packTips = [];
   if (pkg.is_box || items.some(x => x.is_box)) packTips.push("保留原箱(ORIG_BOX)");
   if (pkg.is_heavy || items.some(x => x.reinforce || x.is_heavy)) packTips.push("气泡柱加固");
@@ -5799,7 +5799,7 @@ function renderJpWorkbench() {
   const emsBoxProhibited = typeof isWhBoxEmsProhibited === "function" ? isWhBoxEmsProhibited(selected) : selected.some(x => Boolean(x.battery_rule));
   const defaultRouteVal = totalG >= 8000 && jpWbReceiver === "L"
     ? "香港自提"
-    : (!isLetaoSel && prefRoute === "EMS空运" && !emsBoxProhibited ? "EMS特快" : "日本邮政海运/SAL");
+    : (prefRoute === "EMS空运" && !emsBoxProhibited ? "EMS特快" : "日本邮政海运/SAL");
 
   wb.innerHTML = `
     <div class="jp-wb-title">
@@ -5846,7 +5846,7 @@ function renderJpWorkbench() {
       ${(() => { const fSel = selected.filter(x => typeof isWhItemFragileDevice === "function" && isWhItemFragileDevice(x)); return (fSel.length >= 2 && !fSel.some(isWhItemBoxed)) ? `<div class="jp-wb-warn">▲ 防磕碰提醒：当前合箱含 ${fSel.length} 件裸机/无原盒设备（相机/摄像机/随身听/播放器均无原箱），两件泡沫裸包易在箱内磕碰碎壳，建议至少搭配 1 件带原盒(ORIG_BOX)设备或勾选气泡柱加固。</div>` : ""; })()}
       ${totalCny > 2000 ? `<div class="jp-wb-warn">▲ 海关限值预警：当前合箱货值 ¥${totalJpy.toLocaleString()} JPY (≈¥${totalCny} CNY)，已超深圳邮局个人物品 RMB 2,000 限值，建议分箱或走包税专线。</div>` : ""}
       ${mixedPlat ? `<div class="jp-wb-warn">▲ 跨平台冲突：您同时勾选了【${plats.join(" + ")}】，不同代购平台无法物理合箱，请仅勾选同一平台单品。</div>` : ""}
-      ${isLetaoSel ? `<div class="jp-wb-info" style="border-color:rgba(0,240,255,0.38);color:var(--cyan);background:rgba(0,240,255,0.06);">[LETAO // 乐淘一番路线策略] 乐淘一番基本默认走海运；若改发 EMS 空运，务必逐件确认不含任何电池或航空违禁品。</div>` : ""}
+      ${isLetaoSel ? `<div class="jp-wb-info" style="border-color:rgba(0,240,255,0.38);color:var(--cyan);background:rgba(0,240,255,0.06);">[LETAO // 乐淘一番路线策略] 乐淘一番无电池件或发货勾选「内置电池」的单品均可发 EMS 空运；外置/多块电池及航空违禁品需走海运。</div>` : ""}
       ${batteryItems.length ? `<div class="jp-wb-info">[BAT // 电池合规提醒]<br>${batteryItems.map(x => `• ${esc(x.name)}：${esc(x.battery_rule)}`).join("<br>")}</div>` : ""}
       ${reinforceItems.length ? `<div class="jp-wb-info" style="border-color:rgba(0,240,255,0.4);color:var(--cyan);background:rgba(0,240,255,0.08);">[ARMOR // 包装建议] 含 ${reinforceItems.length} 件重物/易碎品，合箱时建议勾选气泡柱加固或保留原箱。</div>` : ""}
       ${recPickerHtml}
@@ -8346,10 +8346,8 @@ function jumpJpConflictToSmartPick(who, catKey, prefRoute, stayInWb) {
   if (who && typeof jpWbReceiver !== "undefined") {
     jpWbReceiver = who;
   }
-  const hasBatPicked = picked.some(it => !isEmsSafe(it));
-  const isLetaoPicked = /乐淘/.test(chosenPlat);
-  // 乐淘一番基本默认走海运；其他平台在无违禁品/电池时才走 EMS 空运
-  const finalPrefRoute = isLetaoPicked ? "海运/SAL" : ((wantEms && !hasBatPicked) ? "EMS空运" : (prefRoute || ""));
+  const hasBatPicked = picked.some(it => !isEmsSafe(it)) || (typeof isWhBoxEmsProhibited === "function" && isWhBoxEmsProhibited(picked));
+  const finalPrefRoute = (wantEms && !hasBatPicked) ? "EMS空运" : (prefRoute || "");
   window._jpWbPrefRoute = finalPrefRoute;
 
   const applyAfterRender = () => {
@@ -9504,14 +9502,14 @@ function renderJpRecStrategyPanel() {
             <div class="jp-strat-box-hd"><span>01 // CONSOLIDATE_OR_SPLIT</span><span>限值 RMB 2,000</span></div>
             <ul class="jp-strat-list">
               <li>${bundleAdvice}</li>
-              <li><b>含电池隔离：</b>待发库含电池规则单品 <b>${batItems.length}</b> 件；外置/多块电池或乐淘件禁走 EMS，<b>日淘任意门内置电池×1</b> 单箱限 1 块可恢复走 EMS 空运。</li>
+              <li><b>含电池隔离：</b>待发库含电池规则单品 <b>${batItems.length}</b> 件；外置/多块电池禁走 EMS，<b>日淘任意门(内置×1)</b> 与 <b>乐淘一番(发货选内置电池)</b> 均可发 EMS 空运。</li>
               <li><b>单票红线：</b>深圳邮局海关个人物品限值 <b>RMB 2,000</b>（不可分割单件除外），建议申报控在 <b>JPY 15,000–30,000</b>。</li>
             </ul>
           </div>
           <div class="jp-strat-box" style="--sb-c:var(--yellow);">
             <div class="jp-strat-box-hd"><span>02 // EMS_AIR &times; SEA_STAGGER</span><span>错峰防并案</span></div>
             <ul class="jp-strat-list">
-              <li><b>EMS 空运通道：</b>无电池件或<b>日淘任意门内置电池(限1块)</b>优先走 EMS 空运（<b>3–5 天</b>抵深），清关快、机检通过率高。</li>
+              <li><b>EMS 空运通道：</b>无电池件、<b>日淘任意门内置电池(限1块)</b> 或 <b>乐淘一番内置电池</b> 优先走 EMS 空运（<b>3–5 天</b>抵深），清关快、机检通过率高。</li>
               <li>${recAdvice}</li>
               <li><b>为什么错开：</b>深圳海关同一收件人/地址/电话在 <b>7–14 天内</b>连续进境多票易触发“化整为零”人工开箱查验。</li>
             </ul>
@@ -9799,17 +9797,20 @@ function isWhItemHardAirProhibited(x) {
     .replace(/(?:缺|无|不含|不带)(?:配件|电池|电源)+/g, "");
   return /充电宝|移动电源|不能选EMS|不可空运|仅海运|只能海运|液体|喷雾|酒精|清洁液|润滑油|香水|易燃|打火机|强磁|磁铁/i.test(cleanTxt);
 }
-function isWhItemRitaoSingleBuiltinBat(x) {
+function isWhItemBuiltinBatEmsAllowed(x) {
   if (!x) return false;
-  if (!/任意门/.test(String(x.platform || ""))) return false;
   if (isWhItemHardAirProhibited(x)) return false;
+  const plat = String(x.platform || "");
   const { type, qty } = getWhItemBatteryInfo(x);
-  return type === "内置" && qty === 1;
+  if (type !== "内置") return false;
+  if (/任意门/.test(plat)) return qty === 1;
+  if (/乐淘/.test(plat)) return qty >= 1 && qty <= 2;
+  return false;
 }
 function isWhItemEmsProhibited(x) {
   if (!x) return false;
   if (isWhItemHardAirProhibited(x)) return true;
-  if (isWhItemRitaoSingleBuiltinBat(x)) return false;
+  if (isWhItemBuiltinBatEmsAllowed(x)) return false;
   if (isWhItemBattery(x) || Number(x.battery_qty) > 0) return true;
   const txt = [x.name, x.notes, x.note, x.battery_rule, x.category].filter(Boolean).join(" ");
   const cleanTxt = txt
@@ -9827,7 +9828,9 @@ function isWhBoxEmsProhibited(items) {
       totalBatQty += Math.max(1, info.qty || 0);
     }
   }
-  return totalBatQty > 1;
+  const isLetaoOnly = items.every(it => /乐淘/.test(String((it && it.platform) || "")));
+  const maxBatQty = isLetaoOnly ? 2 : 1;
+  return totalBatQty > maxBatQty;
 }
 function buildAutoRecDraft(r, forceMode, excludeIds, forceRoute) {
   const poolAll = getWhAvailablePool(r.who);
@@ -9938,8 +9941,8 @@ function buildAutoRecDraft(r, forceMode, excludeIds, forceRoute) {
       }, 0);
       const pickedSumG = picked.reduce((s, x) => s + (Number(x.weight_g) || 0), 0);
       const emsSafeAll = !isWhBoxEmsProhibited(picked) && pickedSumG <= 2000;
-      // 乐淘一番基本默认走海运；其他平台在满足 EMS 条件（无电池或日淘任意门内置1块电池）且 ≤2kg 时自动建议 EMS
-      const canEms = !isLetaoPlat && emsSafeAll;
+      // 日淘任意门（内置×1）与乐淘一番（发货选内置电池）在满足 EMS 条件且 ≤2kg 时均可建议 EMS 空运
+      const canEms = emsSafeAll;
       const emsBonus = canEms ? 60 : 0;
       const firstGrp = getWhItemGroupKey(picked[0]);
       const isSameCatLightPair = picked.length === 2 && firstGrp !== "MEDIA_ACC" && picked.every(x => getWhItemGroupKey(x) === firstGrp && isWhItemLightForSameCat(x)) && pickedSumG <= 2500;
@@ -10020,7 +10023,7 @@ function setRecDraftRoute(who, route) {
       const rebuilt = r ? buildAutoRecDraft(r, d.mode, new Set(), "EMS空运") : null;
       if (rebuilt && rebuilt.itemIds.length) {
         jpRecDrafts[who] = { ...rebuilt, route: "EMS空运", touched: true, forceOpen: d.forceOpen };
-        showToast("已切换 EMS 空运，自动匹配可空运单品（无电池或任意门内置1块电池）");
+        showToast("已切换 EMS 空运，自动匹配可空运单品（无电池或合规内置电池）");
         renderJpReceivers();
         return;
       }
@@ -10199,7 +10202,7 @@ function confirmRecDraftParcel(who) {
   const totalG = selected.reduce((s, x) => s + (Number(x.weight_g) || 0), 0);
   const route = d.route || "海运 / SAL";
   if (route === "EMS空运" && isWhBoxEmsProhibited(selected)) {
-    if (typeof showToast === "function") showToast("箱内含禁空单品或电池不满足 EMS 条件（仅日淘任意门内置1块电池可空运），请切换为「海运 / SAL」", "warn");
+    if (typeof showToast === "function") showToast("箱内含禁空单品或电池不满足 EMS 条件（日淘任意门内置×1 / 乐淘一番内置电池可空运），请切换为「海运 / SAL」", "warn");
     return;
   }
   const catStr = [...new Set(selected.map(x => x.category))].slice(0, 2).join(" + ") || "合箱包裹";
@@ -10520,7 +10523,7 @@ function confirmJpRecPlanBox(planId) {
   if (isReceiverBlockedForPlatform(plan.who, plats[0])) { showToast(`收货人「${plan.who}」无「${plats[0]}」实名地址，请更换收货人`, "error"); return; }
   const route = plan.route || "海运 / SAL";
   if (route === "EMS空运" && isWhBoxEmsProhibited(selected)) {
-    showToast("箱内含禁空单品或电池不满足 EMS 条件（仅日淘任意门内置1块电池可空运），请切换为「海运 / SAL」", "warn");
+    showToast("箱内含禁空单品或电池不满足 EMS 条件（日淘任意门内置×1 / 乐淘一番内置电池可空运），请切换为「海运 / SAL」", "warn");
     return;
   }
   const totalG = selected.reduce((s, x) => s + (Number(x.weight_g) || 0), 0);
@@ -10704,8 +10707,8 @@ function renderJpRecSandboxHtml(r, whAvail, whPlanMap, allRecs) {
     const boxPlat = plats.length === 1 ? plats[0] : "";
     const warns = [];
     if (plats.length > 1) warns.push({ err: true, txt: `跨平台冲突（${plats.join(" + ")}），不同平台无法物理合箱` });
-    if (plan.route === "EMS空运" && isWhBoxEmsProhibited(items)) warns.push({ err: true, txt: "含禁空单品或电池不满足 EMS 条件（仅日淘任意门内置1块电池可空运），建议切换海运" });
-    if (plan.route === "EMS空运" && plats.some(p => /乐淘/.test(p))) warns.push({ err: false, txt: "乐淘一番默认建议走海运，发 EMS 请二次确认无违禁品/电池" });
+    if (plan.route === "EMS空运" && isWhBoxEmsProhibited(items)) warns.push({ err: true, txt: "含禁空单品或电池不满足 EMS 条件（日淘任意门内置×1 / 乐淘一番内置电池可空运），建议切换海运" });
+    if (plan.route === "EMS空运" && plats.some(p => /乐淘/.test(p)) && items.some(isWhItemBattery)) warns.push({ err: false, txt: "乐淘一番发 EMS 空运时，请在平台发货页勾选「内置电池」" });
     if (plan.route === "EMS空运" && totalG > 2000) warns.push({ err: false, txt: `EMS 总重 ${formatWeight(totalG)} 偏重，运费较高` });
     if (!r.hk_capable && items.length > 1 && totalCny > 2000) warns.push({ err: true, txt: `多件合箱总价约 ¥${totalCny.toLocaleString()}，超过内地行邮 ¥2,000 限值` });
     const grpCounts = {};
