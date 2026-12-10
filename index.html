@@ -4386,10 +4386,13 @@ async function pushParcelToYouthWebhook(pkg, selectedItems, sourceLabel) {
   const routeReason = pkg.route === "EMS空运"
     ? (hasBat ? "内置电池合规且≤2kg，可发EMS空运" : "纯无电且≤2kg，可快速空运")
     : emsProhibited ? "含禁空/外置或多块电池件，建议走海运/SAL" : totalG > 2000 ? "总重>2kg，海运性价比更高" : "按当前通道策略推荐";
+  const hasLetaoDigitalCam = typeof isLetaoDigitalCameraItem === "function"
+    && (items.some(x => isLetaoDigitalCameraItem(x, pkg.platform)) || isLetaoDigitalCameraItem(pkg));
   const packTips = [];
   if (pkg.is_box || items.some(x => x.is_box)) packTips.push("保留原箱(ORIG_BOX)");
   if (pkg.is_heavy || items.some(x => x.reinforce || x.is_heavy)) packTips.push("气泡柱加固");
   items.forEach(x => { if (x.battery_rule) packTips.push(`${x.name}: ${x.battery_rule}`); });
+  if (hasLetaoDigitalCam) packTips.push("乐淘一番 CCD/数码相机：申报时需补充申报「内存卡」，填写 100 日元（当成礼物）");
   const itemLines = items.map((x, i) => `${i + 1}. ${x.name}${x.weight_g ? ` (${formatWeight(x.weight_g, x.weight_label)})` : ""}`).join("\n");
   const packBlock = packTips.length ? packTips.join("\n") : "常规合箱打包";
   const itemEnCounts = new Map();
@@ -4414,6 +4417,9 @@ async function pushParcelToYouthWebhook(pkg, selectedItems, sourceLabel) {
     }).join("\n");
   } else if (itemEnCounts.size) {
     declBlock = [...itemEnCounts.values()].map(v => `${v.label} x ${v.count}`).join("\n");
+  }
+  if (hasLetaoDigitalCam) {
+    declBlock = (declBlock && declBlock !== "—" ? `${declBlock}\n` : "") + "Memory Card（内存卡） x 1 · 100 JPY（当成礼物）";
   }
   const recObj = (typeof DB !== "undefined" && DB && Array.isArray(DB.jp_receivers))
     ? DB.jp_receivers.find(r => r.who === pkg.who)
@@ -5847,6 +5853,7 @@ function renderJpWorkbench() {
       ${totalCny > 2000 ? `<div class="jp-wb-warn">▲ 海关限值预警：当前合箱货值 ¥${totalJpy.toLocaleString()} JPY (≈¥${totalCny} CNY)，已超深圳邮局个人物品 RMB 2,000 限值，建议分箱或走包税专线。</div>` : ""}
       ${mixedPlat ? `<div class="jp-wb-warn">▲ 跨平台冲突：您同时勾选了【${plats.join(" + ")}】，不同代购平台无法物理合箱，请仅勾选同一平台单品。</div>` : ""}
       ${isLetaoSel ? `<div class="jp-wb-info" style="border-color:rgba(0,240,255,0.38);color:var(--cyan);background:rgba(0,240,255,0.06);">[LETAO // 乐淘一番路线策略] 乐淘一番无电池件或发货勾选「内置电池」的单品均可发 EMS 空运；外置/多块电池及航空违禁品需走海运。</div>` : ""}
+      ${selected.some(x => typeof isLetaoDigitalCameraItem === "function" && isLetaoDigitalCameraItem(x)) ? `<div class="jp-wb-info" style="border-color:rgba(255,212,0,0.45);color:var(--yellow);background:rgba(255,212,0,0.07);">[LETAO // 乐淘相机申报提醒] 乐淘一番 CCD相机/数码相机发货申报时，需补充申报「内存卡」，填写 <b>100 日元</b>（当成礼物）。</div>` : ""}
       ${batteryItems.length ? `<div class="jp-wb-info">[BAT // 电池合规提醒]<br>${batteryItems.map(x => `• ${esc(x.name)}：${esc(x.battery_rule)}`).join("<br>")}</div>` : ""}
       ${reinforceItems.length ? `<div class="jp-wb-info" style="border-color:rgba(0,240,255,0.4);color:var(--cyan);background:rgba(0,240,255,0.08);">[ARMOR // 包装建议] 含 ${reinforceItems.length} 件重物/易碎品，合箱时建议勾选气泡柱加固或保留原箱。</div>` : ""}
       ${recPickerHtml}
@@ -9524,6 +9531,7 @@ function renderJpRecStrategyPanel() {
             </div>
             <ul class="jp-strat-list" style="margin-top:2px;">
               <li><b>禁填黑词：</b>严禁写 <b>Gift / Electronics / Secondhand Goods / Parts</b>，极易触发深圳海关退回补充申报。</li>
+              <li><b>乐淘相机补报：</b>乐淘一番 <b>CCD相机/数码相机</b> 发货申报时，需额外申报 <b>内存卡（填写 100 日元，当成礼物）</b>。</li>
             </ul>
           </div>
         </div>
@@ -9831,6 +9839,18 @@ function isWhBoxEmsProhibited(items) {
   const isLetaoOnly = items.every(it => /乐淘/.test(String((it && it.platform) || "")));
   const maxBatQty = isLetaoOnly ? 2 : 1;
   return totalBatQty > maxBatQty;
+}
+function isLetaoDigitalCameraItem(x, fallbackPlat) {
+  if (!x) return false;
+  const plat = String(x.platform || fallbackPlat || "");
+  if (!/乐淘/.test(plat)) return false;
+  const cat = String(x.category || "");
+  const name = String(x.name || "");
+  const decl = String(x.decl_en || "");
+  if (/摄像机|录像机|Camcorder/i.test(cat)) return false;
+  return /CCD|数码相机|卡片机/i.test(cat)
+    || (/相机/.test(cat) && !/胶片|拍立得|镜头/.test(cat))
+    || /CCD|数码相机|Digital\s*(?:Compact\s*)?Camera/i.test(name + " " + decl);
 }
 function buildAutoRecDraft(r, forceMode, excludeIds, forceRoute) {
   const poolAll = getWhAvailablePool(r.who);
@@ -10709,6 +10729,7 @@ function renderJpRecSandboxHtml(r, whAvail, whPlanMap, allRecs) {
     if (plats.length > 1) warns.push({ err: true, txt: `跨平台冲突（${plats.join(" + ")}），不同平台无法物理合箱` });
     if (plan.route === "EMS空运" && isWhBoxEmsProhibited(items)) warns.push({ err: true, txt: "含禁空单品或电池不满足 EMS 条件（日淘任意门内置×1 / 乐淘一番内置电池可空运），建议切换海运" });
     if (plan.route === "EMS空运" && plats.some(p => /乐淘/.test(p)) && items.some(isWhItemBattery)) warns.push({ err: false, txt: "乐淘一番发 EMS 空运时，请在平台发货页勾选「内置电池」" });
+    if (items.some(x => isLetaoDigitalCameraItem(x))) warns.push({ err: false, txt: "乐淘一番 CCD/数码相机：申报时需补充申报「内存卡」100日元（当成礼物）" });
     if (plan.route === "EMS空运" && totalG > 2000) warns.push({ err: false, txt: `EMS 总重 ${formatWeight(totalG)} 偏重，运费较高` });
     if (!r.hk_capable && items.length > 1 && totalCny > 2000) warns.push({ err: true, txt: `多件合箱总价约 ¥${totalCny.toLocaleString()}，超过内地行邮 ¥2,000 限值` });
     const grpCounts = {};
