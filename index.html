@@ -5224,6 +5224,7 @@ function injectJpTrackStackStyles() {
     }
     .jp-pipe-short{display:none;}
     .jp-alert-mob-cta{display:none;}
+    .jp-mob-single-track-btn{display:none;}
     .jp-mob-filter-toggle{display:none;appearance:none;background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:2px;color:var(--muted);font-family:var(--font-mono);font-size:10px;padding:1px 7px;cursor:pointer;align-items:center;gap:4px;white-space:nowrap;}
     .jp-mob-filter-toggle.is-active{color:var(--cyan);border-color:var(--cyan);background:rgba(0,240,255,0.12);}
 
@@ -5285,6 +5286,8 @@ function injectJpTrackStackStyles() {
       .jp-tr-colchip{padding:4px 8px;font-size:11px;cursor:default;}
       .jp-tr-colvis input{width:14px!important;height:14px!important;}
       .jp-tr-colbtn{display:none;}
+      .jp-mob-single-track-btn{display:inline-flex;align-items:center;justify-content:center;gap:3px;min-height:26px;padding:3px 9px;border:1px solid rgba(42,245,152,0.45);border-radius:3px;background:rgba(42,245,152,0.08);color:var(--green);font-family:var(--font-mono);font-size:11px;font-weight:700;line-height:1.2;white-space:nowrap;flex-shrink:0;cursor:pointer;}
+      .jp-mob-single-track-btn:disabled{opacity:0.65;color:var(--yellow);border-color:rgba(252,238,9,0.5);}
       .jp-tr-row{padding:8px 9px;gap:5px 8px;}
       .jp-tr-row-title{font-size:12px;line-height:1.35;}
       .jp-tr-card{padding:10px 10px;gap:7px;}
@@ -7908,6 +7911,7 @@ function renderJpTransitCompactRow(p, idx) {
     days: `<div class="jp-tr-row-days"><span class="jp-tr-days-pill ${daysCls}">${daysTxt}</span></div>`,
     items: `<div class="jp-tr-row-items" title="${esc(items.join("\n"))}">
         <span class="jp-tr-row-title">${itemsHtml}</span>
+        ${p.status !== "DONE" && /^[A-Z]{2}\d{9}JP$/i.test(String(p.tracking_no || "").replace(/\s+/g, "")) ? `<button type="button" class="jp-mob-single-track-btn" onclick="event.stopPropagation();triggerJpSingleParcelTrack('${esc(p.id)}',this)" title="仅强制刷新这一单（不影响其他包裹）">↻ 刷新</button>` : ""}
       </div>`,
     track: `<div class="jp-tr-row-track" onclick="event.stopPropagation()">
         ${p.tracking_no
@@ -7921,7 +7925,7 @@ function renderJpTransitCompactRow(p, idx) {
           <button type="button" class="jp-tr-ord-btn" ${isFirst ? "disabled" : ""} onclick="moveJpTrParcel('${esc(p.id)}','up')" title="上移">↑</button>
           <button type="button" class="jp-tr-ord-btn" ${isLast ? "disabled" : ""} onclick="moveJpTrParcel('${esc(p.id)}','down')" title="下移">↓</button>
         ` : `
-          ${p.status !== "DONE" && /^[A-Z]{2}\d{9}JP$/i.test(String(p.tracking_no || "").replace(/\s+/g, "")) ? `<button type="button" class="jp-tr-row-expbtn" style="padding:2px 6px;color:var(--green);" onclick="triggerJpSingleParcelTrack('${esc(p.id)}',this)" title="仅强制刷新这一单（不影响其他包裹）">↻</button>` : ""}
+          ${p.status !== "DONE" && /^[A-Z]{2}\d{9}JP$/i.test(String(p.tracking_no || "").replace(/\s+/g, "")) ? `<button type="button" class="jp-tr-row-expbtn ${hasItems ? "jp-desk-only" : ""}" style="padding:2px 6px;color:var(--green);" onclick="triggerJpSingleParcelTrack('${esc(p.id)}',this)" title="仅强制刷新这一单（不影响其他包裹）">↻</button>` : ""}
           ${p.status !== "DONE" ? `<button type="button" class="jp-blade-sign" style="padding:1px 6px;font-size:10px;" onclick="markParcelDone(${idx})" title="确认签收并同步入库"><svg viewBox="0 0 16 16"><path d="M8 2v7.5M5 6.8L8 9.8l3-3"/><path d="M2.5 10.5v2.5h11v-2.5"/></svg><span>签收</span></button>` : ""}
           <button type="button" class="jp-tr-row-expbtn" style="padding:2px 7px;" onclick="openJpParcelModal(${idx})" title="编辑包裹">编辑</button>
           <button type="button" class="jp-tr-row-expbtn" onclick="toggleJpTrRowExpand('${esc(p.id)}')" title="展开完整卡片">▾</button>
