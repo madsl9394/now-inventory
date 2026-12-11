@@ -5240,7 +5240,8 @@ function injectJpTrackStackStyles() {
       .jp-tr-row-meta-col{grid-area:meta;}
       .jp-tr-row-route{grid-area:route;}
       .jp-tr-row-prog{grid-area:prog;}
-      .jp-tr-row-days{grid-area:days;}
+      .jp-tr-row-days{grid-area:days;justify-self:end;}
+      .jp-tr-row-days .jp-tr-days-pill{width:auto;padding:2px 7px;}
       .jp-tr-row-items{grid-area:items;}
       .jp-tr-row-track{grid-area:track;}
       .jp-tr-row-acts{grid-area:acts;align-self:end;}
@@ -5280,6 +5281,10 @@ function injectJpTrackStackStyles() {
       .jp-tr-vbtn{padding:4px 9px;font-size:11px;line-height:1.25;white-space:nowrap;border-radius:2px;}
       .jp-tr-vsep{height:12px;margin:0 1px;}
       .jp-desk-only{display:none!important;}
+      .jp-tr-colbar{padding:6px 8px;gap:6px;}
+      .jp-tr-colchip{padding:4px 8px;font-size:11px;cursor:default;}
+      .jp-tr-colvis input{width:14px!important;height:14px!important;}
+      .jp-tr-colbtn{display:none;}
       .jp-tr-row{padding:8px 9px;gap:5px 8px;}
       .jp-tr-row-title{font-size:12px;line-height:1.35;}
       .jp-tr-card{padding:10px 10px;gap:7px;}
@@ -7634,7 +7639,7 @@ function renderJpTransitCard(p, idx, pIdx) {
     daysTxt = days > 0 ? `耗时 ${days}天` : "已签收";
   } else if (isRsv) {
     daysCls = "is-rsv";
-    daysTxt = p.plan_window ? `预安排 · ${esc(p.plan_window)}` : (days > 0 ? `预安排 ${days}天` : "预安排");
+    daysTxt = days > 0 ? `预安排 ${days}天` : "预安排";
   } else if (days > 0) {
     if (days >= sla.over) { daysCls = "is-over"; daysTxt = `${days}天 · 超期`; }
     else if (days >= sla.warn) { daysCls = "is-warn"; daysTxt = `${days}天 · 关注`; }
@@ -7775,7 +7780,7 @@ function renderJpTransitCompactRow(p, idx) {
     daysTxt = days > 0 ? `异常 ${days}天` : "异常";
   } else if (isRsv) {
     daysCls = "is-rsv";
-    daysTxt = p.plan_window ? `预安排 · ${esc(p.plan_window)}` : (days > 0 ? `预安排 ${days}天` : "预安排");
+    daysTxt = days > 0 ? `预安排 ${days}天` : "预安排";
   } else if (!isShipped) {
     const preLbl = /审|核|付/.test((p.jp_local_stage || "") + (p.status || "")) ? "审核中" : "待出库";
     daysCls = "is-pre";
@@ -7814,7 +7819,7 @@ function renderJpTransitCompactRow(p, idx) {
   const colsCss = cols.map(k => JP_TR_COL_DEFS[k].track).join(" ");
   const colsMdCss = cols.map(k => JP_TR_COL_DEFS[k].trackMd).join(" ");
 
-  // 移动端/iOS 3行紧凑布局：按可见列动态折叠隐藏列空位，不留白
+  // 移动端/iOS 3行紧凑布局：拆分末列轨道，避免 acts 撑宽第1行 days/prog 与第2行 items/meta
   const colSet = new Set(cols);
   const hasItems = colSet.has("items");
   const hasMeta = colSet.has("meta");
@@ -7822,29 +7827,65 @@ function renderJpTransitCompactRow(p, idx) {
   const hasActs = colSet.has("acts");
   const mobTop = ["who", "route", "prog", "days"].filter(k => colSet.has(k));
   if (hasMeta && !hasItems) mobTop.push("meta");
-  const mobN = Math.max(mobTop.length, (hasItems && hasMeta && !hasTrack && hasActs) ? 3 : ((hasItems && hasMeta) || hasActs) ? 2 : 1);
-  let mobColTracks = mobTop.map(k => k === "prog" ? "minmax(0,1fr)" : "auto");
-  while (mobColTracks.length < mobN) mobColTracks.push(mobColTracks.length === 0 ? "minmax(0,1fr)" : "auto");
-  if (!mobColTracks.some(t => t.includes("1fr"))) mobColTracks[Math.max(0, mobN - 2)] = "minmax(0,1fr)";
-  const mobAreas = [];
+
+  const actsInlineRow = hasActs && (hasTrack || (hasItems && !hasMeta));
+  const hasShortRight = (mobTop.includes("days") || (hasItems && hasMeta));
+  const splitTail = actsInlineRow && hasShortRight;
+
+  let mobColTracks = [];
+  let r1 = [];
   if (mobTop.length > 0) {
-    const r1 = mobTop.slice();
-    while (r1.length < mobN) r1.push(r1[r1.length - 1]);
-    mobAreas.push(`'${r1.join(" ")}'`);
+    const flexIdx = mobTop.includes("prog") ? mobTop.indexOf("prog")
+      : mobTop.includes("route") ? mobTop.indexOf("route")
+      : 0;
+    mobTop.forEach((k, i) => {
+      mobColTracks.push(i === flexIdx ? "minmax(0,1fr)" : "auto");
+      r1.push(k);
+    });
+    if (splitTail) {
+      const lastIsShort = mobTop[mobTop.length - 1] === "days";
+      if (lastIsShort && r1.length >= 2) {
+        mobColTracks.splice(mobColTracks.length - 1, 0, "auto");
+        r1.splice(r1.length - 1, 0, r1[r1.length - 2]);
+      } else if (lastIsShort) {
+        mobColTracks.unshift("auto");
+        r1.unshift(r1[0]);
+      } else {
+        mobColTracks.push("auto");
+        r1.push(r1[r1.length - 1]);
+      }
+    }
   }
+
+  const minCols = splitTail ? 3 : ((hasItems && hasMeta) || actsInlineRow ? 2 : 1);
+  while (mobColTracks.length < minCols) {
+    mobColTracks.unshift(mobColTracks.length === 0 ? "minmax(0,1fr)" : "auto");
+    if (r1.length > 0) r1.unshift(r1[0]);
+  }
+  if (!mobColTracks.some(t => t.includes("1fr"))) {
+    mobColTracks[0] = "minmax(0,1fr)";
+  }
+  const mobN = mobColTracks.length;
+  const mobAreas = [];
+  if (r1.length > 0) mobAreas.push(`'${r1.join(" ")}'`);
   if (hasItems) {
     let r2;
-    if (hasMeta && !hasTrack && hasActs) r2 = Array(Math.max(1, mobN - 2)).fill("items").concat("meta", "acts");
-    else if (hasMeta) r2 = Array(Math.max(1, mobN - 1)).fill("items").concat("meta");
-    else if (!hasTrack && hasActs) r2 = Array(Math.max(1, mobN - 1)).fill("items").concat("acts");
-    else r2 = Array(mobN).fill("items");
+    if (hasMeta) r2 = Array(mobN - 1).fill("items").concat("meta");
+    else if (!hasTrack && hasActs) {
+      const aSpan = (splitTail && mobN >= 3) ? 2 : 1;
+      r2 = Array(mobN - aSpan).fill("items").concat(Array(aSpan).fill("acts"));
+    } else r2 = Array(mobN).fill("items");
     mobAreas.push(`'${r2.join(" ")}'`);
   }
   if (hasTrack) {
-    const r3 = hasActs ? Array(mobN - 1).fill("track").concat("acts") : Array(mobN).fill("track");
+    let r3;
+    if (hasActs) {
+      const aSpan = (splitTail && mobN >= 3) ? 2 : 1;
+      r3 = Array(mobN - aSpan).fill("track").concat(Array(aSpan).fill("acts"));
+    } else r3 = Array(mobN).fill("track");
     mobAreas.push(`'${r3.join(" ")}'`);
   }
-  if (!hasItems && !hasTrack && hasActs) {
+  if (hasActs && !actsInlineRow) {
     mobAreas.push(`'${Array(mobN).fill("acts").join(" ")}'`);
   }
   const mobColsCss = mobColTracks.join(" ");
@@ -9317,7 +9358,7 @@ function renderJpTransit() {
       <button type="button" class="jp-tr-vbtn is-cyan ${jpTrDensity === "card" ? "is-active" : ""}" onclick="setJpTrDensity('card')" title="展开完整大卡片与全部商品明细"><span class="jp-pipe-full">详细卡片</span><span class="jp-pipe-short">卡片</span></button>
       <span class="jp-tr-vsep jp-desk-only"></span>
       <button type="button" class="jp-tr-vbtn is-reorder jp-desk-only ${jpTrReorderMode ? "is-active" : ""}" onclick="toggleJpTrReorderMode()" title="${jpTrReorderMode ? "完成并保存自定义排序" : "进入手动拖拽 / 上下调序模式"}"><span class="jp-pipe-full">${jpTrReorderMode ? "完成排序" : "编辑排序"}</span><span class="jp-pipe-short">${jpTrReorderMode ? "完成" : "调序"}</span></button>
-      <button type="button" class="jp-tr-vbtn is-cyan jp-desk-only ${jpTrColEditMode ? "is-active" : ""}" onclick="toggleJpTrColEdit()" title="自定义紧凑视图各列模块的前后顺序"><span class="jp-pipe-full">${jpTrColEditMode ? "完成列序" : "列顺序"}</span><span class="jp-pipe-short">${jpTrColEditMode ? "存列" : "列序"}</span></button>
+      <button type="button" class="jp-tr-vbtn is-cyan ${jpTrColEditMode ? "is-active" : ""}" onclick="toggleJpTrColEdit()" title="自定义紧凑视图各列模块的显隐与前后顺序"><span class="jp-pipe-full">${jpTrColEditMode ? "完成列序" : "列顺序"}</span><span class="jp-pipe-short">${jpTrColEditMode ? "完成" : "列显隐"}</span></button>
     </span>`;
     swEl.innerHTML = `<span class="jp-tr-vmain">${modes.map(m =>
       `<button type="button" class="jp-tr-vbtn is-primary-mode ${jpTrGroupMode === m.id ? "is-active" : ""}" onclick="setJpTrGroupMode('${m.id}')"><span class="jp-pipe-full">${m.label}</span><span class="jp-pipe-short">${m.short}</span></button>`
