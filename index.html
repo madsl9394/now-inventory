@@ -5225,6 +5225,16 @@ function injectJpTrackStackStyles() {
     .jp-pipe-short{display:none;}
     .jp-alert-mob-cta{display:none;}
     .jp-mob-single-track-btn{display:none;}
+    @keyframes jpSpin360{from{transform:rotate(0deg);}to{transform:rotate(360deg);}}
+    @keyframes jpTrackDonePop{0%{transform:scale(0.86);box-shadow:0 0 0 0 rgba(42,245,152,0.55);}50%{transform:scale(1.08);box-shadow:0 0 0 6px rgba(42,245,152,0);}100%{transform:scale(1);box-shadow:0 0 0 0 rgba(42,245,152,0);}}
+    .jp-refresh-svg{width:13px;height:13px;display:block;flex-shrink:0;transition:transform .28s cubic-bezier(0.22,1,0.36,1);}
+    .jp-single-track-ico{display:inline-flex;align-items:center;justify-content:center;width:24px;height:22px;padding:0;background:rgba(42,245,152,0.06);border:1px solid rgba(42,245,152,0.28);border-radius:4px;color:var(--green);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .16s cubic-bezier(0.22,1,0.36,1),background .16s ease,border-color .16s ease,box-shadow .16s ease,color .16s ease;}
+    .jp-single-track-ico:hover{background:rgba(42,245,152,0.14);border-color:rgba(42,245,152,0.65);box-shadow:0 0 8px rgba(42,245,152,0.22);}
+    .jp-single-track-ico:hover .jp-refresh-svg{transform:rotate(90deg);}
+    .jp-single-track-ico:active,.jp-mob-single-track-btn:active{transform:scale(0.86);background:rgba(42,245,152,0.22);border-color:var(--green);box-shadow:0 0 10px rgba(42,245,152,0.35);}
+    .jp-single-track-ico.is-spinning,.jp-mob-single-track-btn.is-spinning{color:var(--cyan);background:rgba(0,240,255,0.12);border-color:rgba(0,240,255,0.65);box-shadow:0 0 10px rgba(0,240,255,0.28);opacity:1;}
+    .jp-single-track-ico.is-spinning .jp-refresh-svg,.jp-mob-single-track-btn.is-spinning .jp-refresh-svg{animation:jpSpin360 .72s linear infinite;}
+    .jp-single-track-ico.is-done-flash,.jp-mob-single-track-btn.is-done-flash{background:rgba(42,245,152,0.24);border-color:var(--green);animation:jpTrackDonePop .65s cubic-bezier(0.22,1,0.36,1);}
     .jp-mob-filter-toggle{display:none;appearance:none;background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:2px;color:var(--muted);font-family:var(--font-mono);font-size:10px;padding:1px 7px;cursor:pointer;align-items:center;gap:4px;white-space:nowrap;}
     .jp-mob-filter-toggle.is-active{color:var(--cyan);border-color:var(--cyan);background:rgba(0,240,255,0.12);}
 
@@ -5286,8 +5296,8 @@ function injectJpTrackStackStyles() {
       .jp-tr-colchip{padding:4px 8px;font-size:11px;cursor:default;}
       .jp-tr-colvis input{width:14px!important;height:14px!important;}
       .jp-tr-colbtn{display:none;}
-      .jp-mob-single-track-btn{display:inline-flex;align-items:center;justify-content:center;gap:3px;min-height:26px;padding:3px 9px;border:1px solid rgba(42,245,152,0.45);border-radius:3px;background:rgba(42,245,152,0.08);color:var(--green);font-family:var(--font-mono);font-size:11px;font-weight:700;line-height:1.2;white-space:nowrap;flex-shrink:0;cursor:pointer;}
-      .jp-mob-single-track-btn:disabled{opacity:0.65;color:var(--yellow);border-color:rgba(252,238,9,0.5);}
+      .jp-mob-single-track-btn{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;padding:0;border:1px solid rgba(42,245,152,0.32);border-radius:8px;background:rgba(42,245,152,0.08);box-shadow:inset 0 1px 0 rgba(255,255,255,0.06);color:var(--green);flex-shrink:0;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .16s cubic-bezier(0.22,1,0.36,1),background .16s ease,border-color .16s ease,box-shadow .16s ease,color .16s ease;}
+      .jp-mob-single-track-btn .jp-refresh-svg{width:15px;height:15px;}
       .jp-tr-row{padding:8px 9px;gap:5px 8px;}
       .jp-tr-row-title{font-size:12px;line-height:1.35;}
       .jp-tr-card{padding:10px 10px;gap:7px;}
@@ -7911,7 +7921,7 @@ function renderJpTransitCompactRow(p, idx) {
     days: `<div class="jp-tr-row-days"><span class="jp-tr-days-pill ${daysCls}">${daysTxt}</span></div>`,
     items: `<div class="jp-tr-row-items" title="${esc(items.join("\n"))}">
         <span class="jp-tr-row-title">${itemsHtml}</span>
-        ${p.status !== "DONE" && /^[A-Z]{2}\d{9}JP$/i.test(String(p.tracking_no || "").replace(/\s+/g, "")) ? `<button type="button" class="jp-mob-single-track-btn" onclick="event.stopPropagation();triggerJpSingleParcelTrack('${esc(p.id)}',this)" title="仅强制刷新这一单（不影响其他包裹）">↻ 刷新</button>` : ""}
+        ${p.status !== "DONE" && /^[A-Z]{2}\d{9}JP$/i.test(String(p.tracking_no || "").replace(/\s+/g, "")) ? `<button type="button" class="jp-mob-single-track-btn" data-single-track-id="${esc(p.id)}" onclick="event.stopPropagation();triggerJpSingleParcelTrack('${esc(p.id)}',this)" aria-label="刷新此包裹物流" title="仅强制刷新这一单（不影响其他包裹）"><svg class="jp-refresh-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-1.35-3.6"/><path d="M13.5 2.75v2.9h-2.9"/></svg></button>` : ""}
       </div>`,
     track: `<div class="jp-tr-row-track" onclick="event.stopPropagation()">
         ${p.tracking_no
@@ -7925,7 +7935,7 @@ function renderJpTransitCompactRow(p, idx) {
           <button type="button" class="jp-tr-ord-btn" ${isFirst ? "disabled" : ""} onclick="moveJpTrParcel('${esc(p.id)}','up')" title="上移">↑</button>
           <button type="button" class="jp-tr-ord-btn" ${isLast ? "disabled" : ""} onclick="moveJpTrParcel('${esc(p.id)}','down')" title="下移">↓</button>
         ` : `
-          ${p.status !== "DONE" && /^[A-Z]{2}\d{9}JP$/i.test(String(p.tracking_no || "").replace(/\s+/g, "")) ? `<button type="button" class="jp-tr-row-expbtn ${hasItems ? "jp-desk-only" : ""}" style="padding:2px 6px;color:var(--green);" onclick="triggerJpSingleParcelTrack('${esc(p.id)}',this)" title="仅强制刷新这一单（不影响其他包裹）">↻</button>` : ""}
+          ${p.status !== "DONE" && /^[A-Z]{2}\d{9}JP$/i.test(String(p.tracking_no || "").replace(/\s+/g, "")) ? `<button type="button" class="jp-single-track-ico ${hasItems ? "jp-desk-only" : ""}" data-single-track-id="${esc(p.id)}" onclick="triggerJpSingleParcelTrack('${esc(p.id)}',this)" aria-label="刷新此包裹物流" title="仅强制刷新这一单（不影响其他包裹）"><svg class="jp-refresh-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-1.35-3.6"/><path d="M13.5 2.75v2.9h-2.9"/></svg></button>` : ""}
           ${p.status !== "DONE" ? `<button type="button" class="jp-blade-sign" style="padding:1px 6px;font-size:10px;" onclick="markParcelDone(${idx})" title="确认签收并同步入库"><svg viewBox="0 0 16 16"><path d="M8 2v7.5M5 6.8L8 9.8l3-3"/><path d="M2.5 10.5v2.5h11v-2.5"/></svg><span>签收</span></button>` : ""}
           <button type="button" class="jp-tr-row-expbtn" style="padding:2px 7px;" onclick="openJpParcelModal(${idx})" title="编辑包裹">编辑</button>
           <button type="button" class="jp-tr-row-expbtn" onclick="toggleJpTrRowExpand('${esc(p.id)}')" title="展开完整卡片">▾</button>
@@ -12286,8 +12296,13 @@ function batchNextPkg() {
     if (!/^[A-Z]{2}\d{9}JP$/i.test(tn)) { showToast("该包裹暂无有效日本邮政单号"); return; }
 
     jpCloudTrackBusy = true;
+    const isIconBtn = Boolean(btnEl && btnEl.querySelector("svg"));
     const origTxt = btnEl ? btnEl.textContent : "";
-    if (btnEl) { btnEl.disabled = true; btnEl.textContent = "…"; }
+    if (btnEl) {
+      btnEl.disabled = true;
+      if (isIconBtn) btnEl.classList.add("is-spinning");
+      else btnEl.textContent = "…";
+    }
     const t0 = Date.now();
     try {
       const headers = { "Content-Type": "application/json" };
@@ -12317,11 +12332,21 @@ function batchNextPkg() {
         persistDB(`✓ 单查 ${tn} 完成 (${sec}s)：${applied > 0 ? "已更新" : "无新动态"}${cnCalls > 0 ? " · 国内查1次" : " · 0消耗"}`);
       }
       if (typeof renderJpModule === "function") renderJpModule();
+      if (typeof document !== "undefined") {
+        document.querySelectorAll(`[data-single-track-id="${CSS && CSS.escape ? CSS.escape(parcelId) : parcelId}"]`).forEach(el => {
+          el.classList.add("is-done-flash");
+          setTimeout(() => el.classList.remove("is-done-flash"), 700);
+        });
+      }
     } catch (e) {
       showToast("单查网络异常：" + (e && e.message ? e.message : "请检查网络"), "error");
     } finally {
       jpCloudTrackBusy = false;
-      if (btnEl) { btnEl.disabled = false; btnEl.textContent = origTxt; }
+      if (btnEl) {
+        btnEl.disabled = false;
+        if (isIconBtn) btnEl.classList.remove("is-spinning");
+        else btnEl.textContent = origTxt;
+      }
     }
   };
 
