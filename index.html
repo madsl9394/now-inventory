@@ -14523,6 +14523,38 @@ function initCloudSync() {
 (function () {
   let finSubTab = "quick";
   let finQuickScope = "priority"; // priority | transit | missing | all
+  const finTableSort = { quick: { key: "", dir: "" }, resale: { key: "", dir: "" }, sold: { key: "", dir: "" }, cat: { key: "", dir: "" } };
+  window.toggleFinTableSort = function (tbl, key, defDir) {
+    const st = finTableSort[tbl];
+    if (!st) return;
+    const d0 = defDir || "asc";
+    if (st.key !== key) { st.key = key; st.dir = d0; }
+    else if (st.dir === d0) { st.dir = d0 === "asc" ? "desc" : "asc"; }
+    else { st.key = ""; st.dir = ""; }
+    renderFinanceView();
+  };
+  function finSortTh(tbl, key, label, style, defDir) {
+    const st = finTableSort[tbl] || {};
+    const active = st.key === key;
+    const ico = active ? (st.dir === "asc" ? "▲" : "▼") : "⇅";
+    const alignRight = style && style.includes("text-align:right");
+    return `<th${style ? ` style="${style}"` : ""}><button type="button" class="th-sort-btn ${active ? "is-active" : ""}" ${alignRight ? 'style="justify-content:flex-end;"' : ""} onclick="toggleFinTableSort('${tbl}','${key}','${defDir || "asc"}')" title="点击按「${label}」排序（升序 / 降序 / 恢复默认）">${label}<span class="th-sort-ico">${ico}</span></button></th>`;
+  }
+  function finApplySort(arr, tbl, getters) {
+    const st = finTableSort[tbl];
+    if (!st || !st.key || !st.dir || !getters[st.key]) return;
+    const dir = st.dir === "asc" ? 1 : -1;
+    const fn = getters[st.key];
+    arr.sort((a, b) => {
+      const va = fn(a), vb = fn(b);
+      const ae = va === null || va === undefined || va === "";
+      const be = vb === null || vb === undefined || vb === "";
+      if (ae !== be) return ae ? 1 : -1;
+      if (ae && be) return 0;
+      if (typeof va === "number" && typeof vb === "number") return (va - vb) * dir;
+      return String(va).localeCompare(String(vb), "zh-CN", { numeric: true, sensitivity: "base" }) * dir;
+    });
+  }
   let finParcelFilter = "active"; // active | done | all
   let finSearch = "";
   let finCatFilter = "";
@@ -14911,6 +14943,18 @@ function initCloudSync() {
         }
         return it.inv_status !== "已售出";
       });
+    finApplySort(rows, "quick", {
+      model: r => `${r.it.brand || ""} ${r.it.model || ""}`,
+      status: r => `${r.it.inv_status || ""} ${r.it.strategy || ""}`,
+      jpy: r => r.calc.jpy ?? null,
+      fee: r => r.calc.fee ?? null,
+      ship: r => r.calc.ship ?? null,
+      tax: r => r.calc.tax ?? null,
+      repair: r => r.calc.repair ?? null,
+      est: r => r.calc.est ?? null,
+      landed: r => r.calc.landed ?? null,
+      profit: r => r.calc.estProfit ?? null
+    });
 
     const scopeBtn = (key, label) =>
       `<button class="btn btn-sm ${finQuickScope === key ? "btn-primary" : ""}" onclick="setFinQuickScope('${key}')">${label}</button>`;
@@ -14939,16 +14983,16 @@ function initCloudSync() {
           <table class="data-table fin-inline-table fin-tbl-quick">
             <thead>
               <tr>
-                <th style="min-width:190px;">设备 / SKU</th>
-                <th style="min-width:95px;">状态 / 策略</th>
-                <th style="width:94px;">日元价 (¥)</th>
-                <th style="width:82px;">手续/加固</th>
-                <th style="width:82px;">国际运费</th>
-                <th style="width:74px;">关税</th>
-                <th style="width:74px;">维修费</th>
-                <th style="width:88px;">预估回血</th>
-                <th style="min-width:96px;text-align:right;">落地成本</th>
-                <th style="min-width:96px;text-align:right;">预估毛利</th>
+                ${finSortTh("quick", "model", "设备 / SKU", "min-width:190px;", "asc")}
+                ${finSortTh("quick", "status", "状态 / 策略", "min-width:95px;", "asc")}
+                ${finSortTh("quick", "jpy", "日元价 (¥)", "width:94px;", "desc")}
+                ${finSortTh("quick", "fee", "手续/加固", "width:82px;", "desc")}
+                ${finSortTh("quick", "ship", "国际运费", "width:82px;", "desc")}
+                ${finSortTh("quick", "tax", "关税", "width:74px;", "desc")}
+                ${finSortTh("quick", "repair", "维修费", "width:74px;", "desc")}
+                ${finSortTh("quick", "est", "预估回血", "width:88px;", "desc")}
+                ${finSortTh("quick", "landed", "落地成本", "min-width:96px;text-align:right;", "desc")}
+                ${finSortTh("quick", "profit", "预估毛利", "min-width:96px;text-align:right;", "desc")}
                 <th style="width:110px;text-align:center;">操作</th>
               </tr>
             </thead>
@@ -14998,6 +15042,15 @@ function initCloudSync() {
       .map((it, idx) => ({ it, idx, calc: finCalcItem(it) }))
       .filter(({ it }) => isResaleCandidate(it))
       .sort((a, b) => (b.calc.estProfit ?? -999999) - (a.calc.estProfit ?? -999999));
+    finApplySort(items, "resale", {
+      model: r => `${r.it.brand || ""} ${r.it.model || ""}`,
+      cond: r => `${r.it.inv_status || ""} ${r.it.cond || ""}`,
+      jpy: r => r.calc.jpy ?? null,
+      extras: r => round2((r.calc.fee || 0) + (r.calc.ship || 0) + (r.calc.tax || 0) + (r.calc.repair || 0)),
+      landed: r => r.calc.landed ?? null,
+      est: r => r.calc.est ?? null,
+      profit: r => r.calc.estProfit ?? null
+    });
 
     body.innerHTML = `
       <div class="panel" style="padding:14px 16px;">
@@ -15009,13 +15062,13 @@ function initCloudSync() {
           <table class="data-table fin-tbl-resale">
             <thead>
               <tr>
-                <th>设备 / SKU</th>
-                <th>库存 / 成色</th>
-                <th style="text-align:right;">日元价</th>
-                <th style="text-align:right;">杂费+运费+税+修</th>
-                <th style="text-align:right;">落地成本</th>
-                <th style="text-align:right;">预估回血价</th>
-                <th style="text-align:right;">预估毛利 / 率</th>
+                ${finSortTh("resale", "model", "设备 / SKU", "", "asc")}
+                ${finSortTh("resale", "cond", "库存 / 成色", "", "asc")}
+                ${finSortTh("resale", "jpy", "日元价", "text-align:right;", "desc")}
+                ${finSortTh("resale", "extras", "杂费+运费+税+修", "text-align:right;", "desc")}
+                ${finSortTh("resale", "landed", "落地成本", "text-align:right;", "desc")}
+                ${finSortTh("resale", "est", "预估回血价", "text-align:right;", "desc")}
+                ${finSortTh("resale", "profit", "预估毛利 / 率", "text-align:right;", "desc")}
                 <th style="text-align:center;">回血操作</th>
               </tr>
             </thead>
@@ -15059,6 +15112,15 @@ function initCloudSync() {
       .map((it, idx) => ({ it, idx, calc: finCalcItem(it) }))
       .filter(({ it }) => it.inv_status === "已售出")
       .sort((a, b) => (b.calc.soldDate || "").localeCompare(a.calc.soldDate || ""));
+    finApplySort(items, "sold", {
+      date: r => r.calc.soldDate || "",
+      model: r => `${r.it.brand || ""} ${r.it.model || ""}`,
+      buyer: r => `${r.calc.channel || ""} ${r.calc.buyer || ""}`,
+      warranty: r => r.calc.warrantyLeft ?? null,
+      landed: r => r.calc.landed ?? null,
+      sold: r => r.calc.sold ?? null,
+      profit: r => r.calc.realizedProfit ?? null
+    });
 
     body.innerHTML = `
       <div class="panel" style="padding:14px 16px;">
@@ -15069,13 +15131,13 @@ function initCloudSync() {
           <table class="data-table fin-tbl-sold">
             <thead>
               <tr>
-                <th>售出日期</th>
-                <th>设备 / SKU</th>
-                <th>渠道 / 买家</th>
-                <th>质保状态</th>
-                <th style="text-align:right;">落地成本</th>
-                <th style="text-align:right;">实际净回血</th>
-                <th style="text-align:right;">实赚毛利 / 率</th>
+                ${finSortTh("sold", "date", "售出日期", "", "desc")}
+                ${finSortTh("sold", "model", "设备 / SKU", "", "asc")}
+                ${finSortTh("sold", "buyer", "渠道 / 买家", "", "asc")}
+                ${finSortTh("sold", "warranty", "质保状态", "", "asc")}
+                ${finSortTh("sold", "landed", "落地成本", "text-align:right;", "desc")}
+                ${finSortTh("sold", "sold", "实际净回血", "text-align:right;", "desc")}
+                ${finSortTh("sold", "profit", "实赚毛利 / 率", "text-align:right;", "desc")}
                 <th style="text-align:center;">操作</th>
               </tr>
             </thead>
@@ -15642,6 +15704,7 @@ function initCloudSync() {
 
     const months = Object.values(monthMap).sort((a, b) => a.ym.localeCompare(b.ym)).slice(-12);
     const cats = Object.values(catMap).sort((a, b) => (b.tied + b.soldRev) - (a.tied + a.soldRev));
+    finApplySort(cats, "cat", { cat: r => r.cat, cnt: r => r.cnt, tied: r => r.tied, soldRev: r => r.soldRev, soldProfit: r => r.soldProfit, estProfit: r => r.estProfit });
     warrantyActive.sort((a, b) => (a.calc.warrantyLeft ?? 999) - (b.calc.warrantyLeft ?? 999));
 
     // 生成纯 SVG 月度柱状图
@@ -15708,12 +15771,12 @@ function initCloudSync() {
           <table class="data-table fin-tbl-analytics">
             <thead>
               <tr>
-                <th>品类</th>
-                <th style="text-align:right;">设备数</th>
-                <th style="text-align:right;">当前压货成本</th>
-                <th style="text-align:right;">累计已回血</th>
-                <th style="text-align:right;">已实赚毛利</th>
-                <th style="text-align:right;">待售预估毛利</th>
+                ${finSortTh("cat", "cat", "品类", "", "asc")}
+                ${finSortTh("cat", "cnt", "设备数", "text-align:right;", "desc")}
+                ${finSortTh("cat", "tied", "当前压货成本", "text-align:right;", "desc")}
+                ${finSortTh("cat", "soldRev", "累计已回血", "text-align:right;", "desc")}
+                ${finSortTh("cat", "soldProfit", "已实赚毛利", "text-align:right;", "desc")}
+                ${finSortTh("cat", "estProfit", "待售预估毛利", "text-align:right;", "desc")}
               </tr>
             </thead>
             <tbody>
@@ -15900,6 +15963,38 @@ function initCloudSync() {
 (function () {
   let partsSubTab = "radar"; // radar | sets | spares | tools_media
   let partsRadarFilter = "all"; // all | ready | transit | missing
+  const pmTableSort = { radar: { key: "", dir: "" }, spares: { key: "", dir: "" }, props: { key: "", dir: "" } };
+  window.togglePmTableSort = function (tbl, key, defDir) {
+    const st = pmTableSort[tbl];
+    if (!st) return;
+    const d0 = defDir || "asc";
+    if (st.key !== key) { st.key = key; st.dir = d0; }
+    else if (st.dir === d0) { st.dir = d0 === "asc" ? "desc" : "asc"; }
+    else { st.key = ""; st.dir = ""; }
+    if (tbl === "props") renderDisplayPropsView();
+    else renderPartsMatcherView();
+  };
+  function pmSortTh(tbl, key, label, style, defDir) {
+    const st = pmTableSort[tbl] || {};
+    const active = st.key === key;
+    const ico = active ? (st.dir === "asc" ? "▲" : "▼") : "⇅";
+    return `<th${style ? ` style="${style}"` : ""}><button type="button" class="th-sort-btn ${active ? "is-active" : ""}" onclick="togglePmTableSort('${tbl}','${key}','${defDir || "asc"}')" title="点击按「${label}」排序（升序 / 降序 / 恢复默认）">${label}<span class="th-sort-ico">${ico}</span></button></th>`;
+  }
+  function pmApplySort(arr, tbl, getters) {
+    const st = pmTableSort[tbl];
+    if (!st || !st.key || !st.dir || !getters[st.key]) return;
+    const dir = st.dir === "asc" ? 1 : -1;
+    const fn = getters[st.key];
+    arr.sort((a, b) => {
+      const va = fn(a), vb = fn(b);
+      const ae = va === null || va === undefined || va === "";
+      const be = vb === null || vb === undefined || vb === "";
+      if (ae !== be) return ae ? 1 : -1;
+      if (ae && be) return 0;
+      if (typeof va === "number" && typeof vb === "number") return (va - vb) * dir;
+      return String(va).localeCompare(String(vb), "zh-CN", { numeric: true, sensitivity: "base" }) * dir;
+    });
+  }
   let partsSetFilter = "all"; // all | complete | incomplete | need_fix | poor_cond
   let partsSpareFilter = "all"; // all | no_key | hit | free | bound
   let partsSpareLoc = "all"; // all | in_stock | jp_wh | transit
@@ -16271,6 +16366,13 @@ function initCloudSync() {
       }
       return true;
     });
+    const radarRank = { ready: 0, partial_ready: 1, transit: 2, missing: 3 };
+    pmApplySort(list, "radar", {
+      model: r => `${r.it.brand || ""} ${r.it.model || ""}`,
+      state: r => r.evalRes.details.length ? (radarRank[r.evalRes.overall] ?? 9) : 99,
+      needs: r => r.evalRes.details.map(d => d.needKey).join(","),
+      status: r => `${r.it.inv_status || ""} ${r.it.strategy || ""}`
+    });
 
     const fBtn = (key, label) =>
       `<button class="btn btn-sm ${partsRadarFilter === key ? "btn-primary" : ""}" onclick="setPartsRadarFilter('${key}')">${label}</button>`;
@@ -16301,10 +16403,10 @@ function initCloudSync() {
           <table class="data-table parts-tbl-radar">
             <thead>
               <tr>
-                <th style="min-width:190px;">缺件主机 / SKU</th>
-                <th style="min-width:115px;">配齐状态</th>
-                <th style="min-width:280px;">缺件码 &amp; 实时匹配来源</th>
-                <th style="min-width:130px;">主机状态 / 策略</th>
+                ${pmSortTh("radar", "model", "缺件主机 / SKU", "min-width:190px;", "asc")}
+                ${pmSortTh("radar", "state", "配齐状态", "min-width:115px;", "asc")}
+                ${pmSortTh("radar", "needs", "缺件码 & 实时匹配来源", "min-width:280px;", "asc")}
+                ${pmSortTh("radar", "status", "主机状态 / 策略", "min-width:130px;", "asc")}
                 <th style="width:190px;text-align:center;">快捷操作</th>
               </tr>
             </thead>
@@ -16630,6 +16732,13 @@ function initCloudSync() {
       return `<button type="button" class="btn btn-sm" style="padding:3px 9px;font-size:11px;font-family:var(--font-mono);${style}" onclick="${onclickExpr}">${label}${cnt != null ? ` <span style="opacity:0.8;">${cnt}</span>` : ""}</button>`;
     };
 
+    pmApplySort(filtered, "spares", {
+      model: r => `${r.it.brand || ""} ${r.it.model || ""}`,
+      qty: r => Number(r.it.qty) || 1,
+      status: r => r.it.inv_status || "",
+      part_key: r => r.it.part_key || "",
+      bound: r => r.boundSku || ""
+    });
     body.innerHTML = `
       <div class="panel p-yellow" style="padding:14px 16px;">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
@@ -16678,11 +16787,11 @@ function initCloudSync() {
           <table class="data-table parts-tbl-spares">
             <thead>
               <tr>
-                <th style="min-width:190px;">配件名称 / SKU</th>
-                <th style="width:80px;">数量</th>
-                <th style="width:105px;">物流状态</th>
-                <th style="min-width:210px;">配对码 (part_key)</th>
-                <th style="min-width:200px;">绑定归属 (bound_to)</th>
+                ${pmSortTh("spares", "model", "配件名称 / SKU", "min-width:190px;", "asc")}
+                ${pmSortTh("spares", "qty", "数量", "width:80px;", "desc")}
+                ${pmSortTh("spares", "status", "物流状态", "width:105px;", "asc")}
+                ${pmSortTh("spares", "part_key", "配对码 (part_key)", "min-width:210px;", "asc")}
+                ${pmSortTh("spares", "bound", "绑定归属 (bound_to)", "min-width:200px;", "asc")}
                 <th style="width:140px;text-align:center;">操作</th>
               </tr>
             </thead>
@@ -17619,6 +17728,13 @@ function initCloudSync() {
 
     const typeLabel = t => t === "stand" ? "展架/名牌" : t === "wood" ? "木作支架" : "空间摆件";
 
+    pmApplySort(filtered, "props", {
+      model: r => `${r.it.brand || ""} ${r.it.model || ""}`,
+      type: r => r.pType || "",
+      status: r => r.it.inv_status || "",
+      loc: r => r.it.location || "",
+      notes: r => r.it.notes || ""
+    });
     root.innerHTML = `
       <datalist id="displayPropZoneList">
         ${allZones.map(z => `<option value="${pEsc(z)}"></option>`).join("")}
@@ -17658,11 +17774,11 @@ function initCloudSync() {
           <table class="data-table">
             <thead>
               <tr>
-                <th style="min-width:210px;">道具名称 / SKU</th>
-                <th style="width:95px;">分类</th>
-                <th style="width:95px;">物流状态</th>
-                <th style="min-width:180px;">归属展区 (location)</th>
-                <th style="min-width:180px;">状态 / 备注</th>
+                ${pmSortTh("props", "model", "道具名称 / SKU", "min-width:210px;", "asc")}
+                ${pmSortTh("props", "type", "分类", "width:95px;", "asc")}
+                ${pmSortTh("props", "status", "物流状态", "width:95px;", "asc")}
+                ${pmSortTh("props", "loc", "归属展区 (location)", "min-width:180px;", "asc")}
+                ${pmSortTh("props", "notes", "状态 / 备注", "min-width:180px;", "asc")}
                 <th style="width:85px;text-align:center;">操作</th>
               </tr>
             </thead>
@@ -21296,6 +21412,47 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
   };
 
   let mlSubTab = "all"; // all | curated | recovery | analytics
+  const mlTableSort = { key: "", dir: "" };
+  window.toggleMlTableSort = function (key, defDir) {
+    const d0 = defDir || "asc";
+    if (mlTableSort.key !== key) { mlTableSort.key = key; mlTableSort.dir = d0; }
+    else if (mlTableSort.dir === d0) { mlTableSort.dir = d0 === "asc" ? "desc" : "asc"; }
+    else { mlTableSort.key = ""; mlTableSort.dir = ""; }
+    if (typeof window.renderMusicLibraryModule === "function") window.renderMusicLibraryModule();
+  };
+  function mlSortTh(key, label, defDir) {
+    const active = mlTableSort.key === key;
+    const ico = active ? (mlTableSort.dir === "asc" ? "▲" : "▼") : "⇅";
+    return `<th><button type="button" class="th-sort-btn ${active ? "is-active" : ""}" onclick="toggleMlTableSort('${key}','${defDir || "asc"}')" title="点击按「${label}」排序（升序 / 降序 / 恢复默认）">${label}<span class="th-sort-ico">${ico}</span></button></th>`;
+  }
+  function mlApplySort(arr) {
+    if (!mlTableSort.key || !mlTableSort.dir) return;
+    const dir = mlTableSort.dir === "asc" ? 1 : -1;
+    const getters = {
+      id: r => r.it.id || "",
+      album: r => `${r.it.artist || ""} ${r.it.album || ""}`,
+      cat_no: r => r.it.cat_no || "",
+      label: r => `${r.it.origin || ""} ${r.it.label_version || ""}`,
+      tier: r => r.it.tier || "",
+      rating: r => r.it.rating || "",
+      range: r => Number(r.it.price_low) || 0,
+      avg: r => Number(r.it.price_avg) || 0,
+      action: r => r.it.action || "",
+      now_html: r => r.it.in_now_html ? 1 : 0,
+      highlight: r => r.it.highlight || ""
+    };
+    const fn = getters[mlTableSort.key];
+    if (!fn) return;
+    arr.sort((a, b) => {
+      const va = fn(a), vb = fn(b);
+      const ae = va === null || va === undefined || va === "";
+      const be = vb === null || vb === undefined || vb === "";
+      if (ae !== be) return ae ? 1 : -1;
+      if (ae && be) return 0;
+      if (typeof va === "number" && typeof vb === "number") return (va - vb) * dir;
+      return String(va).localeCompare(String(vb), "zh-CN", { numeric: true, sensitivity: "base" }) * dir;
+    });
+  }
   let mlViewMode = (function () {
     try { return localStorage.getItem("NOW_ML_VIEW_MODE") || "list"; } catch (e) { return "list"; }
   })();
@@ -22363,6 +22520,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
   function renderAllSubView(list) {
     const genres = Array.from(new Set(list.map(x => x.genre).filter(Boolean))).sort();
     const filtered = getFilteredCds(list);
+    mlApplySort(filtered);
     const filteredDiscs = filtered.reduce((s, x) => s + (Number(x.it.discs) || 1), 0);
     const filteredAvg = filtered.reduce((s, x) => s + (Number(x.it.price_avg) || 0), 0);
 
@@ -22412,17 +22570,17 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
             <thead>
               <tr>
                 <th>封面</th>
-                <th>ID</th>
-                <th>艺人 / 专辑</th>
-                <th>唱片编号</th>
-                <th>厂牌与版本</th>
-                <th>价值梯队</th>
-                <th>评级</th>
-                <th>市场区间 (¥)</th>
-                <th>估价均值</th>
-                <th>处置建议</th>
-                <th>now.html</th>
-                <th>核心看点</th>
+                ${mlSortTh("id", "ID", "asc")}
+                ${mlSortTh("album", "艺人 / 专辑", "asc")}
+                ${mlSortTh("cat_no", "唱片编号", "asc")}
+                ${mlSortTh("label", "厂牌与版本", "asc")}
+                ${mlSortTh("tier", "价值梯队", "asc")}
+                ${mlSortTh("rating", "评级", "desc")}
+                ${mlSortTh("range", "市场区间 (¥)", "desc")}
+                ${mlSortTh("avg", "估价均值", "desc")}
+                ${mlSortTh("action", "处置建议", "asc")}
+                ${mlSortTh("now_html", "now.html", "desc")}
+                ${mlSortTh("highlight", "核心看点", "asc")}
                 <th>操作</th>
               </tr>
             </thead>
