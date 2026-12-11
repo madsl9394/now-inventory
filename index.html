@@ -5054,6 +5054,9 @@ function injectJpTrackStackStyles() {
     .jp-tr-days-pill.is-warn{color:var(--amber);background:rgba(250,204,21,0.12);}
     .jp-tr-days-pill.is-over{color:var(--crimson);background:rgba(255,59,78,0.14);}
     .jp-tr-days-pill.is-pre{color:var(--muted);background:rgba(255,255,255,0.04);}
+    .jp-tr-days-pill.is-rsv{color:#D4A5FF;background:rgba(184,107,255,0.16);border:1px solid rgba(184,107,255,0.45);}
+    .jp-tr-rsv-badge{display:inline-flex;align-items:center;padding:0 5px;height:16px;font-family:var(--font-mono);font-size:9.5px;font-weight:700;letter-spacing:0.3px;color:#D4A5FF;background:rgba(184,107,255,0.16);border:1px solid rgba(184,107,255,0.48);border-radius:2px;white-space:nowrap;flex-shrink:0;}
+    .jp-tr-row.is-pre-rsv,.jp-tr-card.is-pre-rsv{background:rgba(184,107,255,0.045);}
 
     /* 可视化双段 6 节点进度轨道 */
     .jp-tr-stepper{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-items:start;gap:0;padding:6px 4px 4px;background:rgba(8,7,13,0.72);border-top:1px solid rgba(255,255,255,0.04);border-bottom:1px solid rgba(255,255,255,0.04);}
@@ -7280,6 +7283,10 @@ function isParcelShipped(p) {
   return Boolean(p && (p.tracking_no || p.status === "运输中" || p.status === "DONE" || p.jp_local_stage === "已完成出库" || p.jp_local_stage === "已移交国际承运"));
 }
 
+function isParcelReservedPre(p) {
+  return Boolean(p && !isParcelShipped(p) && p.status !== "DONE" && (p.status === "预留" || p.jp_local_stage === "预留暂存"));
+}
+
 function getParcelStageBucket(p) {
   if (!p) return "pre";
   if (p.status === "DONE") return "done";
@@ -7318,6 +7325,9 @@ function getParcelChineseStatus(p) {
     return "已放行 · 待派送";
   }
   if (!isParcelShipped(p)) {
+    if (isParcelReservedPre(p)) {
+      return p.plan_window ? `预安排 · ${p.plan_window}` : "预安排 · 暂存待发";
+    }
     return `日本仓 · ${p.jp_local_stage || p.status || "待发"}`;
   }
   if (isParcelNeedsAction(p)) {
@@ -7333,13 +7343,14 @@ function getParcelStepperState(p) {
   const isRel = p.status !== "DONE" && isReleasedStage(p);
   const isArrCn = p.status !== "DONE" && (p.intl_stage === "抵达中国互换局" || p.intl_stage === "海关查验中（待通知）");
   const shipped = isParcelShipped(p);
+  const isRsv = isParcelReservedPre(p);
   const needsAct = isParcelNeedsAction(p);
 
   const jpLbl = !shipped
     ? (p.jp_local_stage === "平台审核中" ? "审核中"
       : p.jp_local_stage === "待付国际运费" ? "待付运费"
       : p.jp_local_stage === "合箱打包中" || p.jp_local_stage === "拣货打包中" ? "打包中"
-      : p.jp_local_stage === "预留暂存" ? "预留中" : "待发")
+      : isRsv ? "预安排" : "待发")
     : "已出库";
 
   const cnArrLbl = p.intl_stage === "海关查验中（待通知）" ? "送交海关" : "抵华";
@@ -7363,6 +7374,7 @@ function getParcelStepperState(p) {
 
   const tone = p.status === "DONE" ? "var(--green)"
     : isAbn ? "var(--crimson)"
+    : isRsv ? "#B86BFF"
     : !shipped ? "#94A3B8"
     : (isCust || needsAct) ? "var(--amber)"
     : isRel ? "var(--green)"
@@ -7589,10 +7601,11 @@ function renderJpTransitCard(p, idx, pIdx) {
   const isCust = p.status !== "DONE" && isCustomsStage(p.intl_stage);
   const needsAct = isParcelNeedsAction(p);
   const isShipped = isParcelShipped(p);
+  const isRsv = isParcelReservedPre(p);
   const isAct = p.status !== "DONE" && isShipped && !isAbn && (isCust || needsAct);
   const isRel = p.status !== "DONE" && isShipped && !isAbn && !isAct && isReleasedStage(p);
   const stageBucket = getParcelStageBucket(p);
-  const barColor = p.status === "DONE" ? "var(--green)" : isAbn ? "var(--crimson)" : !isShipped ? "#94A3B8" : isAct ? "var(--amber)" : isRel ? "var(--green)" : stageBucket === "arrived_cn" ? "#6EB5FF" : "var(--cyan)";
+  const barColor = p.status === "DONE" ? "var(--green)" : isAbn ? "var(--crimson)" : isRsv ? "#B86BFF" : !isShipped ? "#94A3B8" : isAct ? "var(--amber)" : isRel ? "var(--green)" : stageBucket === "arrived_cn" ? "#6EB5FF" : "var(--cyan)";
 
   const statusZh = getParcelChineseStatus(p);
   const stepper = getParcelStepperState(p);
@@ -7607,6 +7620,9 @@ function renderJpTransitCard(p, idx, pIdx) {
   if (p.status === "DONE") {
     daysCls = "is-ok";
     daysTxt = days > 0 ? `耗时 ${days}天` : "已签收";
+  } else if (isRsv) {
+    daysCls = "is-rsv";
+    daysTxt = p.plan_window ? `预安排 · ${esc(p.plan_window)}` : (days > 0 ? `预安排 ${days}天` : "预安排");
   } else if (days > 0) {
     if (days >= sla.over) { daysCls = "is-over"; daysTxt = `${days}天 · 超期`; }
     else if (days >= sla.warn) { daysCls = "is-warn"; daysTxt = `${days}天 · 关注`; }
@@ -7631,7 +7647,7 @@ function renderJpTransitCard(p, idx, pIdx) {
   ].filter(Boolean);
 
   return `
-    <div class="jp-tr-card ${p.status === "DONE" ? "is-done" : ""}" style="--blade-bar:${barColor};" onclick="openJpParcelModal(${idx})" title="点击编辑或更新此包裹详情">
+    <div class="jp-tr-card ${p.status === "DONE" ? "is-done" : ""} ${isRsv ? "is-pre-rsv" : ""}" style="--blade-bar:${barColor};" onclick="openJpParcelModal(${idx})" title="点击编辑或更新此包裹详情">
       <div class="jp-tr-card-hd">
         <div class="jp-tr-hd-left">
           ${p.status !== "DONE"
@@ -7726,10 +7742,11 @@ function renderJpTransitCompactRow(p, idx) {
   const isCust = p.status !== "DONE" && isCustomsStage(p.intl_stage);
   const needsAct = isParcelNeedsAction(p);
   const isShipped = isParcelShipped(p);
+  const isRsv = isParcelReservedPre(p);
   const isAct = p.status !== "DONE" && isShipped && !isAbn && (isCust || needsAct);
   const isRel = p.status !== "DONE" && isShipped && !isAbn && !isAct && isReleasedStage(p);
   const stageBucket = getParcelStageBucket(p);
-  const barColor = p.status === "DONE" ? "var(--green)" : isAbn ? "var(--crimson)" : !isShipped ? "#94A3B8" : isAct ? "var(--amber)" : isRel ? "var(--green)" : stageBucket === "arrived_cn" ? "#6EB5FF" : "var(--cyan)";
+  const barColor = p.status === "DONE" ? "var(--green)" : isAbn ? "var(--crimson)" : isRsv ? "#B86BFF" : !isShipped ? "#94A3B8" : isAct ? "var(--amber)" : isRel ? "var(--green)" : stageBucket === "arrived_cn" ? "#6EB5FF" : "var(--cyan)";
 
   const statusZh = getParcelChineseStatus(p);
   const stepper = getParcelStepperState(p);
@@ -7744,6 +7761,9 @@ function renderJpTransitCompactRow(p, idx) {
   } else if (isAbn) {
     daysCls = "is-over";
     daysTxt = days > 0 ? `异常 ${days}天` : "异常";
+  } else if (isRsv) {
+    daysCls = "is-rsv";
+    daysTxt = p.plan_window ? `预安排 · ${esc(p.plan_window)}` : (days > 0 ? `预安排 ${days}天` : "预安排");
   } else if (!isShipped) {
     const preLbl = /审|核|付/.test((p.jp_local_stage || "") + (p.status || "")) ? "审核中" : "待出库";
     daysCls = "is-pre";
@@ -7826,7 +7846,7 @@ function renderJpTransitCompactRow(p, idx) {
       </div>`,
     days: `<div class="jp-tr-row-days"><span class="jp-tr-days-pill ${daysCls}">${daysTxt}</span></div>`,
     items: `<div class="jp-tr-row-items" title="${esc(items.join("\n"))}">
-        <span class="jp-tr-row-title">${itemsHtml}</span>
+        <span class="jp-tr-row-title">${isRsv ? '<span class="jp-tr-rsv-badge" style="margin-right:5px;vertical-align:1px;">预安排</span>' : ""}${itemsHtml}</span>
         ${metaBits.length ? `<span class="jp-tr-row-meta">${esc(metaBits.join("·"))}</span>` : ""}
       </div>`,
     track: `<div class="jp-tr-row-track" onclick="event.stopPropagation()">
@@ -7850,7 +7870,7 @@ function renderJpTransitCompactRow(p, idx) {
   };
 
   return `
-    <div class="jp-tr-row ${p.status === "DONE" ? "is-done" : ""} ${jpTrReorderMode ? "is-reorder" : ""}" style="--blade-bar:${barColor};--tr-cols:${colsCss};--tr-cols-md:${colsMdCss};--tr-mob-cols:${mobColsCss};--tr-mob-areas:${mobAreasCss};" ${dragAttrs}${jpTrReorderMode ? ` title="上下拖拽或点右侧箭头调整排序"` : ""}>
+    <div class="jp-tr-row ${p.status === "DONE" ? "is-done" : ""} ${isRsv ? "is-pre-rsv" : ""} ${jpTrReorderMode ? "is-reorder" : ""}" style="--blade-bar:${barColor};--tr-cols:${colsCss};--tr-cols-md:${colsMdCss};--tr-mob-cols:${mobColsCss};--tr-mob-areas:${mobAreasCss};" ${dragAttrs}${jpTrReorderMode ? ` title="上下拖拽或点右侧箭头调整排序"` : ""}>
       ${cols.map(k => cells[k] || "").join("")}
     </div>
   `;
@@ -9230,6 +9250,16 @@ function renderJpTransit() {
   });
 
   const routeRank = r => /EMS/i.test(r || "") ? 0 : /航空|竹蜻蜓|专线/.test(r || "") ? 1 : /香港/.test(r || "") ? 2 : /海运|SAL/i.test(r || "") ? 3 : 4;
+  const stagePriorityRank = p => {
+    if (isParcelAbnormal(p)) return 0;
+    if (isCustomsStage(p.intl_stage)) return 1;
+    if (isReleasedStage(p)) return 2;
+    if (isParcelShipped(p)) {
+      return getParcelStageBucket(p) === "arrived_cn" ? 3 : 4;
+    }
+    if (isParcelReservedPre(p)) return 6;
+    return 5;
+  };
   list.sort((a, b) => {
     const aDone = a.p.status === "DONE" ? 1 : 0;
     const bDone = b.p.status === "DONE" ? 1 : 0;
@@ -9243,9 +9273,9 @@ function renderJpTransit() {
     if (sortBy === "days_asc") return getLiveTransitDays(a.p) - getLiveTransitDays(b.p);
     if (sortBy === "who") return (a.p.who || "").localeCompare(b.p.who || "") || (getLiveTransitDays(b.p) - getLiveTransitDays(a.p));
     if (sortBy === "route") return routeRank(a.p.route) - routeRank(b.p.route) || (getLiveTransitDays(b.p) - getLiveTransitDays(a.p));
-    const aAct = (isParcelAbnormal(a.p) || isCustomsStage(a.p.intl_stage) || isParcelNeedsAction(a.p)) ? 0 : 1;
-    const bAct = (isParcelAbnormal(b.p) || isCustomsStage(b.p.intl_stage) || isParcelNeedsAction(b.p)) ? 0 : 1;
-    if (aAct !== bAct) return aAct - bAct;
+    const aRank = stagePriorityRank(a.p);
+    const bRank = stagePriorityRank(b.p);
+    if (aRank !== bRank) return aRank - bRank;
     return getLiveTransitDays(b.p) - getLiveTransitDays(a.p);
   });
 
