@@ -914,6 +914,20 @@
   .dot-amber i { background: var(--amber); }
   .dot-magenta i { background: var(--crimson); }
   .dot-muted i { background: var(--muted); }
+  /* HARD OFF 6级成色徽章（与监控看板同色系微切角） */
+  .grade-badge {
+    display: inline-flex; align-items: center; justify-content: center;
+    font-family: var(--font-mono); font-size: 11px; font-weight: 800; line-height: 1.25;
+    padding: 2px 7px; letter-spacing: 0.3px; white-space: nowrap; flex-shrink: 0;
+    border: 1px solid currentColor; position: relative;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 4px 100%, 0 calc(100% - 4px));
+  }
+  .grade-badge.grade-n { background: #061e16; border-color: #05ffa1; color: #05ffa1; }
+  .grade-badge.grade-s { background: #061c22; border-color: #22d3ee; color: #22d3ee; }
+  .grade-badge.grade-a { background: #081b26; border-color: #38bdf8; color: #38bdf8; }
+  .grade-badge.grade-b { background: #221707; border-color: #eab308; color: #fbbf24; }
+  .grade-badge.grade-c { background: #221208; border-color: #f97316; color: #fb923c; }
+  .grade-badge.grade-junk { background: #240a12; border-color: #ff003c; color: #ff4d6d; }
 
   /* ===== CARDS (CLOSED CHAMFER BORDER) ===== */
   .inv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(315px, 1fr)); gap: 13px; }
@@ -3072,6 +3086,10 @@
           </div>
           <div class="inv-adv-drawer" id="invAdvDrawer">
             <div class="inv-adv-field">
+              <span class="inv-adv-lbl">成色等级</span>
+              <select id="fGrade" class="inv-sel" onchange="renderInventory()"><option value="">全部成色等级</option></select>
+            </div>
+            <div class="inv-adv-field">
               <span class="inv-adv-lbl">机况成色</span>
               <select id="fCond" class="inv-sel" onchange="renderInventory()"><option value="">全部成色状态</option></select>
             </div>
@@ -3373,6 +3391,9 @@
       </div>
       <div class="form-group"><label>库存状态</label>
         <select id="mInvStatus"><option>在库</option><option>待确认</option><option>国际在途</option><option>日本仓待发</option><option>外发维修中</option><option>已售出</option></select>
+      </div>
+      <div class="form-group"><label>成色等级 (HARD OFF 6级)</label>
+        <select id="mGrade"><option value="">（留空 / 未评级）</option><option value="N">N级 · 全新未拆</option><option value="S">S级 · 极品/近全新</option><option value="A">A级 · 良品/无明显伤</option><option value="B">B级 · 通常中古</option><option value="C">C级 · 瑕疵/现状未测</option><option value="JUNK">JUNK · 故障/拆配件</option></select>
       </div>
       <div class="form-group"><label>成色与功能状态</label>
         <select id="mCond"><option>未测/待确认</option><option>正常/可用</option><option>待打理/保养</option><option>需维修/故障</option><option>缺件/缺电源</option><option>腐蚀/瑕疵</option><option>摆件/配件机</option></select>
@@ -27408,6 +27429,12 @@ function injectStoreOpsStyles() {
     .audit-pill.active-warn { background:rgba(255,184,0,.16); border-color:var(--amber); color:var(--amber); font-weight:600; }
     .audit-pill.active-danger { background:rgba(255,59,78,.16); border-color:var(--crimson); color:var(--crimson); font-weight:600; }
     .audit-pill.active-ok { background:rgba(42,245,152,.16); border-color:var(--green); color:var(--green); font-weight:600; }
+    .audit-pill.active-grade-n { background:#061e16; border-color:#05ffa1; color:#05ffa1; font-weight:700; }
+    .audit-pill.active-grade-s { background:#061c22; border-color:#22d3ee; color:#22d3ee; font-weight:700; }
+    .audit-pill.active-grade-a { background:#081b26; border-color:#38bdf8; color:#38bdf8; font-weight:700; }
+    .audit-pill.active-grade-b { background:#221707; border-color:#eab308; color:#fbbf24; font-weight:700; }
+    .audit-pill.active-grade-c { background:#221208; border-color:#f97316; color:#fb923c; font-weight:700; }
+    .audit-pill.active-grade-junk { background:#240a12; border-color:#ff003c; color:#ff4d6d; font-weight:700; }
     .audit-section-lbl { font-family:var(--font-mono); font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; margin-top:12px; }
     .audit-sticky-foot { position:sticky; bottom:-18px; background:var(--chassis); padding:10px 0 2px; border-top:1px solid var(--border); margin-top:14px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
     .lbl-preview-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:10px; max-height:360px; overflow-y:auto; padding:10px; background:var(--void); border:1px solid var(--border-soft); }
@@ -27758,14 +27785,16 @@ function renderFieldAuditCard() {
       </div>
       <div class="audit-section-lbl">02 // 库存状态</div>
       <div class="audit-pill-grid">${INV_STATUS_OPTS.map(s => `<button type="button" class="audit-pill ${it.inv_status === s ? (s === "在库" ? "active-ok" : "active") : ""}" onclick="setAuditDraftField('inv_status', '${escH(s)}', this)">${escH(s)}</button>`).join("")}</div>
-      <div class="audit-section-lbl">03 // 实测成色与功能</div>
+      <div class="audit-section-lbl">03 // HARD OFF 成色等级（不确定可留空）</div>
+      <div class="audit-pill-grid"><button type="button" class="audit-pill ${!(it.grade || "") ? "active" : ""}" onclick="setAuditDraftField('grade', '', this)">留空</button>${INV_GRADE_OPTS.map(g => { const m = INV_GRADE_META[g]; return `<button type="button" class="audit-pill ${it.grade === g ? gradeActiveClass(g) : ""}" onclick="setAuditDraftField('grade', '${g}', this)" title="${escH(m.label)}">${escH(m.badge)}</button>`; }).join("")}</div>
+      <div class="audit-section-lbl">04 // 实测成色与功能</div>
       <div class="audit-pill-grid">${INV_COND_OPTS.map(c => `<button type="button" class="audit-pill ${it.cond === c ? condActiveClass(c) : ""}" onclick="setAuditDraftField('cond', '${escH(c)}', this)">${escH(c)}</button>`).join("")}</div>
-      <div class="audit-section-lbl">04 // 货架 / 纸箱定位</div>
+      <div class="audit-section-lbl">05 // 货架 / 纸箱定位</div>
       <div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap;">
         <input id="auditLocInput" list="boxLocSuggestions" value="${escH(it.location || "")}" placeholder="如：纸箱1 / 仓库2 / 展示架A" style="flex:1;min-width:180px;">
         ${auditLastLocation ? `<button type="button" class="btn btn-sm btn-cyan" onclick="document.getElementById('auditLocInput').value='${escH(auditLastLocation)}'">沿用: ${escH(auditLastLocation)}</button>` : ""}
       </div>
-      <div class="audit-section-lbl">05 // 现场测机备注</div>
+      <div class="audit-section-lbl">06 // 现场测机备注</div>
       <textarea id="auditNotesInput" rows="2" style="width:100%;margin-top:6px;" placeholder="记录通电测试结果、读碟/走带状态、缺件说明...">${escH(it.notes || "")}</textarea>
     </div>
     <div class="audit-sticky-foot">
@@ -27787,7 +27816,8 @@ function setAuditDraftField(field, val, btnEl) {
   const parent = btnEl && btnEl.parentElement;
   if (parent) {
     Array.from(parent.children).forEach(b => b.className = "audit-pill");
-    if (field === "inv_status") btnEl.classList.add(val === "在库" ? "active-ok" : "active");
+    if (field === "grade") btnEl.classList.add(val ? gradeActiveClass(val) : "active");
+    else if (field === "inv_status") btnEl.classList.add(val === "在库" ? "active-ok" : "active");
     else if (val === "正常/可用") btnEl.classList.add("active-ok");
     else if (val === "需维修/故障" || val === "腐蚀/瑕疵") btnEl.classList.add("active-danger");
     else if (val === "待打理/保养" || val === "缺件/缺电源") btnEl.classList.add("active-warn");
@@ -27908,6 +27938,24 @@ const CATEGORIES = [
 
 const INV_STATUS_OPTS = ["在库", "待确认", "国际在途", "日本仓待发", "外发维修中", "已售出"];
 const INV_COND_OPTS = ["正常/可用", "待打理/保养", "需维修/故障", "缺件/缺电源", "腐蚀/瑕疵", "摆件/配件机", "未测/待确认"];
+const INV_GRADE_OPTS = ["N", "S", "A", "B", "C", "JUNK"];
+const INV_GRADE_META = {
+  N:    { badge: "N级",  label: "全新未拆",      cls: "grade-n",    rank: 1 },
+  S:    { badge: "S级",  label: "极品/近全新",   cls: "grade-s",    rank: 2 },
+  A:    { badge: "A级",  label: "良品/无明显伤", cls: "grade-a",    rank: 3 },
+  B:    { badge: "B级",  label: "通常中古",      cls: "grade-b",    rank: 4 },
+  C:    { badge: "C级",  label: "瑕疵/现状未测", cls: "grade-c",    rank: 5 },
+  JUNK: { badge: "JUNK", label: "故障/拆配件",   cls: "grade-junk", rank: 6 }
+};
+function gradeActiveClass(g) {
+  const m = INV_GRADE_META[g];
+  return m ? ("active-" + m.cls) : "active";
+}
+function renderInvGradeBadge(g) {
+  const m = INV_GRADE_META[g];
+  if (!m) return "";
+  return `<span class="grade-badge ${m.cls}" title="HARD OFF 6级成色 · ${m.badge}（${m.label}）">${m.badge}</span>`;
+}
 const INV_STRAT_OPTS = ["镇店/收藏展示", "录音区/试听主力", "修复后上架", "待售/回血", "自留把玩", "耗材/配件自用", "待定"];
 const DEFAULT_LOC_PRESETS = ["仓库1", "仓库2", "货架1", "货架2", "货架3", "纸箱1", "纸箱2", "纸箱3", "工作台", "展示柜", "维修盒"];
 
@@ -28487,6 +28535,14 @@ function populateDropdowns() {
   fill("fStatus", INV_STATUS_OPTS);
   fill("fCond", INV_COND_OPTS);
   fill("fStrat", INV_STRAT_OPTS);
+  const fGradeEl = document.getElementById("fGrade");
+  if (fGradeEl) {
+    const cur = fGradeEl.value;
+    fGradeEl.innerHTML = '<option value="">全部成色等级</option>' +
+      INV_GRADE_OPTS.map(g => `<option value="${g}">${INV_GRADE_META[g].badge} · ${INV_GRADE_META[g].label}</option>`).join("") +
+      '<option value="__EMPTY__">未评级（留空）</option>';
+    fGradeEl.value = cur;
+  }
 }
 
 function parseLocParts(locStr) {
@@ -28687,6 +28743,7 @@ function jumpFilter(field, val) {
   resetFilters(false);
   if (field === "cat") document.getElementById("fCat").value = val;
   if (field === "status") document.getElementById("fStatus").value = val;
+  if (field === "grade") { const el = document.getElementById("fGrade"); if (el) el.value = val; }
   if (field === "cond") document.getElementById("fCond").value = val;
   if (field === "strat") document.getElementById("fStrat").value = val;
   switchTab("inventory");
@@ -28704,7 +28761,7 @@ function statusBadgeCls(s) { return s === "在库" ? "b-green" : s === "待确�
 function condBadgeCls(c) { return c.includes("正常") ? "b-green" : (c.includes("需维修") || c.includes("腐蚀")) ? "b-magenta" : (c.includes("待打理") || c.includes("缺件")) ? "b-amber" : ""; }
 
 function resetFilters(rerender = true) {
-  ["fSearch","fCat","fBrand","fStatus","fCond","fStrat","fLoc"].forEach(id => { const el = document.getElementById(id); if (el) el.value = ""; });
+  ["fSearch","fCat","fBrand","fStatus","fGrade","fCond","fStrat","fLoc"].forEach(id => { const el = document.getElementById(id); if (el) el.value = ""; });
   if (typeof invSubPills !== "undefined") invSubPills.clear();
   if (rerender) renderInventory();
 }
@@ -28792,10 +28849,27 @@ function batchUpdateField(field, val) {
   DB.inventory.forEach(it => {
     if (invSelectedSkus.has(it.sku)) {
       it[field] = val;
+      it._updated_at = Date.now();
       cnt++;
     }
   });
   persistDB(`已批量更新 ${cnt} 项为「${val}」`);
+}
+
+function batchUpdateGrade(val) {
+  if (!val) return;
+  if (!invSelectedSkus.size) { showToast("请先勾选需要修改的设备"); return; }
+  const target = val === "__CLEAR__" ? "" : val;
+  let cnt = 0;
+  DB.inventory.forEach(it => {
+    if (invSelectedSkus.has(it.sku)) {
+      it.grade = target;
+      it._updated_at = Date.now();
+      cnt++;
+    }
+  });
+  const label = target ? (INV_GRADE_META[target]?.badge || target) : "留空（未评级）";
+  persistDB(`已批量设置 ${cnt} 项成色等级为「${label}」`);
 }
 
 function moveInventoryItemsToWishlist(indices, focused) {
@@ -28916,6 +28990,11 @@ function renderInvQuickBar(filtered) {
         <select class="qe-inline-sel" onchange="batchUpdateField('inv_status', this.value); this.value='';">
           <option value="">批量改库存状态…</option>
           ${INV_STATUS_OPTS.map(o => `<option value="${esc(o)}">${esc(o)}</option>`).join("")}
+        </select>
+        <select class="qe-inline-sel" onchange="batchUpdateGrade(this.value); this.value='';">
+          <option value="">批量设等级…</option>
+          ${INV_GRADE_OPTS.map(g => `<option value="${g}">${INV_GRADE_META[g].badge} · ${INV_GRADE_META[g].label}</option>`).join("")}
+          <option value="__CLEAR__">清空等级（留空）</option>
         </select>
         <select class="qe-inline-sel" onchange="batchUpdateField('cond', this.value); this.value='';">
           <option value="">批量改成色…</option>
@@ -29163,6 +29242,7 @@ function removeInvFilter(kind, key) {
   else if (kind === "cat") { const el = document.getElementById("fCat"); if (el) el.value = ""; }
   else if (kind === "brand") { const el = document.getElementById("fBrand"); if (el) el.value = ""; }
   else if (kind === "status") { const el = document.getElementById("fStatus"); if (el) el.value = ""; }
+  else if (kind === "grade") { const el = document.getElementById("fGrade"); if (el) el.value = ""; }
   else if (kind === "cond") { const el = document.getElementById("fCond"); if (el) el.value = ""; }
   else if (kind === "strat") { const el = document.getElementById("fStrat"); if (el) el.value = ""; }
   else if (kind === "loc") { const el = document.getElementById("fLoc"); if (el) el.value = ""; }
@@ -29190,7 +29270,7 @@ function renderInvSubPills(baseItems, presetCounts, state) {
     const def = SUB_FILTER_DEFS.find(d => d.key === k);
     return def && def.match(it);
   })).length;
-  const hasOtherFilter = !!(state.q || state.fc || state.fb || state.fs || state.fcd || state.fst || state.floc);
+  const hasOtherFilter = !!(state.q || state.fc || state.fb || state.fs || state.fgr || state.fcd || state.fst || state.floc);
 
   const subBtns = SUB_FILTER_DEFS.map(d => {
     const cnt = baseItems.filter(it => d.match(it)).length;
@@ -29228,12 +29308,12 @@ function renderInvSubPills(baseItems, presetCounts, state) {
 function syncInvFilterUI(state) {
   const sBox = document.getElementById("invSearchBox");
   if (sBox) sBox.classList.toggle("is-active", !!state.q);
-  [["fCat", state.fc], ["fBrand", state.fb], ["fStatus", state.fs], ["fCond", state.fcd], ["fStrat", state.fst], ["fLoc", state.floc]].forEach(([id, val]) => {
+  [["fCat", state.fc], ["fBrand", state.fb], ["fStatus", state.fs], ["fGrade", state.fgr], ["fCond", state.fcd], ["fStrat", state.fst], ["fLoc", state.floc]].forEach(([id, val]) => {
     const el = document.getElementById(id);
     if (el) el.classList.toggle("is-active", !!val);
   });
 
-  const advCnt = [state.fcd, state.fst, state.floc].filter(Boolean).length + (invSubPills.size > 0 ? 1 : 0);
+  const advCnt = [state.fgr, state.fcd, state.fst, state.floc].filter(Boolean).length + (invSubPills.size > 0 ? 1 : 0);
   const advBtn = document.getElementById("invAdvToggleBtn");
   const advBadge = document.getElementById("invAdvBadge");
   if (advBtn) advBtn.classList.toggle("has-active", advCnt > 0);
@@ -29247,6 +29327,7 @@ function syncInvFilterUI(state) {
   if (state.fc) tags.push({ kind: "cat", key: "", lbl: "品类", val: state.fc });
   if (state.fb) tags.push({ kind: "brand", key: "", lbl: "品牌", val: state.fb });
   if (state.fs) tags.push({ kind: "status", key: "", lbl: "状态", val: state.fs });
+  if (state.fgr) tags.push({ kind: "grade", key: "", lbl: "等级", val: state.fgr === "__EMPTY__" ? "未评级" : (INV_GRADE_META[state.fgr]?.badge || state.fgr) });
   if (state.fcd) tags.push({ kind: "cond", key: "", lbl: "成色", val: state.fcd });
   if (state.fst) tags.push({ kind: "strat", key: "", lbl: "策略", val: state.fst });
   if (state.floc) tags.push({ kind: "loc", key: "", lbl: "位置", val: state.floc === "__EMPTY__" ? "未装箱" : getLocationPath(state.floc) });
@@ -29326,6 +29407,12 @@ function applyInvSort(list) {
     else if (invSortKey === "inv_status") {
       const rx = statusOrder[x.inv_status] ?? 99, ry = statusOrder[y.inv_status] ?? 99;
       d = (rx !== ry ? (rx - ry) : cmpText(x.inv_status, y.inv_status)) * dir;
+    } else if (invSortKey === "grade") {
+      const gx = x.grade && INV_GRADE_META[x.grade] ? INV_GRADE_META[x.grade].rank : 99;
+      const gy = y.grade && INV_GRADE_META[y.grade] ? INV_GRADE_META[y.grade].rank : 99;
+      if (gx === 99 && gy === 99) d = 0;
+      else if (gx === 99 || gy === 99) d = gx === 99 ? 1 : -1;
+      else d = (gx - gy) * dir;
     } else if (invSortKey === "cond") {
       const rx = condOrder[x.cond] ?? 99, ry = condOrder[y.cond] ?? 99;
       d = (rx !== ry ? (rx - ry) : cmpText(x.cond, y.cond)) * dir;
@@ -29346,6 +29433,7 @@ function renderInventory() {
   const fc = document.getElementById("fCat").value;
   const fb = document.getElementById("fBrand").value;
   const fs = document.getElementById("fStatus").value;
+  const fgr = (document.getElementById("fGrade") || {}).value || "";
   const fcd = document.getElementById("fCond").value;
   const fst = document.getElementById("fStrat").value;
   const floc = (document.getElementById("fLoc") || {}).value || "";
@@ -29354,6 +29442,11 @@ function renderInventory() {
     if (skip !== "cat" && fc && it.cat !== fc) return false;
     if (skip !== "brand" && fb && (it.brand || "").trim() !== fb) return false;
     if (skip !== "status" && fs && it.inv_status !== fs) return false;
+    if (skip !== "grade" && fgr) {
+      const g = (it.grade || "").trim();
+      if (fgr === "__EMPTY__" && g) return false;
+      else if (fgr !== "__EMPTY__" && g !== fgr) return false;
+    }
     if (skip !== "cond" && fcd && it.cond !== fcd) return false;
     if (skip !== "strat" && fst && it.strategy !== fst) return false;
     if (skip !== "loc") {
@@ -29361,7 +29454,8 @@ function renderInventory() {
       else if (floc && floc !== "__EMPTY__" && !getLocationAncestors((it.location || "").trim()).includes(floc)) return false;
     }
     if (q) {
-      const hay = [it.sku, it.brand, it.model, it.variant, it.cat, it.sub, it.tags, it.notes, it.logistics, it.location, getLocationPath(it.location)].join(" ");
+      const gMeta = it.grade && INV_GRADE_META[it.grade] ? INV_GRADE_META[it.grade].badge : "";
+      const hay = [it.sku, it.brand, it.model, it.variant, it.cat, it.sub, it.grade, gMeta, it.tags, it.notes, it.logistics, it.location, getLocationPath(it.location)].join(" ");
       if (!matchSearchQuery(hay, q)) return false;
     }
     return true;
@@ -29383,7 +29477,7 @@ function renderInventory() {
     }
   });
 
-  const state = { q, fc, fb, fs, fcd, fst, floc };
+  const state = { q, fc, fb, fs, fgr, fcd, fst, floc };
   refreshBrandFilterCascade(brandPool, fb);
   renderInvSubPills(baseItems, presetCounts, state);
   syncInvFilterUI(state);
@@ -29406,6 +29500,12 @@ function renderInventory() {
       ${opts.map(o => `<option value="${esc(o)}" ${o === cur ? 'selected' : ''}>${esc(o)}</option>`).join("")}
     </select>
   `;
+  const inlineGradeSel = (idx, cur) => `
+    <select class="qe-inline-sel" style="min-width:68px;" onclick="event.stopPropagation()" onchange="quickUpdateInvField(${idx}, 'grade', this.value)">
+      <option value="" ${!cur ? 'selected' : ''}>—</option>
+      ${INV_GRADE_OPTS.map(g => `<option value="${g}" ${g === cur ? 'selected' : ''}>${INV_GRADE_META[g].badge}</option>`).join("")}
+    </select>
+  `;
   if (invViewMode === "list" && !isMobileCardOnly()) {
     container.innerHTML = `
       <div class="table-wrap">
@@ -29414,7 +29514,7 @@ function renderInventory() {
             <tr>
               <th style="width:34px;text-align:center;"><input type="checkbox" class="inv-cb" ${allChecked ? 'checked' : ''} onclick="event.stopPropagation(); selectAllFilteredInv(this.checked)" title="全选当前"></th>
               ${invSortTh("sku", "SKU")}${invSortTh("model", "品牌 / 型号")}${invSortTh("cat", "品类 / 形态")}${invSortTh("qty", "数量")}
-              ${invSortTh("inv_status", "库存状态")}${invSortTh("cond", "成色状态")}${invSortTh("strategy", "门店策略")}${invSortTh("location", "箱号 / 位置")}${invSortTh("notes", "备注")}<th>操作</th>
+              ${invSortTh("inv_status", "库存状态")}${invSortTh("grade", "等级")}${invSortTh("cond", "成色状态")}${invSortTh("strategy", "门店策略")}${invSortTh("location", "箱号 / 位置")}${invSortTh("notes", "备注")}<th>操作</th>
             </tr>
           </thead>
           <tbody>
@@ -29434,6 +29534,7 @@ function renderInventory() {
                 <td><div>${esc(it.cat)}</div><div class="t-model-sub">${esc(it.sub)}</div></td>
                 <td style="font-family:var(--font-mono)">${it.qty}${esc(it.unit)}</td>
                 <td>${invQuickMode ? inlineSel(idx, 'inv_status', INV_STATUS_OPTS, it.inv_status) : `<span class="dot-pill ${statusDotCls(it.inv_status)}"><i></i>${esc(it.inv_status)}</span>`}</td>
+                <td>${invQuickMode ? inlineGradeSel(idx, it.grade || '') : renderInvGradeBadge(it.grade)}</td>
                 <td>${invQuickMode ? inlineSel(idx, 'cond', INV_COND_OPTS, it.cond) : `<span class="dot-pill ${condDotCls(it.cond)}"><i></i>${esc(it.cond)}</span>`}</td>
                 <td style="color:var(--yellow);font-size:12px">${invQuickMode ? inlineSel(idx, 'strategy', INV_STRAT_OPTS, it.strategy) : esc(it.strategy)}</td>
                 <td onclick="openLocPopover(event, ${idx})"><span class="qe-loc-btn ${loc ? '' : 'empty'}" title="点击快速分配纸箱/仓库">${loc ? `${esc(locPath)} ✎` : '＋ 立即装箱'}</span>${loc ? `<button type="button" class="qe-chip" style="padding:1px 5px;font-size:10px;margin-left:4px;" onclick="event.stopPropagation();jumpToStorageLoc('${esc(loc)}')" title="跳转到库位地图并定位此箱子">↗</button>` : ''}</td>
@@ -29456,6 +29557,7 @@ function renderInventory() {
       const repTktIdx = findRepairTicketForInv(it);
       const srcTxt = (it.tags || it.source || "").trim();
       const statusParts = [
+        it.grade ? renderInvGradeBadge(it.grade) : "",
         `<span class="${notInStock ? "inv-blade-flag-amber" : ""}">${esc(it.inv_status)}</span>`,
         `<span class="${isFault ? "inv-blade-flag-warn" : ""}">${esc(it.cond)}</span>`,
         it.strategy ? `<span>${esc(it.strategy)}</span>` : "",
@@ -29519,6 +29621,8 @@ function openEditModal(idx) {
   document.getElementById("mQty").value = it.qty || 1;
   document.getElementById("mUnit").value = it.unit || "台";
   document.getElementById("mInvStatus").value = it.inv_status || "在库";
+  const mGradeEl = document.getElementById("mGrade");
+  if (mGradeEl) mGradeEl.value = it.grade || "";
   document.getElementById("mCond").value = it.cond || "未测/待确认";
   document.getElementById("mStrat").value = it.strategy || "待定";
   document.getElementById("mBox").value = it.box || "待确认";
@@ -29545,6 +29649,8 @@ function openAddModal() {
   document.getElementById("mQty").value = 1;
   document.getElementById("mUnit").value = "台";
   document.getElementById("mInvStatus").value = "在库";
+  const mGradeEl = document.getElementById("mGrade");
+  if (mGradeEl) mGradeEl.value = "";
   document.getElementById("mCond").value = "未测/待确认";
   document.getElementById("mStrat").value = "待定";
   document.getElementById("mBox").value = "待确认";
@@ -29569,6 +29675,7 @@ function saveCurrentItem() {
     qty: Math.max(1, parseInt(document.getElementById("mQty").value, 10) || 1),
     unit: document.getElementById("mUnit").value.trim() || "台",
     inv_status: document.getElementById("mInvStatus").value,
+    grade: (document.getElementById("mGrade") || {}).value || "",
     cond: document.getElementById("mCond").value,
     strategy: document.getElementById("mStrat").value,
     box: document.getElementById("mBox").value,
