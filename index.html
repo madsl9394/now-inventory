@@ -5225,16 +5225,22 @@ function injectJpTrackStackStyles() {
     .jp-pipe-short{display:none;}
     .jp-alert-mob-cta{display:none;}
     .jp-mob-single-track-btn{display:none;}
-    @keyframes jpSpin360{from{transform:rotate(0deg);}to{transform:rotate(360deg);}}
-    @keyframes jpTrackDonePop{0%{transform:scale(0.86);box-shadow:0 0 0 0 rgba(42,245,152,0.55);}50%{transform:scale(1.08);box-shadow:0 0 0 6px rgba(42,245,152,0);}100%{transform:scale(1);box-shadow:0 0 0 0 rgba(42,245,152,0);}}
-    .jp-refresh-svg{width:13px;height:13px;display:block;flex-shrink:0;transition:transform .28s cubic-bezier(0.22,1,0.36,1);}
-    .jp-single-track-ico{display:inline-flex;align-items:center;justify-content:center;width:24px;height:22px;padding:0;background:rgba(42,245,152,0.06);border:1px solid rgba(42,245,152,0.28);border-radius:4px;color:var(--green);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .16s cubic-bezier(0.22,1,0.36,1),background .16s ease,border-color .16s ease,box-shadow .16s ease,color .16s ease;}
-    .jp-single-track-ico:hover{background:rgba(42,245,152,0.14);border-color:rgba(42,245,152,0.65);box-shadow:0 0 8px rgba(42,245,152,0.22);}
+    @keyframes jpHudSpin{0%{transform:rotate(0deg);}100%{transform:rotate(360deg);}}
+    @keyframes jpHudScan{0%{transform:translateY(-100%);opacity:0;}20%{opacity:1;}80%{opacity:1;}100%{transform:translateY(100%);opacity:0;}}
+    @keyframes jpHudDoneFlash{0%{transform:scale(0.9);background:var(--yellow);color:#090D12;filter:drop-shadow(0 0 8px rgba(252,238,9,0.85));}45%{transform:scale(1.06);background:rgba(42,245,152,0.28);color:var(--green);filter:drop-shadow(-1.5px 0 0 rgba(255,59,78,0.7)) drop-shadow(1.5px 0 0 rgba(0,240,255,0.85));}100%{transform:scale(1);filter:none;}}
+    .jp-refresh-svg{width:14px;height:14px;display:block;flex-shrink:0;position:relative;z-index:2;transition:transform .24s cubic-bezier(0.22,1,0.36,1);}
+    .jp-single-track-ico,.jp-mob-single-track-btn{position:relative;overflow:hidden;padding:0;border:0;border-radius:0;background:repeating-linear-gradient(0deg,rgba(42,245,152,0.06) 0 1px,transparent 1px 3px),linear-gradient(135deg,rgba(42,245,152,0.12),rgba(9,13,18,0.92));color:var(--green);cursor:pointer;-webkit-tap-highlight-color:transparent;clip-path:polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,6px 100%,0 calc(100% - 6px));box-shadow:inset 0 0 0 1px rgba(42,245,152,0.48);transition:transform .12s cubic-bezier(0.22,1,0.36,1),background .14s ease,color .14s ease,box-shadow .14s ease,filter .14s ease;}
+    .jp-single-track-ico::before,.jp-mob-single-track-btn::before{content:"";position:absolute;top:0;right:0;width:7px;height:7px;background:linear-gradient(225deg,var(--yellow) 46%,transparent 48%);z-index:3;pointer-events:none;opacity:0.92;}
+    .jp-single-track-ico::after,.jp-mob-single-track-btn::after{content:"";position:absolute;left:0;right:0;top:0;height:55%;background:linear-gradient(180deg,transparent,rgba(0,240,255,0.48),transparent);transform:translateY(-100%);opacity:0;pointer-events:none;z-index:1;}
+    .jp-single-track-ico{display:inline-flex;align-items:center;justify-content:center;width:26px;height:22px;}
+    .jp-single-track-ico:hover{color:var(--yellow);background:repeating-linear-gradient(0deg,rgba(252,238,9,0.08) 0 1px,transparent 1px 3px),rgba(252,238,9,0.14);box-shadow:inset 0 0 0 1px var(--yellow);filter:drop-shadow(0 0 6px rgba(252,238,9,0.4));}
     .jp-single-track-ico:hover .jp-refresh-svg{transform:rotate(90deg);}
-    .jp-single-track-ico:active,.jp-mob-single-track-btn:active{transform:scale(0.86);background:rgba(42,245,152,0.22);border-color:var(--green);box-shadow:0 0 10px rgba(42,245,152,0.35);}
-    .jp-single-track-ico.is-spinning,.jp-mob-single-track-btn.is-spinning{color:var(--cyan);background:rgba(0,240,255,0.12);border-color:rgba(0,240,255,0.65);box-shadow:0 0 10px rgba(0,240,255,0.28);opacity:1;}
-    .jp-single-track-ico.is-spinning .jp-refresh-svg,.jp-mob-single-track-btn.is-spinning .jp-refresh-svg{animation:jpSpin360 .72s linear infinite;}
-    .jp-single-track-ico.is-done-flash,.jp-mob-single-track-btn.is-done-flash{background:rgba(42,245,152,0.24);border-color:var(--green);animation:jpTrackDonePop .65s cubic-bezier(0.22,1,0.36,1);}
+    .jp-single-track-ico:active,.jp-mob-single-track-btn:active{transform:scale(0.88);background:var(--yellow);color:#090D12;box-shadow:inset 0 0 0 1px var(--yellow);filter:drop-shadow(-1.5px 0 0 rgba(255,59,78,0.8)) drop-shadow(1.5px 0 0 rgba(0,240,255,0.9));}
+    .jp-single-track-ico.is-spinning,.jp-mob-single-track-btn.is-spinning{color:var(--cyan);background:repeating-linear-gradient(0deg,rgba(0,240,255,0.1) 0 1px,transparent 1px 3px),rgba(0,240,255,0.14);box-shadow:inset 0 0 0 1px var(--cyan);filter:drop-shadow(-1px 0 0 rgba(255,59,78,0.75)) drop-shadow(1px 0 0 rgba(0,240,255,0.85));opacity:1;}
+    .jp-single-track-ico.is-spinning::before,.jp-mob-single-track-btn.is-spinning::before{background:linear-gradient(225deg,var(--cyan) 46%,transparent 48%);}
+    .jp-single-track-ico.is-spinning::after,.jp-mob-single-track-btn.is-spinning::after{animation:jpHudScan .9s linear infinite;}
+    .jp-single-track-ico.is-spinning .jp-refresh-svg,.jp-mob-single-track-btn.is-spinning .jp-refresh-svg{animation:jpHudSpin .85s cubic-bezier(0.45,0.05,0.55,0.95) infinite;}
+    .jp-single-track-ico.is-done-flash,.jp-mob-single-track-btn.is-done-flash{animation:jpHudDoneFlash .65s cubic-bezier(0.22,1,0.36,1);}
     .jp-mob-filter-toggle{display:none;appearance:none;background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:2px;color:var(--muted);font-family:var(--font-mono);font-size:10px;padding:1px 7px;cursor:pointer;align-items:center;gap:4px;white-space:nowrap;}
     .jp-mob-filter-toggle.is-active{color:var(--cyan);border-color:var(--cyan);background:rgba(0,240,255,0.12);}
 
@@ -5296,8 +5302,8 @@ function injectJpTrackStackStyles() {
       .jp-tr-colchip{padding:4px 8px;font-size:11px;cursor:default;}
       .jp-tr-colvis input{width:14px!important;height:14px!important;}
       .jp-tr-colbtn{display:none;}
-      .jp-mob-single-track-btn{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;padding:0;border:1px solid rgba(42,245,152,0.32);border-radius:8px;background:rgba(42,245,152,0.08);box-shadow:inset 0 1px 0 rgba(255,255,255,0.06);color:var(--green);flex-shrink:0;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .16s cubic-bezier(0.22,1,0.36,1),background .16s ease,border-color .16s ease,box-shadow .16s ease,color .16s ease;}
-      .jp-mob-single-track-btn .jp-refresh-svg{width:15px;height:15px;}
+      .jp-mob-single-track-btn{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;flex-shrink:0;clip-path:polygon(0 0,calc(100% - 7px) 0,100% 7px,100% 100%,7px 100%,0 calc(100% - 7px));}
+      .jp-mob-single-track-btn .jp-refresh-svg{width:16px;height:16px;}
       .jp-tr-row{padding:8px 9px;gap:5px 8px;}
       .jp-tr-row-title{font-size:12px;line-height:1.35;}
       .jp-tr-card{padding:10px 10px;gap:7px;}
@@ -7921,7 +7927,7 @@ function renderJpTransitCompactRow(p, idx) {
     days: `<div class="jp-tr-row-days"><span class="jp-tr-days-pill ${daysCls}">${daysTxt}</span></div>`,
     items: `<div class="jp-tr-row-items" title="${esc(items.join("\n"))}">
         <span class="jp-tr-row-title">${itemsHtml}</span>
-        ${p.status !== "DONE" && /^[A-Z]{2}\d{9}JP$/i.test(String(p.tracking_no || "").replace(/\s+/g, "")) ? `<button type="button" class="jp-mob-single-track-btn" data-single-track-id="${esc(p.id)}" onclick="event.stopPropagation();triggerJpSingleParcelTrack('${esc(p.id)}',this)" aria-label="刷新此包裹物流" title="仅强制刷新这一单（不影响其他包裹）"><svg class="jp-refresh-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-1.35-3.6"/><path d="M13.5 2.75v2.9h-2.9"/></svg></button>` : ""}
+        ${p.status !== "DONE" && /^[A-Z]{2}\d{9}JP$/i.test(String(p.tracking_no || "").replace(/\s+/g, "")) ? `<button type="button" class="jp-mob-single-track-btn" data-single-track-id="${esc(p.id)}" onclick="event.stopPropagation();triggerJpSingleParcelTrack('${esc(p.id)}',this)" aria-label="扫描同步此包裹物流" title="仅强制刷新这一单（不影响其他包裹）"><svg class="jp-refresh-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M3.2 7.2A5 5 0 0 1 11.7 4.1"/><path d="M12.2 2.2v2.4H9.8"/><path d="M12.8 8.8A5 5 0 0 1 4.3 11.9"/><path d="M3.8 13.8v-2.4h2.4"/><rect x="7" y="7" width="2" height="2" transform="rotate(45 8 8)" fill="currentColor" stroke="none"/></svg></button>` : ""}
       </div>`,
     track: `<div class="jp-tr-row-track" onclick="event.stopPropagation()">
         ${p.tracking_no
@@ -7935,7 +7941,7 @@ function renderJpTransitCompactRow(p, idx) {
           <button type="button" class="jp-tr-ord-btn" ${isFirst ? "disabled" : ""} onclick="moveJpTrParcel('${esc(p.id)}','up')" title="上移">↑</button>
           <button type="button" class="jp-tr-ord-btn" ${isLast ? "disabled" : ""} onclick="moveJpTrParcel('${esc(p.id)}','down')" title="下移">↓</button>
         ` : `
-          ${p.status !== "DONE" && /^[A-Z]{2}\d{9}JP$/i.test(String(p.tracking_no || "").replace(/\s+/g, "")) ? `<button type="button" class="jp-single-track-ico ${hasItems ? "jp-desk-only" : ""}" data-single-track-id="${esc(p.id)}" onclick="triggerJpSingleParcelTrack('${esc(p.id)}',this)" aria-label="刷新此包裹物流" title="仅强制刷新这一单（不影响其他包裹）"><svg class="jp-refresh-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-1.35-3.6"/><path d="M13.5 2.75v2.9h-2.9"/></svg></button>` : ""}
+          ${p.status !== "DONE" && /^[A-Z]{2}\d{9}JP$/i.test(String(p.tracking_no || "").replace(/\s+/g, "")) ? `<button type="button" class="jp-single-track-ico ${hasItems ? "jp-desk-only" : ""}" data-single-track-id="${esc(p.id)}" onclick="triggerJpSingleParcelTrack('${esc(p.id)}',this)" aria-label="扫描同步此包裹物流" title="仅强制刷新这一单（不影响其他包裹）"><svg class="jp-refresh-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M3.2 7.2A5 5 0 0 1 11.7 4.1"/><path d="M12.2 2.2v2.4H9.8"/><path d="M12.8 8.8A5 5 0 0 1 4.3 11.9"/><path d="M3.8 13.8v-2.4h2.4"/><rect x="7" y="7" width="2" height="2" transform="rotate(45 8 8)" fill="currentColor" stroke="none"/></svg></button>` : ""}
           ${p.status !== "DONE" ? `<button type="button" class="jp-blade-sign" style="padding:1px 6px;font-size:10px;" onclick="markParcelDone(${idx})" title="确认签收并同步入库"><svg viewBox="0 0 16 16"><path d="M8 2v7.5M5 6.8L8 9.8l3-3"/><path d="M2.5 10.5v2.5h11v-2.5"/></svg><span>签收</span></button>` : ""}
           <button type="button" class="jp-tr-row-expbtn" style="padding:2px 7px;" onclick="openJpParcelModal(${idx})" title="编辑包裹">编辑</button>
           <button type="button" class="jp-tr-row-expbtn" onclick="toggleJpTrRowExpand('${esc(p.id)}')" title="展开完整卡片">▾</button>
