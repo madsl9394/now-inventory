@@ -5236,7 +5236,7 @@ function injectJpTrackStackStyles() {
       .jp-tr-body{grid-template-columns:1fr;gap:6px;}
       .jp-tr-compact-hd{display:none;}
       .jp-tr-row{grid-template-columns:var(--tr-mob-cols, auto auto 1fr auto);grid-template-areas:var(--tr-mob-areas, "who route prog days" "items items items acts" "track track track acts");gap:4px 7px;padding:6px 8px;}
-      .jp-tr-row-who{grid-area:who;}
+      .jp-tr-row-who{grid-area:who;justify-self:start;justify-content:flex-start;padding:2px 0;}
       .jp-tr-row-meta-col{grid-area:meta;}
       .jp-tr-row-route{grid-area:route;}
       .jp-tr-row-prog{grid-area:prog;}
@@ -7838,8 +7838,9 @@ function renderJpTransitCompactRow(p, idx) {
     const flexIdx = mobTop.includes("prog") ? mobTop.indexOf("prog")
       : mobTop.includes("route") ? mobTop.indexOf("route")
       : 0;
+    const mobFixedTrack = k => k === "who" ? "44px" : k === "route" ? "74px" : "auto";
     mobTop.forEach((k, i) => {
-      mobColTracks.push(i === flexIdx ? "minmax(0,1fr)" : "auto");
+      mobColTracks.push(i === flexIdx ? "minmax(0,1fr)" : mobFixedTrack(k));
       r1.push(k);
     });
     if (splitTail) {
@@ -8254,7 +8255,8 @@ function renderJpTrQuickPills(allParcels) {
 }
 
 function renderJpTransitItem(p, idx, pIdx) {
-  if (jpTrDensity === "compact" && !jpTrExpandedIds.has(p.id)) {
+  const isMob = typeof window !== "undefined" && window.innerWidth <= 768;
+  if ((isMob || jpTrDensity === "compact") && !jpTrExpandedIds.has(p.id)) {
     return renderJpTransitCompactRow(p, idx);
   }
   return renderJpTransitCard(p, idx, pIdx);
@@ -9354,8 +9356,8 @@ function renderJpTransit() {
     ];
     const isConflictView = jpTrGroupMode === "conflict" && !jpTrStageFilter;
     const densityBtns = `<span class="jp-tr-vtools" style="${isConflictView ? "visibility:hidden;pointer-events:none;" : ""}">
-      <button type="button" class="jp-tr-vbtn is-cyan ${jpTrDensity === "compact" ? "is-active" : ""}" onclick="setJpTrDensity('compact')" title="一屏高密度横向对比全部包裹进度"><span class="jp-pipe-full">紧凑对比</span><span class="jp-pipe-short">紧凑</span></button>
-      <button type="button" class="jp-tr-vbtn is-cyan ${jpTrDensity === "card" ? "is-active" : ""}" onclick="setJpTrDensity('card')" title="展开完整大卡片与全部商品明细"><span class="jp-pipe-full">详细卡片</span><span class="jp-pipe-short">卡片</span></button>
+      <button type="button" class="jp-tr-vbtn is-cyan jp-desk-only ${jpTrDensity === "compact" ? "is-active" : ""}" onclick="setJpTrDensity('compact')" title="一屏高密度横向对比全部包裹进度"><span class="jp-pipe-full">紧凑对比</span><span class="jp-pipe-short">紧凑</span></button>
+      <button type="button" class="jp-tr-vbtn is-cyan jp-desk-only ${jpTrDensity === "card" ? "is-active" : ""}" onclick="setJpTrDensity('card')" title="展开完整大卡片与全部商品明细"><span class="jp-pipe-full">详细卡片</span><span class="jp-pipe-short">卡片</span></button>
       <span class="jp-tr-vsep jp-desk-only"></span>
       <button type="button" class="jp-tr-vbtn is-reorder jp-desk-only ${jpTrReorderMode ? "is-active" : ""}" onclick="toggleJpTrReorderMode()" title="${jpTrReorderMode ? "完成并保存自定义排序" : "进入手动拖拽 / 上下调序模式"}"><span class="jp-pipe-full">${jpTrReorderMode ? "完成排序" : "编辑排序"}</span><span class="jp-pipe-short">${jpTrReorderMode ? "完成" : "调序"}</span></button>
       <button type="button" class="jp-tr-vbtn is-cyan ${jpTrColEditMode ? "is-active" : ""}" onclick="toggleJpTrColEdit()" title="自定义紧凑视图各列模块的显隐与前后顺序"><span class="jp-pipe-full">${jpTrColEditMode ? "完成列序" : "列顺序"}</span><span class="jp-pipe-short">${jpTrColEditMode ? "完成" : "列显隐"}</span></button>
@@ -9375,7 +9377,7 @@ function renderJpTransit() {
     return;
   }
 
-  const isCompact = jpTrDensity === "compact";
+  const isCompact = (typeof window !== "undefined" && window.innerWidth <= 768) ? true : (jpTrDensity === "compact");
   const whoSortMark = sortBy === "who" ? " ↓" : "";
   const routeSortMark = sortBy === "route" ? " ↓" : "";
   const daysSortMark = sortBy === "days_desc" ? " ↓" : sortBy === "days_asc" ? " ↑" : "";
