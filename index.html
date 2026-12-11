@@ -873,6 +873,16 @@
     font-family: var(--font-mono); font-size: 11px; font-weight: 600; letter-spacing: 0.4px;
     padding: 9px 7px; border-bottom: 1px solid var(--crimson); white-space: nowrap;
   }
+  .th-sort-btn {
+    appearance: none; background: transparent; border: 0; padding: 0; margin: 0;
+    color: inherit; font: inherit; letter-spacing: inherit;
+    display: inline-flex; align-items: center; gap: 4px; cursor: pointer;
+    white-space: nowrap; transition: color 0.14s ease;
+  }
+  .th-sort-btn:hover, .th-sort-btn.is-active { color: var(--cyan); }
+  .th-sort-ico { font-size: 9px; opacity: 0.35; transition: opacity 0.14s ease, color 0.14s ease; }
+  .th-sort-btn:hover .th-sort-ico { opacity: 0.78; }
+  .th-sort-btn.is-active .th-sort-ico { opacity: 1; color: var(--yellow); }
   .data-table tbody tr {
     border-bottom: 1px solid rgba(46, 37, 56, 0.55);
     transition: background 0.12s; cursor: pointer;
@@ -29121,6 +29131,58 @@ if (!window._invFilterKeysBound) {
   });
 }
 
+let invSortKey = "";
+let invSortDir = "";
+function toggleInvSort(key) {
+  const defDir = key === "qty" ? "desc" : "asc";
+  if (invSortKey !== key) {
+    invSortKey = key;
+    invSortDir = defDir;
+  } else if (invSortDir === defDir) {
+    invSortDir = defDir === "asc" ? "desc" : "asc";
+  } else {
+    invSortKey = "";
+    invSortDir = "";
+  }
+  renderInventory();
+}
+function applyInvSort(list) {
+  if (!invSortKey || !invSortDir) return;
+  const dir = invSortDir === "asc" ? 1 : -1;
+  const cmpText = (a, b) => String(a || "").localeCompare(String(b || ""), "zh-CN", { numeric: true, sensitivity: "base" });
+  const cmpEmptyLast = (a, b) => {
+    const ae = !String(a || "").trim();
+    const be = !String(b || "").trim();
+    if (ae !== be) return ae ? 1 : -1;
+    return cmpText(a, b) * dir;
+  };
+  const statusOrder = { "在库": 0, "展示中": 1, "维修中": 2, "国际在途": 3, "日本仓待发": 4, "已售出": 5 };
+  const condOrder = { "全新/NOS": 0, "良好/可用": 1, "待测试": 2, "需维修/故障": 3 };
+  list.sort((a, b) => {
+    const x = a.it, y = b.it;
+    let d = 0;
+    if (invSortKey === "sku") d = cmpText(x.sku, y.sku) * dir;
+    else if (invSortKey === "model") d = cmpText(`${x.brand || ""} ${x.model || ""}`, `${y.brand || ""} ${y.model || ""}`) * dir;
+    else if (invSortKey === "cat") d = cmpText(`${x.cat || ""} ${x.sub || ""}`, `${y.cat || ""} ${y.sub || ""}`) * dir;
+    else if (invSortKey === "qty") d = ((Number(x.qty) || 0) - (Number(y.qty) || 0)) * dir;
+    else if (invSortKey === "inv_status") {
+      const rx = statusOrder[x.inv_status] ?? 99, ry = statusOrder[y.inv_status] ?? 99;
+      d = (rx !== ry ? (rx - ry) : cmpText(x.inv_status, y.inv_status)) * dir;
+    } else if (invSortKey === "cond") {
+      const rx = condOrder[x.cond] ?? 99, ry = condOrder[y.cond] ?? 99;
+      d = (rx !== ry ? (rx - ry) : cmpText(x.cond, y.cond)) * dir;
+    } else if (invSortKey === "strategy") d = cmpEmptyLast(x.strategy, y.strategy);
+    else if (invSortKey === "location") d = cmpEmptyLast(x.location ? getLocationPath(x.location) : "", y.location ? getLocationPath(y.location) : "");
+    else if (invSortKey === "notes") d = cmpEmptyLast(x.notes, y.notes);
+    return d || (a.idx - b.idx);
+  });
+}
+function invSortTh(key, label) {
+  const active = invSortKey === key;
+  const ico = active ? (invSortDir === "asc" ? "▲" : "▼") : "⇅";
+  return `<th><button type="button" class="th-sort-btn ${active ? "is-active" : ""}" onclick="toggleInvSort('${key}')" title="点击按「${label}」排序（升序 / 降序 / 恢复默认）">${label}<span class="th-sort-ico">${ico}</span></button></th>`;
+}
+
 function renderInventory() {
   const q = document.getElementById("fSearch").value.trim().toLowerCase();
   const fc = document.getElementById("fCat").value;
@@ -29168,6 +29230,7 @@ function renderInventory() {
   renderInvSubPills(baseItems, presetCounts, state);
   syncInvFilterUI(state);
 
+  applyInvSort(filtered);
   lastFilteredInv = filtered;
   renderInvQuickBar(filtered);
 
@@ -29192,8 +29255,8 @@ function renderInventory() {
           <thead>
             <tr>
               <th style="width:34px;text-align:center;"><input type="checkbox" class="inv-cb" ${allChecked ? 'checked' : ''} onclick="event.stopPropagation(); selectAllFilteredInv(this.checked)" title="全选当前"></th>
-              <th>SKU</th><th>品牌 / 型号</th><th>品类 / 形态</th><th>数量</th>
-              <th>库存状态</th><th>成色状态</th><th>门店策略</th><th>箱号 / 位置</th><th>备注</th><th>操作</th>
+              ${invSortTh("sku", "SKU")}${invSortTh("model", "品牌 / 型号")}${invSortTh("cat", "品类 / 形态")}${invSortTh("qty", "数量")}
+              ${invSortTh("inv_status", "库存状态")}${invSortTh("cond", "成色状态")}${invSortTh("strategy", "门店策略")}${invSortTh("location", "箱号 / 位置")}${invSortTh("notes", "备注")}<th>操作</th>
             </tr>
           </thead>
           <tbody>
@@ -30243,6 +30306,57 @@ function toggleWishFocus(i) {
   persistDB(w.focused ? `已设为重点关注：${w.brand} ${w.model}` : `已取消重点关注：${w.brand} ${w.model}`);
 }
 
+let wishSortKey = "";
+let wishSortDir = "";
+function toggleWishSort(key) {
+  const defDir = key === "ref_price" ? "desc" : "asc";
+  if (wishSortKey !== key) {
+    wishSortKey = key;
+    wishSortDir = defDir;
+  } else if (wishSortDir === defDir) {
+    wishSortDir = defDir === "asc" ? "desc" : "asc";
+  } else {
+    wishSortKey = "";
+    wishSortDir = "";
+  }
+  renderWishlist();
+}
+function applyWishSort(list) {
+  if (!wishSortKey || !wishSortDir) return;
+  const dir = wishSortDir === "asc" ? 1 : -1;
+  const cmpText = (a, b) => String(a || "").localeCompare(String(b || ""), "zh-CN", { numeric: true, sensitivity: "base" });
+  const cmpEmptyLast = (a, b) => {
+    const ae = !String(a || "").trim(), be = !String(b || "").trim();
+    if (ae !== be) return ae ? 1 : -1;
+    return cmpText(a, b) * dir;
+  };
+  const parsePrice = v => {
+    const m = String(v || "").replace(/,/g, "").match(/\d+(\.\d+)?/);
+    return m ? parseFloat(m[0]) : null;
+  };
+  list.sort((a, b) => {
+    const x = a.w, y = b.w;
+    let d = 0;
+    if (wishSortKey === "wish_id") d = cmpText(x.wish_id, y.wish_id) * dir;
+    else if (wishSortKey === "model") d = cmpText(`${x.brand || ""} ${x.model || ""}`, `${y.brand || ""} ${y.model || ""}`) * dir;
+    else if (wishSortKey === "cat") d = cmpText(x.cat, y.cat) * dir;
+    else if (wishSortKey === "level") d = cmpEmptyLast(x.level, y.level);
+    else if (wishSortKey === "ref_price") {
+      const px = parsePrice(x.ref_price), py = parsePrice(y.ref_price);
+      if (px === null && py === null) d = 0;
+      else if (px === null) d = 1;
+      else if (py === null) d = -1;
+      else d = (px - py) * dir;
+    } else if (wishSortKey === "notes") d = cmpEmptyLast(x.notes, y.notes);
+    return d || (a.i - b.i);
+  });
+}
+function wishSortTh(key, label) {
+  const active = wishSortKey === key;
+  const ico = active ? (wishSortDir === "asc" ? "▲" : "▼") : "⇅";
+  return `<th><button type="button" class="th-sort-btn ${active ? "is-active" : ""}" onclick="toggleWishSort('${key}')" title="点击按「${label}」排序（升序 / 降序 / 恢复默认）">${label}<span class="th-sort-ico">${ico}</span></button></th>`;
+}
+
 function renderWishlist() {
   const q = document.getElementById("wSearch").value.trim().toLowerCase();
   const fc = document.getElementById("wCat").value;
@@ -30270,6 +30384,8 @@ function renderWishlist() {
   const starSvg = (on) => `<svg class="hud-ico" style="width:12px;height:12px;${on ? "fill:currentColor;" : ""}" viewBox="0 0 16 16"><path d="M8 1.5l2 4.2 4.6.6-3.3 3.2.8 4.6L8 11.9l-4.1 2.2.8-4.6L1.4 6.3l4.6-.6z"/></svg>`;
   const focusedItems = items.filter(({ w }) => w.focused);
   const normalItems = items.filter(({ w }) => !w.focused);
+  applyWishSort(focusedItems);
+  applyWishSort(normalItems);
   const renderRow = ({ w, i }) => {
     const radarHtml = typeof getWishRadarBadgeHtml === "function" ? getWishRadarBadgeHtml(w, i) : "";
     const hasMetaTags = w.focused || radarHtml;
@@ -30307,7 +30423,7 @@ function renderWishlist() {
         <table class="data-table">
           <thead>
             <tr>
-              <th>编号</th><th>品牌 / 目标型号</th><th>品类</th><th>定位 / 优先级</th><th>参考价</th><th>备注</th><th>操作</th>
+              ${wishSortTh("wish_id", "编号")}${wishSortTh("model", "品牌 / 目标型号")}${wishSortTh("cat", "品类")}${wishSortTh("level", "定位 / 优先级")}${wishSortTh("ref_price", "参考价")}${wishSortTh("notes", "备注")}<th>操作</th>
             </tr>
           </thead>
           <tbody>
