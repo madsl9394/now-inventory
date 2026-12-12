@@ -914,13 +914,12 @@
   .dot-amber i { background: var(--amber); }
   .dot-magenta i { background: var(--crimson); }
   .dot-muted i { background: var(--muted); }
-  /* HARD OFF 6级成色徽章（与监控看板同色系微切角） */
+  /* HARD OFF 6级成色徽章（四边完整闭合边框，无残缺切角） */
   .grade-badge {
     display: inline-flex; align-items: center; justify-content: center;
     font-family: var(--font-mono); font-size: 11px; font-weight: 800; line-height: 1.25;
     padding: 2px 7px; letter-spacing: 0.3px; white-space: nowrap; flex-shrink: 0;
-    border: 1px solid currentColor; position: relative;
-    clip-path: polygon(0 0, 100% 0, 100% 100%, 4px 100%, 0 calc(100% - 4px));
+    border: 1px solid currentColor; border-radius: 2px; position: relative;
   }
   .grade-badge.grade-n { background: #061e16; border-color: #05ffa1; color: #05ffa1; }
   .grade-badge.grade-s { background: #061c22; border-color: #22d3ee; color: #22d3ee; }
