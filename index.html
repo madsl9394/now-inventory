@@ -953,6 +953,17 @@
   .grade-pop-btn:hover { border-color: var(--cyan); background: rgba(0,240,255,.08); }
   .grade-pop-btn.is-current { border-color: var(--yellow); background: rgba(250,204,21,.1); box-shadow: inset 0 0 0 1px rgba(250,204,21,.35); }
   .grade-pop-lbl { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .col-quick-cell { cursor: pointer; }
+  .col-quick-cell .dot-pill, .col-quick-cell .quick-cell-pill {
+    display: inline-flex; align-items: center; padding: 2px 6px; margin: -2px -6px;
+    border: 1px solid transparent; border-radius: 2px;
+    transition: border-color .15s, background .15s;
+  }
+  .col-quick-cell:hover .dot-pill, .col-quick-cell:hover .quick-cell-pill {
+    border-color: rgba(0,240,255,.45); background: rgba(0,240,255,.08);
+  }
+  .quick-trigger-inline { cursor: pointer; border-bottom: 1px dashed rgba(148,163,184,.4); transition: color .15s, border-color .15s; }
+  .quick-trigger-inline:hover { border-bottom-color: var(--cyan); color: var(--cyan); }
 
   /* ===== CARDS (CLOSED CHAMFER BORDER) ===== */
   .inv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(315px, 1fr)); gap: 13px; }
@@ -4615,7 +4626,8 @@ function ensureJpDaysAnchors() {
     }
   });
   if (changed) {
-    try { if (typeof LS_KEY !== "undefined") localStorage.setItem(LS_KEY, JSON.stringify(DB)); } catch (e) {}
+    if (typeof saveDbToLocalStorage === "function") saveDbToLocalStorage(DB, { silent: true });
+    else { try { if (typeof LS_KEY !== "undefined") localStorage.setItem(LS_KEY, JSON.stringify(DB)); } catch (e) {} }
   }
 }
 
@@ -13555,6 +13567,200 @@ function serializeDbWithoutMedia(dbObj) {
   return { stripped, blobs, json: JSON.stringify(stripped) };
 }
 
+/* ================= IndexedDB 媒体与本地兜底存储 (防 5MB localStorage 爆仓) ================= */
+const NOW_IDB_NAME = "NOW_INVENTORY_STORE_V1";
+const NOW_IDB_VERSION = 1;
+const NOW_IDB_MEDIA_STORE = "media_blobs";
+const NOW_IDB_KV_STORE = "kv_backup";
+let nowIdbPromise = null;
+
+function openNowIdb() {
+  if (typeof indexedDB === "undefined") return Promise.resolve(null);
+  if (nowIdbPromise) return nowIdbPromise;
+  nowIdbPromise = new Promise((resolve) => {
+    try {
+      const req = indexedDB.open(NOW_IDB_NAME, NOW_IDB_VERSION);
+      req.onupgradeneeded = (ev) => {
+        const db = ev.target.result;
+        if (!db.objectStoreNames.contains(NOW_IDB_MEDIA_STORE)) {
+          db.createObjectStore(NOW_IDB_MEDIA_STORE);
+        }
+        if (!db.objectStoreNames.contains(NOW_IDB_KV_STORE)) {
+          db.createObjectStore(NOW_IDB_KV_STORE);
+        }
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => resolve(null);
+      req.onblocked = () => resolve(null);
+    } catch (e) {
+      resolve(null);
+    }
+  });
+  return nowIdbPromise;
+}
+
+function idbPutMediaBlobs(blobs) {
+  const keys = Object.keys(blobs || {});
+  if (!keys.length) return Promise.resolve(false);
+  return openNowIdb().then((db) => {
+    if (!db) return false;
+    return new Promise((resolve) => {
+      try {
+        const tx = db.transaction(NOW_IDB_MEDIA_STORE, "readwrite");
+        const store = tx.objectStore(NOW_IDB_MEDIA_STORE);
+        keys.forEach((k) => { if (isInlineMediaString(blobs[k])) store.put(blobs[k], k); });
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => resolve(false);
+        tx.onabort = () => resolve(false);
+      } catch (e) {
+        resolve(false);
+      }
+    });
+  });
+}
+
+function idbLoadAllMediaBlobs() {
+  return openNowIdb().then((db) => {
+    if (!db) return {};
+    return new Promise((resolve) => {
+      try {
+        const tx = db.transaction(NOW_IDB_MEDIA_STORE, "readonly");
+        const store = tx.objectStore(NOW_IDB_MEDIA_STORE);
+        const out = {};
+        const req = store.openCursor();
+        req.onsuccess = (ev) => {
+          const cursor = ev.target.result;
+          if (cursor) {
+            if (typeof cursor.key === "string" && isInlineMediaString(cursor.value)) {
+              out[cursor.key] = cursor.value;
+              sessionMediaCache.set(cursor.key, cursor.value);
+            }
+            cursor.continue();
+          } else {
+            resolve(out);
+          }
+        };
+        req.onerror = () => resolve(out);
+      } catch (e) {
+        resolve({});
+      }
+    });
+  });
+}
+
+function idbSaveDbBackup(key, jsonStr) {
+  return openNowIdb().then((db) => {
+    if (!db) return false;
+    return new Promise((resolve) => {
+      try {
+        const tx = db.transaction(NOW_IDB_KV_STORE, "readwrite");
+        tx.objectStore(NOW_IDB_KV_STORE).put(jsonStr, key);
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => resolve(false);
+        tx.onabort = () => resolve(false);
+      } catch (e) {
+        resolve(false);
+      }
+    });
+  });
+}
+
+function idbLoadDbBackup(key) {
+  return openNowIdb().then((db) => {
+    if (!db) return null;
+    return new Promise((resolve) => {
+      try {
+        const tx = db.transaction(NOW_IDB_KV_STORE, "readonly");
+        const req = tx.objectStore(NOW_IDB_KV_STORE).get(key);
+        req.onsuccess = () => resolve(typeof req.result === "string" ? req.result : null);
+        req.onerror = () => resolve(null);
+      } catch (e) {
+        resolve(null);
+      }
+    });
+  });
+}
+
+function hydrateAvailableMediaOnly(node, blobsMap) {
+  let changed = false;
+  function walk(cur) {
+    if (typeof cur === "string" && cur.startsWith(NOW_MEDIA_REF_PREFIX)) {
+      const h = cur.slice(NOW_MEDIA_REF_PREFIX.length);
+      const hit = (blobsMap && blobsMap[h]) || sessionMediaCache.get(h);
+      if (hit) {
+        sessionMediaCache.set(h, hit);
+        changed = true;
+        return hit;
+      }
+      return cur;
+    }
+    if (!cur || typeof cur !== "object") return cur;
+    if (Array.isArray(cur)) {
+      for (let i = 0; i < cur.length; i++) cur[i] = walk(cur[i]);
+      return cur;
+    }
+    const keys = Object.keys(cur);
+    for (let i = 0; i < keys.length; i++) {
+      const k = keys[i];
+      cur[k] = walk(cur[k]);
+    }
+    return cur;
+  }
+  walk(node);
+  return changed;
+}
+
+function resolveMediaRefIfCached(val) {
+  if (typeof val !== "string") return "";
+  if (!val.startsWith(NOW_MEDIA_REF_PREFIX)) return val;
+  const h = val.slice(NOW_MEDIA_REF_PREFIX.length);
+  return sessionMediaCache.get(h) || "";
+}
+
+function saveDbToLocalStorage(dbObj, opts = {}) {
+  const target = dbObj || (typeof DB !== "undefined" ? DB : null);
+  if (!target || typeof LS_KEY === "undefined") return false;
+  const silent = Boolean(opts && opts.silent);
+  let json = "";
+  let blobs = {};
+  try {
+    const res = serializeDbWithoutMedia(target);
+    json = res.json;
+    blobs = res.blobs;
+  } catch (e) {
+    console.error("[NOW] serializeDbWithoutMedia failed:", e);
+    if (!silent && typeof showToast === "function") {
+      showToast("⚠ 本地数据序列化失败：" + e.message, "error");
+    }
+    return false;
+  }
+
+  // 异步写入 IndexedDB（图库无 5MB 限制 + 结构化数据兜底）
+  if (Object.keys(blobs).length > 0) idbPutMediaBlobs(blobs);
+  idbSaveDbBackup(LS_KEY, json);
+
+  try {
+    localStorage.setItem(LS_KEY, json);
+    return true;
+  } catch (err1) {
+    // 空间不足时清理撤销快照腾出配额后重试一次
+    try { localStorage.removeItem(NOW_UNDO_LS_KEY); } catch (e) {}
+    try {
+      localStorage.setItem(LS_KEY, json);
+      return true;
+    } catch (err2) {
+      console.error("[NOW] localStorage.setItem failed:", err2);
+      if (!silent && typeof showToast === "function") {
+        showToast("⚠ 本地存储写入失败（空间不足或受限模式），请改用云端 HTTPS 网址打开", "error");
+      }
+      return false;
+    }
+  }
+}
+
+window.saveDbToLocalStorage = saveDbToLocalStorage;
+window.resolveMediaRefIfCached = resolveMediaRefIfCached;
+
 /* ================= 本地操作撤销与历史快照 (UNDO / SNAPSHOTS) ================= */
 
 function summarizeDbCounts(dbObj) {
@@ -13676,7 +13882,7 @@ function restoreUndoSnapshot(idx) {
     DB = parsed;
     DB._cloud_updated_at = Date.now();
     lastCommittedDbJson = serializeDbWithoutMedia(DB).json;
-    try { localStorage.setItem(LS_KEY, JSON.stringify(DB)); } catch (e) {}
+    saveDbToLocalStorage(DB);
     saveUndoHistoryToStorage();
     updateUndoBtnBadge();
     closeHistoryModal();
@@ -14012,7 +14218,7 @@ async function resolveCloudConflict(action) {
     DB._cloud_updated_at = ctx.remoteTs || Date.now();
     DB._cloud_synced_at = ctx.remoteTs || Date.now();
     lastCommittedDbJson = serializeDbWithoutMedia(DB).json;
-    try { localStorage.setItem(LS_KEY, JSON.stringify(DB)); } catch (e) {}
+    saveDbToLocalStorage(DB);
     if (ctx.remote && ctx.remote.monitor) applyMonitorBundle(ctx.remote.monitor, false);
     const cfg = getCloudSyncCfg();
     cfg.lastSyncAt = Date.now();
@@ -14038,7 +14244,7 @@ async function resolveCloudConflict(action) {
     if (ctx.remote && ctx.remote.monitor) applyMonitorBundle(ctx.remote.monitor, true);
     DB._cloud_updated_at = Date.now();
     lastCommittedDbJson = serializeDbWithoutMedia(DB).json;
-    try { localStorage.setItem(LS_KEY, JSON.stringify(DB)); } catch (e) {}
+    saveDbToLocalStorage(DB);
     pendingCloudConflict = null;
     const cfg = getCloudSyncCfg();
     cfg.hasConflict = false;
@@ -14324,7 +14530,7 @@ async function cloudPushNow(manual = true, forceOverwrite = false) {
     cfg.hasConflict = false;
     cfg.lastStatus = `已上传 · 核心 ${dbSizeLabel} / ${mediaSizeLabel}`;
     pendingCloudConflict = null;
-    try { localStorage.setItem(LS_KEY, JSON.stringify(DB)); } catch (e) {}
+    saveDbToLocalStorage(DB);
     syncUndoBaseline();
     saveCloudSyncCfg(cfg);
     if (document.getElementById("csGistId")) document.getElementById("csGistId").value = cfg.gistId;
@@ -14359,11 +14565,15 @@ async function cloudPullNow(manual = true) {
   updateCloudSyncBtn("同步中...");
   try {
     const localTs = Number((DB && DB._cloud_updated_at) || 0);
-    const lastSyncedTs = Math.max(Number(cfg.lastRemoteTs || 0), Number((DB && DB._cloud_synced_at) || 0));
+    const localSyncedTs = Number((DB && DB._cloud_synced_at) || 0);
+    const lastSyncedTs = Math.max(Number(cfg.lastRemoteTs || 0), localSyncedTs);
+    const isEmptyShell = !DB || !Array.isArray(DB.inventory) || DB.inventory.length === 0;
+    const neverSyncedLocal = localSyncedTs === 0;
+    const forcePullFromCloud = manual || isEmptyShell || neverSyncedLocal;
 
-    // 先做轻量元数据检查：非手动拉取且远端无更新时，直接结束，零正文下载
+    // 先做轻量元数据检查：非手动拉取且本地已同步过、远端无更新时，直接结束，零正文下载
     const metaInfo = await fetchRemoteGistMeta(cfg);
-    if (!manual && !cfg.pendingPush && metaInfo.remoteTs > 0 && metaInfo.remoteTs <= localTs) {
+    if (!forcePullFromCloud && !cfg.pendingPush && metaInfo.remoteTs > 0 && metaInfo.remoteTs <= localTs) {
       cfg.lastSyncAt = Date.now();
       if (metaInfo.remoteTs > cfg.lastRemoteTs) cfg.lastRemoteTs = metaInfo.remoteTs;
       cfg.lastStatus = "已是最新(轻量校验)";
@@ -14374,7 +14584,7 @@ async function cloudPullNow(manual = true) {
     const { remote, remoteDb, remoteTs, remoteMediaHash, mediaDownloaded } = await fetchRemoteGistPayload(cfg, metaInfo.gist);
 
     // 如果本地有未同步修改且云端也有更新，触发冲突弹窗而不是直接覆盖
-    if (cfg.pendingPush && remoteTs > lastSyncedTs + 1500 && localTs > lastSyncedTs) {
+    if (!isEmptyShell && cfg.pendingPush && remoteTs > lastSyncedTs + 1500 && localTs > lastSyncedTs) {
       pendingCloudConflict = { remote, remoteDb, remoteTs, remoteMediaHash, cfg };
       cfg.hasConflict = true;
       cfg.lastStatus = "检测到远端冲突";
@@ -14385,7 +14595,7 @@ async function cloudPullNow(manual = true) {
       return;
     }
 
-    if (!manual && remoteTs <= localTs) {
+    if (!forcePullFromCloud && remoteTs <= localTs) {
       cfg.lastSyncAt = Date.now();
       if (remoteTs > cfg.lastRemoteTs) cfg.lastRemoteTs = remoteTs;
       if (remoteMediaHash) cfg.lastMediaHash = remoteMediaHash;
@@ -14403,18 +14613,18 @@ async function cloudPullNow(manual = true) {
       DB._cloud_updated_at = remoteTs || Date.now();
       DB._cloud_synced_at = remoteTs || Date.now();
       lastCommittedDbJson = serializeDbWithoutMedia(DB).json;
-      try { localStorage.setItem(LS_KEY, JSON.stringify(DB)); } catch (e) {}
+      const savedOk = saveDbToLocalStorage(DB, { silent: false });
       if (remote && remote.monitor) applyMonitorBundle(remote.monitor, true);
       cfg.lastSyncAt = Date.now();
       cfg.lastRemoteTs = remoteTs || Date.now();
       if (remoteMediaHash) cfg.lastMediaHash = remoteMediaHash;
       cfg.pendingPush = false;
       cfg.hasConflict = false;
-      cfg.lastStatus = mediaDownloaded ? "已拉取覆盖(含图库)" : "已拉取覆盖(复用本地图)";
+      cfg.lastStatus = (mediaDownloaded ? "已拉取覆盖(含图库)" : "已拉取覆盖(复用本地图)") + (savedOk ? "" : " · 本地写入受限");
       pendingCloudConflict = null;
       saveCloudSyncCfg(cfg);
       if (typeof renderAll === "function") renderAll();
-      if (typeof showToast === "function") {
+      if (savedOk && typeof showToast === "function") {
         showToast(`已从云端拉取最新数据（来自 ${remote.device || "其他设备"}${mediaDownloaded ? " · 含图库更新" : " · 图片复用本地缓存"}）`);
       }
       const stEl = document.getElementById("csStatusLine");
@@ -14512,12 +14722,38 @@ async function importCloudShareCode() {
   }
 }
 
+async function hydrateDbFromIdbOnBoot() {
+  try {
+    if (window.__NOW_BOOT_HAD_LS === false && typeof LS_KEY !== "undefined") {
+      const backupJson = await idbLoadDbBackup(LS_KEY);
+      if (backupJson) {
+        const parsed = JSON.parse(backupJson);
+        const curSynced = Number((DB && DB._cloud_synced_at) || 0);
+        const bakSynced = Number((parsed && parsed._cloud_synced_at) || 0);
+        const curEmpty = !DB || !Array.isArray(DB.inventory) || DB.inventory.length === 0;
+        if (parsed && Array.isArray(parsed.inventory) && (curEmpty || bakSynced > curSynced)) {
+          DB = parsed;
+          try { localStorage.setItem(LS_KEY, backupJson); } catch (e) {}
+          syncUndoBaseline();
+          if (typeof renderAll === "function") renderAll();
+        }
+      }
+    }
+    const blobs = await idbLoadAllMediaBlobs();
+    if (typeof DB !== "undefined" && DB && Object.keys(blobs).length > 0) {
+      const hydrated = hydrateAvailableMediaOnly(DB, blobs);
+      if (hydrated && typeof renderAll === "function") renderAll();
+    }
+  } catch (e) {}
+}
+
 function initCloudSync() {
   loadUndoHistoryFromStorage();
   syncUndoBaseline();
   ensureSecurityModals();
   updateCloudSyncBtn();
   updateUndoBtnBadge();
+  hydrateDbFromIdbOnBoot();
 
   // 监听网络恢复 & 切回前台自动重试离线队列
   window.addEventListener("online", () => {
@@ -14810,7 +15046,8 @@ function initCloudSync() {
   function silentPersist(toastMsg) {
     DB.updated_at = new Date().toISOString().slice(0, 10);
     DB._cloud_updated_at = Date.now();
-    try { localStorage.setItem(LS_KEY, JSON.stringify(DB)); } catch (e) {}
+    if (typeof saveDbToLocalStorage === "function") saveDbToLocalStorage(DB);
+    else { try { localStorage.setItem(LS_KEY, JSON.stringify(DB)); } catch (e) {} }
     if (toastMsg && typeof showToast === "function") showToast("✓ " + toastMsg);
     if (typeof scheduleCloudAutoPush === "function") scheduleCloudAutoPush();
     updateFinanceKpiAndBadges();
@@ -18232,7 +18469,8 @@ function migrateAvSystemsIfNeeded() {
     }
     try {
       localStorage.setItem(migKey, "1");
-      if (typeof LS_KEY !== "undefined") localStorage.setItem(LS_KEY, JSON.stringify(DB));
+      if (typeof saveDbToLocalStorage === "function") saveDbToLocalStorage(DB, { silent: true });
+      else if (typeof LS_KEY !== "undefined") localStorage.setItem(LS_KEY, JSON.stringify(DB));
       const cntEl = document.getElementById("cntSys");
       if (cntEl) cntEl.textContent = DB.audio_chains.length;
     } catch (e) {}
@@ -18306,7 +18544,8 @@ function migrateAvSystemsIfNeeded() {
 
   if (touched) {
     try {
-      if (typeof LS_KEY !== "undefined") localStorage.setItem(LS_KEY, JSON.stringify(DB));
+      if (typeof saveDbToLocalStorage === "function") saveDbToLocalStorage(DB, { silent: true });
+      else if (typeof LS_KEY !== "undefined") localStorage.setItem(LS_KEY, JSON.stringify(DB));
       const cntEl = document.getElementById("cntSys");
       if (cntEl) cntEl.textContent = DB.audio_chains.length;
     } catch (e) {}
@@ -19835,7 +20074,8 @@ function ensureRepairWorkbenchData() {
     changed = true;
   }
   if (changed) {
-    try { if (typeof LS_KEY !== "undefined") localStorage.setItem(LS_KEY, JSON.stringify(DB)); } catch (e) {}
+    if (typeof saveDbToLocalStorage === "function") saveDbToLocalStorage(DB, { silent: true });
+    else { try { if (typeof LS_KEY !== "undefined") localStorage.setItem(LS_KEY, JSON.stringify(DB)); } catch (e) {} }
   }
 }
 
@@ -27489,7 +27729,12 @@ function injectStoreOpsStyles() {
 }
 
 let modalDraftPhotos = [];
-function getItemPhotos(it) { return it && Array.isArray(it.photos) ? it.photos.filter(Boolean) : []; }
+function getItemPhotos(it) {
+  if (!it || !Array.isArray(it.photos)) return [];
+  return it.photos
+    .map(p => (typeof window.resolveMediaRefIfCached === "function" ? window.resolveMediaRefIfCached(p) : p))
+    .filter(p => typeof p === "string" && p && !p.startsWith("__NOW_MEDIA_REF__:"));
+}
 
 function compressImageFile(file) {
   return new Promise((resolve, reject) => {
@@ -28336,8 +28581,13 @@ function mergePartsSeedIfMissing(targetDb) {
 
 function initApp() {
   const saved = localStorage.getItem(LS_KEY);
+  window.__NOW_BOOT_HAD_LS = Boolean(saved);
+  const persistLocalSilent = () => {
+    if (typeof saveDbToLocalStorage === "function") saveDbToLocalStorage(DB, { silent: true });
+    else { try { localStorage.setItem(LS_KEY, JSON.stringify(DB)); } catch (e) {} }
+  };
   if (saved) {
-    try { DB = JSON.parse(saved); } catch (e) { DB = JSON.parse(JSON.stringify(EMBEDDED_DB)); }
+    try { DB = JSON.parse(saved); } catch (e) { DB = JSON.parse(JSON.stringify(EMBEDDED_DB)); window.__NOW_BOOT_HAD_LS = false; }
   } else {
     DB = JSON.parse(JSON.stringify(EMBEDDED_DB));
   }
@@ -28358,7 +28608,8 @@ function initApp() {
     EMBEDDED_JP_DATA.jp_warehouse.forEach(e => {
       if (!curIds.has(e.id)) DB.jp_warehouse.push(JSON.parse(JSON.stringify(e)));
     });
-    try { localStorage.setItem("NOW_JP_WH_RT_SYNC_20261206", "1"); localStorage.setItem(LS_KEY, JSON.stringify(DB)); } catch (e) {}
+    try { localStorage.setItem("NOW_JP_WH_RT_SYNC_20261206", "1"); } catch (e) {}
+    persistLocalSilent();
   }
   DB.jp_warehouse.forEach(x => { if (!x.free_limit_days || x.free_limit_days === 60) x.free_limit_days = 90; });
   if (!localStorage.getItem("NOW_UNVERIFIED_CLEANUP_V1")) {
@@ -28367,10 +28618,8 @@ function initApp() {
       if (x.cond === "正常/可用" && !(x.notes || "").includes("运行正常")) { x.cond = "未测/待确认"; migChanged = true; }
       if (x.inv_status === "在库" && !(x.logistics || "").trim()) { x.inv_status = "待确认"; migChanged = true; }
     });
-    try {
-      localStorage.setItem("NOW_UNVERIFIED_CLEANUP_V1", "1");
-      if (migChanged) localStorage.setItem(LS_KEY, JSON.stringify(DB));
-    } catch (e) {}
+    try { localStorage.setItem("NOW_UNVERIFIED_CLEANUP_V1", "1"); } catch (e) {}
+    if (migChanged) persistLocalSilent();
   }
   if (false && !localStorage.getItem("NOW_WISH_SPLIT_V1")) {
     const oldFocused = (DB.wishlist || []).filter(w => w.focused);
@@ -28381,7 +28630,8 @@ function initApp() {
       });
     });
     DB.wishlist = fresh;
-    try { localStorage.setItem("NOW_WISH_SPLIT_V1", "1"); localStorage.setItem(LS_KEY, JSON.stringify(DB)); } catch (e) {}
+    try { localStorage.setItem("NOW_WISH_SPLIT_V1", "1"); } catch (e) {}
+    persistLocalSilent();
   }
   (function migrateSplitSlashAccessories() {
     if (!Array.isArray(DB.inventory) || !DB.inventory.length) return;
@@ -28437,8 +28687,8 @@ function initApp() {
           (ch.accessories || []).forEach(a => { if (a.sku === "ACC-PT-009") a.sku = "ACC-PT-015"; });
         }
       });
-      DB._cloud_updated_at = Date.now();
-      try { localStorage.setItem("NOW_ACC_SPLIT_V1", "1"); localStorage.setItem(LS_KEY, JSON.stringify(DB)); } catch (e) {}
+      try { localStorage.setItem("NOW_ACC_SPLIT_V1", "1"); } catch (e) {}
+      persistLocalSilent();
     }
   })();
   if (!Array.isArray(DB.jp_parcels)) DB.jp_parcels = JSON.parse(JSON.stringify(EMBEDDED_JP_DATA.jp_parcels || []));
@@ -28458,13 +28708,8 @@ function initApp() {
   startHudClock();
   if (!localStorage.getItem("NOW_PARTS_SEED_V5")) {
     const pSeed3Changed = mergePartsSeedIfMissing(DB);
-    try {
-      localStorage.setItem("NOW_PARTS_SEED_V5", "1");
-      if (pSeed3Changed) {
-        DB._cloud_updated_at = Date.now();
-        localStorage.setItem(LS_KEY, JSON.stringify(DB));
-      }
-    } catch (e) {}
+    try { localStorage.setItem("NOW_PARTS_SEED_V5", "1"); } catch (e) {}
+    if (pSeed3Changed) persistLocalSilent();
   }
   if (typeof autoLinkTicketsAndChains === "function") autoLinkTicketsAndChains(DB, false);
   if (typeof initMonitorBridge === "function") initMonitorBridge();
@@ -28482,8 +28727,10 @@ function persistDB(msg = "已保存") {
   DB.updated_at = new Date().toISOString().slice(0, 10);
   DB._cloud_updated_at = Date.now();
   if (typeof recordUndoBeforePersist === "function") recordUndoBeforePersist(msg);
-  try { localStorage.setItem(LS_KEY, JSON.stringify(DB)); } catch (e) {}
-  showToast("✓ " + msg);
+  const savedOk = typeof saveDbToLocalStorage === "function"
+    ? saveDbToLocalStorage(DB, { silent: false })
+    : (() => { try { localStorage.setItem(LS_KEY, JSON.stringify(DB)); return true; } catch (e) { return false; } })();
+  if (savedOk) showToast("✓ " + msg);
   renderAll();
   if (typeof scheduleCloudAutoPush === "function") scheduleCloudAutoPush();
 }
@@ -29025,6 +29272,68 @@ function applyGradePopover(val) {
   closeLocPopover();
   const label = it.grade ? (INV_GRADE_META[it.grade]?.badge || it.grade) : "留空";
   persistDB(`已将 ${it.sku} 成色等级设为「${label}」`);
+}
+
+function openInvFieldPopover(event, idx, field) {
+  event.stopPropagation();
+  const it = DB.inventory[idx];
+  const pop = document.getElementById("qePopover");
+  if (!it || !pop) return;
+  const cfgMap = {
+    inv_status: {
+      title: "INV STATUS",
+      opts: INV_STATUS_OPTS,
+      renderOpt: v => `<span class="dot-pill ${statusDotCls(v)}" style="font-size:11.5px;"><i></i>${esc(v)}</span>`
+    },
+    cond: {
+      title: "CONDITION",
+      opts: INV_COND_OPTS,
+      renderOpt: v => `<span class="dot-pill ${condDotCls(v)}" style="font-size:11.5px;"><i></i>${esc(v)}</span>`
+    },
+    strategy: {
+      title: "STRATEGY",
+      opts: INV_STRAT_OPTS,
+      renderOpt: v => `<span style="color:var(--yellow);font-size:11.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(v)}</span>`
+    }
+  };
+  const cfg = cfgMap[field];
+  if (!cfg) return;
+  qePopoverIdx = idx;
+  const cur = (it[field] || "").trim();
+  pop.innerHTML = `
+    <div class="qe-pop-head">
+      <span>${cfg.title} // ${esc(it.sku)}</span>
+      <button class="btn btn-sm" style="min-height:22px;padding:1px 6px;" onclick="closeLocPopover()">✕</button>
+    </div>
+    <div style="font-size:12px;color:var(--ink);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(it.brand)} ${esc(it.model)}</div>
+    <div class="grade-pop-grid">
+      ${cfg.opts.map(v => `
+        <button type="button" class="grade-pop-btn ${cur === v ? "is-current" : ""}" onclick="applyInvFieldPopover('${field}', '${esc(v)}')">
+          ${cfg.renderOpt(v)}
+        </button>
+      `).join("")}
+    </div>
+  `;
+  pop.classList.add("open");
+  const rect = event.currentTarget.getBoundingClientRect();
+  const pw = 310;
+  const ph = pop.offsetHeight || 220;
+  let left = Math.min(rect.left, window.innerWidth - pw - 12);
+  left = Math.max(12, left);
+  let top = rect.bottom + 6;
+  if (top + ph > window.innerHeight - 12) top = Math.max(12, rect.top - ph - 6);
+  pop.style.left = left + "px";
+  pop.style.top = top + "px";
+}
+
+function applyInvFieldPopover(field, val) {
+  if (qePopoverIdx < 0 || !DB.inventory[qePopoverIdx] || !val) return;
+  const it = DB.inventory[qePopoverIdx];
+  it[field] = val;
+  it._updated_at = Date.now();
+  closeLocPopover();
+  const fieldLabel = field === "inv_status" ? "库存状态" : (field === "cond" ? "成色状态" : "门店策略");
+  persistDB(`已将 ${it.sku} ${fieldLabel}设为「${val}」`);
 }
 
 function moveCurrentItemToWishlist(focused) {
@@ -29601,10 +29910,10 @@ function renderInventory() {
                 </td>
                 <td><div>${esc(it.cat)}</div><div class="t-model-sub">${esc(it.sub)}</div></td>
                 <td style="font-family:var(--font-mono)">${it.qty}${esc(it.unit)}</td>
-                <td>${invQuickMode ? inlineSel(idx, 'inv_status', INV_STATUS_OPTS, it.inv_status) : `<span class="dot-pill ${statusDotCls(it.inv_status)}"><i></i>${esc(it.inv_status)}</span>`}</td>
+                <td class="col-quick-cell" ${invQuickMode ? '' : `onclick="openInvFieldPopover(event, ${idx}, 'inv_status')" title="点击快速切换库存状态"`}>${invQuickMode ? inlineSel(idx, 'inv_status', INV_STATUS_OPTS, it.inv_status) : `<span class="dot-pill ${statusDotCls(it.inv_status)}"><i></i>${esc(it.inv_status)}</span>`}</td>
                 <td class="col-grade-cell" ${invQuickMode ? '' : `onclick="openGradePopover(event, ${idx})" title="点击快速选择 HARD OFF 6级成色"`}>${invQuickMode ? inlineGradeSel(idx, it.grade || '') : (it.grade ? renderInvGradeBadge(it.grade) : '<span class="grade-empty-hint">＋ 评级</span>')}</td>
-                <td>${invQuickMode ? inlineSel(idx, 'cond', INV_COND_OPTS, it.cond) : `<span class="dot-pill ${condDotCls(it.cond)}"><i></i>${esc(it.cond)}</span>`}</td>
-                <td style="color:var(--yellow);font-size:12px">${invQuickMode ? inlineSel(idx, 'strategy', INV_STRAT_OPTS, it.strategy) : esc(it.strategy)}</td>
+                <td class="col-quick-cell" ${invQuickMode ? '' : `onclick="openInvFieldPopover(event, ${idx}, 'cond')" title="点击快速切换成色与功能状态"`}>${invQuickMode ? inlineSel(idx, 'cond', INV_COND_OPTS, it.cond) : `<span class="dot-pill ${condDotCls(it.cond)}"><i></i>${esc(it.cond)}</span>`}</td>
+                <td class="col-quick-cell" style="color:var(--yellow);font-size:12px" ${invQuickMode ? '' : `onclick="openInvFieldPopover(event, ${idx}, 'strategy')" title="点击快速切换门店策略"`}>${invQuickMode ? inlineSel(idx, 'strategy', INV_STRAT_OPTS, it.strategy) : `<span class="quick-cell-pill">${esc(it.strategy || "待定")}</span>`}</td>
                 <td onclick="openLocPopover(event, ${idx})"><span class="qe-loc-btn ${loc ? '' : 'empty'}" title="点击快速分配纸箱/仓库">${loc ? `${esc(locPath)} ✎` : '＋ 立即装箱'}</span>${loc ? `<button type="button" class="qe-chip" style="padding:1px 5px;font-size:10px;margin-left:4px;" onclick="event.stopPropagation();jumpToStorageLoc('${esc(loc)}')" title="跳转到库位地图并定位此箱子">↗</button>` : ''}</td>
                 <td class="col-note" title="${esc(it.notes || "")}">${esc(it.notes || "—")}</td>
                 <td style="white-space:nowrap;"><div style="display:inline-flex;gap:5px;"><button class="btn btn-sm" onclick="openWishPopover(event, ${idx})" title="转入心愿单 (重点关注 / Maybe)">→心愿</button><button class="btn btn-sm btn-danger" onclick="event.stopPropagation(); quickDeleteItem(${idx})">删除</button></div></td>
@@ -29626,9 +29935,9 @@ function renderInventory() {
       const srcTxt = (it.tags || it.source || "").trim();
       const statusParts = [
         it.grade ? `<span class="grade-trigger-inline" onclick="openGradePopover(event, ${idx})" title="点击快速切换成色等级">${renderInvGradeBadge(it.grade)}</span>` : `<button type="button" class="grade-card-add" onclick="openGradePopover(event, ${idx})" title="点击快速设置 HARD OFF 6级成色">＋评级</button>`,
-        `<span class="${notInStock ? "inv-blade-flag-amber" : ""}">${esc(it.inv_status)}</span>`,
-        `<span class="${isFault ? "inv-blade-flag-warn" : ""}">${esc(it.cond)}</span>`,
-        it.strategy ? `<span>${esc(it.strategy)}</span>` : "",
+        `<span class="quick-trigger-inline ${notInStock ? "inv-blade-flag-amber" : ""}" onclick="openInvFieldPopover(event, ${idx}, 'inv_status')" title="点击快速切换库存状态">${esc(it.inv_status)}</span>`,
+        `<span class="quick-trigger-inline ${isFault ? "inv-blade-flag-warn" : ""}" onclick="openInvFieldPopover(event, ${idx}, 'cond')" title="点击快速切换成色与功能状态">${esc(it.cond)}</span>`,
+        `<span class="quick-trigger-inline" onclick="openInvFieldPopover(event, ${idx}, 'strategy')" title="点击快速切换门店策略">${esc(it.strategy || "待定")}</span>`,
         it.box === "是" ? `<span class="inv-blade-flag-ok">ORIG_BOX</span>` : "",
         srcTxt ? `<span>${esc(srcTxt)}</span>` : ""
       ].filter(Boolean);
