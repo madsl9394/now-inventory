@@ -5384,8 +5384,81 @@ function injectJpTrackStackStyles() {
   document.head.appendChild(st);
 }
 
+function generateNextJpParcelId(parcels) {
+  const list = Array.isArray(parcels) ? parcels : (DB && Array.isArray(DB.jp_parcels) ? DB.jp_parcels : []);
+  let maxNum = 0;
+  const used = new Set();
+  list.forEach(p => {
+    if (!p || !p.id) return;
+    used.add(p.id);
+    const m = String(p.id).match(/^PKG-(\d+)$/i);
+    if (m) maxNum = Math.max(maxNum, parseInt(m[1], 10));
+  });
+  let next = maxNum + 1;
+  let cand = "PKG-" + String(next).padStart(3, "0");
+  while (used.has(cand)) {
+    next += 1;
+    cand = "PKG-" + String(next).padStart(3, "0");
+  }
+  return cand;
+}
+
+function sanitizeJpParcelsIntegrity() {
+  if (!DB || !Array.isArray(DB.jp_parcels) || DB.jp_parcels.length < 2) return;
+  let removedDups = 0;
+  let fixedIds = 0;
+  const seenExact = new Map();
+  const cleaned = [];
+  for (const p of DB.jp_parcels) {
+    if (!p || typeof p !== "object") continue;
+    const trk = String(p.tracking_no || "").trim().toUpperCase();
+    const who = String(p.who || "").trim().toLowerCase();
+    const nm = String(p.name || "").trim().toLowerCase();
+    if (trk) {
+      const exactKey = `TRK:${trk}|${who}|${nm}`;
+      if (seenExact.has(exactKey)) {
+        const prevIdx = seenExact.get(exactKey);
+        const prev = cleaned[prevIdx];
+        if (Number(p._updated_at || 0) > Number(prev._updated_at || 0)) {
+          cleaned[prevIdx] = { ...prev, ...p };
+        }
+        removedDups += 1;
+        continue;
+      }
+      seenExact.set(exactKey, cleaned.length);
+    }
+    cleaned.push(p);
+  }
+  let maxNum = 0;
+  cleaned.forEach(p => {
+    const m = String(p.id || "").match(/^PKG-(\d+)$/i);
+    if (m) maxNum = Math.max(maxNum, parseInt(m[1], 10));
+  });
+  const usedIds = new Set();
+  cleaned.forEach(p => {
+    if (!p.id || usedIds.has(p.id)) {
+      maxNum += 1;
+      p.id = "PKG-" + String(maxNum).padStart(3, "0");
+      fixedIds += 1;
+    }
+    usedIds.add(p.id);
+  });
+  if (removedDups > 0 || fixedIds > 0) {
+    DB.jp_parcels = cleaned;
+    if (typeof saveDbToLocalStorage === "function") saveDbToLocalStorage(DB, { silent: true });
+    if (typeof scheduleCloudAutoPush === "function") scheduleCloudAutoPush();
+    if (typeof showToast === "function") {
+      const parts = [];
+      if (removedDups > 0) parts.push(`清理 ${removedDups} 条重复包裹`);
+      if (fixedIds > 0) parts.push(`重编 ${fixedIds} 个撞号包裹 ID`);
+      showToast(`✓ 已自动修复包裹数据：${parts.join("、")}`);
+    }
+  }
+}
+
 function renderJpModule() {
   if (!DB) return;
+  sanitizeJpParcelsIntegrity();
   syncJpSubTabUI(jpActiveSubTab);
   updateJpWebhookNavBtn();
   injectJpTrackStackStyles();
@@ -6019,7 +6092,7 @@ function confirmConsolidate() {
   const catStr = [...new Set(selected.map(x => x.category))].slice(0, 2).join(" + ") || "合箱包裹";
   const declEnStr = [...new Set(selected.map(x => sanitizeEnDecl(x.decl_en || resolveEnDeclForCat(x.category)).trim()).filter(Boolean))].slice(0, 2).join(" / ") || resolveEnDeclForCat(catStr);
   const newPkg = {
-    id: "PKG-" + String((DB.jp_parcels || []).length + 1).padStart(3, "0"),
+    id: generateNextJpParcelId(DB.jp_parcels),
     who, platform: plats[0], route,
     item_ids: selected.map(x => x.id),
     category: catStr,
@@ -7366,7 +7439,7 @@ function splitSelectedSubItems(pkgIdx) {
   p.name = rest.join("\n");
   const newPkg = {
     ...JSON.parse(JSON.stringify(p)),
-    id: "PKG-" + String((DB.jp_parcels || []).length + 1).padStart(3, "0"),
+    id: generateNextJpParcelId(DB.jp_parcels),
     name: picked.join("\n"),
     tracking_no: "",
     days_anchor: getJpLocalDateStr(),
@@ -10402,7 +10475,7 @@ function confirmRecDraftParcel(who) {
   const catStr = [...new Set(selected.map(x => x.category))].slice(0, 2).join(" + ") || "合箱包裹";
   const declEnStr = [...new Set(selected.map(x => sanitizeEnDecl(x.decl_en || resolveEnDeclForCat(x.category)).trim()).filter(Boolean))].slice(0, 2).join(" / ") || resolveEnDeclForCat(catStr);
   const newPkg = {
-    id: "PKG-" + String((DB.jp_parcels || []).length + 1).padStart(3, "0"),
+    id: generateNextJpParcelId(DB.jp_parcels),
     who,
     platform: plats[0],
     route,
@@ -10724,7 +10797,7 @@ function confirmJpRecPlanBox(planId) {
   const catStr = [...new Set(selected.map(x => x.category))].slice(0, 2).join(" + ") || "合箱包裹";
   const declEnStr = [...new Set(selected.map(x => sanitizeEnDecl(x.decl_en || resolveEnDeclForCat(x.category)).trim()).filter(Boolean))].slice(0, 2).join(" / ") || resolveEnDeclForCat(catStr);
   const newPkg = {
-    id: "PKG-" + String((DB.jp_parcels || []).length + 1).padStart(3, "0"),
+    id: generateNextJpParcelId(DB.jp_parcels),
     who: plan.who,
     platform: plats[0],
     route,
@@ -11865,16 +11938,18 @@ function saveJpParcel() {
   const trackNo = document.getElementById("jpTrack").value.trim();
   const rawPlanWin = (document.getElementById("jpPlanWin")?.value || "").trim();
   const isShippedSave = Boolean(trackNo) || st === "运输中" || st === "DONE" || (intlStg && intlStg !== "待发出");
+  const existingPkg = editingJpParcelIdx >= 0 ? DB.jp_parcels[editingJpParcelIdx] : null;
   const obj = {
-    id: editingJpParcelIdx >= 0 ? DB.jp_parcels[editingJpParcelIdx].id : ("PKG-" + String(DB.jp_parcels.length + 1).padStart(3, "0")),
+    ...(existingPkg && Array.isArray(existingPkg.item_ids) ? { item_ids: existingPkg.item_ids } : {}),
+    id: existingPkg ? existingPkg.id : generateNextJpParcelId(DB.jp_parcels),
     who: document.getElementById("jpWho").value, platform: document.getElementById("jpPlat").value,
     tracking_no: trackNo, route: document.getElementById("jpRoute").value,
     category: document.getElementById("jpCat").value.trim() || "综合包裹",
     decl_en: sanitizeEnDecl(document.getElementById("jpDeclEn")?.value || "").trim(),
     weight_label: wLbl,
-    weight_g: editingJpParcelIdx >= 0 ? (DB.jp_parcels[editingJpParcelIdx].weight_g || 0) : 0,
+    weight_g: existingPkg ? (existingPkg.weight_g || 0) : 0,
     price_jpy: Math.max(0, Math.round(Number(document.getElementById("jpPriceJpy")?.value) || 0)),
-    is_heavy: wLbl.includes("重物"), is_box: editingJpParcelIdx >= 0 ? !!DB.jp_parcels[editingJpParcelIdx].is_box : false,
+    is_heavy: wLbl.includes("重物"), is_box: existingPkg ? !!existingPkg.is_box : false,
     name, jp_local_stage: document.getElementById("jpLocalStg").value, intl_stage: intlStg,
     transit_days: daysVal === "" ? null : parseInt(daysVal, 10), days_anchor: getJpLocalDateStr(), status: st, needs_action: needsAct,
     plan_window: isShippedSave ? "" : rawPlanWin,
@@ -14100,14 +14175,26 @@ function mergeArrayByKey(localArr, remoteArr, keyFn, preferLocalDefault) {
   const map = new Map();
   const order = [];
   lArr.forEach((item, idx) => {
-    const k = keyFn(item, "L" + idx);
+    let k = keyFn(item, "L" + idx);
+    if (map.has(k)) {
+      const existing = map.get(k).local;
+      if (JSON.stringify(existing) === JSON.stringify(item)) return;
+      k = `${k}__Ldup${idx}`;
+    }
     map.set(k, { local: item, remote: null });
     order.push(k);
   });
   rArr.forEach((item, idx) => {
-    const k = keyFn(item, "R" + idx);
+    let k = keyFn(item, "R" + idx);
     if (map.has(k)) {
-      map.get(k).remote = item;
+      const slot = map.get(k);
+      if (!slot.remote) {
+        slot.remote = item;
+      } else if (JSON.stringify(slot.remote) !== JSON.stringify(item)) {
+        k = `${k}__Rdup${idx}`;
+        map.set(k, { local: null, remote: item });
+        order.push(k);
+      }
     } else {
       map.set(k, { local: null, remote: item });
       order.push(k);
@@ -14122,6 +14209,68 @@ function mergeArrayByKey(localArr, remoteArr, keyFn, preferLocalDefault) {
     const preferLocal = lt === rt ? preferLocalDefault : lt > rt;
     return mergeObjectFields(pair.local, pair.remote, preferLocal);
   });
+}
+
+function normalizeMergedJpParcels(list) {
+  if (!Array.isArray(list) || !list.length) return list || [];
+  const out = [];
+  const seenExact = new Map();
+  for (const p of list) {
+    if (!p || typeof p !== "object") continue;
+    const trk = String(p.tracking_no || p.track || "").trim().toUpperCase();
+    const who = String(p.who || "").trim().toLowerCase();
+    const nm = String(p.name || "").trim().toLowerCase();
+    if (trk) {
+      const exactKey = `TRK:${trk}|${who}|${nm}`;
+      if (seenExact.has(exactKey)) {
+        const prevIdx = seenExact.get(exactKey);
+        const prev = out[prevIdx];
+        const preferNew = Number(p._updated_at || 0) > Number(prev._updated_at || 0);
+        out[prevIdx] = mergeObjectFields(prev, p, !preferNew);
+        continue;
+      }
+      seenExact.set(exactKey, out.length);
+    }
+    out.push(p);
+  }
+  const deduped = [];
+  for (const p of out) {
+    const trk = String(p.tracking_no || "").trim().toUpperCase();
+    const who = String(p.who || "").trim().toLowerCase();
+    const nm = String(p.name || "").trim().toLowerCase();
+    const matchIdx = deduped.findIndex(x =>
+      x.id && p.id && x.id === p.id &&
+      String(x.who || "").trim().toLowerCase() === who &&
+      String(x.name || "").trim().toLowerCase() === nm
+    );
+    if (matchIdx >= 0) {
+      const prev = deduped[matchIdx];
+      const prevTrk = String(prev.tracking_no || "").trim().toUpperCase();
+      if (!prevTrk && trk) {
+        deduped[matchIdx] = mergeObjectFields(prev, p, false);
+        continue;
+      }
+      if (prevTrk && !trk) {
+        deduped[matchIdx] = mergeObjectFields(prev, p, true);
+        continue;
+      }
+    }
+    deduped.push(p);
+  }
+  let maxNum = 0;
+  deduped.forEach(p => {
+    const m = String(p.id || "").match(/^PKG-(\d+)$/i);
+    if (m) maxNum = Math.max(maxNum, parseInt(m[1], 10));
+  });
+  const usedIds = new Set();
+  deduped.forEach(p => {
+    if (!p.id || usedIds.has(p.id)) {
+      maxNum += 1;
+      p.id = "PKG-" + String(maxNum).padStart(3, "0");
+    }
+    usedIds.add(p.id);
+  });
+  return deduped;
 }
 
 function smartMergeDatabases(localDb, remoteDb) {
@@ -14145,7 +14294,20 @@ function smartMergeDatabases(localDb, remoteDb) {
     merged.jp_warehouse = mergeArrayByKey(localDb.jp_warehouse, remoteDb.jp_warehouse, (x, fb) => x.id || x.name || fb, preferLocal);
   }
   if (Array.isArray(localDb.jp_parcels) || Array.isArray(remoteDb.jp_parcels)) {
-    merged.jp_parcels = mergeArrayByKey(localDb.jp_parcels, remoteDb.jp_parcels, (x, fb) => x.track || x.id || fb, preferLocal);
+    const rawParcels = mergeArrayByKey(
+      localDb.jp_parcels,
+      remoteDb.jp_parcels,
+      (x, fb) => {
+        const trk = String(x.tracking_no || x.track || "").trim().toUpperCase();
+        if (trk) return "TRK:" + trk;
+        const who = String(x.who || "").trim().toLowerCase();
+        const nm = String(x.name || "").trim().toLowerCase();
+        if (x.id) return `ID:${x.id}|${who}|${nm.slice(0, 40)}`;
+        return fb;
+      },
+      preferLocal
+    );
+    merged.jp_parcels = normalizeMergedJpParcels(rawParcels);
   }
   if (Array.isArray(localDb.jp_receivers) || Array.isArray(remoteDb.jp_receivers)) {
     merged.jp_receivers = mergeArrayByKey(localDb.jp_receivers, remoteDb.jp_receivers, (x, fb) => x.who || x.name || x.id || fb, preferLocal);
