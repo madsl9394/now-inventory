@@ -7943,8 +7943,9 @@ function renderJpTransitCompactRow(p, idx) {
     daysCls = days >= sla.over ? "is-over" : "is-warn";
     daysTxt = days > 0 ? `清关中 ${days}天` : "清关中";
   } else if (isRel) {
+    const relLbl = p.intl_stage === "派送中" ? "派送中" : "已放行";
     daysCls = "is-green";
-    daysTxt = days > 0 ? `派送中 ${days}天` : "派送中";
+    daysTxt = days > 0 ? `${relLbl} ${days}天` : relLbl;
   } else if (days > 0) {
     if (days >= sla.over) { daysCls = "is-over"; daysTxt = `超期 ${days}天`; }
     else if (days >= sla.warn) { daysCls = "is-warn"; daysTxt = `运输中 ${days}天`; }
@@ -9346,7 +9347,7 @@ function renderJpTransitConflictMatrix(list, allParcels) {
                 : (!shipped && !isAbn && !isCust ? `<span class="jp-cf-pre-tag is-pre" title="尚未发出">未发${pw && pw !== "近期" ? `(${esc(pw)})` : ""}</span>` : "");
           const stageTxt = isAbn ? "异常"
             : isCust ? "清关中"
-            : bkt === "released" ? (String(p.intl_stage || "").includes("派送") ? "派送中" : "已放行")
+            : bkt === "released" ? (p.intl_stage === "派送中" ? "派送中" : "已放行")
             : bkt === "arrived_cn" ? "已抵华"
             : bkt === "departed" ? "运输中"
             : isReservedPre ? "预安排"
