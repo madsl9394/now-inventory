@@ -928,6 +928,32 @@
   .grade-badge.grade-b { background: #221707; border-color: #eab308; color: #fbbf24; }
   .grade-badge.grade-c { background: #221208; border-color: #f97316; color: #fb923c; }
   .grade-badge.grade-junk { background: #240a12; border-color: #ff003c; color: #ff4d6d; }
+  .col-grade-cell { cursor: pointer; min-width: 58px; }
+  .col-grade-cell:hover .grade-badge, .grade-trigger-inline:hover .grade-badge { filter: brightness(1.18); }
+  .grade-empty-hint {
+    display: inline-flex; align-items: center; justify-content: center;
+    font-family: var(--font-mono); font-size: 10.5px; color: var(--muted);
+    padding: 2px 6px; border: 1px dashed rgba(148,163,184,0.28);
+    opacity: 0; transition: opacity .15s, border-color .15s, color .15s; white-space: nowrap;
+  }
+  .data-table tbody tr:hover .grade-empty-hint, .col-grade-cell:hover .grade-empty-hint { opacity: 1; }
+  .col-grade-cell:hover .grade-empty-hint { border-color: var(--cyan); color: var(--cyan); }
+  .grade-trigger-inline { display: inline-flex; align-items: center; cursor: pointer; }
+  .grade-card-add {
+    background: transparent; border: 1px dashed rgba(148,163,184,0.35); color: var(--muted);
+    font-family: var(--font-mono); font-size: 10px; padding: 1px 6px; cursor: pointer;
+    transition: border-color .15s, color .15s;
+  }
+  .grade-card-add:hover { border-color: var(--cyan); color: var(--cyan); }
+  .grade-pop-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .grade-pop-btn {
+    display: flex; align-items: center; gap: 7px; padding: 6px 8px;
+    background: var(--void); border: 1px solid var(--border); color: var(--ink);
+    cursor: pointer; text-align: left; font-family: inherit; transition: all .12s;
+  }
+  .grade-pop-btn:hover { border-color: var(--cyan); background: rgba(0,240,255,.08); }
+  .grade-pop-btn.is-current { border-color: var(--yellow); background: rgba(250,204,21,.1); box-shadow: inset 0 0 0 1px rgba(250,204,21,.35); }
+  .grade-pop-lbl { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
   /* ===== CARDS (CLOSED CHAMFER BORDER) ===== */
   .inv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(315px, 1fr)); gap: 13px; }
@@ -28959,6 +28985,49 @@ function applyWishPopover(focused) {
   moveInventoryItemsToWishlist([idx], focused);
 }
 
+function openGradePopover(event, idx) {
+  event.stopPropagation();
+  const it = DB.inventory[idx];
+  const pop = document.getElementById("qePopover");
+  if (!it || !pop) return;
+  qePopoverIdx = idx;
+  const cur = (it.grade || "").trim();
+  pop.innerHTML = `
+    <div class="qe-pop-head">
+      <span>HARD OFF GRADE // ${esc(it.sku)}</span>
+      <button class="btn btn-sm" style="min-height:22px;padding:1px 6px;" onclick="closeLocPopover()">✕</button>
+    </div>
+    <div style="font-size:12px;color:var(--ink);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(it.brand)} ${esc(it.model)}</div>
+    <div class="grade-pop-grid">
+      ${INV_GRADE_OPTS.map(g => {
+        const m = INV_GRADE_META[g];
+        return `<button type="button" class="grade-pop-btn ${cur === g ? "is-current" : ""}" onclick="applyGradePopover('${g}')"><span class="grade-badge ${m.cls}">${m.badge}</span><span class="grade-pop-lbl">${esc(m.label)}</span></button>`;
+      }).join("")}
+    </div>
+    ${cur ? `<button type="button" class="btn btn-sm" style="width:100%;justify-content:center;color:var(--muted);" onclick="applyGradePopover('')">清空等级（留空）</button>` : ""}
+  `;
+  pop.classList.add("open");
+  const rect = event.currentTarget.getBoundingClientRect();
+  const pw = 310;
+  const ph = pop.offsetHeight || 220;
+  let left = Math.min(rect.left, window.innerWidth - pw - 12);
+  left = Math.max(12, left);
+  let top = rect.bottom + 6;
+  if (top + ph > window.innerHeight - 12) top = Math.max(12, rect.top - ph - 6);
+  pop.style.left = left + "px";
+  pop.style.top = top + "px";
+}
+
+function applyGradePopover(val) {
+  if (qePopoverIdx < 0 || !DB.inventory[qePopoverIdx]) return;
+  const it = DB.inventory[qePopoverIdx];
+  it.grade = val || "";
+  it._updated_at = Date.now();
+  closeLocPopover();
+  const label = it.grade ? (INV_GRADE_META[it.grade]?.badge || it.grade) : "留空";
+  persistDB(`已将 ${it.sku} 成色等级设为「${label}」`);
+}
+
 function moveCurrentItemToWishlist(focused) {
   if (editingIdx < 0 || !DB.inventory[editingIdx]) return;
   const idx = editingIdx;
@@ -29534,7 +29603,7 @@ function renderInventory() {
                 <td><div>${esc(it.cat)}</div><div class="t-model-sub">${esc(it.sub)}</div></td>
                 <td style="font-family:var(--font-mono)">${it.qty}${esc(it.unit)}</td>
                 <td>${invQuickMode ? inlineSel(idx, 'inv_status', INV_STATUS_OPTS, it.inv_status) : `<span class="dot-pill ${statusDotCls(it.inv_status)}"><i></i>${esc(it.inv_status)}</span>`}</td>
-                <td>${invQuickMode ? inlineGradeSel(idx, it.grade || '') : renderInvGradeBadge(it.grade)}</td>
+                <td class="col-grade-cell" ${invQuickMode ? '' : `onclick="openGradePopover(event, ${idx})" title="点击快速选择 HARD OFF 6级成色"`}>${invQuickMode ? inlineGradeSel(idx, it.grade || '') : (it.grade ? renderInvGradeBadge(it.grade) : '<span class="grade-empty-hint">＋ 评级</span>')}</td>
                 <td>${invQuickMode ? inlineSel(idx, 'cond', INV_COND_OPTS, it.cond) : `<span class="dot-pill ${condDotCls(it.cond)}"><i></i>${esc(it.cond)}</span>`}</td>
                 <td style="color:var(--yellow);font-size:12px">${invQuickMode ? inlineSel(idx, 'strategy', INV_STRAT_OPTS, it.strategy) : esc(it.strategy)}</td>
                 <td onclick="openLocPopover(event, ${idx})"><span class="qe-loc-btn ${loc ? '' : 'empty'}" title="点击快速分配纸箱/仓库">${loc ? `${esc(locPath)} ✎` : '＋ 立即装箱'}</span>${loc ? `<button type="button" class="qe-chip" style="padding:1px 5px;font-size:10px;margin-left:4px;" onclick="event.stopPropagation();jumpToStorageLoc('${esc(loc)}')" title="跳转到库位地图并定位此箱子">↗</button>` : ''}</td>
@@ -29557,7 +29626,7 @@ function renderInventory() {
       const repTktIdx = findRepairTicketForInv(it);
       const srcTxt = (it.tags || it.source || "").trim();
       const statusParts = [
-        it.grade ? renderInvGradeBadge(it.grade) : "",
+        it.grade ? `<span class="grade-trigger-inline" onclick="openGradePopover(event, ${idx})" title="点击快速切换成色等级">${renderInvGradeBadge(it.grade)}</span>` : `<button type="button" class="grade-card-add" onclick="openGradePopover(event, ${idx})" title="点击快速设置 HARD OFF 6级成色">＋评级</button>`,
         `<span class="${notInStock ? "inv-blade-flag-amber" : ""}">${esc(it.inv_status)}</span>`,
         `<span class="${isFault ? "inv-blade-flag-warn" : ""}">${esc(it.cond)}</span>`,
         it.strategy ? `<span>${esc(it.strategy)}</span>` : "",
