@@ -28119,8 +28119,13 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
                 <tr style="cursor:pointer;" onclick="openEditModal(${idx})">
                   <td class="t-sku">${e(it.sku)}</td>
                   <td>
-                    <div class="t-model-main">${e(it.brand)} ${e(it.model)} ${it.box === "是" ? '<span style="color:var(--green);font-size:10px;">[BOX]</span>' : ''}</div>
-                    <div class="t-model-sub">${e(it.cat)} · ${it.qty}${e(it.unit)} (需${plan.boxes}箱)</div>
+                    <div class="inv-thumb-wrap">
+                      ${typeof getInvPhotoThumbHtml === "function" ? getInvPhotoThumbHtml(it, "inv-photo-thumb") : ""}
+                      <div style="min-width:0;">
+                        <div class="t-model-main">${e(it.brand)} ${e(it.model)} ${it.box === "是" ? '<span style="color:var(--green);font-size:10px;">[BOX]</span>' : ''}</div>
+                        <div class="t-model-sub">${e(it.cat)} · ${it.qty}${e(it.unit)} (需${plan.boxes}箱)</div>
+                      </div>
+                    </div>
                   </td>
                   <td style="font-family:var(--font-mono);font-size:11.5px;color:var(--muted);">${e(it.est_dim_mm || "待测")}</td>
                   <td style="font-family:var(--font-mono);font-size:11.5px;white-space:nowrap;">
@@ -28577,6 +28582,11 @@ function injectStoreOpsStyles() {
     .ops-photo-thumb img { width:100%; height:100%; object-fit:cover; display:block; }
     .ops-photo-del { position:absolute; top:2px; right:2px; width:20px; height:20px; border:none; background:rgba(11,10,16,.86); color:var(--crimson); font-size:12px; cursor:pointer; display:flex; align-items:center; justify-content:center; }
     .ops-photo-badge { display:inline-flex; align-items:center; gap:3px; padding:1px 5px; font-family:var(--font-mono); font-size:10px; color:var(--cyan); border:1px solid rgba(0,240,255,.38); background:rgba(0,240,255,.08); cursor:pointer; vertical-align:middle; margin-left:5px; }
+    .inv-thumb-wrap { display:flex; align-items:center; gap:10px; }
+    .inv-photo-thumb { width:46px; height:46px; flex-shrink:0; object-fit:cover; border:1px solid rgba(0,240,255,.38); background:#0D0B14; cursor:zoom-in; transition:transform .15s ease, border-color .15s ease, box-shadow .15s ease; }
+    .inv-photo-thumb:hover { transform:scale(1.08); border-color:var(--cyan); box-shadow:0 0 10px rgba(0,240,255,.35); }
+    .inv-card-thumb { width:72px; height:72px; flex-shrink:0; object-fit:cover; border:1px solid rgba(0,240,255,.38); background:#0D0B14; cursor:zoom-in; transition:transform .15s ease, border-color .15s ease; }
+    .inv-card-thumb:hover { transform:scale(1.06); border-color:var(--cyan); }
     .audit-modal { max-width:680px !important; width:96% !important; max-height:92vh; overflow-y:auto; }
     .audit-prog-bar { height:5px; background:var(--void); border:1px solid var(--border-soft); margin:8px 0 12px; overflow:hidden; }
     .audit-prog-fill { height:100%; background:var(--cyan); transition:width .2s ease; }
@@ -28737,6 +28747,14 @@ function getInvPhotoBadgeHtml(it) {
   const first = photos[0].replace(/'/g, "\\'");
   const skuEsc = String(it.sku || "").replace(/'/g, "\\'");
   return `<span class="ops-photo-badge" onclick="event.stopPropagation();openPhotoLightbox('${first}', '${skuEsc} 实拍图 (共${photos.length}张)')" title="点击查看大图">IMG×${photos.length}</span>`;
+}
+function getInvPhotoThumbHtml(it, cls = "inv-photo-thumb") {
+  const photos = getItemPhotos(it);
+  if (!photos.length) return "";
+  const firstSrc = photos[0].replace(/"/g, "&quot;");
+  const firstJs = photos[0].replace(/'/g, "\\'");
+  const titleEsc = `${String(it.sku || "")} ${String(it.brand || "")} ${String(it.model || "")}`.trim().replace(/'/g, "\\'");
+  return `<img class="${cls}" src="${firstSrc}" loading="lazy" alt="${titleEsc}" onclick="event.stopPropagation();openPhotoLightbox('${firstJs}', '${titleEsc} (共${photos.length}张)')" onerror="this.style.display='none'" title="点击查看大图">`;
 }
 
 let labelPrintItems = [], labelLayoutMode = "mode-thermal-50", labelQrMode = "url";
@@ -30827,8 +30845,13 @@ function renderInventory() {
                 <td style="text-align:center;" onclick="event.stopPropagation()"><input type="checkbox" class="inv-cb" ${sel ? 'checked' : ''} onchange="toggleInvSelect('${esc(it.sku)}', this.checked)"></td>
                 <td class="t-sku">${esc(it.sku)}</td>
                 <td class="col-model">
-                  <div class="t-model-main">${esc(it.brand)} ${esc(it.model)} ${it.box === "是" ? '<span style="color:var(--green);font-family:var(--font-mono);font-size:10.5px">[BOX]</span>' : ''}${typeof getSetLockBadgeHtml === "function" ? getSetLockBadgeHtml(it) : ''}${typeof getInvPhotoBadgeHtml === "function" ? getInvPhotoBadgeHtml(it) : ''}</div>
-                  ${it.variant ? `<div class="t-model-sub">${esc(it.variant)}</div>` : ''}
+                  <div class="inv-thumb-wrap">
+                    ${typeof getInvPhotoThumbHtml === "function" ? getInvPhotoThumbHtml(it, "inv-photo-thumb") : ""}
+                    <div style="min-width:0;">
+                      <div class="t-model-main">${esc(it.brand)} ${esc(it.model)} ${it.box === "是" ? '<span style="color:var(--green);font-family:var(--font-mono);font-size:10.5px">[BOX]</span>' : ''}${typeof getSetLockBadgeHtml === "function" ? getSetLockBadgeHtml(it) : ''}${typeof getInvPhotoBadgeHtml === "function" ? getInvPhotoBadgeHtml(it) : ''}</div>
+                      ${it.variant ? `<div class="t-model-sub">${esc(it.variant)}</div>` : ''}
+                    </div>
+                  </div>
                 </td>
                 <td><div>${esc(it.cat)}</div><div class="t-model-sub">${esc(it.sub)}</div></td>
                 <td style="font-family:var(--font-mono)">${it.qty}${esc(it.unit)}</td>
@@ -30877,9 +30900,12 @@ function renderInventory() {
           </div>
           <span class="inv-blade-qty">${it.qty}${esc(it.unit)}</span>
         </div>
-        <div class="inv-blade-mid">
-          <div class="item-title">${esc(it.brand)} ${esc(it.model)}${typeof getInvPhotoBadgeHtml === "function" ? getInvPhotoBadgeHtml(it) : ''}</div>
-          ${it.variant ? `<div class="item-sub">${esc(it.variant)}</div>` : ""}
+        <div class="inv-blade-mid" style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+          <div style="min-width:0;flex:1 1 auto;">
+            <div class="item-title">${esc(it.brand)} ${esc(it.model)}${typeof getInvPhotoBadgeHtml === "function" ? getInvPhotoBadgeHtml(it) : ''}</div>
+            ${it.variant ? `<div class="item-sub">${esc(it.variant)}</div>` : ""}
+          </div>
+          ${typeof getInvPhotoThumbHtml === "function" ? getInvPhotoThumbHtml(it, "inv-card-thumb") : ""}
         </div>
         <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:nowrap;">
           <div class="inv-blade-loc ${loc ? '' : 'empty'}" style="flex:1 1 auto;min-width:0;" onclick="openLocPopover(event, ${idx})" title="点击快速分配纸箱/仓库">${loc ? `LOC // ${esc(locPath)}` : '＋ 立即装箱'}</div>
