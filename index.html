@@ -3167,7 +3167,7 @@
             <div id="invSummary" style="font-size:11.5px;color:var(--muted);white-space:nowrap;">共 0 条</div>
           </div>
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-            <button class="btn btn-sm" id="invBatchSpecBtn" onclick="startBatchSpecFetch()" title="通过 Cloudflare Worker 批量抓取尺寸、重量、设备参考图与维修手册">⚡ 批量抓规格/图</button>
+            <button class="btn btn-sm" id="invBatchSpecBtn" onclick="openBatchSpecMenu(event)" title="选择抓取范围：仅无图 / 缺尺寸 / 已勾选 / 全部 / 配置Worker">⚡ 批量抓规格/图 ▾</button>
             <button class="btn btn-sm btn-cyan" onclick="openFieldAuditModal('filtered')" title="对当前筛选结果开启单手现场盘点卡片流">现场盘点</button>
             <button class="btn btn-sm" onclick="openLabelsForCurrentSelection()" title="为已勾选或当前筛选设备生成 SKU 二维码资产标签并打印">打印标签</button>
             <button class="btn btn-sm" id="invQuickModeBtn" onclick="toggleInvQuickMode()" title="开启后可在表格中直接修改状态/策略/位置，并支持批量勾选加入纸箱或仓库">[QE] 快速编辑</button>
@@ -28210,6 +28210,9 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
   const SPEC_WORKER_URL_KEY = "NOW_SPEC_WORKER_URL";
   let modalDraftSpecProfile = null;
   let batchState = { running: false, stop: false, done: 0, total: 0, hits: 0 };
+  let batchLimit = 20; // 0 = 全部
+  let batchFilters = { no_photo: true, no_dim: true, checked_only: false, force_all: false };
+  let batchValidPool = [];
 
   function cleanSlug(model) {
     return String(model || "")
@@ -28416,7 +28419,146 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     }
   };
 
-  window.startBatchSpecFetch = async function () {
+  function computeBatchTargets(pool) {
+    let list = pool;
+    if (batchFilters.checked_only) {
+      list = (typeof invSelectedSkus !== "undefined") ? list.filter(it => invSelectedSkus.has(it.sku)) : [];
+    }
+    if (batchFilters.force_all) return list;
+    return list.filter(it => {
+      const missPhoto = batchFilters.no_photo && (!Array.isArray(it.photos) || !it.photos.length);
+      const missDim = batchFilters.no_dim && (!(it.est_dim_mm || "").trim() || !it.weight_kg);
+      return missPhoto || missDim;
+    });
+  }
+
+  function syncBatchMenuUI() {
+    document.querySelectorAll("#specBatchMenuPop .spec-chk-btn").forEach(b => {
+      const key = b.dataset.key;
+      const on = !!batchFilters[key];
+      b.style.borderColor = on ? "var(--cyan)" : "rgba(139,144,167,.25)";
+      b.style.background = on ? "rgba(0,240,255,.12)" : "rgba(255,255,255,.02)";
+      const box = b.querySelector(".spec-chk-box");
+      if (box) box.textContent = on ? "☑" : "☐";
+    });
+    document.querySelectorAll("#specBatchMenuPop .spec-lim-btn").forEach(b => {
+      const act = Number(b.dataset.lim) === batchLimit;
+      b.style.borderColor = act ? "var(--yellow)" : "var(--border)";
+      b.style.color = act ? "var(--yellow)" : "var(--muted)";
+      b.style.background = act ? "rgba(252,238,9,.14)" : "transparent";
+    });
+    const goBtn = document.getElementById("specBatchStartBtn");
+    if (goBtn) {
+      const matched = computeBatchTargets(batchValidPool).length;
+      const runCnt = batchLimit > 0 ? Math.min(matched, batchLimit) : matched;
+      goBtn.disabled = runCnt === 0;
+      goBtn.style.opacity = runCnt === 0 ? "0.45" : "1";
+      goBtn.style.cursor = runCnt === 0 ? "not-allowed" : "pointer";
+      goBtn.textContent = runCnt > 0 ? `⚡ 立即开始抓取（命中 ${matched} 台 · 本次 ${runCnt} 台）` : "请至少勾选一个抓取条件";
+    }
+  }
+
+  window.toggleBatchSpecFilter = function (key) {
+    batchFilters[key] = !batchFilters[key];
+    syncBatchMenuUI();
+  };
+
+  window.setBatchSpecLimit = function (n) {
+    batchLimit = n;
+    syncBatchMenuUI();
+  };
+
+  function closeBatchSpecMenu() {
+    const old = document.getElementById("specBatchMenuPop");
+    if (old) old.remove();
+  }
+
+  window.openBatchSpecMenu = function (ev) {
+    if (batchState.running) {
+      batchState.stop = true;
+      return;
+    }
+    if (ev && ev.stopPropagation) ev.stopPropagation();
+    const existing = document.getElementById("specBatchMenuPop");
+    if (existing) { existing.remove(); return; }
+
+    const pool = (typeof lastFilteredInv !== "undefined" && lastFilteredInv.length)
+      ? lastFilteredInv.map(x => x.it)
+      : ((typeof DB !== "undefined" && DB.inventory) || []);
+    batchValidPool = pool.filter(it => it.cat !== "实体媒介 / 耗材" && it.cat !== "配件 / 周边");
+    const noPhotoCnt = batchValidPool.filter(it => !Array.isArray(it.photos) || !it.photos.length).length;
+    const noDimCnt = batchValidPool.filter(it => !(it.est_dim_mm || "").trim() || !it.weight_kg).length;
+    const checkedCnt = (typeof invSelectedSkus !== "undefined" && invSelectedSkus.size)
+      ? batchValidPool.filter(it => invSelectedSkus.has(it.sku)).length
+      : 0;
+
+    const pop = document.createElement("div");
+    pop.id = "specBatchMenuPop";
+    pop.style.cssText = "position:fixed;z-index:9999;width:300px;background:#110F1A;border:1px solid var(--cyan);box-shadow:0 14px 36px rgba(0,0,0,.9);padding:10px;display:flex;flex-direction:column;gap:8px;";
+    const btn = document.getElementById("invBatchSpecBtn");
+    if (btn) {
+      const r = btn.getBoundingClientRect();
+      pop.style.top = Math.min(window.innerHeight - 400, r.bottom + 6) + "px";
+      pop.style.left = Math.max(10, Math.min(window.innerWidth - 310, r.left)) + "px";
+    } else {
+      pop.style.top = "80px";
+      pop.style.right = "20px";
+    }
+
+    const chkBtn = (key, icon, label, cnt, sub) => `
+      <button type="button" class="spec-chk-btn" data-key="${key}" onclick="toggleBatchSpecFilter('${key}')" style="display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;padding:6px 8px;border:1px solid rgba(139,144,167,.25);background:rgba(255,255,255,.02);color:var(--text);cursor:pointer;text-align:left;font-size:12px;">
+        <div style="display:flex;align-items:center;gap:7px;">
+          <span class="spec-chk-box" style="color:var(--cyan);font-size:13px;">☐</span>
+          <div><div style="font-weight:700;">${icon} ${label}</div><div style="font-size:10px;color:var(--muted);">${sub}</div></div>
+        </div>
+        <span style="font-family:var(--font-mono);color:var(--cyan);font-weight:700;">${cnt}</span>
+      </button>`;
+
+    const limBtn = (n, lbl) => `<button type="button" class="spec-lim-btn" data-lim="${n}" onclick="setBatchSpecLimit(${n})" style="flex:1;padding:4px 4px;font-family:var(--font-mono);font-size:11px;cursor:pointer;border:1px solid var(--border);color:var(--muted);background:transparent;">${lbl}</button>`;
+
+    pop.innerHTML = `
+      <div style="font-family:var(--font-mono);font-size:11px;color:var(--yellow);display:flex;justify-content:space-between;align-items:center;">
+        <span>BATCH SPEC // 批量抓取配置</span>
+        <span style="cursor:pointer;color:var(--muted);padding:0 4px;" onclick="document.getElementById('specBatchMenuPop')?.remove()">✕</span>
+      </div>
+      <div>
+        <div style="font-size:10.5px;color:var(--muted);margin-bottom:5px;">① 勾选抓取条件（可多选，一次同时抓图+尺寸+重量+手册）：</div>
+        <div style="display:flex;flex-direction:column;gap:4px;">
+          ${chkBtn("no_photo", "🖼", "补齐无图设备", noPhotoCnt, "还没有设备参考图的")}
+          ${chkBtn("no_dim", "📐", "补齐缺尺寸 / 净重", noDimCnt, "尺寸或重量为空的")}
+          ${chkBtn("checked_only", "☑", "限定仅抓列表已勾选", checkedCnt, "只处理你手动打钩的设备")}
+          ${chkBtn("force_all", "🔄", "强制重抓全部", batchValidPool.length, "含已有图/尺寸的也全部覆盖重抓")}
+        </div>
+      </div>
+      <div>
+        <div style="font-size:10.5px;color:var(--muted);margin-bottom:5px;">② 选择单次抓取数量：</div>
+        <div style="display:flex;gap:4px;">
+          ${limBtn(10, "10台")}${limBtn(20, "20台")}${limBtn(50, "50台")}${limBtn(100, "100台")}${limBtn(0, "全部")}
+        </div>
+      </div>
+      <button type="button" id="specBatchStartBtn" onclick="runBatchSpecMode()" style="width:100%;padding:9px 10px;background:var(--yellow);color:#120C04;border:none;font-family:var(--font-mono);font-size:12px;font-weight:800;cursor:pointer;letter-spacing:.02em;">⚡ 立即开始抓取</button>
+      <button type="button" onclick="document.getElementById('specBatchMenuPop')?.remove();configureSpecWorkerUrl();" style="padding:5px 8px;background:transparent;border:1px dashed var(--border);color:var(--muted);font-size:11px;cursor:pointer;text-align:center;">⚙ 配置 Cloudflare Worker 地址</button>
+    `;
+    document.body.appendChild(pop);
+    syncBatchMenuUI();
+    setTimeout(() => {
+      const onDoc = (e) => {
+        if (!pop.contains(e.target) && e.target !== btn) {
+          pop.remove();
+          document.removeEventListener("click", onDoc);
+        }
+      };
+      document.addEventListener("click", onDoc);
+    }, 10);
+  };
+
+  window.runBatchSpecMode = function () {
+    closeBatchSpecMenu();
+    startBatchSpecFetch("custom");
+  };
+
+  window.startBatchSpecFetch = async function (mode) {
+    if (!mode) { openBatchSpecMenu(); return; }
     if (batchState.running) {
       batchState.stop = true;
       return;
@@ -28428,12 +28570,15 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     const pool = (typeof lastFilteredInv !== "undefined" && lastFilteredInv.length)
       ? lastFilteredInv.map(x => x.it)
       : ((typeof DB !== "undefined" && DB.inventory) || []);
-    const targets = pool.filter(it => it.cat !== "实体媒介 / 耗材" && it.cat !== "配件 / 周边" && !(it.spec_profile && it.spec_profile.fetched_at));
+    const validPool = pool.filter(it => it.cat !== "实体媒介 / 耗材" && it.cat !== "配件 / 周边");
+    let targets = computeBatchTargets(validPool);
     if (!targets.length) {
-      if (typeof showToast === "function") showToast("当前筛选设备均已抓取过规格档案");
+      if (typeof showToast === "function") showToast("该条件下没有需要抓取的设备");
       return;
     }
-    if (!confirm(`将为当前筛选中未抓取过的 ${targets.length} 台设备批量抓取尺寸、重量、参考图与维修手册链接，是否继续？`)) return;
+    if (batchLimit > 0 && targets.length > batchLimit) {
+      targets = targets.slice(0, batchLimit);
+    }
 
     const btn = document.getElementById("invBatchSpecBtn");
     // 先探测 Worker 是否已部署 /api/spec-lookup
