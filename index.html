@@ -28557,6 +28557,65 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     startBatchSpecFetch("custom");
   };
 
+  function ensureBatchLogPanel() {
+    let el = document.getElementById("specBatchLogPanel");
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "specBatchLogPanel";
+      el.style.cssText = "position:fixed;right:16px;bottom:16px;z-index:9998;width:min(440px,94vw);max-height:62vh;background:#0F0D18;border:1px solid var(--cyan);box-shadow:0 16px 42px rgba(0,0,0,.92);display:flex;flex-direction:column;font-family:var(--font-mono);";
+      document.body.appendChild(el);
+    }
+    el.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-bottom:1px solid var(--border);background:rgba(0,240,255,.07);">
+        <span id="specLogTitle" style="font-size:12px;font-weight:700;color:var(--cyan);">⚡ 批量抓取实时日志</span>
+        <div style="display:flex;gap:6px;">
+          <button type="button" id="specLogStopBtn" onclick="batchStateStopTrigger()" style="padding:2px 8px;font-size:11px;background:rgba(255,59,78,.15);border:1px solid var(--crimson);color:var(--crimson);cursor:pointer;">⏹ 停止</button>
+          <button type="button" onclick="document.getElementById('specBatchLogPanel')?.remove()" style="padding:2px 8px;font-size:11px;background:transparent;border:1px solid var(--border);color:var(--muted);cursor:pointer;">✕</button>
+        </div>
+      </div>
+      <div style="padding:6px 12px;border-bottom:1px dashed rgba(139,144,167,.22);">
+        <div id="specLogSummary" style="font-size:11px;color:var(--yellow);margin-bottom:4px;">准备中...</div>
+        <div style="height:4px;background:rgba(255,255,255,.08);overflow:hidden;"><div id="specLogBar" style="height:100%;width:0%;background:var(--cyan);transition:width .2s;"></div></div>
+      </div>
+      <div id="specLogList" style="overflow-y:auto;padding:8px 10px;display:flex;flex-direction:column;gap:5px;flex:1 1 auto;font-size:11.5px;"></div>
+    `;
+    return el;
+  }
+
+  window.batchStateStopTrigger = function () {
+    if (batchState.running) batchState.stop = true;
+  };
+
+  function appendBatchLogRow(it, idx, ok, data) {
+    const list = document.getElementById("specLogList");
+    const sum = document.getElementById("specLogSummary");
+    const bar = document.getElementById("specLogBar");
+    if (sum) sum.textContent = `进度 ${batchState.done} / ${batchState.total} · 命中 ${batchState.hits} 台 · 未命中 ${batchState.done - batchState.hits} 台`;
+    if (bar && batchState.total) bar.style.width = `${Math.round(batchState.done * 100 / batchState.total)}%`;
+    if (!list) return;
+
+    const tags = [];
+    if (ok && data) {
+      if (data.image_url) tags.push('<span style="color:var(--green);">🖼图</span>');
+      if (data.est_dim_mm) tags.push('<span style="color:var(--cyan);">📐尺寸</span>');
+      if (data.weight_kg) tags.push(`<span style="color:var(--yellow);">⚖${data.weight_kg}kg</span>`);
+    }
+    const row = document.createElement("div");
+    row.style.cssText = `display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px;border:1px solid ${ok ? 'rgba(42,245,152,.3)' : 'rgba(139,144,167,.18)'};background:${ok ? 'rgba(42,245,152,.05)' : 'rgba(255,255,255,.02)'};cursor:pointer;`;
+    row.onclick = () => { if (idx >= 0 && typeof openEditModal === "function") openEditModal(idx); };
+    row.innerHTML = `
+      <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">
+        ${ok && data && data.image_url ? `<img src="${data.image_url.replace(/"/g, '&quot;')}" style="width:32px;height:32px;object-fit:cover;border:1px solid var(--cyan);flex-shrink:0;" onerror="this.style.display='none'">` : `<span style="width:18px;text-align:center;color:${ok ? 'var(--green)' : 'var(--muted)'};font-weight:700;">${ok ? '✓' : '—'}</span>`}
+        <div style="min-width:0;">
+          <div style="color:${ok ? 'var(--text)' : 'var(--muted)'};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"><b>${it.sku}</b> ${it.brand} ${it.model}</div>
+          <div style="font-size:10px;color:var(--muted);">${ok ? `${data.source || '命中'} · ${tags.join(' ') || '已建档'}` : '未在预设站点匹配到'}</div>
+        </div>
+      </div>
+      <span style="font-size:10px;color:var(--cyan);flex-shrink:0;">${ok ? '查看 ↗' : '手动补 ↗'}</span>
+    `;
+    list.prepend(row);
+  }
+
   window.startBatchSpecFetch = async function (mode) {
     if (!mode) { openBatchSpecMenu(); return; }
     if (batchState.running) {
@@ -28587,26 +28646,29 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
       const probe = await querySpecWorker(targets[0].brand, targets[0].model, targets[0].cat);
       if (probe && probe.routeMissing) {
         const goWiki = confirm(
-          "检测到你当前的 Cloudflare Worker 尚未部署 spec_lookup_worker.js（/api/spec-lookup 返回 404），所以刚才命中为 0。\n\n" +
-          "可选方案：\n" +
-          "• 点击「确定」：临时改用免部署的 Wikipedia 官方图库先抓一批参考图；\n" +
-          "• 点击「取消」：中止批量抓取，部署 cloudflare-worker/spec_lookup_worker.js 或在本地运行 ruby fetch_device_specs.rb 后再抓全量 5 大站点。"
+          "检测到你当前的 Cloudflare Worker 尚未部署 spec_lookup_worker.js（/api/spec-lookup 返回 404）。\n\n" +
+          "• 点击「确定」：临时改用免部署的 Wikipedia 图库先抓一批参考图；\n" +
+          "• 点击「取消」：中止批量抓取。"
         );
         if (!goWiki) return;
         useWikiOnly = true;
       }
     } catch (_) {}
 
+    ensureBatchLogPanel();
     batchState = { running: true, stop: false, done: 0, total: targets.length, hits: 0 };
+    const invArr = (typeof DB !== "undefined" && DB.inventory) || [];
     for (const it of targets) {
       if (batchState.stop) break;
       batchState.done++;
       if (btn) btn.textContent = `⏹ 抓取中 ${batchState.done}/${batchState.total} (命中${batchState.hits})`;
+      let hitData = null;
       try {
         const data = useWikiOnly
           ? await queryWikimediaFallback(it.brand, it.model)
           : await querySpecWorker(it.brand, it.model, it.cat);
         if (data && data.ok) {
+          hitData = data;
           batchState.hits++;
           if (data.est_dim_mm) it.est_dim_mm = data.est_dim_mm;
           if (data.weight_kg && !(it.weight_src || "").includes("日本仓实测")) {
@@ -28627,10 +28689,15 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
           };
         }
       } catch (_) {}
-      await new Promise(r => setTimeout(r, 280));
+      appendBatchLogRow(it, invArr.indexOf(it), !!hitData, hitData);
+      await new Promise(r => setTimeout(r, 260));
     }
     batchState.running = false;
-    if (btn) btn.textContent = "⚡ 批量抓规格/图";
+    if (btn) btn.textContent = "⚡ 批量抓规格/图 ▾";
+    const stopBtn = document.getElementById("specLogStopBtn");
+    if (stopBtn) stopBtn.style.display = "none";
+    const titleEl = document.getElementById("specLogTitle");
+    if (titleEl) titleEl.textContent = `✓ 抓取完成（命中 ${batchState.hits}/${batchState.done} 台）`;
     if (typeof persistDB === "function") persistDB(`批量抓取完成：命中 ${batchState.hits}/${batchState.done} 台`);
     if (typeof renderAll === "function") renderAll();
   };
