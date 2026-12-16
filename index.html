@@ -28238,12 +28238,12 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
       return ["minidisc", "minidiscorg", "md543"];
     }
     if (/磁带|Cassette/i.test(c)) {
-      if (/卡座/.test(s)) return ["heritage", "wiki", "bing"];
-      return ["walkman", "heritage", "bing"];
+      if (/卡座/.test(s)) return ["heritage", "hifiengine", "wiki"];
+      return ["walkman", "heritage"];
     }
-    if (/DAT|CD|黑胶|功放|迷你组合|收录机|DAC|音箱|专业音频/i.test(c)) return ["heritage", "wiki", "bing"];
-    if (/影像|CCD|MP3|iPod|Scoopman|头戴|耳塞|车载|蓝光/i.test(c)) return ["wiki", "bing"];
-    return ["minidisc", "walkman", "heritage", "bing"];
+    if (/DAT|CD|黑胶|功放|迷你组合|收录机|DAC|音箱|专业音频/i.test(c)) return ["heritage", "hifiengine", "wiki"];
+    if (/影像|CCD|MP3|iPod|Scoopman|头戴|耳塞|车载|蓝光/i.test(c)) return ["wiki", "heritage"];
+    return ["minidisc", "walkman", "heritage"];
   }
 
   function cleanSlug(model) {
