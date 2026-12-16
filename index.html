@@ -31022,13 +31022,13 @@ function renderInventory() {
                 </td>
                 <td><div>${esc(it.cat)}</div><div class="t-model-sub">${esc(it.sub)}</div></td>
                 <td style="font-family:var(--font-mono)">${it.qty}${esc(it.unit)}</td>
-                <td class="col-quick-cell" ${invQuickMode ? '' : `onclick="openInvFieldPopover(event, ${idx}, 'inv_status')" title="点击快速切换库存状态"`}>${invQuickMode ? inlineSel(idx, 'inv_status', INV_STATUS_OPTS, it.inv_status) : `<span class="dot-pill ${statusDotCls(it.inv_status)}"><i></i>${esc(it.inv_status)}</span>`}</td>
-                <td class="col-grade-cell" ${invQuickMode ? '' : `onclick="openGradePopover(event, ${idx})" title="点击快速选择 HARD OFF 6级成色"`}>${invQuickMode ? inlineGradeSel(idx, it.grade || '') : (it.grade ? renderInvGradeBadge(it.grade) : '<span class="grade-empty-hint">＋ 评级</span>')}</td>
-                <td class="col-quick-cell" ${invQuickMode ? '' : `onclick="openInvFieldPopover(event, ${idx}, 'cond')" title="点击快速切换成色与功能状态"`}>${invQuickMode ? inlineSel(idx, 'cond', INV_COND_OPTS, it.cond) : `<span class="dot-pill ${condDotCls(it.cond)}"><i></i>${esc(it.cond)}</span>`}</td>
-                <td class="col-quick-cell" style="color:var(--yellow);font-size:12px" ${invQuickMode ? '' : `onclick="openInvFieldPopover(event, ${idx}, 'strategy')" title="点击快速切换门店策略"`}>${invQuickMode ? inlineSel(idx, 'strategy', INV_STRAT_OPTS, it.strategy) : `<span class="quick-cell-pill">${esc(it.strategy || "待定")}</span>`}</td>
-                <td onclick="openLocPopover(event, ${idx})"><span class="qe-loc-btn ${loc ? '' : 'empty'}" title="点击快速分配纸箱/仓库">${loc ? `${esc(locPath)} ✎` : '＋ 立即装箱'}</span>${loc ? `<button type="button" class="qe-chip" style="padding:1px 5px;font-size:10px;margin-left:4px;" onclick="event.stopPropagation();jumpToStorageLoc('${esc(loc)}')" title="跳转到库位地图并定位此箱子">↗</button>` : ''}${it.pack_box ? `<div style="margin-top:3px;font-family:var(--font-mono);font-size:10.5px;color:var(--cyan);opacity:.9;" title="推荐纸箱规格 · 参考尺寸 ${esc(it.est_dim_mm || '待测')} · 参考净重 ${it.weight_kg || '?'}kg">📦 ${esc(it.pack_box)}${it.weight_kg ? ` <span style="color:var(--yellow)">${it.weight_kg}kg</span>` : ''}${it.est_dim_mm ? ` <span style="color:var(--muted)">(${esc(it.est_dim_mm)})</span>` : ''}</div>` : ''}</td>
+                <td>${invQuickMode ? inlineSel(idx, 'inv_status', INV_STATUS_OPTS, it.inv_status) : `<span class="dot-pill ${statusDotCls(it.inv_status)}"><i></i>${esc(it.inv_status)}</span>`}</td>
+                <td>${invQuickMode ? inlineGradeSel(idx, it.grade || '') : (it.grade ? renderInvGradeBadge(it.grade) : '<span style="color:var(--muted);font-size:11px;">—</span>')}</td>
+                <td>${invQuickMode ? inlineSel(idx, 'cond', INV_COND_OPTS, it.cond) : `<span class="dot-pill ${condDotCls(it.cond)}"><i></i>${esc(it.cond)}</span>`}</td>
+                <td style="color:var(--yellow);font-size:12px">${invQuickMode ? inlineSel(idx, 'strategy', INV_STRAT_OPTS, it.strategy) : `<span>${esc(it.strategy || "待定")}</span>`}</td>
+                <td><span class="qe-loc-btn ${loc ? '' : 'empty'}" ${invQuickMode ? `onclick="openLocPopover(event, ${idx})" title="快速编辑模式：点击快速分配纸箱/仓库"` : `title="点击进入编辑页修改库位"`}>${loc ? `${esc(locPath)}${invQuickMode ? ' ✎' : ''}` : (invQuickMode ? '＋ 立即装箱' : '未装箱')}</span>${loc ? `<button type="button" class="qe-chip" style="padding:1px 5px;font-size:10px;margin-left:4px;" onclick="event.stopPropagation();jumpToStorageLoc('${esc(loc)}')" title="跳转到库位地图并定位此箱子">↗</button>` : ''}${it.pack_box ? `<div style="margin-top:3px;font-family:var(--font-mono);font-size:10.5px;color:var(--cyan);opacity:.9;" title="推荐纸箱规格 · 参考尺寸 ${esc(it.est_dim_mm || '待测')} · 参考净重 ${it.weight_kg || '?'}kg">📦 ${esc(it.pack_box)}${it.weight_kg ? ` <span style="color:var(--yellow)">${it.weight_kg}kg</span>` : ''}${it.est_dim_mm ? ` <span style="color:var(--muted)">(${esc(it.est_dim_mm)})</span>` : ''}</div>` : ''}</td>
                 <td class="col-note" title="${esc(it.notes || "")}">${esc(it.notes || "—")}</td>
-                <td style="white-space:nowrap;"><div style="display:inline-flex;gap:5px;"><button class="btn btn-sm" onclick="openWishPopover(event, ${idx})" title="转入心愿单 (重点关注 / Maybe)">→心愿</button><button class="btn btn-sm btn-danger" onclick="event.stopPropagation(); quickDeleteItem(${idx})">删除</button></div></td>
+                <td style="white-space:nowrap;" onclick="event.stopPropagation()"><div style="display:inline-flex;gap:5px;"><button class="btn btn-sm btn-cyan" onclick="openEditModal(${idx})" title="打开设备详情与编辑页面">编辑</button><button class="btn btn-sm" onclick="openWishPopover(event, ${idx})" title="转入心愿单 (重点关注 / Maybe)">→心愿</button><button class="btn btn-sm btn-danger" onclick="quickDeleteItem(${idx})">删除</button></div></td>
               </tr>
             `;
             }).join("")}
@@ -31046,10 +31046,10 @@ function renderInventory() {
       const repTktIdx = findRepairTicketForInv(it);
       const srcTxt = (it.tags || it.source || "").trim();
       const statusParts = [
-        it.grade ? `<span class="grade-trigger-inline" onclick="openGradePopover(event, ${idx})" title="点击快速切换成色等级">${renderInvGradeBadge(it.grade)}</span>` : `<button type="button" class="grade-card-add" onclick="openGradePopover(event, ${idx})" title="点击快速设置 HARD OFF 6级成色">＋评级</button>`,
-        `<span class="quick-trigger-inline ${notInStock ? "inv-blade-flag-amber" : ""}" onclick="openInvFieldPopover(event, ${idx}, 'inv_status')" title="点击快速切换库存状态">${esc(it.inv_status)}</span>`,
-        `<span class="quick-trigger-inline ${isFault ? "inv-blade-flag-warn" : ""}" onclick="openInvFieldPopover(event, ${idx}, 'cond')" title="点击快速切换成色与功能状态">${esc(it.cond)}</span>`,
-        `<span class="quick-trigger-inline" onclick="openInvFieldPopover(event, ${idx}, 'strategy')" title="点击快速切换门店策略">${esc(it.strategy || "待定")}</span>`,
+        it.grade ? (invQuickMode ? `<span class="grade-trigger-inline" onclick="openGradePopover(event, ${idx})">${renderInvGradeBadge(it.grade)}</span>` : renderInvGradeBadge(it.grade)) : (invQuickMode ? `<button type="button" class="grade-card-add" onclick="openGradePopover(event, ${idx})">＋评级</button>` : ""),
+        invQuickMode ? `<span class="quick-trigger-inline ${notInStock ? "inv-blade-flag-amber" : ""}" onclick="openInvFieldPopover(event, ${idx}, 'inv_status')">${esc(it.inv_status)}</span>` : `<span class="${notInStock ? "inv-blade-flag-amber" : ""}">${esc(it.inv_status)}</span>`,
+        invQuickMode ? `<span class="quick-trigger-inline ${isFault ? "inv-blade-flag-warn" : ""}" onclick="openInvFieldPopover(event, ${idx}, 'cond')">${esc(it.cond)}</span>` : `<span class="${isFault ? "inv-blade-flag-warn" : ""}">${esc(it.cond)}</span>`,
+        invQuickMode ? `<span class="quick-trigger-inline" onclick="openInvFieldPopover(event, ${idx}, 'strategy')">${esc(it.strategy || "待定")}</span>` : `<span>${esc(it.strategy || "待定")}</span>`,
         it.box === "是" ? `<span class="inv-blade-flag-ok">ORIG_BOX</span>` : "",
         srcTxt ? `<span>${esc(srcTxt)}</span>` : ""
       ].filter(Boolean);
@@ -31075,7 +31075,7 @@ function renderInventory() {
           ${typeof getInvPhotoThumbHtml === "function" ? getInvPhotoThumbHtml(it, "inv-card-thumb") : ""}
         </div>
         <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:nowrap;">
-          <div class="inv-blade-loc ${loc ? '' : 'empty'}" style="flex:1 1 auto;min-width:0;" onclick="openLocPopover(event, ${idx})" title="点击快速分配纸箱/仓库">${loc ? `LOC // ${esc(locPath)}` : '＋ 立即装箱'}</div>
+          <div class="inv-blade-loc ${loc ? '' : 'empty'}" style="flex:1 1 auto;min-width:0;" ${invQuickMode ? `onclick="openLocPopover(event, ${idx})" title="快速编辑模式：点击快速分配纸箱/仓库"` : `title="点击进入设备编辑页面"`}>${loc ? `LOC // ${esc(locPath)}` : (invQuickMode ? '＋ 立即装箱' : 'LOC // 未装箱')}</div>
           ${loc ? `<button type="button" class="inv-blade-act" style="font-size:10px;padding:1px 6px;color:var(--cyan);flex-shrink:0;white-space:nowrap;" onclick="event.stopPropagation();jumpToStorageLoc('${esc(loc)}')" title="跳转到库位地图并定位此箱子">↗ 定位库位</button>` : ""}
         </div>
         ${(it.pack_box || it.est_dim_mm) ? `<div style="font-family:var(--font-mono);font-size:11px;color:var(--cyan);margin-top:4px;opacity:.92;">📦 ${esc(it.pack_box || "待定纸箱")}${it.weight_kg ? ` <span style="color:var(--yellow);">· ${it.weight_kg}kg</span>` : ""}${it.est_dim_mm ? ` <span style="color:var(--muted);">· ${esc(it.est_dim_mm)} mm</span>` : ""}</div>` : ""}
