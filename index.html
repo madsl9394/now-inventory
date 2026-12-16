@@ -3028,6 +3028,7 @@
         <span class="domain-sub-prefix">VAULT //</span>
         <button class="domain-sub-btn" data-tab="inventory"><svg class="hud-ico" viewBox="0 0 16 16"><rect x="2" y="2.5" width="12" height="3.5"/><rect x="2" y="7" width="12" height="3.5"/><path d="M2 12.5h12M4.5 4.2h1M4.5 8.7h1"/></svg>设备总库 <span class="cnt" id="cntInv">0</span></button>
         <button class="domain-sub-btn" data-tab="storage"><svg class="hud-ico" viewBox="0 0 16 16"><path d="M2 3h12v10H2zM2 8h12M7.5 3v10"/></svg>库位地图 <span class="cnt" id="cntStor">0</span></button>
+        <button class="domain-sub-btn" data-tab="packing"><svg class="hud-ico" viewBox="0 0 16 16"><path d="M2 4.5L8 2l6 2.5v7L8 14l-6-2.5v-7z"/><path d="M2 4.5L8 7l6-2.5M8 7v7"/></svg>打包建议 <span class="cnt" id="cntPack">0</span></button>
       </div>
       <div class="domain-sub-group" data-sub-group="workbench">
         <span class="domain-sub-prefix">WORKBENCH //</span>
@@ -3069,6 +3070,7 @@
         <button class="side-btn" data-tab="music" style="display:flex;align-items:center;gap:8px;white-space:nowrap;"><svg class="hud-ico" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><circle cx="8" cy="8" r="2"/><path d="M8 2v2M14 8h-2"/></svg>MUSIC LIB // 实体音乐库</button>
         <button class="side-btn" data-tab="recording" style="display:flex;align-items:center;gap:8px;white-space:nowrap;"><svg class="hud-ico" viewBox="0 0 16 16"><rect x="1.5" y="3.5" width="13" height="9"/><circle cx="5.2" cy="8" r="1.5"/><circle cx="10.8" cy="8" r="1.5"/><path d="M5.2 9.5h5.6"/></svg>RECORDING // 录音室</button>
         <button class="side-btn" data-tab="storage" style="display:flex;align-items:center;gap:8px;white-space:nowrap;"><svg class="hud-ico" viewBox="0 0 16 16"><path d="M2 3h12v10H2zM2 8h12M7.5 3v10"/></svg>STORAGE // 仓库货架</button>
+        <button class="side-btn" data-tab="packing" style="display:flex;align-items:center;gap:8px;white-space:nowrap;"><svg class="hud-ico" viewBox="0 0 16 16"><path d="M2 4.5L8 2l6 2.5v7L8 14l-6-2.5v-7z"/><path d="M2 4.5L8 7l6-2.5M8 7v7"/></svg>PACKING // 打包建议</button>
         <button class="side-btn" data-tab="systems" style="display:flex;align-items:center;gap:8px;white-space:nowrap;"><svg class="hud-ico" viewBox="0 0 16 16"><path d="M2.5 10V6M5.2 12V4M8 13.5V2.5M10.8 11V5M13.5 9.5v-3"/></svg>AV CONFIG // 方案</button>
 
         <div class="side-group-hd">WORKSHOP // 整备与维修</div>
@@ -3212,6 +3214,11 @@
         <div id="storageUnboxed"></div>
       </div>
       <div id="storageMap"></div>
+    </section>
+
+    <!-- VIEW 2C: PACKING ADVISOR (物流仓储打包建议与耗材BOM) -->
+    <section id="view-packing" class="view">
+      <div id="packingAdvisorRoot"></div>
     </section>
 
     <!-- VIEW 3: TICKETS -->
@@ -3475,6 +3482,9 @@
       </div>
       <div class="form-group"><label>预计需箱数</label>
         <input id="mPackQty" type="number" min="1" value="1">
+      </div>
+      <div class="form-group"><label>参考单件净重 (kg)</label>
+        <input id="mWeightKg" type="number" step="0.01" min="0" placeholder="例：7.5">
       </div>
       <div class="form-group full"><label>风格 / 定位标签</label><input id="mTags"></div>
       <div class="form-group full"><label>重量 / 物流备注</label><input id="mLog"></div>
@@ -27689,6 +27699,438 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
 
 </script>
 <script>
+/* ============================================================================
+ * packing_advisor_module.js
+ * 物流仓储打包专家模块：
+ *   - 基于设备总库 (est_dim_mm / weight_kg / pack_box / pack_qty) 自动推算：
+ *     纸箱层数与材质、EPE珍珠棉厚度与面积、气泡膜层数与米数、护角、防尘袋、干燥剂、
+ *     纤维胶带加固、打包后预估毛重 vs 快递抛重 (L*W*H/6000) 及全库耗材采购 BOM。
+ * ============================================================================ */
+
+(function () {
+  const BOX_SPECS = {
+    XS:      { code: "XS",      dims: [18, 12, 6],  tareKg: 0.08, defaultLayer: "3层特硬E/B瓦飞机盒",   innerAreaM2: 0.08 },
+    S:       { code: "S",       dims: [25, 20, 10], tareKg: 0.16, defaultLayer: "3层特硬飞机盒/5层小箱", innerAreaM2: 0.19 },
+    M:       { code: "M",       dims: [33, 26, 18], tareKg: 0.35, defaultLayer: "5层BC瓦特硬双瓦楞",     innerAreaM2: 0.38 },
+    L:       { code: "L",       dims: [45, 40, 25], tareKg: 0.65, defaultLayer: "5层BC瓦特硬双瓦楞",     innerAreaM2: 0.79 },
+    XL:      { code: "XL",      dims: [58, 50, 25], tareKg: 0.95, defaultLayer: "5层加硬250g牛卡双瓦楞", innerAreaM2: 1.12 },
+    XXL:     { code: "XXL",     dims: [65, 40, 36], tareKg: 1.35, defaultLayer: "5层特硬/7层三瓦楞",     innerAreaM2: 1.28 },
+    COMBO:   { code: "COMBO",   dims: [65, 40, 36], tareKg: 2.10, defaultLayer: "内箱M/S×3 + 7层XXL外箱", innerAreaM2: 1.85 },
+    SPECIAL: { code: "SPECIAL", dims: [55, 45, 35], tareKg: 1.50, defaultLayer: "定制7层箱/气泡膜护角",  innerAreaM2: 1.20 }
+  };
+
+  let packScope = "all";       // all | domestic | unboxed | heavy
+  let packTierFilter = "";     // "" | XS | S | M | L | XL | XXL | COMBO | SPECIAL
+  let packSearch = "";
+
+  function detectTier(packBox) {
+    const s = String(packBox || "").trim();
+    if (!s) return "M";
+    if (s.includes("内箱") && s.includes("外箱")) return "COMBO";
+    if (s.startsWith("SPECIAL")) return "SPECIAL";
+    const m = s.match(/^(XXL|XL|XS|S|M|L)\b/);
+    return m ? m[1] : "M";
+  }
+
+  function parseDimsMm(dimStr, fallbackCm) {
+    const m = String(dimStr || "").match(/(\d+(?:\.\d+)?)\s*[×xX*]\s*(\d+(?:\.\d+)?)\s*[×xX*]\s*(\d+(?:\.\d+)?)/);
+    if (m) {
+      return [parseFloat(m[1]) / 10, parseFloat(m[2]) / 10, parseFloat(m[3]) / 10]; // to cm
+    }
+    return [fallbackCm[0] * 0.75, fallbackCm[1] * 0.75, fallbackCm[2] * 0.65];
+  }
+
+  function calcItemPackingPlan(it) {
+    const tier = detectTier(it.pack_box);
+    const spec = BOX_SPECS[tier] || BOX_SPECS.M;
+    const qty = Math.max(1, parseInt(it.qty, 10) || 1);
+    const boxes = Math.max(1, parseInt(it.pack_qty, 10) || 1);
+    const unitW = Math.max(0.02, parseFloat(it.weight_kg) || 0.5);
+    const isMedia = it.cat === "实体媒介 / 耗材";
+
+    // Single box net weight
+    const boxNetKg = isMedia ? +(unitW * qty / boxes).toFixed(2) : +(unitW * qty / boxes).toFixed(2);
+    const [bL, bW, bH] = spec.dims;
+    const [dL, dW, dH] = parseDimsMm(it.est_dim_mm, spec.dims);
+
+    // 1. Box ply / strength based on boxNetKg & tier
+    let boxLayer = spec.defaultLayer;
+    let isHeavy = boxNetKg >= 6;
+    let isSuperHeavy = boxNetKg >= 12;
+    if (tier === "SPECIAL") {
+      if ((it.model || "").includes("木头支架")) boxLayer = "免纸箱（瓦楞纸卷+加厚气泡膜）";
+      else if (isSuperHeavy) boxLayer = "定制7层三瓦楞重型箱 / 航空箱";
+      else boxLayer = "待实测（建议5层特硬以上）";
+    } else if (tier === "COMBO") {
+      boxLayer = "单机先装3个S/M内箱 + 外套7层XXL主箱";
+    } else if (isSuperHeavy) {
+      boxLayer = "7层三瓦楞超硬重型箱（防兜底）";
+    } else if (tier === "XL" || boxNetKg >= 5) {
+      boxLayer = "5层加硬双瓦楞（250g牛卡）";
+    } else if (tier === "M" || tier === "L" || boxNetKg >= 1.5) {
+      boxLayer = "5层BC瓦特硬双瓦楞";
+    } else {
+      boxLayer = "3层特硬E/B瓦飞机盒";
+    }
+
+    // 2. Bubble wrap (m² per box)
+    const surfAreaM2 = 2 * (dL * dW + dL * dH + dW * dH) / 10000;
+    let bubbleLayers = 2;
+    let bubbleType = "双层小气泡膜";
+    if (isSuperHeavy || tier === "COMBO") { bubbleLayers = 4; bubbleType = "加厚大气泡膜(Ø25mm)"; }
+    else if (tier === "XL" || tier === "XXL" || boxNetKg >= 4) { bubbleLayers = 3; bubbleType = "加厚大气泡膜(Ø25mm)"; }
+    else if (tier === "L" || tier === "M") { bubbleLayers = 3; bubbleType = "加厚中气泡膜"; }
+    const bubbleM2PerBox = +Math.max(0.18, surfAreaM2 * bubbleLayers * 1.25).toFixed(2);
+
+    // 3. EPE Foam board thickness & area (m² per box)
+    let epeThickCm = 0;
+    let epeM2PerBox = 0;
+    let epeDesc = "无需珍珠棉板（气泡膜缠绕即可）";
+    if (tier === "SPECIAL" && (it.model || "").includes("木头支架")) {
+      epeThickCm = 2;
+      epeM2PerBox = 0.60;
+      epeDesc = "2cm 珍珠棉护边 + 瓦楞纸卷";
+    } else if (isSuperHeavy) {
+      epeThickCm = 3;
+      epeM2PerBox = +(spec.innerAreaM2 * 1.25).toFixed(2); // extra double-bottom layer
+      epeDesc = "3cm 高密度珍珠棉6面满铺（箱底双层6cm）";
+    } else if (tier === "XL" || tier === "XXL" || tier === "COMBO" || boxNetKg >= 5) {
+      epeThickCm = 3;
+      epeM2PerBox = +(spec.innerAreaM2).toFixed(2);
+      epeDesc = "3cm EPE珍珠棉6面衬板";
+    } else if (tier === "M" || tier === "L" || boxNetKg >= 1.5) {
+      epeThickCm = 2;
+      epeM2PerBox = +(spec.innerAreaM2 * 0.85).toFixed(2);
+      epeDesc = "2cm EPE珍珠棉衬垫/隔板";
+    }
+
+    // 4. Corner protectors (pcs per box)
+    const cornersPerBox = (tier === "XL" || tier === "XXL" || tier === "COMBO" || boxNetKg >= 4 || (it.model || "").includes("木头支架")) ? 8 : (tier === "L" ? 4 : 0);
+
+    // 5. Dust bag & Desiccant
+    const bagSize = (tier === "XS" || tier === "S") ? "小号自封袋(20×28)" : (tier === "M" ? "中号自封袋(35×45)" : "大号PE防尘袋(60×80)");
+    const desiccantPerBox = (tier === "XS" || tier === "S") ? 1 : (tier === "M" || tier === "L") ? 2 : 3;
+
+    // 6. Tape (meters per box)
+    let tapeNormalM = 0.4;
+    let tapeFiberM = 0;
+    if (tier === "M" || tier === "L") {
+      tapeNormalM = +((2 * (bL + bW) + 4 * bW) / 100).toFixed(1);
+    } else if (tier === "XL" || tier === "XXL" || tier === "COMBO" || isHeavy) {
+      tapeNormalM = +((2 * (bL + bW) + 4 * bW) / 100).toFixed(1);
+      tapeFiberM = +((2 * (bL + bH) + 2 * (bW + bH)) / 100).toFixed(1); // 井字纤维胶带加固
+    }
+
+    // 7. Gross weight & Volumetric weight (L*W*H/6000)
+    const cushionKg = +(epeM2PerBox * (epeThickCm * 0.12) + bubbleM2PerBox * 0.08 + cornersPerBox * 0.015).toFixed(2);
+    const boxGrossKg = +(boxNetKg + spec.tareKg + cushionKg).toFixed(2);
+    const volWeightKg = +((bL * bW * bH) / 6000).toFixed(2);
+    const billableKg = Math.max(boxGrossKg, volWeightKg);
+    const billMode = volWeightKg > boxGrossKg ? "抛重" : "实重";
+
+    // 8. Special handling tags
+    const alerts = [];
+    if (isSuperHeavy) alerts.push("重件防兜底");
+    if (it.box === "是") alerts.push("套箱保原盒");
+    if (tier === "COMBO") alerts.push("单机分装再套箱");
+    const hay = `${it.cat} ${it.sub} ${it.model} ${it.notes || ""}`;
+    if (/电池|CCD|MP3|iPod|BDP-Z1|HDR-|摄像机/i.test(hay)) alerts.push("注意内置电池");
+    if (/黑胶|LP|SL-10|SL-15|光头|MD|CD|DAT/i.test(hay)) alerts.push("防震防潮");
+
+    return {
+      tier, spec, boxes, qty,
+      unitW, boxNetKg, boxGrossKg, volWeightKg, billableKg, billMode,
+      boxLayer, bubbleType, bubbleLayers, bubbleM2PerBox,
+      epeThickCm, epeM2PerBox, epeDesc,
+      cornersPerBox, bagSize, desiccantPerBox,
+      tapeNormalM, tapeFiberM, alerts,
+      isHeavy, isSuperHeavy
+    };
+  }
+
+  function getFilteredPackingRows() {
+    const inv = (typeof DB !== "undefined" && DB && Array.isArray(DB.inventory)) ? DB.inventory : [];
+    const q = packSearch.trim().toLowerCase();
+    const rows = [];
+    inv.forEach((it, idx) => {
+      if (packScope === "domestic" && (it.inv_status === "国际在途" || it.inv_status === "日本仓待发")) return;
+      if (packScope === "unboxed" && (it.location || "").trim()) return;
+      const plan = calcItemPackingPlan(it);
+      if (packScope === "heavy" && !plan.isHeavy) return;
+      if (packTierFilter && plan.tier !== packTierFilter) return;
+      if (q) {
+        const hay = [it.sku, it.brand, it.model, it.cat, it.sub, it.pack_box, it.est_dim_mm, plan.boxLayer, plan.epeDesc, plan.alerts.join(" ")].join(" ").toLowerCase();
+        if (!hay.includes(q)) return;
+      }
+      rows.push({ it, idx, plan });
+    });
+    return rows;
+  }
+
+  function aggregateBOM(rows) {
+    const boxCounts = { XS: 0, S: 0, M: 0, L: 0, XL: 0, XXL: 0, SPECIAL: 0 };
+    let comboInnerM = 0;
+    let totalBoxes = 0;
+    let totalNetKg = 0;
+    let totalGrossKg = 0;
+    let bubbleM2 = 0;
+    let epe2M2 = 0;
+    let epe3M2 = 0;
+    let corners = 0;
+    let desiccant = 0;
+    let tapeNormalM = 0;
+    let tapeFiberM = 0;
+    const bags = { "小号自封袋(20×28)": 0, "中号自封袋(35×45)": 0, "大号PE防尘袋(60×80)": 0 };
+
+    rows.forEach(({ it, plan }) => {
+      const b = plan.boxes;
+      if (plan.tier === "COMBO") {
+        boxCounts.XXL += b;
+        comboInnerM += b * 3; // 3 inner boxes per mini-system set
+        boxCounts.M += b * 3;
+        totalBoxes += b * 4;
+      } else {
+        boxCounts[plan.tier] = (boxCounts[plan.tier] || 0) + b;
+        totalBoxes += b;
+      }
+      totalNetKg += plan.boxNetKg * b;
+      totalGrossKg += plan.boxGrossKg * b;
+      bubbleM2 += plan.bubbleM2PerBox * b;
+      if (plan.epeThickCm === 2) epe2M2 += plan.epeM2PerBox * b;
+      if (plan.epeThickCm >= 3) epe3M2 += plan.epeM2PerBox * b;
+      corners += plan.cornersPerBox * b;
+      desiccant += plan.desiccantPerBox * b;
+      tapeNormalM += plan.tapeNormalM * b;
+      tapeFiberM += plan.tapeFiberM * b;
+      bags[plan.bagSize] = (bags[plan.bagSize] || 0) + b;
+    });
+
+    return {
+      boxCounts, comboInnerM, totalBoxes,
+      totalNetKg: +totalNetKg.toFixed(1),
+      totalGrossKg: +totalGrossKg.toFixed(1),
+      bubbleM2: +bubbleM2.toFixed(1),
+      epe2M2: +epe2M2.toFixed(1),
+      epe3M2: +epe3M2.toFixed(1),
+      corners, desiccant,
+      tapeNormalM: +tapeNormalM.toFixed(0),
+      tapeFiberM: +tapeFiberM.toFixed(0),
+      bags
+    };
+  }
+
+  window.setPackingScope = function (sc) {
+    packScope = sc;
+    renderPackingAdvisorModule();
+  };
+
+  window.setPackingTierFilter = function (t) {
+    packTierFilter = (packTierFilter === t) ? "" : t;
+    renderPackingAdvisorModule();
+  };
+
+  window.onPackingSearch = function (val) {
+    packSearch = val || "";
+    renderPackingAdvisorModule();
+  };
+
+  window.exportPackingBOMCsv = function () {
+    const rows = getFilteredPackingRows();
+    const lines = [["SKU","品牌","型号","数量","单件净重(kg)","参考裸机尺寸(mm)","推荐纸箱","箱数","建议纸箱层数","单箱毛重(kg)","快递抛重(kg)","计费方式","珍珠棉方案","气泡膜(㎡/箱)","护角(个/箱)","纤维胶带(m/箱)","警示提醒"]];
+    rows.forEach(({ it, plan }) => {
+      lines.push([
+        it.sku, it.brand, it.model, it.qty, plan.unitW, it.est_dim_mm || "",
+        it.pack_box || plan.tier, plan.boxes, plan.boxLayer,
+        plan.boxGrossKg, plan.volWeightKg, plan.billMode,
+        plan.epeDesc, plan.bubbleM2PerBox, plan.cornersPerBox, plan.tapeFiberM,
+        plan.alerts.join(" / ")
+      ]);
+    });
+    const csv = "\uFEFF" + lines.map(r => r.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `NOW_打包建议与耗材清单_${new Date().toISOString().slice(0,10)}.csv`;
+    a.click();
+    if (typeof showToast === "function") showToast("✓ 已导出打包建议与耗材明细 CSV");
+  };
+
+  window.calcItemPackingPlan = calcItemPackingPlan;
+
+  window.renderPackingAdvisorModule = function () {
+    const root = document.getElementById("packingAdvisorRoot");
+    if (!root || typeof DB === "undefined" || !DB) return;
+
+    const rows = getFilteredPackingRows();
+    const bom = aggregateBOM(rows);
+    const cntEl = document.getElementById("cntPack");
+    if (cntEl) cntEl.textContent = (DB.inventory || []).length;
+
+    const e = typeof esc === "function" ? esc : (s => String(s ?? ""));
+    const bubbleRolls = Math.ceil(bom.bubbleM2 / 50); // 1 roll ≈ 0.5m × 100m = 50 m²
+    const epe2Sheets = Math.ceil(bom.epe2M2 / 1.0);   // 1m × 1m sheet
+    const epe3Sheets = Math.ceil(bom.epe3M2 / 1.0);
+    const tapeNormalRolls = Math.max(1, Math.ceil(bom.tapeNormalM / 100));
+    const tapeFiberRolls = Math.ceil(bom.tapeFiberM / 50);
+
+    const tierMeta = [
+      { k: "XS",  lbl: "XS 飞机盒",  dim: "18×12×6",  ply: "3层特硬E/B瓦" },
+      { k: "S",   lbl: "S 飞机盒",   dim: "25×20×10", ply: "3层特硬/5层" },
+      { k: "M",   lbl: "M 标准箱",   dim: "33×26×18", ply: "5层BC瓦特硬 (含组合内箱)" },
+      { k: "L",   lbl: "L 中型箱",   dim: "45×40×25", ply: "5层BC瓦特硬" },
+      { k: "XL",  lbl: "XL 台式主力", dim: "58×50×25", ply: "5层250g牛卡 / ≥12kg用7层" },
+      { k: "XXL", lbl: "XXL 大外箱", dim: "65×40×36", ply: "5层特硬 / 7层三瓦楞" },
+      { k: "SPECIAL", lbl: "SPECIAL", dim: "待实测/定制", ply: "气泡膜护角/定制箱" }
+    ];
+
+    const scopeBtn = (id, label) => `<button type="button" class="jp-chip-btn ${packScope === id ? "active" : ""}" onclick="setPackingScope('${id}')">${label}</button>`;
+    const tierBtn = (id, label) => `<button type="button" class="jp-chip-btn ${packTierFilter === id ? "active" : ""}" onclick="setPackingTierFilter('${id}')">${label}</button>`;
+
+    root.innerHTML = `
+      <div class="hud-sticky-toolbar" style="margin-bottom:12px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            ${scopeBtn("all", "全部设备")}
+            ${scopeBtn("domestic", "仅国内(在库+待确认)")}
+            ${scopeBtn("unboxed", "仅未装箱")}
+            ${scopeBtn("heavy", "重型机 (≥6kg)")}
+            <span style="color:var(--border);margin:0 2px;">|</span>
+            ${tierBtn("XS", "XS")}
+            ${tierBtn("S", "S")}
+            ${tierBtn("M", "M")}
+            ${tierBtn("L", "L")}
+            ${tierBtn("XL", "XL")}
+            ${tierBtn("XXL", "XXL")}
+            ${tierBtn("COMBO", "组合套箱")}
+            ${tierBtn("SPECIAL", "特殊件")}
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <input type="search" value="${e(packSearch)}" placeholder="搜 SKU / 型号 / 纸箱 / 耗材..." oninput="onPackingSearch(this.value)" style="height:30px;padding:0 10px;background:#0D0B14;border:1px solid var(--border);color:var(--text);font-size:12px;width:210px;">
+            <button type="button" class="btn btn-sm btn-cyan" onclick="exportPackingBOMCsv()">⬇ 导出打包耗材 CSV</button>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:14px;">
+        <div class="panel" style="padding:12px 14px;border-left:3px solid var(--cyan);">
+          <div style="font-size:11px;color:var(--muted);font-family:var(--font-mono);">TOTAL BOXES // 总需纸箱</div>
+          <div style="font-size:24px;font-weight:700;color:var(--cyan);font-family:var(--font-mono);margin-top:4px;">${bom.totalBoxes} <span style="font-size:12px;font-weight:400;color:var(--muted);">个 (${rows.length} SKU)</span></div>
+          <div style="font-size:11px;color:var(--muted);margin-top:2px;">含组合内箱 ${bom.comboInnerM} 个 · 建议采购 +10% 冗余</div>
+        </div>
+        <div class="panel" style="padding:12px 14px;border-left:3px solid var(--yellow);">
+          <div style="font-size:11px;color:var(--muted);font-family:var(--font-mono);">TOTAL WEIGHT // 净重 → 毛重</div>
+          <div style="font-size:24px;font-weight:700;color:var(--yellow);font-family:var(--font-mono);margin-top:4px;">${bom.totalNetKg} <span style="font-size:13px;color:var(--muted);">→ ${bom.totalGrossKg} kg</span></div>
+          <div style="font-size:11px;color:var(--muted);margin-top:2px;">含纸箱+珍珠棉+气泡膜自重约 ${(bom.totalGrossKg - bom.totalNetKg).toFixed(1)} kg</div>
+        </div>
+        <div class="panel" style="padding:12px 14px;border-left:3px solid var(--green);">
+          <div style="font-size:11px;color:var(--muted);font-family:var(--font-mono);">CUSHION // 防撞泡沫与气泡膜</div>
+          <div style="font-size:20px;font-weight:700;color:var(--green);font-family:var(--font-mono);margin-top:4px;">EPE ${(bom.epe2M2 + bom.epe3M2).toFixed(0)}㎡ · 气泡 ${bubbleRolls}卷</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:2px;">2cm板 ${epe2Sheets}张 / 3cm板 ${epe3Sheets}张 (1×1m计)</div>
+        </div>
+        <div class="panel" style="padding:12px 14px;border-left:3px solid var(--magenta);">
+          <div style="font-size:11px;color:var(--muted);font-family:var(--font-mono);">REINFORCE // 护角与加固胶带</div>
+          <div style="font-size:20px;font-weight:700;color:var(--magenta);font-family:var(--font-mono);margin-top:4px;">护角 ${bom.corners}个 · 纤维带 ${tapeFiberRolls}卷</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:2px;">普通封箱带 ${tapeNormalRolls}卷 · 干燥剂 ${bom.desiccant}包</div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:12px;margin-bottom:14px;">
+        <div class="panel" style="padding:12px 14px;">
+          <div style="font-family:var(--font-mono);font-size:12px;font-weight:700;color:var(--cyan);margin-bottom:8px;">CARTON MATRIX // 标准纸箱采购汇总</div>
+          <div class="table-wrap">
+            <table class="data-table" style="font-size:12px;">
+              <thead><tr><th>箱型</th><th>内径 (cm)</th><th>建议材质/层数</th><th>当前需用</th><th>建议采购(+10%)</th></tr></thead>
+              <tbody>
+                ${tierMeta.map(t => {
+                  const cnt = bom.boxCounts[t.k] || 0;
+                  const buy = cnt > 0 ? Math.ceil(cnt * 1.1 / 5) * 5 : 0;
+                  return `<tr style="cursor:pointer;" onclick="setPackingTierFilter('${t.k}')">
+                    <td style="font-family:var(--font-mono);font-weight:700;color:var(--yellow);">${t.lbl}</td>
+                    <td style="font-family:var(--font-mono);">${t.dim}</td>
+                    <td style="color:var(--muted);">${t.ply}</td>
+                    <td style="font-family:var(--font-mono);">${cnt}</td>
+                    <td style="font-family:var(--font-mono);color:var(--green);font-weight:700;">${buy}</td>
+                  </tr>`;
+                }).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel" style="padding:12px 14px;">
+          <div style="font-family:var(--font-mono);font-size:12px;font-weight:700;color:var(--green);margin-bottom:8px;">CONSUMABLES BOM // 打包耗材采购清单</div>
+          <div class="table-wrap">
+            <table class="data-table" style="font-size:12px;">
+              <thead><tr><th>耗材名称与规格</th><th>用途说明</th><th>核算用量</th><th>采购建议</th></tr></thead>
+              <tbody>
+                <tr><td><b>3cm 高密度 EPE 珍珠棉板</b></td><td style="color:var(--muted);">XL/XXL/≥5kg重机6面防撞</td><td style="font-family:var(--font-mono);">${bom.epe3M2} ㎡</td><td style="color:var(--green);font-family:var(--font-mono);">${epe3Sheets} 张 (1×1m)</td></tr>
+                <tr><td><b>2cm 中密度 EPE 珍珠棉板</b></td><td style="color:var(--muted);">M/L中型机衬垫与分体隔板</td><td style="font-family:var(--font-mono);">${bom.epe2M2} ㎡</td><td style="color:var(--green);font-family:var(--font-mono);">${epe2Sheets} 张 (1×1m)</td></tr>
+                <tr><td><b>加厚双层气泡膜卷</b></td><td style="color:var(--muted);">裸机2–4层缠绕防刮缓冲</td><td style="font-family:var(--font-mono);">${bom.bubbleM2} ㎡</td><td style="color:var(--green);font-family:var(--font-mono);">${bubbleRolls} 卷 (50cm×100m)</td></tr>
+                <tr><td><b>L型防撞泡沫护角</b></td><td style="color:var(--muted);">≥4kg台式/功放/木侧板8角保护</td><td style="font-family:var(--font-mono);">${bom.corners} 个</td><td style="color:var(--green);font-family:var(--font-mono);">${Math.ceil(bom.corners * 1.1 / 50) * 50} 个</td></tr>
+                <tr><td><b>高强玻璃纤维胶带 (50mm)</b></td><td style="color:var(--muted);">重型箱“井”字加固防兜底</td><td style="font-family:var(--font-mono);">${bom.tapeFiberM} m</td><td style="color:var(--green);font-family:var(--font-mono);">${tapeFiberRolls} 卷 (50m/卷)</td></tr>
+                <tr><td><b>加厚封箱胶带 (48mm)</b></td><td style="color:var(--muted);">标准“工”字封箱与飞机盒封口</td><td style="font-family:var(--font-mono);">${bom.tapeNormalM} m</td><td style="color:var(--green);font-family:var(--font-mono);">${tapeNormalRolls} 卷 (100m/卷)</td></tr>
+                <tr><td><b>PE防尘防潮袋 + 硅胶干燥剂</b></td><td style="color:var(--muted);">防潮防灰防光头发霉</td><td style="font-family:var(--font-mono);">小${bom.bags["小号自封袋(20×28)"]} / 中${bom.bags["中号自封袋(35×45)"]} / 大${bom.bags["大号PE防尘袋(60×80)"]}</td><td style="color:var(--green);font-family:var(--font-mono);">干燥剂 ${Math.ceil(bom.desiccant / 50) * 50} 包</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel" style="padding:12px 14px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px;">
+          <div style="font-family:var(--font-mono);font-size:12px;font-weight:700;color:var(--yellow);">ITEM PACKING SOP // 逐台设备打包建议明细（点击任意行可修改重量/尺寸/纸箱并实时重算）</div>
+          <div style="font-size:11.5px;color:var(--muted);">共 ${rows.length} 项 · 抛重按顺丰/德邦标准 (长×宽×高÷6000) 估算</div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table" style="font-size:12px;">
+            <thead>
+              <tr>
+                <th>SKU</th>
+                <th>品牌 / 型号</th>
+                <th>裸机尺寸 (mm)</th>
+                <th>净重 → 毛重 / 抛重</th>
+                <th>推荐纸箱 & 层数</th>
+                <th>缓冲耗材 SOP</th>
+                <th>警示 / 要点</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rows.map(({ it, idx, plan }) => `
+                <tr style="cursor:pointer;" onclick="openEditModal(${idx})">
+                  <td class="t-sku">${e(it.sku)}</td>
+                  <td>
+                    <div class="t-model-main">${e(it.brand)} ${e(it.model)} ${it.box === "是" ? '<span style="color:var(--green);font-size:10px;">[BOX]</span>' : ''}</div>
+                    <div class="t-model-sub">${e(it.cat)} · ${it.qty}${e(it.unit)} (需${plan.boxes}箱)</div>
+                  </td>
+                  <td style="font-family:var(--font-mono);font-size:11.5px;color:var(--muted);">${e(it.est_dim_mm || "待测")}</td>
+                  <td style="font-family:var(--font-mono);font-size:11.5px;white-space:nowrap;">
+                    <span style="color:${plan.isSuperHeavy ? 'var(--crimson)' : plan.isHeavy ? 'var(--amber)' : 'var(--text)'};font-weight:700;">${plan.boxNetKg}kg</span>
+                    <span style="color:var(--muted);"> → ${plan.boxGrossKg}kg</span>
+                    <div style="font-size:10.5px;color:${plan.billMode === '抛重' ? 'var(--amber)' : 'var(--cyan)'};">抛重 ${plan.volWeightKg}kg (按${plan.billMode})</div>
+                  </td>
+                  <td>
+                    <div style="font-family:var(--font-mono);color:var(--cyan);font-weight:700;">📦 ${e(it.pack_box || plan.tier)}</div>
+                    <div style="font-size:10.5px;color:var(--muted);">${e(plan.boxLayer)}</div>
+                  </td>
+                  <td style="font-size:11.5px;">
+                    <div>${e(plan.epeDesc)}</div>
+                    <div style="color:var(--muted);font-size:10.5px;">${plan.bubbleType} ${plan.bubbleM2PerBox}㎡${plan.cornersPerBox ? ` · 护角×${plan.cornersPerBox}` : ''}${plan.tapeFiberM ? ` · 纤维带${plan.tapeFiberM}m` : ''}</div>
+                  </td>
+                  <td>
+                    ${plan.alerts.map(a => `<span style="display:inline-block;padding:1px 6px;margin:1px 2px;font-size:10px;border:1px solid ${a.includes('重件') ? 'var(--crimson)' : a.includes('电池') ? 'var(--amber)' : 'var(--border)'};color:${a.includes('重件') ? 'var(--crimson)' : a.includes('电池') ? 'var(--amber)' : 'var(--cyan)'};">${e(a)}</span>`).join("") || '<span style="color:var(--muted);">—</span>'}
+                  </td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  };
+})();
+
+</script>
+<script>
 /* =========================================================================
    NOW // 实体店现场作业模块 (离线QR资产标签打印 + 现场盘点卡片流 + 实拍图压缩)
    ========================================================================= */
@@ -28913,7 +29355,7 @@ function initApp() {
     try { localStorage.setItem("NOW_PARTS_SEED_V5", "1"); } catch (e) {}
     if (pSeed3Changed) persistLocalSilent();
   }
-  if (!localStorage.getItem("NOW_PACK_BOX_SEED_V1") && Array.isArray(EMBEDDED_DB.inventory) && EMBEDDED_DB.inventory.length) {
+  if (!localStorage.getItem("NOW_PACK_BOX_SEED_V2") && Array.isArray(EMBEDDED_DB.inventory) && EMBEDDED_DB.inventory.length) {
     const embMap = {};
     EMBEDDED_DB.inventory.forEach(x => { if (x && x.sku) embMap[x.sku] = x; });
     let packChanged = false;
@@ -28923,8 +29365,9 @@ function initApp() {
       if (!it.pack_box && ref.pack_box) { it.pack_box = ref.pack_box; packChanged = true; }
       if (!it.est_dim_mm && ref.est_dim_mm) { it.est_dim_mm = ref.est_dim_mm; packChanged = true; }
       if (!it.pack_qty && ref.pack_qty) { it.pack_qty = ref.pack_qty; packChanged = true; }
+      if ((it.weight_kg === undefined || it.weight_kg === null || it.weight_kg === "") && ref.weight_kg) { it.weight_kg = ref.weight_kg; packChanged = true; }
     });
-    try { localStorage.setItem("NOW_PACK_BOX_SEED_V1", "1"); } catch (e) {}
+    try { localStorage.setItem("NOW_PACK_BOX_SEED_V2", "1"); } catch (e) {}
     if (packChanged) persistLocalSilent();
   }
   if (typeof autoLinkTicketsAndChains === "function") autoLinkTicketsAndChains(DB, false);
@@ -28954,7 +29397,7 @@ function persistDB(msg = "已保存") {
 const NAV_DOMAIN_GROUPS = {
   dashboard: ["dashboard"],
   jppackages: ["jppackages"],
-  vault: ["inventory", "storage"],
+  vault: ["inventory", "storage", "packing"],
   workbench: ["tickets", "parts"],
   studio: ["systems", "music", "recording", "display"],
   plan: ["wishlist", "finance"]
@@ -29224,6 +29667,7 @@ function renderAll() {
   if (typeof renderMusicLibraryModule === "function") renderMusicLibraryModule();
   if (typeof renderRecordingStudioModule === "function") renderRecordingStudioModule();
   if (typeof renderDisplayPropsModule === "function") renderDisplayPropsModule();
+  if (typeof renderPackingAdvisorModule === "function") renderPackingAdvisorModule();
   if (typeof updateMonitorHeaderBadge === "function") updateMonitorHeaderBadge();
 }
 
@@ -30142,7 +30586,7 @@ function renderInventory() {
                 <td class="col-grade-cell" ${invQuickMode ? '' : `onclick="openGradePopover(event, ${idx})" title="点击快速选择 HARD OFF 6级成色"`}>${invQuickMode ? inlineGradeSel(idx, it.grade || '') : (it.grade ? renderInvGradeBadge(it.grade) : '<span class="grade-empty-hint">＋ 评级</span>')}</td>
                 <td class="col-quick-cell" ${invQuickMode ? '' : `onclick="openInvFieldPopover(event, ${idx}, 'cond')" title="点击快速切换成色与功能状态"`}>${invQuickMode ? inlineSel(idx, 'cond', INV_COND_OPTS, it.cond) : `<span class="dot-pill ${condDotCls(it.cond)}"><i></i>${esc(it.cond)}</span>`}</td>
                 <td class="col-quick-cell" style="color:var(--yellow);font-size:12px" ${invQuickMode ? '' : `onclick="openInvFieldPopover(event, ${idx}, 'strategy')" title="点击快速切换门店策略"`}>${invQuickMode ? inlineSel(idx, 'strategy', INV_STRAT_OPTS, it.strategy) : `<span class="quick-cell-pill">${esc(it.strategy || "待定")}</span>`}</td>
-                <td onclick="openLocPopover(event, ${idx})"><span class="qe-loc-btn ${loc ? '' : 'empty'}" title="点击快速分配纸箱/仓库">${loc ? `${esc(locPath)} ✎` : '＋ 立即装箱'}</span>${loc ? `<button type="button" class="qe-chip" style="padding:1px 5px;font-size:10px;margin-left:4px;" onclick="event.stopPropagation();jumpToStorageLoc('${esc(loc)}')" title="跳转到库位地图并定位此箱子">↗</button>` : ''}${it.pack_box ? `<div style="margin-top:3px;font-family:var(--font-mono);font-size:10.5px;color:var(--cyan);opacity:.9;" title="推荐纸箱规格 · 参考尺寸 ${esc(it.est_dim_mm || '待测')}">📦 ${esc(it.pack_box)}${it.est_dim_mm ? ` <span style="color:var(--muted)">(${esc(it.est_dim_mm)})</span>` : ''}</div>` : ''}</td>
+                <td onclick="openLocPopover(event, ${idx})"><span class="qe-loc-btn ${loc ? '' : 'empty'}" title="点击快速分配纸箱/仓库">${loc ? `${esc(locPath)} ✎` : '＋ 立即装箱'}</span>${loc ? `<button type="button" class="qe-chip" style="padding:1px 5px;font-size:10px;margin-left:4px;" onclick="event.stopPropagation();jumpToStorageLoc('${esc(loc)}')" title="跳转到库位地图并定位此箱子">↗</button>` : ''}${it.pack_box ? `<div style="margin-top:3px;font-family:var(--font-mono);font-size:10.5px;color:var(--cyan);opacity:.9;" title="推荐纸箱规格 · 参考尺寸 ${esc(it.est_dim_mm || '待测')} · 参考净重 ${it.weight_kg || '?'}kg">📦 ${esc(it.pack_box)}${it.weight_kg ? ` <span style="color:var(--yellow)">${it.weight_kg}kg</span>` : ''}${it.est_dim_mm ? ` <span style="color:var(--muted)">(${esc(it.est_dim_mm)})</span>` : ''}</div>` : ''}</td>
                 <td class="col-note" title="${esc(it.notes || "")}">${esc(it.notes || "—")}</td>
                 <td style="white-space:nowrap;"><div style="display:inline-flex;gap:5px;"><button class="btn btn-sm" onclick="openWishPopover(event, ${idx})" title="转入心愿单 (重点关注 / Maybe)">→心愿</button><button class="btn btn-sm btn-danger" onclick="event.stopPropagation(); quickDeleteItem(${idx})">删除</button></div></td>
               </tr>
@@ -30191,7 +30635,7 @@ function renderInventory() {
           <div class="inv-blade-loc ${loc ? '' : 'empty'}" style="flex:1 1 auto;min-width:0;" onclick="openLocPopover(event, ${idx})" title="点击快速分配纸箱/仓库">${loc ? `LOC // ${esc(locPath)}` : '＋ 立即装箱'}</div>
           ${loc ? `<button type="button" class="inv-blade-act" style="font-size:10px;padding:1px 6px;color:var(--cyan);flex-shrink:0;white-space:nowrap;" onclick="event.stopPropagation();jumpToStorageLoc('${esc(loc)}')" title="跳转到库位地图并定位此箱子">↗ 定位库位</button>` : ""}
         </div>
-        ${(it.pack_box || it.est_dim_mm) ? `<div style="font-family:var(--font-mono);font-size:11px;color:var(--cyan);margin-top:4px;opacity:.92;">📦 ${esc(it.pack_box || "待定纸箱")}${it.est_dim_mm ? ` <span style="color:var(--muted);">· ${esc(it.est_dim_mm)} mm</span>` : ""}</div>` : ""}
+        ${(it.pack_box || it.est_dim_mm) ? `<div style="font-family:var(--font-mono);font-size:11px;color:var(--cyan);margin-top:4px;opacity:.92;">📦 ${esc(it.pack_box || "待定纸箱")}${it.weight_kg ? ` <span style="color:var(--yellow);">· ${it.weight_kg}kg</span>` : ""}${it.est_dim_mm ? ` <span style="color:var(--muted);">· ${esc(it.est_dim_mm)} mm</span>` : ""}</div>` : ""}
         ${it.notes ? `<div class="inv-blade-note" title="${esc(it.notes)}">LOG // ${esc(it.notes)}</div>` : ""}
         <div class="inv-blade-foot">
           <div class="inv-blade-acts" onclick="event.stopPropagation()">
@@ -30235,6 +30679,7 @@ function openEditModal(idx) {
   if (document.getElementById("mEstDim")) document.getElementById("mEstDim").value = it.est_dim_mm || "";
   if (document.getElementById("mPackBox")) document.getElementById("mPackBox").value = it.pack_box || "";
   if (document.getElementById("mPackQty")) document.getElementById("mPackQty").value = it.pack_qty || 1;
+  if (document.getElementById("mWeightKg")) document.getElementById("mWeightKg").value = (it.weight_kg !== undefined && it.weight_kg !== null) ? it.weight_kg : "";
   document.getElementById("mTags").value = it.tags || "";
   document.getElementById("mLog").value = it.logistics || "";
   document.getElementById("mNotes").value = it.notes || "";
@@ -30266,6 +30711,7 @@ function openAddModal() {
   if (document.getElementById("mEstDim")) document.getElementById("mEstDim").value = "";
   if (document.getElementById("mPackBox")) document.getElementById("mPackBox").value = "";
   if (document.getElementById("mPackQty")) document.getElementById("mPackQty").value = 1;
+  if (document.getElementById("mWeightKg")) document.getElementById("mWeightKg").value = "";
   if (typeof populateEditModalPhotos === "function") populateEditModalPhotos({});
   if (typeof populateEditModalFinance === "function") populateEditModalFinance({});
   document.getElementById("editModal").classList.add("open");
@@ -30294,6 +30740,7 @@ function saveCurrentItem() {
     est_dim_mm: (document.getElementById("mEstDim") || {}).value ? document.getElementById("mEstDim").value.trim() : "",
     pack_box: (document.getElementById("mPackBox") || {}).value ? document.getElementById("mPackBox").value.trim() : "",
     pack_qty: Math.max(1, parseInt((document.getElementById("mPackQty") || {}).value, 10) || 1),
+    weight_kg: (document.getElementById("mWeightKg") && document.getElementById("mWeightKg").value !== "") ? Math.max(0, parseFloat(document.getElementById("mWeightKg").value) || 0) : "",
     tags: document.getElementById("mTags").value.trim(),
     logistics: document.getElementById("mLog").value.trim(),
     notes: document.getElementById("mNotes").value.trim(),
