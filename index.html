@@ -3124,6 +3124,10 @@
           </div>
           <div class="inv-adv-drawer" id="invAdvDrawer">
             <div class="inv-adv-field">
+              <span class="inv-adv-lbl">二级形态 (随品类联动)</span>
+              <select id="fSub" class="inv-sel" onchange="renderInventory()"><option value="">全部二级形态</option></select>
+            </div>
+            <div class="inv-adv-field">
               <span class="inv-adv-lbl">成色等级</span>
               <select id="fGrade" class="inv-sel" onchange="renderInventory()"><option value="">全部成色等级</option></select>
             </div>
@@ -27807,7 +27811,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     const qty = Math.max(1, parseInt(it.qty, 10) || 1);
     const boxes = Math.max(1, parseInt(it.pack_qty, 10) || 1);
     const unitW = Math.max(0.02, parseFloat(it.weight_kg) || 0.5);
-    const isMedia = it.cat === "实体媒介 / 耗材";
+    const isMedia = it.cat === "实体媒介 / 耗材" || it.cat === "实体媒介";
 
     // Single box net weight
     const boxNetKg = isMedia ? +(unitW * qty / boxes).toFixed(2) : +(unitW * qty / boxes).toFixed(2);
@@ -28225,12 +28229,19 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     { id: "bing",        label: "Bing精确图",    hint: "全网兜底校验" }
   ];
 
-  function getRecommendedSourcesForCat(cat) {
-    const c = String(cat || "");
-    if (/MD/i.test(c)) return ["minidisc", "minidiscorg", "md543"];
-    if (/磁带|Cassette/i.test(c)) return ["walkman", "heritage", "bing"];
-    if (/DAT|CD|黑胶|功放|迷你组合|收录机|DAC/i.test(c)) return ["heritage", "wiki", "bing"];
-    if (/影像|CCD|MP3|耳机|车载|蓝光/i.test(c)) return ["wiki", "bing"];
+  function getRecommendedSourcesForCat(cat, sub) {
+    const c = String(cat || ""), s = String(sub || "");
+    if (/MD|Hi-MD/i.test(c)) {
+      if (/随身听/.test(s)) return ["minidisc", "md543", "minidiscorg"];
+      if (/卡座|广播|一体机|组合|收录机/.test(s)) return ["minidiscorg", "heritage", "minidisc"];
+      return ["minidisc", "minidiscorg", "md543"];
+    }
+    if (/磁带|Cassette/i.test(c)) {
+      if (/卡座/.test(s)) return ["heritage", "wiki", "bing"];
+      return ["walkman", "heritage", "bing"];
+    }
+    if (/DAT|CD|黑胶|功放|迷你组合|收录机|DAC|音箱|专业音频/i.test(c)) return ["heritage", "wiki", "bing"];
+    if (/影像|CCD|MP3|iPod|Scoopman|头戴|耳塞|车载|蓝光/i.test(c)) return ["wiki", "bing"];
     return ["minidisc", "walkman", "heritage", "bing"];
   }
 
@@ -28519,7 +28530,8 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     const pool = (typeof lastFilteredInv !== "undefined" && lastFilteredInv.length)
       ? lastFilteredInv.map(x => x.it)
       : ((typeof DB !== "undefined" && DB.inventory) || []);
-    batchValidPool = pool.filter(it => it.cat !== "实体媒介 / 耗材" && it.cat !== "配件 / 周边");
+    const isSkippable = it => /^(实体媒介|配件周边|实体媒介 \/ 耗材|配件 \/ 周边)$/.test(it.cat || "");
+    batchValidPool = pool.filter(it => !isSkippable(it));
     const noPhotoCnt = batchValidPool.filter(it => !Array.isArray(it.photos) || !it.photos.length).length;
     const noDimCnt = batchValidPool.filter(it => !(it.est_dim_mm || "").trim() || !it.weight_kg).length;
     const checkedCnt = (typeof invSelectedSkus !== "undefined" && invSelectedSkus.size)
@@ -28527,7 +28539,8 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
       : 0;
 
     const curCat = (document.getElementById("fCat") || {}).value || "";
-    batchSources = new Set(getRecommendedSourcesForCat(curCat));
+    const curSub = (document.getElementById("fSub") || {}).value || "";
+    batchSources = new Set(getRecommendedSourcesForCat(curCat, curSub));
 
     const pop = document.createElement("div");
     pop.id = "specBatchMenuPop";
@@ -28568,7 +28581,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
         </div>
       </div>
       <div>
-        <div style="font-size:10.5px;color:var(--muted);margin-bottom:5px;">② 抓取源（已按${curCat ? `「${curCat}」` : "全品类"}自动推荐，可手动增减）：</div>
+        <div style="font-size:10.5px;color:var(--muted);margin-bottom:5px;">② 抓取源（已按${curCat ? `「${curCat}${curSub ? ` › ${curSub}` : ""}」` : "全品类"}自动推荐，可手动增减）：</div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;">
           ${ALL_SPEC_SOURCES.map(s => `<button type="button" class="spec-src-btn" data-src="${s.id}" onclick="toggleBatchSpecSource('${s.id}')" style="padding:4px 6px;font-family:var(--font-mono);font-size:10.5px;cursor:pointer;border:1px solid var(--border);color:var(--muted);background:transparent;text-align:left;" title="${s.hint}"><b>${s.label}</b> <span style="opacity:.7;font-size:9.5px;">${s.hint}</span></button>`).join("")}
         </div>
@@ -28693,7 +28706,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     const pool = (typeof lastFilteredInv !== "undefined" && lastFilteredInv.length)
       ? lastFilteredInv.map(x => x.it)
       : ((typeof DB !== "undefined" && DB.inventory) || []);
-    const validPool = pool.filter(it => it.cat !== "实体媒介 / 耗材" && it.cat !== "配件 / 周边");
+    const validPool = pool.filter(it => !/^(实体媒介|配件周边|实体媒介 \/ 耗材|配件 \/ 周边)$/.test(it.cat || ""));
     let targets = computeBatchTargets(validPool);
     if (!targets.length) {
       if (typeof showToast === "function") showToast("该条件下没有需要抓取的设备");
@@ -29103,7 +29116,7 @@ function renderEditModalPhotos() {
   if (info) info.textContent = `${modalDraftPhotos.length} / ${NOW_PHOTO_MAX_COUNT}${totalKb ? ` · 约 ${totalKb} KB` : " · 外链"}`;
   wrap.innerHTML = modalDraftPhotos.map((src, i) => `
     <div class="ops-photo-thumb">
-      <img src="${src.replace(/"/g, "&quot;")}" referrerpolicy="no-referrer" alt="photo-${i + 1}" onclick="openPhotoLightbox('${src.replace(/'/g, "\\'")}', '设备图 ${i + 1}')">
+      <img src="${src.replace(/"/g, "&quot;")}" referrerpolicy="no-referrer" alt="失效" onerror="this.style.display='none';this.parentNode.insertAdjacentHTML('afterbegin','<span style=&quot;font-size:10px;color:var(--crimson);padding:4px;text-align:center;&quot;>图失效<br>点×删</span>')" onclick="openPhotoLightbox('${src.replace(/'/g, "\\'")}', '设备图 ${i + 1}')">
       <button type="button" class="ops-photo-del" title="删除图片" onclick="removeModalDraftPhoto(${i})">✕</button>
     </div>`).join("");
 }
@@ -29553,10 +29566,11 @@ function initStoreOps() {
 const EMBEDDED_DB = {"version": "3.0", "updated_at": "", "inventory": [], "repair_tickets": [], "audio_chains": [], "wishlist": [], "music_library": [], "recording_sessions": [], "recording_presets": [], "recording_blanks": [], "recording_deck_usage": {}, "finance_cfg": {"default_fx_rate": 0.048}, "parcel_finance": {}};
 const LS_KEY = "NOW_AUDIO_INVENTORY_DB_V3";
 const CATEGORIES = [
-  "磁带 (Cassette)", "MD / Hi-MD", "DAT", "CD / SACD", "黑胶 (LP)",
-  "迷你组合", "收录机", "车载音频", "DAC / 功放 / 音频外设",
-  "耳机 / 耳塞", "MP3 / NT / 便携数码", "复古影像", "CCD",
-  "实体媒介 / 耗材", "配件 / 周边"
+  "磁带 (Cassette)", "MD", "Hi-MD", "DAT", "CD", "黑胶 (LP)",
+  "迷你组合", "收录机", "音箱", "车载音频",
+  "DAC解码", "功放与调音", "专业音频外设",
+  "头戴耳机", "耳塞", "MP3随身听", "iPod", "Scoopman-NT",
+  "复古影像", "CCD相机", "实体媒介", "配件周边"
 ];
 
 const INV_STATUS_OPTS = ["在库", "待确认", "国际在途", "日本仓待发", "外发维修中", "已售出"];
@@ -30081,6 +30095,43 @@ function initApp() {
     try { localStorage.setItem("NOW_PACK_BOX_SEED_202612161126", "1"); } catch (e) {}
     if (packChanged) persistLocalSilent();
   }
+  if (!localStorage.getItem("NOW_CAT_SPLIT_V1")) {
+    let catChanged = false;
+    (DB.inventory || []).forEach(it => {
+      if (!it) return;
+      const c = String(it.cat || ""), s = String(it.sub || ""), hay = `${it.model || ""} ${it.variant || ""} ${it.notes || ""}`;
+      let nc = c, ns = s;
+      if (c === "MD / Hi-MD") {
+        nc = (s.includes("Hi-MD") || /Hi-MD|MZ-RH1|MZ-EH1|MZ-DH10P|MD-133|FR-B7|LAM-X1/i.test(hay)) ? "Hi-MD" : "MD";
+        if (/专业机/.test(s)) ns = "专业广播机";
+        else if (/Hi-MD台式/.test(s)) ns = (it.model || "").includes("FR-B7") ? "迷你组合" : "迷你卡座";
+        else if (/NetMD/.test(s)) ns = "NetMD一体机";
+        else if (/收录机/.test(s)) ns = "手提收录机";
+        else if (/随身听/.test(s)) ns = "随身听";
+      } else if (c === "迷你组合 / 收录机") {
+        nc = s.includes("音箱") ? "音箱" : (s.includes("收录机") ? "收录机" : "迷你组合");
+        ns = s.includes("音箱") ? "桌面音箱" : (s.includes("收录机") ? "手提收录机" : "迷你音响组合");
+      } else if (c === "DAC / 功放 / 音频外设") {
+        if (s.includes("音箱")) { nc = "音箱"; ns = "桌面有源音箱"; }
+        else if (s.includes("DAC")) { nc = "DAC解码"; ns = "桌面DAC耳放"; }
+        else if (s.includes("专业接口")) { nc = "专业音频外设"; ns = "接口声卡电源"; }
+        else { nc = "功放与调音"; ns = (it.model || "").includes("降噪") ? "降噪器" : ((it.model || "").includes("调音") ? "均衡器EQ" : "合并功放"); }
+      } else if (c === "复古影像 / CCD") {
+        if (s.includes("CCD")) { nc = "CCD相机"; ns = "CCD卡片机"; }
+        else { nc = "复古影像"; ns = /BDP-Z1|D-VE7000S/i.test(it.model || "") ? "便携蓝光DVD" : (/EDW-95|EDV-9000|EV-BS3000|SC-F007/i.test(it.model || "") ? "台式录像机" : (/GV-U5|GV-D200|AG-7400/i.test(it.model || "") ? "便携录像机" : "复古摄像机")); }
+      } else if (c === "CCD") { nc = "CCD相机"; }
+      else if (c === "耳机 / 耳塞") { nc = s.includes("头戴") ? "头戴耳机" : "耳塞"; ns = s.includes("头戴") ? "头戴监听" : ((it.model || "").includes("无线") ? "无线耳机" : "平头耳塞"); }
+      else if (c === "MP3 / NT / 便携数码") { nc = s.includes("iPod") ? "iPod" : (s.includes("NT") ? "Scoopman-NT" : "MP3随身听"); ns = s.includes("iPod") ? "苹果iPod" : (s.includes("NT") ? "NT微磁带机" : "闪存硬盘MP3"); }
+      else if (c === "CD / SACD") { nc = "CD"; ns = s.includes("随身听") ? "随身听" : (s.includes("桌面") ? "桌面一体机" : "台式播放机"); }
+      else if (c === "磁带 (Cassette)") { if (s.includes("随身听")) ns = "随身听"; else if (s.includes("微磁带")) ns = "微磁带机"; }
+      else if (c === "DAT") { if (/专业机/.test(s)) ns = "专业广播机"; else if (/背包机/.test(s)) ns = "便携背包机"; else if (/随身听/.test(s)) ns = "随身听"; else if (/车载/.test(s)) ns = "车载DAT"; }
+      else if (c === "实体媒介 / 耗材") { nc = "实体媒介"; ns = "磁带碟片媒介"; }
+      else if (c === "配件 / 周边") { nc = "配件周边"; ns = "线控遥控电源配件"; }
+      if (nc !== c || ns !== s) { it.cat = nc; it.sub = ns; catChanged = true; }
+    });
+    try { localStorage.setItem("NOW_CAT_SPLIT_V1", "1"); } catch (e) {}
+    if (catChanged) persistLocalSilent();
+  }
   if (typeof autoLinkTicketsAndChains === "function") autoLinkTicketsAndChains(DB, false);
   if (typeof initMonitorBridge === "function") initMonitorBridge();
   if (typeof initCloudSync === "function") initCloudSync();
@@ -30404,7 +30455,7 @@ function statusBadgeCls(s) { return s === "在库" ? "b-green" : s === "待确�
 function condBadgeCls(c) { return c.includes("正常") ? "b-green" : (c.includes("需维修") || c.includes("腐蚀")) ? "b-magenta" : (c.includes("待打理") || c.includes("缺件")) ? "b-amber" : ""; }
 
 function resetFilters(rerender = true) {
-  ["fSearch","fCat","fBrand","fStatus","fGrade","fCond","fStrat","fLoc","fPackBox"].forEach(id => { const el = document.getElementById(id); if (el) el.value = ""; });
+  ["fSearch","fCat","fSub","fBrand","fStatus","fGrade","fCond","fStrat","fLoc","fPackBox"].forEach(id => { const el = document.getElementById(id); if (el) el.value = ""; });
   if (typeof invSubPills !== "undefined") invSubPills.clear();
   if (rerender) renderInventory();
 }
@@ -30988,6 +31039,7 @@ function toggleInvPreset(type) {
 function removeInvFilter(kind, key) {
   if (kind === "search") { const el = document.getElementById("fSearch"); if (el) el.value = ""; }
   else if (kind === "cat") { const el = document.getElementById("fCat"); if (el) el.value = ""; }
+  else if (kind === "fsub") { const el = document.getElementById("fSub"); if (el) el.value = ""; }
   else if (kind === "brand") { const el = document.getElementById("fBrand"); if (el) el.value = ""; }
   else if (kind === "status") { const el = document.getElementById("fStatus"); if (el) el.value = ""; }
   else if (kind === "grade") { const el = document.getElementById("fGrade"); if (el) el.value = ""; }
@@ -30997,6 +31049,17 @@ function removeInvFilter(kind, key) {
   else if (kind === "packbox") { const el = document.getElementById("fPackBox"); if (el) el.value = ""; }
   else if (kind === "sub") { invSubPills.delete(key); }
   renderInventory();
+}
+
+function refreshSubFilterCascade(items, curSub) {
+  const el = document.getElementById("fSub");
+  if (!el || !DB) return;
+  const counts = {};
+  items.forEach(it => { const s = (it.sub || "").trim(); if (s) counts[s] = (counts[s] || 0) + 1; });
+  if (curSub && !(curSub in counts)) counts[curSub] = 0;
+  const subs = Object.keys(counts).sort((a, b) => counts[b] - counts[a] || a.localeCompare(b));
+  el.innerHTML = '<option value="">全部二级形态</option>' + subs.map(s => `<option value="${esc(s)}">${esc(s)} (${counts[s]})</option>`).join("");
+  el.value = curSub && (curSub in counts) ? curSub : "";
 }
 
 function refreshBrandFilterCascade(items, curBrand) {
@@ -31057,12 +31120,12 @@ function renderInvSubPills(baseItems, presetCounts, state) {
 function syncInvFilterUI(state) {
   const sBox = document.getElementById("invSearchBox");
   if (sBox) sBox.classList.toggle("is-active", !!state.q);
-  [["fCat", state.fc], ["fBrand", state.fb], ["fStatus", state.fs], ["fGrade", state.fgr], ["fCond", state.fcd], ["fStrat", state.fst], ["fLoc", state.floc], ["fPackBox", state.fpb]].forEach(([id, val]) => {
+  [["fCat", state.fc], ["fSub", state.fsub], ["fBrand", state.fb], ["fStatus", state.fs], ["fGrade", state.fgr], ["fCond", state.fcd], ["fStrat", state.fst], ["fLoc", state.floc], ["fPackBox", state.fpb]].forEach(([id, val]) => {
     const el = document.getElementById(id);
     if (el) el.classList.toggle("is-active", !!val);
   });
 
-  const advCnt = [state.fgr, state.fcd, state.fst, state.floc, state.fpb].filter(Boolean).length + (invSubPills.size > 0 ? 1 : 0);
+  const advCnt = [state.fsub, state.fgr, state.fcd, state.fst, state.floc, state.fpb].filter(Boolean).length + (invSubPills.size > 0 ? 1 : 0);
   const advBtn = document.getElementById("invAdvToggleBtn");
   const advBadge = document.getElementById("invAdvBadge");
   if (advBtn) advBtn.classList.toggle("has-active", advCnt > 0);
@@ -31074,6 +31137,7 @@ function syncInvFilterUI(state) {
   const tags = [];
   if (state.q) tags.push({ kind: "search", key: "", lbl: "搜索", val: state.q });
   if (state.fc) tags.push({ kind: "cat", key: "", lbl: "品类", val: state.fc });
+  if (state.fsub) tags.push({ kind: "fsub", key: "", lbl: "形态", val: state.fsub });
   if (state.fb) tags.push({ kind: "brand", key: "", lbl: "品牌", val: state.fb });
   if (state.fs) tags.push({ kind: "status", key: "", lbl: "状态", val: state.fs });
   if (state.fgr) tags.push({ kind: "grade", key: "", lbl: "等级", val: state.fgr === "__EMPTY__" ? "未评级" : (INV_GRADE_META[state.fgr]?.badge || state.fgr) });
@@ -31181,6 +31245,7 @@ function invSortTh(key, label) {
 function renderInventory() {
   const q = document.getElementById("fSearch").value.trim().toLowerCase();
   const fc = document.getElementById("fCat").value;
+  const fsub = (document.getElementById("fSub") || {}).value || "";
   const fb = document.getElementById("fBrand").value;
   const fs = document.getElementById("fStatus").value;
   const fgr = (document.getElementById("fGrade") || {}).value || "";
@@ -31199,6 +31264,7 @@ function renderInventory() {
 
   const matchNonSub = (it, skip) => {
     if (skip !== "cat" && fc && it.cat !== fc) return false;
+    if (skip !== "fsub" && fsub && (it.sub || "").trim() !== fsub) return false;
     if (skip !== "brand" && fb && (it.brand || "").trim() !== fb) return false;
     if (skip !== "status" && fs && it.inv_status !== fs) return false;
     if (skip !== "grade" && fgr) {
@@ -31222,12 +31288,14 @@ function renderInventory() {
   };
 
   const brandPool = [];
+  const subPool = [];
   const baseItems = [];
   const presetCounts = { inStock: 0, fault: 0, unboxed: 0 };
   const filtered = [];
 
   (DB.inventory || []).forEach((it, idx) => {
     if (matchNonSub(it, "brand") && (!invSubPills.size || matchInvSubPills(it, invSubPills))) brandPool.push(it);
+    if (matchNonSub(it, "fsub") && (!invSubPills.size || matchInvSubPills(it, invSubPills))) subPool.push(it);
     if (matchNonSub(it, "status") && (!invSubPills.size || matchInvSubPills(it, invSubPills)) && it.inv_status === "在库") presetCounts.inStock++;
     if (matchNonSub(it, "cond") && (!invSubPills.size || matchInvSubPills(it, invSubPills)) && it.cond === "需维修/故障") presetCounts.fault++;
     if (matchNonSub(it, "loc") && (!invSubPills.size || matchInvSubPills(it, invSubPills)) && !(it.location || "").trim()) presetCounts.unboxed++;
@@ -31237,8 +31305,9 @@ function renderInventory() {
     }
   });
 
-  const state = { q, fc, fb, fs, fgr, fcd, fst, floc, fpb };
+  const state = { q, fc, fsub, fb, fs, fgr, fcd, fst, floc, fpb };
   refreshBrandFilterCascade(brandPool, fb);
+  refreshSubFilterCascade(subPool, fsub);
   renderInvSubPills(baseItems, presetCounts, state);
   syncInvFilterUI(state);
 
