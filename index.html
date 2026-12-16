@@ -3137,6 +3137,21 @@
               <span class="inv-adv-lbl">箱号 / 位置</span>
               <select id="fLoc" class="inv-sel" onchange="renderInventory()"><option value="">全部箱号/位置</option></select>
             </div>
+            <div class="inv-adv-field">
+              <span class="inv-adv-lbl">推荐纸箱规格</span>
+              <select id="fPackBox" class="inv-sel" onchange="renderInventory()">
+                <option value="">全部纸箱规格</option>
+                <option value="XS">XS (18×12×6cm 飞机盒)</option>
+                <option value="S">S (25×20×10cm 飞机盒)</option>
+                <option value="M">M (33×26×18cm 5层)</option>
+                <option value="L">L (45×40×25cm 5层)</option>
+                <option value="XL">XL (58×50×25cm 5层特硬)</option>
+                <option value="XXL">XXL (65×40×36cm 大箱)</option>
+                <option value="COMBO">分装内箱 + XXL外箱</option>
+                <option value="SPECIAL">SPECIAL (特殊/待实测)</option>
+                <option value="__EMPTY__">（未分配纸箱规格）</option>
+              </select>
+            </div>
             <div class="inv-adv-field inv-adv-field-full">
               <span class="inv-adv-lbl">设备形态（可多选）</span>
               <div id="invFormPills" class="inv-form-pills"></div>
@@ -3439,6 +3454,27 @@
       </div>
       <div class="form-group"><label>原箱 (BOX)</label>
         <select id="mBox"><option>是</option><option>否</option><option>待确认</option></select>
+      </div>
+      <div class="form-group"><label>参考裸机尺寸 (W×D×H mm)</label>
+        <input id="mEstDim" placeholder="例：430×376×126">
+      </div>
+      <div class="form-group"><label>推荐纸箱规格</label>
+        <input id="mPackBox" list="packBoxPresets" placeholder="如 XL (58×50×25cm)">
+        <datalist id="packBoxPresets">
+          <option value="XS (18×12×6cm)"></option>
+          <option value="S (25×20×10cm)"></option>
+          <option value="M (33×26×18cm)"></option>
+          <option value="L (45×40×25cm)"></option>
+          <option value="XL (58×50×25cm)"></option>
+          <option value="XXL (65×40×36cm)"></option>
+          <option value="L内箱×3 + XXL外箱×1 (65×40×36cm)"></option>
+          <option value="SPECIAL (待实测选L/XXL)"></option>
+          <option value="SPECIAL (气泡膜+护角缠绕)"></option>
+          <option value="SPECIAL (定制7层重型箱/航空箱)"></option>
+        </datalist>
+      </div>
+      <div class="form-group"><label>预计需箱数</label>
+        <input id="mPackQty" type="number" min="1" value="1">
       </div>
       <div class="form-group full"><label>风格 / 定位标签</label><input id="mTags"></div>
       <div class="form-group full"><label>重量 / 物流备注</label><input id="mLog"></div>
@@ -28877,6 +28913,20 @@ function initApp() {
     try { localStorage.setItem("NOW_PARTS_SEED_V5", "1"); } catch (e) {}
     if (pSeed3Changed) persistLocalSilent();
   }
+  if (!localStorage.getItem("NOW_PACK_BOX_SEED_V1") && Array.isArray(EMBEDDED_DB.inventory) && EMBEDDED_DB.inventory.length) {
+    const embMap = {};
+    EMBEDDED_DB.inventory.forEach(x => { if (x && x.sku) embMap[x.sku] = x; });
+    let packChanged = false;
+    (DB.inventory || []).forEach(it => {
+      const ref = it && it.sku ? embMap[it.sku] : null;
+      if (!ref) return;
+      if (!it.pack_box && ref.pack_box) { it.pack_box = ref.pack_box; packChanged = true; }
+      if (!it.est_dim_mm && ref.est_dim_mm) { it.est_dim_mm = ref.est_dim_mm; packChanged = true; }
+      if (!it.pack_qty && ref.pack_qty) { it.pack_qty = ref.pack_qty; packChanged = true; }
+    });
+    try { localStorage.setItem("NOW_PACK_BOX_SEED_V1", "1"); } catch (e) {}
+    if (packChanged) persistLocalSilent();
+  }
   if (typeof autoLinkTicketsAndChains === "function") autoLinkTicketsAndChains(DB, false);
   if (typeof initMonitorBridge === "function") initMonitorBridge();
   if (typeof initCloudSync === "function") initCloudSync();
@@ -29199,7 +29249,7 @@ function statusBadgeCls(s) { return s === "在库" ? "b-green" : s === "待确�
 function condBadgeCls(c) { return c.includes("正常") ? "b-green" : (c.includes("需维修") || c.includes("腐蚀")) ? "b-magenta" : (c.includes("待打理") || c.includes("缺件")) ? "b-amber" : ""; }
 
 function resetFilters(rerender = true) {
-  ["fSearch","fCat","fBrand","fStatus","fGrade","fCond","fStrat","fLoc"].forEach(id => { const el = document.getElementById(id); if (el) el.value = ""; });
+  ["fSearch","fCat","fBrand","fStatus","fGrade","fCond","fStrat","fLoc","fPackBox"].forEach(id => { const el = document.getElementById(id); if (el) el.value = ""; });
   if (typeof invSubPills !== "undefined") invSubPills.clear();
   if (rerender) renderInventory();
 }
@@ -29789,6 +29839,7 @@ function removeInvFilter(kind, key) {
   else if (kind === "cond") { const el = document.getElementById("fCond"); if (el) el.value = ""; }
   else if (kind === "strat") { const el = document.getElementById("fStrat"); if (el) el.value = ""; }
   else if (kind === "loc") { const el = document.getElementById("fLoc"); if (el) el.value = ""; }
+  else if (kind === "packbox") { const el = document.getElementById("fPackBox"); if (el) el.value = ""; }
   else if (kind === "sub") { invSubPills.delete(key); }
   renderInventory();
 }
@@ -29813,7 +29864,7 @@ function renderInvSubPills(baseItems, presetCounts, state) {
     const def = SUB_FILTER_DEFS.find(d => d.key === k);
     return def && def.match(it);
   })).length;
-  const hasOtherFilter = !!(state.q || state.fc || state.fb || state.fs || state.fgr || state.fcd || state.fst || state.floc);
+  const hasOtherFilter = !!(state.q || state.fc || state.fb || state.fs || state.fgr || state.fcd || state.fst || state.floc || state.fpb);
 
   const subBtns = SUB_FILTER_DEFS.map(d => {
     const cnt = baseItems.filter(it => d.match(it)).length;
@@ -29851,12 +29902,12 @@ function renderInvSubPills(baseItems, presetCounts, state) {
 function syncInvFilterUI(state) {
   const sBox = document.getElementById("invSearchBox");
   if (sBox) sBox.classList.toggle("is-active", !!state.q);
-  [["fCat", state.fc], ["fBrand", state.fb], ["fStatus", state.fs], ["fGrade", state.fgr], ["fCond", state.fcd], ["fStrat", state.fst], ["fLoc", state.floc]].forEach(([id, val]) => {
+  [["fCat", state.fc], ["fBrand", state.fb], ["fStatus", state.fs], ["fGrade", state.fgr], ["fCond", state.fcd], ["fStrat", state.fst], ["fLoc", state.floc], ["fPackBox", state.fpb]].forEach(([id, val]) => {
     const el = document.getElementById(id);
     if (el) el.classList.toggle("is-active", !!val);
   });
 
-  const advCnt = [state.fgr, state.fcd, state.fst, state.floc].filter(Boolean).length + (invSubPills.size > 0 ? 1 : 0);
+  const advCnt = [state.fgr, state.fcd, state.fst, state.floc, state.fpb].filter(Boolean).length + (invSubPills.size > 0 ? 1 : 0);
   const advBtn = document.getElementById("invAdvToggleBtn");
   const advBadge = document.getElementById("invAdvBadge");
   if (advBtn) advBtn.classList.toggle("has-active", advCnt > 0);
@@ -29874,6 +29925,7 @@ function syncInvFilterUI(state) {
   if (state.fcd) tags.push({ kind: "cond", key: "", lbl: "成色", val: state.fcd });
   if (state.fst) tags.push({ kind: "strat", key: "", lbl: "策略", val: state.fst });
   if (state.floc) tags.push({ kind: "loc", key: "", lbl: "位置", val: state.floc === "__EMPTY__" ? "未装箱" : getLocationPath(state.floc) });
+  if (state.fpb) tags.push({ kind: "packbox", key: "", lbl: "纸箱", val: state.fpb === "__EMPTY__" ? "未分配" : state.fpb });
   invSubPills.forEach(k => {
     const def = SUB_FILTER_DEFS.find(d => d.key === k);
     if (def) tags.push({ kind: "sub", key: k, lbl: "形态", val: def.label });
@@ -29980,6 +30032,15 @@ function renderInventory() {
   const fcd = document.getElementById("fCond").value;
   const fst = document.getElementById("fStrat").value;
   const floc = (document.getElementById("fLoc") || {}).value || "";
+  const fpb = (document.getElementById("fPackBox") || {}).value || "";
+
+  const matchPackBox = (pb, target) => {
+    const s = (pb || "").trim();
+    if (target === "__EMPTY__") return !s;
+    if (target === "COMBO") return s.includes("内箱") && s.includes("外箱");
+    if (target === "SPECIAL") return s.startsWith("SPECIAL");
+    return s.startsWith(target + " ") || s === target;
+  };
 
   const matchNonSub = (it, skip) => {
     if (skip !== "cat" && fc && it.cat !== fc) return false;
@@ -29996,9 +30057,10 @@ function renderInventory() {
       if (floc === "__EMPTY__" && (it.location || "").trim()) return false;
       else if (floc && floc !== "__EMPTY__" && !getLocationAncestors((it.location || "").trim()).includes(floc)) return false;
     }
+    if (skip !== "packbox" && fpb && !matchPackBox(it.pack_box, fpb)) return false;
     if (q) {
       const gMeta = it.grade && INV_GRADE_META[it.grade] ? INV_GRADE_META[it.grade].badge : "";
-      const hay = [it.sku, it.brand, it.model, it.variant, it.cat, it.sub, it.grade, gMeta, it.tags, it.notes, it.logistics, it.location, getLocationPath(it.location)].join(" ");
+      const hay = [it.sku, it.brand, it.model, it.variant, it.cat, it.sub, it.grade, gMeta, it.tags, it.notes, it.logistics, it.location, getLocationPath(it.location), it.pack_box, it.est_dim_mm].join(" ");
       if (!matchSearchQuery(hay, q)) return false;
     }
     return true;
@@ -30020,7 +30082,7 @@ function renderInventory() {
     }
   });
 
-  const state = { q, fc, fb, fs, fgr, fcd, fst, floc };
+  const state = { q, fc, fb, fs, fgr, fcd, fst, floc, fpb };
   refreshBrandFilterCascade(brandPool, fb);
   renderInvSubPills(baseItems, presetCounts, state);
   syncInvFilterUI(state);
@@ -30080,7 +30142,7 @@ function renderInventory() {
                 <td class="col-grade-cell" ${invQuickMode ? '' : `onclick="openGradePopover(event, ${idx})" title="点击快速选择 HARD OFF 6级成色"`}>${invQuickMode ? inlineGradeSel(idx, it.grade || '') : (it.grade ? renderInvGradeBadge(it.grade) : '<span class="grade-empty-hint">＋ 评级</span>')}</td>
                 <td class="col-quick-cell" ${invQuickMode ? '' : `onclick="openInvFieldPopover(event, ${idx}, 'cond')" title="点击快速切换成色与功能状态"`}>${invQuickMode ? inlineSel(idx, 'cond', INV_COND_OPTS, it.cond) : `<span class="dot-pill ${condDotCls(it.cond)}"><i></i>${esc(it.cond)}</span>`}</td>
                 <td class="col-quick-cell" style="color:var(--yellow);font-size:12px" ${invQuickMode ? '' : `onclick="openInvFieldPopover(event, ${idx}, 'strategy')" title="点击快速切换门店策略"`}>${invQuickMode ? inlineSel(idx, 'strategy', INV_STRAT_OPTS, it.strategy) : `<span class="quick-cell-pill">${esc(it.strategy || "待定")}</span>`}</td>
-                <td onclick="openLocPopover(event, ${idx})"><span class="qe-loc-btn ${loc ? '' : 'empty'}" title="点击快速分配纸箱/仓库">${loc ? `${esc(locPath)} ✎` : '＋ 立即装箱'}</span>${loc ? `<button type="button" class="qe-chip" style="padding:1px 5px;font-size:10px;margin-left:4px;" onclick="event.stopPropagation();jumpToStorageLoc('${esc(loc)}')" title="跳转到库位地图并定位此箱子">↗</button>` : ''}</td>
+                <td onclick="openLocPopover(event, ${idx})"><span class="qe-loc-btn ${loc ? '' : 'empty'}" title="点击快速分配纸箱/仓库">${loc ? `${esc(locPath)} ✎` : '＋ 立即装箱'}</span>${loc ? `<button type="button" class="qe-chip" style="padding:1px 5px;font-size:10px;margin-left:4px;" onclick="event.stopPropagation();jumpToStorageLoc('${esc(loc)}')" title="跳转到库位地图并定位此箱子">↗</button>` : ''}${it.pack_box ? `<div style="margin-top:3px;font-family:var(--font-mono);font-size:10.5px;color:var(--cyan);opacity:.9;" title="推荐纸箱规格 · 参考尺寸 ${esc(it.est_dim_mm || '待测')}">📦 ${esc(it.pack_box)}${it.est_dim_mm ? ` <span style="color:var(--muted)">(${esc(it.est_dim_mm)})</span>` : ''}</div>` : ''}</td>
                 <td class="col-note" title="${esc(it.notes || "")}">${esc(it.notes || "—")}</td>
                 <td style="white-space:nowrap;"><div style="display:inline-flex;gap:5px;"><button class="btn btn-sm" onclick="openWishPopover(event, ${idx})" title="转入心愿单 (重点关注 / Maybe)">→心愿</button><button class="btn btn-sm btn-danger" onclick="event.stopPropagation(); quickDeleteItem(${idx})">删除</button></div></td>
               </tr>
@@ -30129,6 +30191,7 @@ function renderInventory() {
           <div class="inv-blade-loc ${loc ? '' : 'empty'}" style="flex:1 1 auto;min-width:0;" onclick="openLocPopover(event, ${idx})" title="点击快速分配纸箱/仓库">${loc ? `LOC // ${esc(locPath)}` : '＋ 立即装箱'}</div>
           ${loc ? `<button type="button" class="inv-blade-act" style="font-size:10px;padding:1px 6px;color:var(--cyan);flex-shrink:0;white-space:nowrap;" onclick="event.stopPropagation();jumpToStorageLoc('${esc(loc)}')" title="跳转到库位地图并定位此箱子">↗ 定位库位</button>` : ""}
         </div>
+        ${(it.pack_box || it.est_dim_mm) ? `<div style="font-family:var(--font-mono);font-size:11px;color:var(--cyan);margin-top:4px;opacity:.92;">📦 ${esc(it.pack_box || "待定纸箱")}${it.est_dim_mm ? ` <span style="color:var(--muted);">· ${esc(it.est_dim_mm)} mm</span>` : ""}</div>` : ""}
         ${it.notes ? `<div class="inv-blade-note" title="${esc(it.notes)}">LOG // ${esc(it.notes)}</div>` : ""}
         <div class="inv-blade-foot">
           <div class="inv-blade-acts" onclick="event.stopPropagation()">
@@ -30169,6 +30232,9 @@ function openEditModal(idx) {
   document.getElementById("mCond").value = it.cond || "未测/待确认";
   document.getElementById("mStrat").value = it.strategy || "待定";
   document.getElementById("mBox").value = it.box || "待确认";
+  if (document.getElementById("mEstDim")) document.getElementById("mEstDim").value = it.est_dim_mm || "";
+  if (document.getElementById("mPackBox")) document.getElementById("mPackBox").value = it.pack_box || "";
+  if (document.getElementById("mPackQty")) document.getElementById("mPackQty").value = it.pack_qty || 1;
   document.getElementById("mTags").value = it.tags || "";
   document.getElementById("mLog").value = it.logistics || "";
   document.getElementById("mNotes").value = it.notes || "";
@@ -30197,6 +30263,9 @@ function openAddModal() {
   document.getElementById("mCond").value = "未测/待确认";
   document.getElementById("mStrat").value = "待定";
   document.getElementById("mBox").value = "待确认";
+  if (document.getElementById("mEstDim")) document.getElementById("mEstDim").value = "";
+  if (document.getElementById("mPackBox")) document.getElementById("mPackBox").value = "";
+  if (document.getElementById("mPackQty")) document.getElementById("mPackQty").value = 1;
   if (typeof populateEditModalPhotos === "function") populateEditModalPhotos({});
   if (typeof populateEditModalFinance === "function") populateEditModalFinance({});
   document.getElementById("editModal").classList.add("open");
@@ -30222,6 +30291,9 @@ function saveCurrentItem() {
     cond: document.getElementById("mCond").value,
     strategy: document.getElementById("mStrat").value,
     box: document.getElementById("mBox").value,
+    est_dim_mm: (document.getElementById("mEstDim") || {}).value ? document.getElementById("mEstDim").value.trim() : "",
+    pack_box: (document.getElementById("mPackBox") || {}).value ? document.getElementById("mPackBox").value.trim() : "",
+    pack_qty: Math.max(1, parseInt((document.getElementById("mPackQty") || {}).value, 10) || 1),
     tags: document.getElementById("mTags").value.trim(),
     logistics: document.getElementById("mLog").value.trim(),
     notes: document.getElementById("mNotes").value.trim(),
