@@ -3429,104 +3429,141 @@
   </main>
 </div>
 
-<!-- EDIT / ADD MODAL -->
+<!-- EDIT / ADD MODAL (PRO SHOP WORKSTATION LAYOUT) -->
 <div class="modal-backdrop" id="editModal">
   <div class="modal">
     <div class="modal-header">
       <h2 id="modalTitle">编辑设备</h2>
       <button class="btn btn-sm" onclick="closeModal()">✕</button>
     </div>
-    <div class="form-grid">
-      <div class="form-group"><label>SKU 编号</label><input id="mSku"></div>
-      <div class="form-group"><label>存放箱号 / 位置 (如 纸箱1 / 仓库2)</label><input id="mLoc" list="boxLocSuggestions" placeholder="例如：纸箱1 / 仓库2 / 工作台"><datalist id="boxLocSuggestions"></datalist><div id="mLocQuickChips" class="qe-chips" style="margin-top:4px;"></div></div>
-      <div class="form-group"><label>一级品类</label><select id="mCat"></select></div>
-      <div class="form-group"><label>二级形态</label><input id="mSub"></div>
-      <div class="form-group"><label>品牌</label><input id="mBrand"></div>
-      <div class="form-group"><label>标准型号</label><input id="mModel"></div>
-      <div class="form-group"><label>颜色 / 版本 / 包装</label><input id="mVariant"></div>
-      <div class="form-group" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-        <div><label>数量</label><input type="number" id="mQty" min="1" value="1"></div>
-        <div><label>单位</label><input id="mUnit" value="台"></div>
-      </div>
-      <div class="form-group"><label>库存状态</label>
-        <select id="mInvStatus"><option>在库</option><option>待确认</option><option>国际在途</option><option>日本仓待发</option><option>外发维修中</option><option>已售出</option></select>
-      </div>
-      <div class="form-group"><label>成色等级 (HARD OFF 6级)</label>
-        <select id="mGrade"><option value="">（留空 / 未评级）</option><option value="N">N级 · 全新未拆</option><option value="S">S级 · 极品/近全新</option><option value="A">A级 · 良品/无明显伤</option><option value="B">B级 · 通常中古</option><option value="C">C级 · 瑕疵/现状未测</option><option value="JUNK">JUNK · 故障/拆配件</option></select>
-      </div>
-      <div class="form-group"><label>成色与功能状态</label>
-        <select id="mCond"><option>未测/待确认</option><option>正常/可用</option><option>待打理/保养</option><option>需维修/故障</option><option>缺件/缺电源</option><option>腐蚀/瑕疵</option><option>摆件/配件机</option></select>
-      </div>
-      <div class="form-group"><label>实体店去向 / 策略</label>
-        <select id="mStrat"><option>镇店/收藏展示</option><option>录音区/试听主力</option><option>修复后上架</option><option>待售/回血</option><option>自留把玩</option><option>耗材/配件自用</option><option>待定</option></select>
-      </div>
-      <div class="form-group"><label>原箱 (BOX)</label>
-        <select id="mBox"><option>是</option><option>否</option><option>待确认</option></select>
-      </div>
-      <div class="form-group"><label>参考裸机尺寸 (W×D×H mm)</label>
-        <input id="mEstDim" placeholder="例：430×376×126">
-      </div>
-      <div class="form-group"><label>推荐纸箱规格</label>
-        <input id="mPackBox" list="packBoxPresets" placeholder="如 XL (58×50×25cm)">
-        <datalist id="packBoxPresets">
-          <option value="XS (18×12×6cm)"></option>
-          <option value="S (25×20×10cm)"></option>
-          <option value="M (33×26×18cm)"></option>
-          <option value="L (45×40×25cm)"></option>
-          <option value="XL (58×50×25cm)"></option>
-          <option value="XXL (65×40×36cm)"></option>
-          <option value="L内箱×3 + XXL外箱×1 (65×40×36cm)"></option>
-          <option value="SPECIAL (待实测选L/XXL)"></option>
-          <option value="SPECIAL (气泡膜+护角缠绕)"></option>
-          <option value="SPECIAL (定制7层重型箱/航空箱)"></option>
-        </datalist>
-      </div>
-      <div class="form-group"><label>预计需箱数</label>
-        <input id="mPackQty" type="number" min="1" value="1">
-      </div>
-      <div class="form-group"><label>参考单件净重 (kg)</label>
-        <input id="mWeightKg" type="number" step="0.01" min="0" placeholder="例：7.5">
-      </div>
-      <div class="form-group full"><label>风格 / 定位标签</label><input id="mTags"></div>
-      <div class="form-group full"><label>重量 / 物流备注</label><input id="mLog"></div>
-      <div class="form-group full"><label>详细备注与维修 / 声学 / 配件记录</label><textarea id="mNotes" rows="3"></textarea></div>
-      <div class="form-group full">
-        <div style="border:1px solid rgba(0,240,255,0.35);background:rgba(0,240,255,0.04);padding:10px 12px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-            <span style="font-family:var(--font-mono);font-size:12px;font-weight:700;color:var(--yellow);">SPEC &amp; MANUAL // 硬件规格 · 参考图 · 维修手册</span>
-            <div style="display:flex;gap:6px;flex-wrap:wrap;">
-              <button type="button" class="btn btn-sm btn-primary" id="btnAutoFetchSpec" onclick="fetchSpecForEditModal()">⚡ 自动抓取规格/图/手册</button>
-              <button type="button" class="btn btn-sm" onclick="configureSpecWorkerUrl()" title="配置 Cloudflare Worker 抓取地址">⚙ 配置Worker</button>
-            </div>
+    <div class="em-body">
+      <!-- HERO: 左图 + 右核心档案 -->
+      <div class="em-hero">
+        <div class="em-hero-media">
+          <div id="mPhotoHeroMain" class="em-hero-stage"></div>
+          <div class="em-hero-photo-acts">
+            <label class="btn btn-sm btn-cyan" style="cursor:pointer;">+ 拍照/上传<input type="file" accept="image/*" multiple style="display:none;" onchange="handleModalPhotoFiles(event)"></label>
+            <button type="button" class="btn btn-sm" onclick="addModalPhotoUrl()">+ 外链</button>
+            <button type="button" class="btn btn-sm btn-primary" onclick="fetchSpecForEditModal()" title="自动抓取参考图、尺寸、重量与手册">⚡ 抓图/规格</button>
           </div>
-          <div id="mSpecProfileInfo" style="font-size:11.5px;margin-top:6px;line-height:1.5;"></div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
-            <button type="button" class="btn btn-sm" onclick="openExternalSpecSite('walkman')">↗ walkman.land</button>
-            <button type="button" class="btn btn-sm" onclick="openExternalSpecSite('minidisc')">↗ minidisc.wiki</button>
-            <button type="button" class="btn btn-sm" onclick="openExternalSpecSite('md543')">↗ md543(MD)</button>
-            <button type="button" class="btn btn-sm" onclick="openExternalSpecSite('minidiscorg')">↗ minidisc.org</button>
-            <button type="button" class="btn btn-sm" onclick="openExternalSpecSite('heritage')">↗ audio-heritage.jp</button>
-            <button type="button" class="btn btn-sm" onclick="openExternalSpecSite('audiodb')">↗ audio-database</button>
-            <button type="button" class="btn btn-sm" onclick="openExternalSpecSite('hifiengine')">↗ HiFiEngine手册</button>
-            <button type="button" class="btn btn-sm" onclick="openExternalSpecSite('manual')">↗ ManualsLib手册</button>
-            <button type="button" class="btn btn-sm" onclick="openExternalSpecSite('images')">↗ Google图库</button>
+          <div style="display:flex;justify-content:space-between;align-items:center;font-family:var(--font-mono);font-size:10.5px;color:var(--muted);">
+            <span>实拍 / 参考图</span>
+            <span id="mPhotoInfo">0 / 3</span>
           </div>
+          <div id="mPhotoGrid" class="ops-photo-grid" style="margin-top:0;"></div>
+        </div>
+        <div class="em-hero-meta">
+          <div class="form-group"><label>SKU 编号</label><input id="mSku"></div>
+          <div class="form-group" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div><label>数量</label><input type="number" id="mQty" min="1" value="1" oninput="previewEditModalPacking()"></div>
+            <div><label>单位</label><input id="mUnit" value="台"></div>
+          </div>
+          <div class="form-group"><label>品牌</label><input id="mBrand"></div>
+          <div class="form-group"><label>标准型号</label><input id="mModel"></div>
+          <div class="form-group"><label>一级品类</label><select id="mCat"></select></div>
+          <div class="form-group"><label>二级形态</label><input id="mSub"></div>
+          <div class="form-group" style="grid-column:1 / -1;"><label>颜色 / 版本 / 包装说明</label><input id="mVariant" placeholder="如：香槟金 / 日版 / BOX箱说全"></div>
         </div>
       </div>
-      <div class="form-group full">
-        <div style="border:1px solid var(--border);background:rgba(11,10,16,0.55);padding:10px 12px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-            <span style="font-family:var(--font-mono);font-size:12px;font-weight:700;color:var(--cyan);">实拍图挂接 <span id="mPhotoInfo" style="color:var(--muted);font-weight:400;margin-left:6px;">0 / 3</span></span>
-            <div style="display:flex;gap:6px;flex-wrap:wrap;">
-              <label class="btn btn-sm btn-cyan" style="cursor:pointer;">+ 拍照 / 上传压缩<input type="file" accept="image/*" multiple style="display:none;" onchange="handleModalPhotoFiles(event)"></label>
-              <button type="button" class="btn btn-sm" onclick="addModalPhotoUrl()">+ 粘贴图片外链</button>
-            </div>
+
+      <!-- SECTION 1: 仓储、成色与库位 -->
+      <div class="em-section">
+        <div class="em-sec-head">
+          <span>STORE OPS // 库存状态 · 成色评级 · 存放库位</span>
+          <span style="color:var(--muted);font-weight:400;">实体店盘点与陈列策略</span>
+        </div>
+        <div class="em-grid-3">
+          <div class="form-group"><label>库存状态</label>
+            <select id="mInvStatus"><option>在库</option><option>待确认</option><option>国际在途</option><option>日本仓待发</option><option>外发维修中</option><option>已售出</option></select>
           </div>
-          <div id="mPhotoGrid" class="ops-photo-grid"></div>
+          <div class="form-group"><label>成色等级 (HARD OFF 6级)</label>
+            <select id="mGrade"><option value="">（留空 / 未评级）</option><option value="N">N级 · 全新未拆</option><option value="S">S级 · 极品/近全新</option><option value="A">A级 · 良品/无明显伤</option><option value="B">B级 · 通常中古</option><option value="C">C级 · 瑕疵/现状未测</option><option value="JUNK">JUNK · 故障/拆配件</option></select>
+          </div>
+          <div class="form-group"><label>成色与功能状态</label>
+            <select id="mCond"><option>未测/待确认</option><option>正常/可用</option><option>待打理/保养</option><option>需维修/故障</option><option>缺件/缺电源</option><option>腐蚀/瑕疵</option><option>摆件/配件机</option></select>
+          </div>
+          <div class="form-group"><label>实体店去向 / 策略</label>
+            <select id="mStrat"><option>镇店/收藏展示</option><option>录音区/试听主力</option><option>修复后上架</option><option>待售/回血</option><option>自留把玩</option><option>耗材/配件自用</option><option>待定</option></select>
+          </div>
+          <div class="form-group"><label>原箱 (BOX)</label>
+            <select id="mBox" onchange="previewEditModalPacking()"><option>是</option><option>否</option><option>待确认</option></select>
+          </div>
+          <div class="form-group"><label>风格 / 定位标签</label><input id="mTags" placeholder="如：Hi-END / 镇店 / 赛博朋克"></div>
+        </div>
+        <div class="form-group" style="margin-top:10px;">
+          <label>存放箱号 / 位置 (如 纸箱1 / 仓库2 / 展示柜)</label>
+          <input id="mLoc" list="boxLocSuggestions" placeholder="例如：纸箱1 / 仓库2 / 工作台">
+          <datalist id="boxLocSuggestions"></datalist>
+          <div id="mLocQuickChips" class="qe-chips" style="margin-top:6px;"></div>
         </div>
       </div>
-      <div class="form-group full">
-        <details class="fin-modal-details">
+
+      <!-- SECTION 2: 物流尺寸与实时打包推算 -->
+      <div class="em-section">
+        <div class="em-sec-head">
+          <span style="color:var(--green);">PACKING &amp; SPECS // 尺寸 · 重量 · 实时打包耗材推算</span>
+          <span style="color:var(--muted);font-weight:400;">修改任意参数即实时重算</span>
+        </div>
+        <div class="em-grid-4">
+          <div class="form-group"><label>参考裸机尺寸 (W×D×H mm)</label>
+            <input id="mEstDim" placeholder="例：430×376×126" oninput="previewEditModalPacking()">
+          </div>
+          <div class="form-group"><label>参考单件净重 (kg)</label>
+            <input id="mWeightKg" type="number" step="0.01" min="0" placeholder="例：7.5" oninput="previewEditModalPacking()">
+          </div>
+          <div class="form-group"><label>推荐纸箱规格</label>
+            <input id="mPackBox" list="packBoxPresets" placeholder="如 XL (58×50×25cm)" oninput="previewEditModalPacking()">
+            <datalist id="packBoxPresets">
+              <option value="XS (18×12×6cm)"></option>
+              <option value="S (25×20×10cm)"></option>
+              <option value="M (33×26×18cm)"></option>
+              <option value="L (45×40×25cm)"></option>
+              <option value="XL (58×50×25cm)"></option>
+              <option value="XXL (65×40×36cm)"></option>
+              <option value="L内箱×3 + XXL外箱×1 (65×40×36cm)"></option>
+              <option value="SPECIAL (待实测选L/XXL)"></option>
+              <option value="SPECIAL (气泡膜+护角缠绕)"></option>
+              <option value="SPECIAL (定制7层重型箱/航空箱)"></option>
+            </datalist>
+          </div>
+          <div class="form-group"><label>预计需箱数</label>
+            <input id="mPackQty" type="number" min="1" value="1" oninput="previewEditModalPacking()">
+          </div>
+        </div>
+        <div id="mPackLiveBar" class="em-pack-live">📦 实时打包建议加载中...</div>
+      </div>
+
+      <!-- SECTION 3: 硬件百科与维修手册 -->
+      <div class="em-section" style="border-color:rgba(252,238,9,.28);">
+        <div class="em-sec-head" style="color:var(--yellow);">
+          <span>SPEC &amp; MANUAL // 硬件规格 · 原配配件 · 维修手册</span>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm btn-primary" id="btnAutoFetchSpec" onclick="fetchSpecForEditModal()">⚡ 自动抓取规格/图/手册</button>
+            <button type="button" class="btn btn-sm" onclick="configureSpecWorkerUrl()" title="配置 Cloudflare Worker 抓取地址">⚙ 配置Worker</button>
+          </div>
+        </div>
+        <div id="mSpecProfileInfo" style="font-size:11.5px;line-height:1.5;"></div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
+          <button type="button" class="btn btn-sm" onclick="openExternalSpecSite('walkman')">↗ walkman.land</button>
+          <button type="button" class="btn btn-sm" onclick="openExternalSpecSite('minidisc')">↗ minidisc.wiki</button>
+          <button type="button" class="btn btn-sm" onclick="openExternalSpecSite('md543')">↗ md543(MD)</button>
+          <button type="button" class="btn btn-sm" onclick="openExternalSpecSite('minidiscorg')">↗ minidisc.org</button>
+          <button type="button" class="btn btn-sm" onclick="openExternalSpecSite('heritage')">↗ audio-heritage.jp</button>
+          <button type="button" class="btn btn-sm" onclick="openExternalSpecSite('audiodb')">↗ audio-database</button>
+          <button type="button" class="btn btn-sm" onclick="openExternalSpecSite('hifiengine')">↗ HiFiEngine手册</button>
+          <button type="button" class="btn btn-sm" onclick="openExternalSpecSite('manual')">↗ ManualsLib手册</button>
+          <button type="button" class="btn btn-sm" onclick="openExternalSpecSite('images')">↗ Google图库</button>
+        </div>
+      </div>
+
+      <!-- SECTION 4: 备注与财务账本 -->
+      <div class="em-section">
+        <div class="em-sec-head" style="color:var(--muted);">
+          <span>NOTES &amp; FINANCE // 物流记录 · 维修/声学笔记 · 成本账本</span>
+        </div>
+        <div class="form-group"><label>重量 / 物流备注</label><input id="mLog"></div>
+        <div class="form-group" style="margin-top:8px;"><label>详细备注与维修 / 声学 / 配件记录</label><textarea id="mNotes" rows="3"></textarea></div>
+        <details class="fin-modal-details" style="margin-top:10px;">
           <summary>FINANCE // 成本与回血账本（可选 · 点击展开）</summary>
           <div id="mFinPreview" style="font-family:var(--font-mono);font-size:11.5px;color:var(--cyan);margin-top:8px;"></div>
           <div class="fin-modal-grid">
@@ -28280,6 +28317,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     const urls = {
       walkman: `https://walkman.land/${b}/${slug.toLowerCase()}`,
       minidisc: `https://www.minidisc.wiki/start?do=search&q=${encodeURIComponent(slug)}`,
+      minidiscorg: `https://www.google.com/search?q=site:minidisc.org+${encodeURIComponent(slug)}`,
       md543: `https://www.google.com/search?q=site:md543.jimdofree.com+${encodeURIComponent(slug)}`,
       minidiscorg: `https://www.minidisc.org/part_${b.charAt(0).toUpperCase() + b.slice(1)}_${slug.toUpperCase()}.html`,
       heritage: `https://www.google.com/search?q=site:audio-heritage.jp+${encodeURIComponent(slug)}`,
@@ -28656,6 +28694,30 @@ function injectStoreOpsStyles() {
     .inv-photo-thumb:hover { transform:scale(1.08); border-color:var(--cyan); box-shadow:0 0 10px rgba(0,240,255,.35); }
     .inv-card-thumb { width:72px; height:72px; flex-shrink:0; object-fit:cover; border:1px solid rgba(0,240,255,.38); background:#0D0B14; cursor:zoom-in; transition:transform .15s ease, border-color .15s ease; }
     .inv-card-thumb:hover { transform:scale(1.06); border-color:var(--cyan); }
+    /* EDIT MODULE PRO LAYOUT */
+    #editModal .modal { width:min(940px, 96vw); max-height:90vh; display:flex; flex-direction:column; padding:0; overflow:hidden; }
+    #editModal .modal-header { position:sticky; top:0; z-index:5; background:var(--panel); padding:14px 18px; margin:0; border-bottom:1px solid var(--border); flex-shrink:0; }
+    #editModal .em-body { overflow-y:auto; padding:16px 18px; display:flex; flex-direction:column; gap:14px; flex:1 1 auto; }
+    #editModal .modal-footer { position:sticky; bottom:0; z-index:5; background:var(--panel); padding:12px 18px; margin:0; border-top:1px solid var(--border); flex-shrink:0; }
+    .em-hero { display:grid; grid-template-columns:230px 1fr; gap:16px; padding:14px; border:1px solid rgba(0,240,255,.28); background:linear-gradient(135deg, rgba(0,240,255,.05), rgba(11,10,16,.75)); }
+    .em-hero-media { display:flex; flex-direction:column; gap:8px; }
+    .em-hero-stage { width:100%; height:172px; border:1px solid rgba(0,240,255,.35); background:#09080E; display:flex; align-items:center; justify-content:center; overflow:hidden; position:relative; cursor:zoom-in; }
+    .em-hero-stage img { width:100%; height:100%; object-fit:contain; transition:transform .2s ease; }
+    .em-hero-stage:hover img { transform:scale(1.03); }
+    .em-hero-empty { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; color:var(--muted); font-family:var(--font-mono); font-size:11px; text-align:center; padding:10px; cursor:default; }
+    .em-hero-photo-acts { display:flex; gap:4px; flex-wrap:wrap; }
+    .em-hero-photo-acts .btn { flex:1 1 auto; justify-content:center; font-size:11px; padding:4px 6px; }
+    .em-hero-meta { display:grid; grid-template-columns:1fr 1fr; gap:10px; align-content:start; }
+    .em-section { border:1px solid var(--border); background:rgba(13,11,20,.62); padding:12px 14px; }
+    .em-sec-head { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px; padding-bottom:6px; border-bottom:1px dashed rgba(139,144,167,.22); font-family:var(--font-mono); font-size:11.5px; font-weight:700; letter-spacing:.04em; color:var(--cyan); }
+    .em-grid-3 { display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; }
+    .em-grid-4 { display:grid; grid-template-columns:repeat(4, 1fr); gap:10px; }
+    .em-grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .em-pack-live { margin-top:10px; padding:8px 10px; border-left:3px solid var(--green); background:rgba(42,245,152,.06); font-family:var(--font-mono); font-size:11.5px; color:var(--text); line-height:1.5; }
+    @media (max-width: 768px) {
+      .em-hero, .em-hero-meta, .em-grid-3, .em-grid-4, .em-grid-2 { grid-template-columns:1fr !important; }
+      .em-hero-stage { height:180px; }
+    }
     .audit-modal { max-width:680px !important; width:96% !important; max-height:92vh; overflow-y:auto; }
     .audit-prog-bar { height:5px; background:var(--void); border:1px solid var(--border-soft); margin:8px 0 12px; overflow:hidden; }
     .audit-prog-fill { height:100%; background:var(--cyan); transition:width .2s ease; }
@@ -28744,19 +28806,51 @@ function readEditModalPhotos() { return modalDraftPhotos.slice(0, NOW_PHOTO_MAX_
 function renderEditModalPhotos() {
   const wrap = document.getElementById("mPhotoGrid");
   const info = document.getElementById("mPhotoInfo");
+  const hero = document.getElementById("mPhotoHeroMain");
   if (!wrap) return;
   if (!modalDraftPhotos.length) {
-    wrap.innerHTML = `<div style="font-size:11.5px;color:var(--muted);padding:4px 0;">暂无实拍图（拍照上传自动压缩至约 30-50KB，不拖慢云同步）</div>`;
+    if (hero) {
+      hero.innerHTML = `<div class="em-hero-empty"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" opacity="0.5"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10.5" r="2"/><path d="M3 16l5-5 4 4 3-3 6 6"/></svg><span>暂无设备图片</span><span style="font-size:10px;opacity:.7;">点击下方拍照 / 外链 / ⚡ 抓图</span></div>`;
+      hero.onclick = null;
+    }
+    wrap.innerHTML = "";
     if (info) info.textContent = `0 / ${NOW_PHOTO_MAX_COUNT}`;
     return;
+  }
+  const firstSrc = modalDraftPhotos[0].replace(/"/g, "&quot;");
+  const firstJs = modalDraftPhotos[0].replace(/'/g, "\\'");
+  if (hero) {
+    hero.innerHTML = `<img src="${firstSrc}" alt="设备主图" title="点击灯箱查看大图">`;
+    hero.onclick = () => openPhotoLightbox(modalDraftPhotos[0], `${(document.getElementById("mBrand")||{}).value || ""} ${(document.getElementById("mModel")||{}).value || ""} 主图`);
   }
   const totalKb = Math.round(modalDraftPhotos.reduce((s, p) => s + (p.startsWith("data:") ? p.length * 0.75 / 1024 : 0), 0));
   if (info) info.textContent = `${modalDraftPhotos.length} / ${NOW_PHOTO_MAX_COUNT}${totalKb ? ` · 约 ${totalKb} KB` : " · 外链"}`;
   wrap.innerHTML = modalDraftPhotos.map((src, i) => `
     <div class="ops-photo-thumb">
-      <img src="${src.replace(/"/g, "&quot;")}" alt="photo-${i + 1}" onclick="openPhotoLightbox('${src.replace(/'/g, "\\'")}', '设备实拍图 ${i + 1}')">
+      <img src="${src.replace(/"/g, "&quot;")}" alt="photo-${i + 1}" onclick="openPhotoLightbox('${src.replace(/'/g, "\\'")}', '设备图 ${i + 1}')">
       <button type="button" class="ops-photo-del" title="删除图片" onclick="removeModalDraftPhoto(${i})">✕</button>
     </div>`).join("");
+}
+
+function previewEditModalPacking() {
+  const bar = document.getElementById("mPackLiveBar");
+  if (!bar || typeof calcItemPackingPlan !== "function") return;
+  const draft = {
+    cat: (document.getElementById("mCat") || {}).value || "",
+    sub: (document.getElementById("mSub") || {}).value || "",
+    model: (document.getElementById("mModel") || {}).value || "",
+    qty: Math.max(1, parseInt((document.getElementById("mQty") || {}).value, 10) || 1),
+    box: (document.getElementById("mBox") || {}).value || "待确认",
+    est_dim_mm: (document.getElementById("mEstDim") || {}).value || "",
+    pack_box: (document.getElementById("mPackBox") || {}).value || "",
+    pack_qty: Math.max(1, parseInt((document.getElementById("mPackQty") || {}).value, 10) || 1),
+    weight_kg: parseFloat((document.getElementById("mWeightKg") || {}).value) || 0.5
+  };
+  const p = calcItemPackingPlan(draft);
+  bar.innerHTML = `
+    <div><b>📦 实时打包推算：</b><span style="color:var(--cyan);">${esc(p.boxLayer)}</span> · ${esc(p.epeDesc)} · ${esc(p.bubbleType)} ${p.bubbleM2PerBox}㎡${p.cornersPerBox ? ` · 护角×${p.cornersPerBox}` : ""}${p.tapeFiberM ? ` · 纤维胶带 ${p.tapeFiberM}m` : ""}</div>
+    <div style="color:var(--muted);margin-top:2px;">单箱净重 <b style="color:var(--yellow);">${p.boxNetKg}kg</b> → 打包后毛重 <b style="color:var(--text);">${p.boxGrossKg}kg</b> · 快递抛重 <b style="color:${p.billMode === '抛重' ? 'var(--amber)' : 'var(--cyan)'};">${p.volWeightKg}kg (按${p.billMode}计费)</b>${p.alerts.length ? ` · 提醒：${p.alerts.join(" / ")}` : ""}</div>
+  `;
 }
 
 async function handleModalPhotoFiles(event) {
@@ -31035,6 +31129,7 @@ function openEditModal(idx) {
   if (typeof populateEditModalPhotos === "function") populateEditModalPhotos(it);
   if (typeof populateEditModalSpecProfile === "function") populateEditModalSpecProfile(it);
   if (typeof populateEditModalFinance === "function") populateEditModalFinance(it);
+  if (typeof previewEditModalPacking === "function") previewEditModalPacking();
   document.getElementById("editModal").classList.add("open");
 }
 
@@ -31065,6 +31160,7 @@ function openAddModal() {
   if (typeof populateEditModalPhotos === "function") populateEditModalPhotos({});
   if (typeof populateEditModalSpecProfile === "function") populateEditModalSpecProfile({});
   if (typeof populateEditModalFinance === "function") populateEditModalFinance({});
+  if (typeof previewEditModalPacking === "function") previewEditModalPacking();
   document.getElementById("editModal").classList.add("open");
 }
 
