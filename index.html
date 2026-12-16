@@ -29096,14 +29096,14 @@ function renderEditModalPhotos() {
   const firstSrc = modalDraftPhotos[0].replace(/"/g, "&quot;");
   const firstJs = modalDraftPhotos[0].replace(/'/g, "\\'");
   if (hero) {
-    hero.innerHTML = `<img src="${firstSrc}" alt="设备主图" title="点击灯箱查看大图">`;
+    hero.innerHTML = `<img src="${firstSrc}" referrerpolicy="no-referrer" alt="设备主图" title="点击灯箱查看大图">`;
     hero.onclick = () => openPhotoLightbox(modalDraftPhotos[0], `${(document.getElementById("mBrand")||{}).value || ""} ${(document.getElementById("mModel")||{}).value || ""} 主图`);
   }
   const totalKb = Math.round(modalDraftPhotos.reduce((s, p) => s + (p.startsWith("data:") ? p.length * 0.75 / 1024 : 0), 0));
   if (info) info.textContent = `${modalDraftPhotos.length} / ${NOW_PHOTO_MAX_COUNT}${totalKb ? ` · 约 ${totalKb} KB` : " · 外链"}`;
   wrap.innerHTML = modalDraftPhotos.map((src, i) => `
     <div class="ops-photo-thumb">
-      <img src="${src.replace(/"/g, "&quot;")}" alt="photo-${i + 1}" onclick="openPhotoLightbox('${src.replace(/'/g, "\\'")}', '设备图 ${i + 1}')">
+      <img src="${src.replace(/"/g, "&quot;")}" referrerpolicy="no-referrer" alt="photo-${i + 1}" onclick="openPhotoLightbox('${src.replace(/'/g, "\\'")}', '设备图 ${i + 1}')">
       <button type="button" class="ops-photo-del" title="删除图片" onclick="removeModalDraftPhoto(${i})">✕</button>
     </div>`).join("");
 }
@@ -29195,7 +29195,7 @@ function getInvPhotoThumbHtml(it, cls = "inv-photo-thumb") {
   const firstSrc = photos[0].replace(/"/g, "&quot;");
   const firstJs = photos[0].replace(/'/g, "\\'");
   const titleEsc = `${String(it.sku || "")} ${String(it.brand || "")} ${String(it.model || "")}`.trim().replace(/'/g, "\\'");
-  return `<img class="${cls}" src="${firstSrc}" loading="lazy" alt="${titleEsc}" onclick="event.stopPropagation();openPhotoLightbox('${firstJs}', '${titleEsc} (共${photos.length}张)')" onerror="this.style.display='none'" title="点击查看大图">`;
+  return `<img class="${cls}" src="${firstSrc}" referrerpolicy="no-referrer" loading="lazy" alt="${titleEsc}" onclick="event.stopPropagation();openPhotoLightbox('${firstJs}', '${titleEsc} (共${photos.length}张)')" onerror="this.style.display='none'" title="点击查看大图">`;
 }
 
 let labelPrintItems = [], labelLayoutMode = "mode-thermal-50", labelQrMode = "url";
