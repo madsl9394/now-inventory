@@ -3503,7 +3503,11 @@
           <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
             <button type="button" class="btn btn-sm" onclick="openExternalSpecSite('walkman')">↗ walkman.land</button>
             <button type="button" class="btn btn-sm" onclick="openExternalSpecSite('minidisc')">↗ minidisc.wiki</button>
+            <button type="button" class="btn btn-sm" onclick="openExternalSpecSite('md543')">↗ md543(MD)</button>
+            <button type="button" class="btn btn-sm" onclick="openExternalSpecSite('minidiscorg')">↗ minidisc.org</button>
+            <button type="button" class="btn btn-sm" onclick="openExternalSpecSite('heritage')">↗ audio-heritage.jp</button>
             <button type="button" class="btn btn-sm" onclick="openExternalSpecSite('audiodb')">↗ audio-database</button>
+            <button type="button" class="btn btn-sm" onclick="openExternalSpecSite('hifiengine')">↗ HiFiEngine手册</button>
             <button type="button" class="btn btn-sm" onclick="openExternalSpecSite('manual')">↗ ManualsLib手册</button>
             <button type="button" class="btn btn-sm" onclick="openExternalSpecSite('images')">↗ Google图库</button>
           </div>
@@ -28216,6 +28220,36 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     renderSpecProfilePreview();
   };
 
+  async function queryWikimediaFallback(brand, model) {
+    const slug = cleanSlug(model);
+    const q = `${brand || ""} ${slug}`.trim();
+    if (!q) return null;
+    for (const lang of ["en", "ja"]) {
+      try {
+        const api = `https://${lang}.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(q)}&gsrlimit=2&prop=pageimages|info&inprop=url&pithumbsize=600&format=json&origin=*`;
+        const r = await fetch(api);
+        if (!r.ok) continue;
+        const j = await r.json();
+        const pages = Object.values((j && j.query && j.query.pages) || {});
+        const hit = pages.find(p => p.thumbnail && p.thumbnail.source && p.title.toLowerCase().includes(slug.toLowerCase().slice(0, 4)));
+        if (hit) {
+          return {
+            ok: true,
+            source: `${lang}.wikipedia.org`,
+            source_url: hit.fullurl || "",
+            est_dim_mm: "",
+            weight_kg: null,
+            image_url: hit.thumbnail.source,
+            orig_remote: "",
+            orig_power: "",
+            manual_url: `https://www.manualslib.com/search.php?q=${encodeURIComponent(q)}`
+          };
+        }
+      } catch (_) {}
+    }
+    return null;
+  }
+
   async function querySpecWorker(brand, model, cat) {
     const base = getSpecWorkerUrl();
     if (!base) return { ok: false, needConfig: true, error: "尚未配置 Cloudflare Worker 抓取地址" };
@@ -28227,6 +28261,13 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
       if (secret) headers["X-Worker-Secret"] = secret;
     } catch (_) {}
     const res = await fetch(url, { headers });
+    if (res.status === 404) {
+      return { ok: false, routeMissing: true, error: "当前 Worker 尚未部署 /api/spec-lookup 接口（返回 404）" };
+    }
+    const ct = res.headers.get("content-type") || "";
+    if (!ct.includes("json")) {
+      return { ok: false, routeMissing: true, error: "Worker 返回非 JSON，请确认已部署 spec_lookup_worker.js" };
+    }
     return await res.json();
   }
 
@@ -28239,7 +28280,11 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     const urls = {
       walkman: `https://walkman.land/${b}/${slug.toLowerCase()}`,
       minidisc: `https://www.minidisc.wiki/start?do=search&q=${encodeURIComponent(slug)}`,
+      md543: `https://www.google.com/search?q=site:md543.jimdofree.com+${encodeURIComponent(slug)}`,
+      minidiscorg: `https://www.minidisc.org/part_${b.charAt(0).toUpperCase() + b.slice(1)}_${slug.toUpperCase()}.html`,
+      heritage: `https://www.google.com/search?q=site:audio-heritage.jp+${encodeURIComponent(slug)}`,
       audiodb: `https://www.google.com/search?q=site:audio-database.com+${encodeURIComponent(slug)}`,
+      hifiengine: `https://www.hifiengine.com/manual_library/${b}/${slug.toLowerCase()}.shtml`,
       manual: `https://www.manualslib.com/search.php?q=${q}`,
       images: `https://www.google.com/search?tbm=isch&q=${q}`
     };
@@ -28285,10 +28330,16 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     const btn = document.getElementById("btnAutoFetchSpec");
     if (btn) { btn.disabled = true; btn.textContent = "抓取中..."; }
     try {
-      const data = await querySpecWorker(brand, model, cat);
-      if (data.needConfig) {
-        configureSpecWorkerUrl();
-        return;
+      let data = await querySpecWorker(brand, model, cat);
+      if (data.needConfig || data.routeMissing) {
+        const wiki = await queryWikimediaFallback(brand, model);
+        if (wiki && wiki.ok) {
+          data = wiki;
+          if (typeof showToast === "function") showToast("Worker 尚未部署 /api/spec-lookup，已自动改用 Wikipedia 图库命中！", "warn");
+        } else {
+          if (typeof showToast === "function") showToast(data.error || "请先部署 spec_lookup_worker.js", "warn");
+          return;
+        }
       }
       if (!data.ok) {
         if (typeof showToast === "function") showToast(data.error || "未命中精确页面，请点下方外链手动查看", "warn");
@@ -28346,14 +28397,32 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     }
     if (!confirm(`将为当前筛选中未抓取过的 ${targets.length} 台设备批量抓取尺寸、重量、参考图与维修手册链接，是否继续？`)) return;
 
-    batchState = { running: true, stop: false, done: 0, total: targets.length, hits: 0 };
     const btn = document.getElementById("invBatchSpecBtn");
+    // 先探测 Worker 是否已部署 /api/spec-lookup
+    let useWikiOnly = false;
+    try {
+      const probe = await querySpecWorker(targets[0].brand, targets[0].model, targets[0].cat);
+      if (probe && probe.routeMissing) {
+        const goWiki = confirm(
+          "检测到你当前的 Cloudflare Worker 尚未部署 spec_lookup_worker.js（/api/spec-lookup 返回 404），所以刚才命中为 0。\n\n" +
+          "可选方案：\n" +
+          "• 点击「确定」：临时改用免部署的 Wikipedia 官方图库先抓一批参考图；\n" +
+          "• 点击「取消」：中止批量抓取，部署 cloudflare-worker/spec_lookup_worker.js 或在本地运行 ruby fetch_device_specs.rb 后再抓全量 5 大站点。"
+        );
+        if (!goWiki) return;
+        useWikiOnly = true;
+      }
+    } catch (_) {}
+
+    batchState = { running: true, stop: false, done: 0, total: targets.length, hits: 0 };
     for (const it of targets) {
       if (batchState.stop) break;
       batchState.done++;
       if (btn) btn.textContent = `⏹ 抓取中 ${batchState.done}/${batchState.total} (命中${batchState.hits})`;
       try {
-        const data = await querySpecWorker(it.brand, it.model, it.cat);
+        const data = useWikiOnly
+          ? await queryWikimediaFallback(it.brand, it.model)
+          : await querySpecWorker(it.brand, it.model, it.cat);
         if (data && data.ok) {
           batchState.hits++;
           if (data.est_dim_mm) it.est_dim_mm = data.est_dim_mm;
@@ -28750,7 +28819,9 @@ function getInvPhotoBadgeHtml(it) {
 }
 function getInvPhotoThumbHtml(it, cls = "inv-photo-thumb") {
   const photos = getItemPhotos(it);
-  if (!photos.length) return "";
+  if (!photos.length) {
+    return `<div class="${cls}" style="display:flex;align-items:center;justify-content:center;border-style:dashed;border-color:rgba(139,144,167,0.35);color:var(--muted);font-family:var(--font-mono);font-size:9.5px;cursor:pointer;" title="暂无图片 · 点击编辑弹窗可自动抓取或上传"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" opacity="0.55"><rect x="2" y="3.5" width="12" height="9" rx="1"/><circle cx="6" cy="7" r="1.2"/><path d="M2.5 11.5l3-3 2.2 2 2.3-2.5 3.5 3.5"/></svg></div>`;
+  }
   const firstSrc = photos[0].replace(/"/g, "&quot;");
   const firstJs = photos[0].replace(/'/g, "\\'");
   const titleEsc = `${String(it.sku || "")} ${String(it.brand || "")} ${String(it.model || "")}`.trim().replace(/'/g, "\\'");
@@ -29623,7 +29694,7 @@ function initApp() {
     try { localStorage.setItem("NOW_PARTS_SEED_V5", "1"); } catch (e) {}
     if (pSeed3Changed) persistLocalSilent();
   }
-  if (!localStorage.getItem("NOW_PACK_BOX_SEED_V4") && Array.isArray(EMBEDDED_DB.inventory) && EMBEDDED_DB.inventory.length) {
+  if (!localStorage.getItem("NOW_PACK_BOX_SEED_V5") && Array.isArray(EMBEDDED_DB.inventory) && EMBEDDED_DB.inventory.length) {
     const embMap = {};
     EMBEDDED_DB.inventory.forEach(x => { if (x && x.sku) embMap[x.sku] = x; });
     let packChanged = false;
@@ -29634,8 +29705,10 @@ function initApp() {
       if (!it.est_dim_mm && ref.est_dim_mm) { it.est_dim_mm = ref.est_dim_mm; packChanged = true; }
       if (!it.pack_qty && ref.pack_qty) { it.pack_qty = ref.pack_qty; packChanged = true; }
       if ((it.weight_kg === undefined || it.weight_kg === null || it.weight_kg === "") && ref.weight_kg) { it.weight_kg = ref.weight_kg; packChanged = true; }
+      if ((!Array.isArray(it.photos) || !it.photos.length) && Array.isArray(ref.photos) && ref.photos.length) { it.photos = ref.photos.slice(); packChanged = true; }
+      if (!it.spec_profile && ref.spec_profile) { it.spec_profile = Object.assign({}, ref.spec_profile); packChanged = true; }
     });
-    try { localStorage.setItem("NOW_PACK_BOX_SEED_V4", "1"); } catch (e) {}
+    try { localStorage.setItem("NOW_PACK_BOX_SEED_V5", "1"); } catch (e) {}
     if (packChanged) persistLocalSilent();
   }
   if (typeof autoLinkTicketsAndChains === "function") autoLinkTicketsAndChains(DB, false);
