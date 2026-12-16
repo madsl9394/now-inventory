@@ -3167,6 +3167,7 @@
             <div id="invSummary" style="font-size:11.5px;color:var(--muted);white-space:nowrap;">共 0 条</div>
           </div>
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-sm" id="invBatchSpecBtn" onclick="startBatchSpecFetch()" title="通过 Cloudflare Worker 批量抓取尺寸、重量、设备参考图与维修手册">⚡ 批量抓规格/图</button>
             <button class="btn btn-sm btn-cyan" onclick="openFieldAuditModal('filtered')" title="对当前筛选结果开启单手现场盘点卡片流">现场盘点</button>
             <button class="btn btn-sm" onclick="openLabelsForCurrentSelection()" title="为已勾选或当前筛选设备生成 SKU 二维码资产标签并打印">打印标签</button>
             <button class="btn btn-sm" id="invQuickModeBtn" onclick="toggleInvQuickMode()" title="开启后可在表格中直接修改状态/策略/位置，并支持批量勾选加入纸箱或仓库">[QE] 快速编辑</button>
@@ -3489,6 +3490,25 @@
       <div class="form-group full"><label>风格 / 定位标签</label><input id="mTags"></div>
       <div class="form-group full"><label>重量 / 物流备注</label><input id="mLog"></div>
       <div class="form-group full"><label>详细备注与维修 / 声学 / 配件记录</label><textarea id="mNotes" rows="3"></textarea></div>
+      <div class="form-group full">
+        <div style="border:1px solid rgba(0,240,255,0.35);background:rgba(0,240,255,0.04);padding:10px 12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span style="font-family:var(--font-mono);font-size:12px;font-weight:700;color:var(--yellow);">SPEC &amp; MANUAL // 硬件规格 · 参考图 · 维修手册</span>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-sm btn-primary" id="btnAutoFetchSpec" onclick="fetchSpecForEditModal()">⚡ 自动抓取规格/图/手册</button>
+              <button type="button" class="btn btn-sm" onclick="configureSpecWorkerUrl()" title="配置 Cloudflare Worker 抓取地址">⚙ 配置Worker</button>
+            </div>
+          </div>
+          <div id="mSpecProfileInfo" style="font-size:11.5px;margin-top:6px;line-height:1.5;"></div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
+            <button type="button" class="btn btn-sm" onclick="openExternalSpecSite('walkman')">↗ walkman.land</button>
+            <button type="button" class="btn btn-sm" onclick="openExternalSpecSite('minidisc')">↗ minidisc.wiki</button>
+            <button type="button" class="btn btn-sm" onclick="openExternalSpecSite('audiodb')">↗ audio-database</button>
+            <button type="button" class="btn btn-sm" onclick="openExternalSpecSite('manual')">↗ ManualsLib手册</button>
+            <button type="button" class="btn btn-sm" onclick="openExternalSpecSite('images')">↗ Google图库</button>
+          </div>
+        </div>
+      </div>
       <div class="form-group full">
         <div style="border:1px solid var(--border);background:rgba(11,10,16,0.55);padding:10px 12px;">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -28131,6 +28151,236 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
 
 </script>
 <script>
+/* ============================================================================
+ * spec_scraper_module.js
+ * 复古影音硬件百科自动抓取模块（类似 CD 封面抓取）：
+ *   - 通过 Cloudflare Worker (/api/spec-lookup) 定点抓取：
+ *     walkman.land / minidisc.wiki / audio-database.com / manualslib.com
+ *   - 自动补全：参考裸机尺寸、官方净重、设备参考图(挂入photos)、原配遥控/电源、维修手册直链
+ *   - 支持编辑弹窗单台一键抓取 + 设备总库批量进度条抓取 + 5 大权威站直达外链
+ * ============================================================================ */
+
+(function () {
+  const SPEC_WORKER_URL_KEY = "NOW_SPEC_WORKER_URL";
+  let modalDraftSpecProfile = null;
+  let batchState = { running: false, stop: false, done: 0, total: 0, hits: 0 };
+
+  function cleanSlug(model) {
+    return String(model || "")
+      .replace(/\(.*?\)/g, "").replace(/（.*?）/g, "")
+      .replace(/\s+(box|组合|套装|广播机|单主机|一套|红色|黑色|白色|银色|香槟金).*$/i, "")
+      .replace(/-(R|B|W|S|G|Pink|Green|White|Red|Black|LTD|Golden)\b/gi, "")
+      .trim().split(/[\s\/+]+/)[0] || "";
+  }
+
+  function normBrand(brand) {
+    const b = String(brand || "").toLowerCase();
+    if (b.includes("sony")) return "sony";
+    if (b.includes("aiwa") || b.includes("excelia")) return "aiwa";
+    if (b.includes("national")) return "national";
+    if (b.includes("panasonic")) return "panasonic";
+    if (b.includes("toshiba") || b.includes("aurex")) return "toshiba";
+    if (b.includes("sanyo") || b.includes("otto")) return "sanyo";
+    return b.replace(/[^a-z0-9-]/g, "");
+  }
+
+  function getSpecWorkerUrl() {
+    try {
+      const custom = (localStorage.getItem(SPEC_WORKER_URL_KEY) || "").trim();
+      if (custom) return custom.replace(/\/+$/, "");
+      // 默认复用已配置的 Cloudflare Worker 地址
+      const cf = (localStorage.getItem("NOW_JP_CF_TRACK_URL") || "").trim();
+      if (cf) return cf.replace(/\/+$/, "");
+    } catch (_) {}
+    return "";
+  }
+
+  window.configureSpecWorkerUrl = function () {
+    const cur = getSpecWorkerUrl();
+    const val = prompt(
+      "请输入已部署 spec_lookup_worker.js 的 Cloudflare Worker 地址（如 https://now-spec.xxx.workers.dev）：\n留空则清除配置。",
+      cur
+    );
+    if (val === null) return;
+    const clean = val.trim().replace(/\/+$/, "");
+    try {
+      if (clean) localStorage.setItem(SPEC_WORKER_URL_KEY, clean);
+      else localStorage.removeItem(SPEC_WORKER_URL_KEY);
+    } catch (_) {}
+    if (typeof showToast === "function") showToast(clean ? "✓ 已保存规格抓取 Worker 地址" : "已清除规格抓取 Worker 地址");
+    renderSpecProfilePreview();
+  };
+
+  async function querySpecWorker(brand, model, cat) {
+    const base = getSpecWorkerUrl();
+    if (!base) return { ok: false, needConfig: true, error: "尚未配置 Cloudflare Worker 抓取地址" };
+    const endpoint = base.endsWith("/api/spec-lookup") ? base : `${base}/api/spec-lookup`;
+    const url = `${endpoint}?brand=${encodeURIComponent(brand || "")}&model=${encodeURIComponent(model || "")}&cat=${encodeURIComponent(cat || "")}`;
+    const headers = {};
+    try {
+      const secret = (localStorage.getItem("NOW_JP_CF_TRACK_SECRET") || "").trim();
+      if (secret) headers["X-Worker-Secret"] = secret;
+    } catch (_) {}
+    const res = await fetch(url, { headers });
+    return await res.json();
+  }
+
+  window.openExternalSpecSite = function (site) {
+    const brand = (document.getElementById("mBrand") || {}).value || "";
+    const model = (document.getElementById("mModel") || {}).value || "";
+    const slug = cleanSlug(model);
+    const b = normBrand(brand);
+    const q = encodeURIComponent(`${brand} ${slug}`.trim());
+    const urls = {
+      walkman: `https://walkman.land/${b}/${slug.toLowerCase()}`,
+      minidisc: `https://www.minidisc.wiki/start?do=search&q=${encodeURIComponent(slug)}`,
+      audiodb: `https://www.google.com/search?q=site:audio-database.com+${encodeURIComponent(slug)}`,
+      manual: `https://www.manualslib.com/search.php?q=${q}`,
+      images: `https://www.google.com/search?tbm=isch&q=${q}`
+    };
+    window.open(urls[site] || urls.manual, "_blank", "noopener");
+  };
+
+  function renderSpecProfilePreview() {
+    const box = document.getElementById("mSpecProfileInfo");
+    if (!box) return;
+    const sp = modalDraftSpecProfile || {};
+    const workerUrl = getSpecWorkerUrl();
+    const parts = [];
+    if (sp.source) parts.push(`来源: <a href="${sp.source_url || '#'}" target="_blank" style="color:var(--cyan);">${sp.source}</a>`);
+    if (sp.orig_remote) parts.push(`原配线控/遥控: <b style="color:var(--yellow);">${sp.orig_remote}</b>`);
+    if (sp.orig_power) parts.push(`原配电源/电池: <b style="color:var(--green);">${sp.orig_power}</b>`);
+    if (sp.manual_url) parts.push(`<a href="${sp.manual_url}" target="_blank" style="color:var(--magenta);">📄 查看维修手册 (ManualsLib)</a>`);
+    if (!parts.length) {
+      box.innerHTML = workerUrl
+        ? `<span style="color:var(--muted);">点击「⚡ 自动抓取」将从 walkman.land / minidisc.wiki / audio-database 匹配尺寸、重量、参考图与维修手册</span>`
+        : `<span style="color:var(--amber);">提示：尚未配置 Worker 地址（点击右侧「⚙ 配置Worker」），当前也可直接点下方 5 大站点快捷直达。</span>`;
+    } else {
+      box.innerHTML = parts.join(" · ");
+    }
+  }
+
+  window.populateEditModalSpecProfile = function (it) {
+    modalDraftSpecProfile = (it && it.spec_profile) ? Object.assign({}, it.spec_profile) : null;
+    renderSpecProfilePreview();
+  };
+
+  window.readEditModalSpecProfile = function () {
+    return modalDraftSpecProfile ? Object.assign({}, modalDraftSpecProfile) : null;
+  };
+
+  window.fetchSpecForEditModal = async function () {
+    const brand = (document.getElementById("mBrand") || {}).value.trim();
+    const model = (document.getElementById("mModel") || {}).value.trim();
+    const cat = (document.getElementById("mCat") || {}).value.trim();
+    if (!model) {
+      if (typeof showToast === "function") showToast("请先填写设备型号", "warn");
+      return;
+    }
+    const btn = document.getElementById("btnAutoFetchSpec");
+    if (btn) { btn.disabled = true; btn.textContent = "抓取中..."; }
+    try {
+      const data = await querySpecWorker(brand, model, cat);
+      if (data.needConfig) {
+        configureSpecWorkerUrl();
+        return;
+      }
+      if (!data.ok) {
+        if (typeof showToast === "function") showToast(data.error || "未命中精确页面，请点下方外链手动查看", "warn");
+        if (data.manual_url) {
+          modalDraftSpecProfile = Object.assign({}, modalDraftSpecProfile || {}, { manual_url: data.manual_url });
+          renderSpecProfilePreview();
+        }
+        return;
+      }
+      if (data.est_dim_mm && document.getElementById("mEstDim")) {
+        document.getElementById("mEstDim").value = data.est_dim_mm;
+      }
+      if (data.weight_kg && document.getElementById("mWeightKg")) {
+        document.getElementById("mWeightKg").value = data.weight_kg;
+      }
+      if (data.image_url && typeof modalDraftPhotos !== "undefined" && Array.isArray(modalDraftPhotos)) {
+        if (!modalDraftPhotos.includes(data.image_url) && modalDraftPhotos.length < (typeof NOW_PHOTO_MAX_COUNT !== "undefined" ? NOW_PHOTO_MAX_COUNT : 3)) {
+          modalDraftPhotos.unshift(data.image_url);
+          if (typeof renderEditModalPhotos === "function") renderEditModalPhotos();
+        }
+      }
+      modalDraftSpecProfile = {
+        source: data.source || "",
+        source_url: data.source_url || "",
+        orig_remote: data.orig_remote || "",
+        orig_power: data.orig_power || "",
+        manual_url: data.manual_url || "",
+        fetched_at: new Date().toISOString().slice(0, 10)
+      };
+      renderSpecProfilePreview();
+      if (typeof showToast === "function") showToast(`✓ 命中 ${data.source}！已自动填入规格${data.image_url ? "与参考图" : ""}`);
+    } catch (err) {
+      if (typeof showToast === "function") showToast("抓取请求失败：" + err.message, "error");
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = "⚡ 自动抓取规格/图/手册"; }
+    }
+  };
+
+  window.startBatchSpecFetch = async function () {
+    if (batchState.running) {
+      batchState.stop = true;
+      return;
+    }
+    if (!getSpecWorkerUrl()) {
+      configureSpecWorkerUrl();
+      if (!getSpecWorkerUrl()) return;
+    }
+    const pool = (typeof lastFilteredInv !== "undefined" && lastFilteredInv.length)
+      ? lastFilteredInv.map(x => x.it)
+      : ((typeof DB !== "undefined" && DB.inventory) || []);
+    const targets = pool.filter(it => it.cat !== "实体媒介 / 耗材" && it.cat !== "配件 / 周边" && !(it.spec_profile && it.spec_profile.fetched_at));
+    if (!targets.length) {
+      if (typeof showToast === "function") showToast("当前筛选设备均已抓取过规格档案");
+      return;
+    }
+    if (!confirm(`将为当前筛选中未抓取过的 ${targets.length} 台设备批量抓取尺寸、重量、参考图与维修手册链接，是否继续？`)) return;
+
+    batchState = { running: true, stop: false, done: 0, total: targets.length, hits: 0 };
+    const btn = document.getElementById("invBatchSpecBtn");
+    for (const it of targets) {
+      if (batchState.stop) break;
+      batchState.done++;
+      if (btn) btn.textContent = `⏹ 抓取中 ${batchState.done}/${batchState.total} (命中${batchState.hits})`;
+      try {
+        const data = await querySpecWorker(it.brand, it.model, it.cat);
+        if (data && data.ok) {
+          batchState.hits++;
+          if (data.est_dim_mm) it.est_dim_mm = data.est_dim_mm;
+          if (data.weight_kg && !(it.weight_src || "").includes("日本仓实测")) {
+            it.weight_kg = data.weight_kg;
+            it.weight_src = `自动抓取(${data.source})`;
+          }
+          if (data.image_url) {
+            it.photos = Array.isArray(it.photos) ? it.photos : [];
+            if (!it.photos.includes(data.image_url) && it.photos.length < 3) it.photos.unshift(data.image_url);
+          }
+          it.spec_profile = {
+            source: data.source || "",
+            source_url: data.source_url || "",
+            orig_remote: data.orig_remote || "",
+            orig_power: data.orig_power || "",
+            manual_url: data.manual_url || "",
+            fetched_at: new Date().toISOString().slice(0, 10)
+          };
+        }
+      } catch (_) {}
+      await new Promise(r => setTimeout(r, 280));
+    }
+    batchState.running = false;
+    if (btn) btn.textContent = "⚡ 批量抓规格/图";
+    if (typeof persistDB === "function") persistDB(`批量抓取完成：命中 ${batchState.hits}/${batchState.done} 台`);
+    if (typeof renderAll === "function") renderAll();
+  };
+})();
+
+</script>
+<script>
 /* =========================================================================
    NOW // 实体店现场作业模块 (离线QR资产标签打印 + 现场盘点卡片流 + 实拍图压缩)
    ========================================================================= */
@@ -29355,7 +29605,7 @@ function initApp() {
     try { localStorage.setItem("NOW_PARTS_SEED_V5", "1"); } catch (e) {}
     if (pSeed3Changed) persistLocalSilent();
   }
-  if (!localStorage.getItem("NOW_PACK_BOX_SEED_V3") && Array.isArray(EMBEDDED_DB.inventory) && EMBEDDED_DB.inventory.length) {
+  if (!localStorage.getItem("NOW_PACK_BOX_SEED_V4") && Array.isArray(EMBEDDED_DB.inventory) && EMBEDDED_DB.inventory.length) {
     const embMap = {};
     EMBEDDED_DB.inventory.forEach(x => { if (x && x.sku) embMap[x.sku] = x; });
     let packChanged = false;
@@ -29367,7 +29617,7 @@ function initApp() {
       if (!it.pack_qty && ref.pack_qty) { it.pack_qty = ref.pack_qty; packChanged = true; }
       if ((it.weight_kg === undefined || it.weight_kg === null || it.weight_kg === "") && ref.weight_kg) { it.weight_kg = ref.weight_kg; packChanged = true; }
     });
-    try { localStorage.setItem("NOW_PACK_BOX_SEED_V3", "1"); } catch (e) {}
+    try { localStorage.setItem("NOW_PACK_BOX_SEED_V4", "1"); } catch (e) {}
     if (packChanged) persistLocalSilent();
   }
   if (typeof autoLinkTicketsAndChains === "function") autoLinkTicketsAndChains(DB, false);
@@ -30684,6 +30934,7 @@ function openEditModal(idx) {
   document.getElementById("mLog").value = it.logistics || "";
   document.getElementById("mNotes").value = it.notes || "";
   if (typeof populateEditModalPhotos === "function") populateEditModalPhotos(it);
+  if (typeof populateEditModalSpecProfile === "function") populateEditModalSpecProfile(it);
   if (typeof populateEditModalFinance === "function") populateEditModalFinance(it);
   document.getElementById("editModal").classList.add("open");
 }
@@ -30713,6 +30964,7 @@ function openAddModal() {
   if (document.getElementById("mPackQty")) document.getElementById("mPackQty").value = 1;
   if (document.getElementById("mWeightKg")) document.getElementById("mWeightKg").value = "";
   if (typeof populateEditModalPhotos === "function") populateEditModalPhotos({});
+  if (typeof populateEditModalSpecProfile === "function") populateEditModalSpecProfile({});
   if (typeof populateEditModalFinance === "function") populateEditModalFinance({});
   document.getElementById("editModal").classList.add("open");
 }
@@ -30753,6 +31005,12 @@ function saveCurrentItem() {
     if (ph.length) obj.photos = ph;
   } else if (editingIdx >= 0 && Array.isArray(DB.inventory[editingIdx].photos) && DB.inventory[editingIdx].photos.length) {
     obj.photos = DB.inventory[editingIdx].photos;
+  }
+  if (typeof readEditModalSpecProfile === "function") {
+    const sp = readEditModalSpecProfile();
+    if (sp) obj.spec_profile = sp;
+  } else if (editingIdx >= 0 && DB.inventory[editingIdx].spec_profile) {
+    obj.spec_profile = DB.inventory[editingIdx].spec_profile;
   }
   if (typeof readEditModalFinance === "function") {
     const prevFin = editingIdx >= 0 ? DB.inventory[editingIdx].finance : undefined;
