@@ -28537,7 +28537,10 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
         </div>
       </div>
       <button type="button" id="specBatchStartBtn" onclick="runBatchSpecMode()" style="width:100%;padding:9px 10px;background:var(--yellow);color:#120C04;border:none;font-family:var(--font-mono);font-size:12px;font-weight:800;cursor:pointer;letter-spacing:.02em;">⚡ 立即开始抓取</button>
-      <button type="button" onclick="document.getElementById('specBatchMenuPop')?.remove();configureSpecWorkerUrl();" style="padding:5px 8px;background:transparent;border:1px dashed var(--border);color:var(--muted);font-size:11px;cursor:pointer;text-align:center;">⚙ 配置 Cloudflare Worker 地址</button>
+      <div style="display:flex;gap:6px;">
+        <button type="button" onclick="document.getElementById('specBatchMenuPop')?.remove();configureSpecWorkerUrl();" style="flex:1;padding:5px 6px;background:transparent;border:1px dashed var(--border);color:var(--muted);font-size:11px;cursor:pointer;">⚙ 配置 Worker</button>
+        <button type="button" onclick="document.getElementById('specBatchMenuPop')?.remove();purgeBadBingPhotos();" style="flex:1;padding:5px 6px;background:rgba(255,59,78,.08);border:1px dashed rgba(255,59,78,.4);color:var(--crimson);font-size:11px;cursor:pointer;">🧹 清理旧错图</button>
+      </div>
     `;
     document.body.appendChild(pop);
     syncBatchMenuUI();
@@ -28550,6 +28553,24 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
       };
       document.addEventListener("click", onDoc);
     }, 10);
+  };
+
+  window.purgeBadBingPhotos = function () {
+    const inv = (typeof DB !== "undefined" && DB.inventory) || [];
+    let cnt = 0;
+    inv.forEach(it => {
+      if (it.spec_profile && String(it.spec_profile.source || "").includes("bing-images")) {
+        it.photos = [];
+        delete it.spec_profile;
+        cnt++;
+      }
+    });
+    if (cnt > 0) {
+      if (typeof persistDB === "function") persistDB(`已清理 ${cnt} 台旧版 bing-images 错图`);
+      if (typeof renderAll === "function") renderAll();
+    } else if (typeof showToast === "function") {
+      showToast("没有需要清理的旧版 bing-images 错图");
+    }
   };
 
   window.runBatchSpecMode = function () {
