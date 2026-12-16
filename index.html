@@ -28213,6 +28213,26 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
   let batchLimit = 20; // 0 = 全部
   let batchFilters = { no_photo: true, no_dim: true, checked_only: false, force_all: false };
   let batchValidPool = [];
+  let batchSources = new Set(["minidisc", "md543", "walkman", "heritage", "wiki", "bing"]);
+
+  const ALL_SPEC_SOURCES = [
+    { id: "minidisc",    label: "minidisc.wiki", hint: "MD/Hi-MD主力" },
+    { id: "minidiscorg", label: "minidisc.org",  hint: "MD老牌全库" },
+    { id: "md543",       label: "md543",         hint: "MD随身听日站" },
+    { id: "walkman",     label: "walkman.land",  hint: "磁带随身听" },
+    { id: "heritage",    label: "audio-heritage",hint: "日系卡座/功放" },
+    { id: "wiki",        label: "Wikipedia",     hint: "维基/实物库" },
+    { id: "bing",        label: "Bing精确图",    hint: "全网兜底校验" }
+  ];
+
+  function getRecommendedSourcesForCat(cat) {
+    const c = String(cat || "");
+    if (/MD/i.test(c)) return ["minidisc", "minidiscorg", "md543"];
+    if (/磁带|Cassette/i.test(c)) return ["walkman", "heritage", "bing"];
+    if (/DAT|CD|黑胶|功放|迷你组合|收录机|DAC/i.test(c)) return ["heritage", "wiki", "bing"];
+    if (/影像|CCD|MP3|耳机|车载|蓝光/i.test(c)) return ["wiki", "bing"];
+    return ["minidisc", "walkman", "heritage", "bing"];
+  }
 
   function cleanSlug(model) {
     return String(model || "")
@@ -28290,11 +28310,12 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     return null;
   }
 
-  async function querySpecWorker(brand, model, cat) {
+  async function querySpecWorker(brand, model, cat, sourcesArr) {
     const base = getSpecWorkerUrl();
     if (!base) return { ok: false, needConfig: true, error: "尚未配置 Cloudflare Worker 抓取地址" };
     const endpoint = base.endsWith("/api/spec-lookup") ? base : `${base}/api/spec-lookup`;
-    const url = `${endpoint}?brand=${encodeURIComponent(brand || "")}&model=${encodeURIComponent(model || "")}&cat=${encodeURIComponent(cat || "")}`;
+    const srcParam = Array.isArray(sourcesArr) && sourcesArr.length ? `&sources=${encodeURIComponent(sourcesArr.join(","))}` : "";
+    const url = `${endpoint}?brand=${encodeURIComponent(brand || "")}&model=${encodeURIComponent(model || "")}&cat=${encodeURIComponent(cat || "")}${srcParam}`;
     const headers = {};
     try {
       const secret = (localStorage.getItem("NOW_JP_CF_TRACK_SECRET") || "").trim();
@@ -28447,16 +28468,29 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
       b.style.color = act ? "var(--yellow)" : "var(--muted)";
       b.style.background = act ? "rgba(252,238,9,.14)" : "transparent";
     });
+    document.querySelectorAll("#specBatchMenuPop .spec-src-btn").forEach(b => {
+      const on = batchSources.has(b.dataset.src);
+      b.style.borderColor = on ? "var(--green)" : "var(--border)";
+      b.style.color = on ? "var(--green)" : "var(--muted)";
+      b.style.background = on ? "rgba(42,245,152,.12)" : "transparent";
+    });
     const goBtn = document.getElementById("specBatchStartBtn");
     if (goBtn) {
       const matched = computeBatchTargets(batchValidPool).length;
       const runCnt = batchLimit > 0 ? Math.min(matched, batchLimit) : matched;
-      goBtn.disabled = runCnt === 0;
-      goBtn.style.opacity = runCnt === 0 ? "0.45" : "1";
-      goBtn.style.cursor = runCnt === 0 ? "not-allowed" : "pointer";
-      goBtn.textContent = runCnt > 0 ? `⚡ 立即开始抓取（命中 ${matched} 台 · 本次 ${runCnt} 台）` : "请至少勾选一个抓取条件";
+      const noSrc = batchSources.size === 0;
+      goBtn.disabled = runCnt === 0 || noSrc;
+      goBtn.style.opacity = (runCnt === 0 || noSrc) ? "0.45" : "1";
+      goBtn.style.cursor = (runCnt === 0 || noSrc) ? "not-allowed" : "pointer";
+      goBtn.textContent = noSrc ? "请至少勾选 1 个抓取源" : (runCnt > 0 ? `⚡ 立即开始抓取（命中 ${matched} 台 · 本次 ${runCnt} 台）` : "请至少勾选一个抓取条件");
     }
   }
+
+  window.toggleBatchSpecSource = function (id) {
+    if (batchSources.has(id)) batchSources.delete(id);
+    else batchSources.add(id);
+    syncBatchMenuUI();
+  };
 
   window.toggleBatchSpecFilter = function (key) {
     batchFilters[key] = !batchFilters[key];
@@ -28492,9 +28526,12 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
       ? batchValidPool.filter(it => invSelectedSkus.has(it.sku)).length
       : 0;
 
+    const curCat = (document.getElementById("fCat") || {}).value || "";
+    batchSources = new Set(getRecommendedSourcesForCat(curCat));
+
     const pop = document.createElement("div");
     pop.id = "specBatchMenuPop";
-    pop.style.cssText = "position:fixed;z-index:9999;width:300px;background:#110F1A;border:1px solid var(--cyan);box-shadow:0 14px 36px rgba(0,0,0,.9);padding:10px;display:flex;flex-direction:column;gap:8px;";
+    pop.style.cssText = "position:fixed;z-index:9999;width:316px;background:#110F1A;border:1px solid var(--cyan);box-shadow:0 14px 36px rgba(0,0,0,.9);padding:10px;display:flex;flex-direction:column;gap:8px;max-height:85vh;overflow-y:auto;";
     const btn = document.getElementById("invBatchSpecBtn");
     if (btn) {
       const r = btn.getBoundingClientRect();
@@ -28531,7 +28568,13 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
         </div>
       </div>
       <div>
-        <div style="font-size:10.5px;color:var(--muted);margin-bottom:5px;">② 选择单次抓取数量：</div>
+        <div style="font-size:10.5px;color:var(--muted);margin-bottom:5px;">② 抓取源（已按${curCat ? `「${curCat}」` : "全品类"}自动推荐，可手动增减）：</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;">
+          ${ALL_SPEC_SOURCES.map(s => `<button type="button" class="spec-src-btn" data-src="${s.id}" onclick="toggleBatchSpecSource('${s.id}')" style="padding:4px 6px;font-family:var(--font-mono);font-size:10.5px;cursor:pointer;border:1px solid var(--border);color:var(--muted);background:transparent;text-align:left;" title="${s.hint}"><b>${s.label}</b> <span style="opacity:.7;font-size:9.5px;">${s.hint}</span></button>`).join("")}
+        </div>
+      </div>
+      <div>
+        <div style="font-size:10.5px;color:var(--muted);margin-bottom:5px;">③ 选择单次抓取数量：</div>
         <div style="display:flex;gap:4px;">
           ${limBtn(10, "10台")}${limBtn(20, "20台")}${limBtn(50, "50台")}${limBtn(100, "100台")}${limBtn(0, "全部")}
         </div>
@@ -28687,7 +28730,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
       try {
         const data = useWikiOnly
           ? await queryWikimediaFallback(it.brand, it.model)
-          : await querySpecWorker(it.brand, it.model, it.cat);
+          : await querySpecWorker(it.brand, it.model, it.cat, Array.from(batchSources));
         if (data && data.ok) {
           hitData = data;
           batchState.hits++;
@@ -30021,7 +30064,7 @@ function initApp() {
     try { localStorage.setItem("NOW_PARTS_SEED_V5", "1"); } catch (e) {}
     if (pSeed3Changed) persistLocalSilent();
   }
-  if (!localStorage.getItem("NOW_PACK_BOX_SEED_202612161103") && Array.isArray(EMBEDDED_DB.inventory) && EMBEDDED_DB.inventory.length) {
+  if (!localStorage.getItem("NOW_PACK_BOX_SEED_202612161126") && Array.isArray(EMBEDDED_DB.inventory) && EMBEDDED_DB.inventory.length) {
     const embMap = {};
     EMBEDDED_DB.inventory.forEach(x => { if (x && x.sku) embMap[x.sku] = x; });
     let packChanged = false;
@@ -30035,7 +30078,7 @@ function initApp() {
       if ((!Array.isArray(it.photos) || !it.photos.length) && Array.isArray(ref.photos) && ref.photos.length) { it.photos = ref.photos.slice(); packChanged = true; }
       if (!it.spec_profile && ref.spec_profile) { it.spec_profile = Object.assign({}, ref.spec_profile); packChanged = true; }
     });
-    try { localStorage.setItem("NOW_PACK_BOX_SEED_202612161103", "1"); } catch (e) {}
+    try { localStorage.setItem("NOW_PACK_BOX_SEED_202612161126", "1"); } catch (e) {}
     if (packChanged) persistLocalSilent();
   }
   if (typeof autoLinkTicketsAndChains === "function") autoLinkTicketsAndChains(DB, false);
