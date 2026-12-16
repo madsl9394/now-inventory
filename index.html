@@ -28225,6 +28225,8 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     { id: "md543",       label: "md543",         hint: "MD随身听日站" },
     { id: "walkman",     label: "walkman.land",  hint: "磁带随身听" },
     { id: "heritage",    label: "audio-heritage",hint: "日系卡座/功放" },
+    { id: "hifiwiki",    label: "HiFi-Wiki",     hint: "中古黑胶/卡座" },
+    { id: "vinylengine", label: "VinylEngine",   hint: "黑胶唱机专库" },
     { id: "hifiengine",  label: "HiFiEngine",    hint: "台式/维修手册" },
     { id: "wiki",        label: "Wikipedia",     hint: "维基/实物库" },
     { id: "bing",        label: "Bing精确图",    hint: "全网兜底校验" }
@@ -28241,7 +28243,8 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
       if (/卡座/.test(s)) return ["heritage", "hifiengine", "wiki"];
       return ["walkman", "heritage"];
     }
-    if (/DAT|CD|黑胶|功放|迷你组合|收录机|DAC|音箱|专业音频/i.test(c)) return ["heritage", "hifiengine", "wiki"];
+    if (/黑胶|LP/i.test(c)) return ["hifiwiki", "vinylengine", "heritage"];
+    if (/DAT|CD|功放|迷你组合|收录机|DAC|音箱|专业音频/i.test(c)) return ["heritage", "hifiwiki", "hifiengine"];
     if (/影像|CCD|MP3|iPod|Scoopman|头戴|耳塞|车载|蓝光/i.test(c)) return ["wiki", "heritage"];
     return ["minidisc", "walkman", "heritage"];
   }
