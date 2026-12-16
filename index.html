@@ -3554,6 +3554,9 @@
           <button type="button" class="btn btn-sm" onclick="openExternalSpecSite('minidiscorg')">↗ minidisc.org</button>
           <button type="button" class="btn btn-sm" onclick="openExternalSpecSite('heritage')">↗ audio-heritage.jp</button>
           <button type="button" class="btn btn-sm" onclick="openExternalSpecSite('audiodb')">↗ audio-database</button>
+          <button type="button" class="btn btn-sm" onclick="openExternalSpecSite('hifido')">↗ HiFiDo日中古</button>
+          <button type="button" class="btn btn-sm" onclick="openExternalSpecSite('hifiwiki')">↗ HiFi-Wiki</button>
+          <button type="button" class="btn btn-sm" onclick="openExternalSpecSite('vinylengine')">↗ VinylEngine</button>
           <button type="button" class="btn btn-sm" onclick="openExternalSpecSite('hifiengine')">↗ HiFiEngine手册</button>
           <button type="button" class="btn btn-sm" onclick="openExternalSpecSite('manual')">↗ ManualsLib手册</button>
           <button type="button" class="btn btn-sm" onclick="openExternalSpecSite('images')">↗ Google图库</button>
@@ -28225,6 +28228,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     { id: "md543",       label: "md543",         hint: "MD随身听日站" },
     { id: "walkman",     label: "walkman.land",  hint: "磁带随身听" },
     { id: "heritage",    label: "audio-heritage",hint: "日系卡座/功放" },
+    { id: "hifido",      label: "HiFiDo日中古",  hint: "冷门日版实拍" },
     { id: "hifiwiki",    label: "HiFi-Wiki",     hint: "中古黑胶/卡座" },
     { id: "vinylengine", label: "VinylEngine",   hint: "黑胶唱机专库" },
     { id: "hifiengine",  label: "HiFiEngine",    hint: "台式/维修手册" },
@@ -28243,7 +28247,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
       if (/卡座/.test(s)) return ["heritage", "hifiengine", "wiki"];
       return ["walkman", "heritage"];
     }
-    if (/黑胶|LP/i.test(c)) return ["hifiwiki", "vinylengine", "heritage"];
+    if (/黑胶|LP/i.test(c)) return ["hifido", "hifiwiki", "heritage"];
     if (/DAT|CD|功放|迷你组合|收录机|DAC|音箱|专业音频/i.test(c)) return ["heritage", "hifiwiki", "hifiengine"];
     if (/影像|CCD|MP3|iPod|Scoopman|头戴|耳塞|车载|蓝光/i.test(c)) return ["wiki", "heritage"];
     return ["minidisc", "walkman", "heritage"];
@@ -28361,6 +28365,9 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
       minidiscorg: `https://www.minidisc.org/part_${b.charAt(0).toUpperCase() + b.slice(1)}_${slug.toUpperCase()}.html`,
       heritage: `https://www.google.com/search?q=site:audio-heritage.jp+${encodeURIComponent(slug)}`,
       audiodb: `https://www.google.com/search?q=site:audio-database.com+${encodeURIComponent(slug)}`,
+      hifido: `https://www.hifido.co.jp/?lang=en&keyword=${encodeURIComponent(slug)}`,
+      hifiwiki: `https://www.hifi-wiki.de/index.php?search=${encodeURIComponent(`${brand} ${slug}`.trim())}`,
+      vinylengine: `https://www.vinylengine.com/library/${b}/${slug.toLowerCase()}.shtml`,
       hifiengine: `https://www.hifiengine.com/manual_library/${b}/${slug.toLowerCase()}.shtml`,
       manual: `https://www.manualslib.com/search.php?q=${q}`,
       images: `https://www.google.com/search?tbm=isch&q=${q}`
