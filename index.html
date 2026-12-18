@@ -3726,7 +3726,7 @@
       <div class="form-group"><label>包裹总价 / 申报价值 (JPY)</label><input type="number" id="jpPriceJpy" min="0" step="100" placeholder="如 28000" oninput="previewJpPrice('jpPriceJpy','jpPriceCnyPreview')"></div>
       <div class="form-group"><label style="display:flex;justify-content:space-between;align-items:center;"><span>折合人民币 (CNY · 限值 ¥2,000)</span><span id="jpPriceCnyPreviewHint" style="font-family:var(--font-mono);font-size:10.5px;color:var(--muted);"></span></label><input type="number" id="jpPriceCnyPreview" min="0" step="10" placeholder="如 1344 · 汇率联动" oninput="syncJpPriceFromCny('jpPriceJpy','jpPriceCnyPreview')"></div>
       <div class="form-group full"><label style="display:flex;justify-content:space-between;align-items:center;"><span>自定义英文申报内容（仅限英文）</span><span style="display:inline-flex;gap:8px;"><button type="button" class="jp-blade-edit" onclick="autoFillDeclEn('jpCat','jpDeclEn',true)">[ ↻ 词典匹配 ]</button><button type="button" class="jp-blade-edit" onclick="savePairToDeclDict('jpCat','jpDeclEn')">[ + 存入词典 ]</button><button type="button" class="jp-blade-edit" onclick="openJpDeclDictModal()">[ 编辑词典 ]</button></span></label><input id="jpDeclEn" placeholder="如 Pre-recorded Video Cassette Tapes" oninput="enforceEnDeclInput(this)"></div>
-      <div class="form-group full"><label>包裹物品明细</label><textarea id="jpName" rows="2"></textarea></div>
+      <div class="form-group full"><label>包裹物品明细</label><textarea id="jpName" rows="2" oninput="if(typeof renderJpParcelModalItemLinks==='function')renderJpParcelModalItemLinks()"></textarea><div id="jpParcelItemLinks" class="jp-pm-item-links"></div></div>
       <details id="jpParcelAdvStatus" class="form-group full" style="border:1px solid rgba(255,255,255,0.08);border-radius:2px;padding:6px 10px;background:rgba(255,255,255,0.015);">
         <summary style="cursor:pointer;font-family:var(--font-mono);font-size:11px;color:var(--muted);user-select:none;display:flex;align-items:center;justify-content:space-between;">
           <span>手动调整进度 / 状态（有单号时由云端自动同步）</span>
@@ -5122,6 +5122,17 @@ function injectJpTrackStackStyles() {
     .jp-wh-pkg-badge:hover{background:rgba(0,240,255,0.24);color:#fff;}
     .jp-wh-pkg-badge.is-missing{color:var(--amber);background:rgba(255,184,0,0.12);border-color:rgba(255,184,0,0.48);cursor:default;}
     .jp-tr-card.is-flash,.jp-tr-row.is-flash{border-color:var(--cyan)!important;box-shadow:0 0 0 1px var(--cyan),0 0 18px rgba(0,240,255,0.3)!important;}
+    .jp-pm-item-links{display:flex;flex-direction:column;gap:4px;margin-top:6px;}
+    .jp-pm-item-links:empty{display:none;}
+    .jp-pm-item-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 8px;background:rgba(255,255,255,0.025);border:1px solid rgba(255,255,255,0.08);border-left:2px solid var(--cyan);font-size:11.5px;flex-wrap:wrap;}
+    .jp-pm-item-name{display:inline-flex;align-items:center;gap:6px;min-width:0;flex:1;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+    .jp-pm-item-idx{font-family:var(--font-mono);font-size:10px;color:var(--cyan);flex-shrink:0;}
+    .jp-pm-item-acts{display:inline-flex;align-items:center;gap:5px;flex-shrink:0;}
+    .jp-pm-item-btn{appearance:none;background:rgba(0,240,255,0.08);border:1px solid rgba(0,240,255,0.42);color:var(--cyan);font-family:var(--font-mono);font-size:10px;font-weight:700;padding:2px 7px;cursor:pointer;line-height:1.3;transition:background .12s ease,color .12s ease;}
+    .jp-pm-item-btn:hover{background:rgba(0,240,255,0.22);color:#fff;}
+    .jp-pm-item-btn.is-inv{background:rgba(252,238,10,0.08);border-color:rgba(252,238,10,0.45);color:var(--yellow);}
+    .jp-pm-item-btn.is-inv:hover{background:rgba(252,238,10,0.22);color:#fff;}
+    .jp-pm-item-miss{font-family:var(--font-mono);font-size:10px;color:var(--muted);opacity:0.7;}
     .jp-wh-plan-sel{background:#0D0B14;color:var(--cyan);border:1px solid rgba(0,240,255,0.35);font-family:var(--font-mono);font-size:10px;padding:2px 5px;cursor:pointer;}
     .jp-cf-pre-tag{display:inline-flex;align-items:center;padding:1px 5px;margin-right:6px;font-family:var(--font-mono);font-size:9.5px;font-weight:700;line-height:1.25;border-radius:2px;vertical-align:middle;letter-spacing:0.03em;}
     .jp-cf-pre-tag.is-rsv{color:#D4A5FF;background:rgba(184,107,255,0.16);border:1px solid rgba(184,107,255,0.5);}
@@ -11964,7 +11975,17 @@ function openJpWhModal(idx) {
   syncModalPlatformReceiverGuard("jwPlat", "jwWho");
   document.getElementById("jpWhModal").classList.add("open");
 }
-function closeJpWhModal() { document.getElementById("jpWhModal").classList.remove("open"); }
+let _jpReturnToParcelIdx = -1;
+function closeJpWhModal() {
+  document.getElementById("jpWhModal").classList.remove("open");
+  if (_jpReturnToParcelIdx >= 0) {
+    const backIdx = _jpReturnToParcelIdx;
+    _jpReturnToParcelIdx = -1;
+    if (DB && Array.isArray(DB.jp_parcels) && DB.jp_parcels[backIdx]) {
+      openJpParcelModal(backIdx);
+    }
+  }
+}
 function editJpInlineNote(el, type, idx) {
   if (!el || el.dataset.editing === "1") return;
   const item = type === "wh" ? (DB.jp_warehouse || [])[idx] : (DB.jp_parcels || [])[idx];
@@ -12083,10 +12104,91 @@ function openJpParcelModal(idx, focusId) {
   document.getElementById("jpProg").value = p.latest_progress || "";
   document.getElementById("jpNotes").value = p.notes || "";
   syncModalPlatformReceiverGuard("jpPlat", "jpWho");
+  renderJpParcelModalItemLinks();
   document.getElementById("jpParcelModal").classList.add("open");
   if (focusId) setTimeout(() => { const el = document.getElementById(focusId); if (el) el.focus(); }, 30);
 }
 function closeJpParcelModal() { document.getElementById("jpParcelModal").classList.remove("open"); }
+function _normJpItemKey(s) {
+  return String(s || "").toLowerCase().replace(/[\s\-_—·\/（）()【】\[\]]+/g, "");
+}
+function findWhIdxForParcelLine(rawName, parcel, lineIdx) {
+  const wh = (DB && Array.isArray(DB.jp_warehouse)) ? DB.jp_warehouse : [];
+  const target = String(rawName || "").trim().toLowerCase();
+  if (!target) return -1;
+  if (parcel && Array.isArray(parcel.item_ids) && parcel.item_ids.length) {
+    const byExactInIds = wh.findIndex(x => x && parcel.item_ids.includes(x.id) && String(x.name || "").trim().toLowerCase() === target);
+    if (byExactInIds >= 0) return byExactInIds;
+    if (parcel.item_ids[lineIdx]) {
+      const byPos = wh.findIndex(x => x && x.id === parcel.item_ids[lineIdx]);
+      if (byPos >= 0) return byPos;
+    }
+  }
+  const plat = (parcel && parcel.platform) || (document.getElementById("jpPlat") || {}).value || "";
+  const who = (parcel && parcel.who) || (document.getElementById("jpWho") || {}).value || "";
+  let idx = wh.findIndex(x => x && (!plat || x.platform === plat) && (!who || x.assigned_who === who) && String(x.name || "").trim().toLowerCase() === target);
+  if (idx >= 0) return idx;
+  idx = wh.findIndex(x => x && (!plat || x.platform === plat) && String(x.name || "").trim().toLowerCase() === target);
+  if (idx >= 0) return idx;
+  idx = wh.findIndex(x => x && String(x.name || "").trim().toLowerCase() === target);
+  if (idx >= 0) return idx;
+  const normT = _normJpItemKey(target);
+  if (normT.length >= 4) {
+    idx = wh.findIndex(x => x && _normJpItemKey(x.name) === normT);
+    if (idx >= 0) return idx;
+  }
+  return -1;
+}
+function findInvIdxForParcelLine(rawName) {
+  const inv = (DB && Array.isArray(DB.inventory)) ? DB.inventory : [];
+  const normT = _normJpItemKey(rawName);
+  if (normT.length < 3) return -1;
+  let idx = inv.findIndex(it => it && _normJpItemKey(`${it.brand || ""} ${it.model || ""}`) === normT);
+  if (idx >= 0) return idx;
+  idx = inv.findIndex(it => {
+    if (!it) return false;
+    const nm = _normJpItemKey(it.model);
+    const full = _normJpItemKey(`${it.brand || ""} ${it.model || ""}`);
+    return (nm.length >= 4 && (normT.includes(nm) || nm.includes(normT))) || (full.length >= 4 && (normT.includes(full) || full.includes(normT)));
+  });
+  return idx;
+}
+function renderJpParcelModalItemLinks() {
+  const host = document.getElementById("jpParcelItemLinks");
+  const nameEl = document.getElementById("jpName");
+  if (!host || !nameEl) return;
+  const items = getParcelItems(nameEl.value || "");
+  if (!items.length) { host.innerHTML = ""; return; }
+  const parcel = editingJpParcelIdx >= 0 ? (DB.jp_parcels || [])[editingJpParcelIdx] : null;
+  host.innerHTML = items.map((nm, i) => {
+    const whIdx = findWhIdxForParcelLine(nm, parcel, i);
+    const invIdx = findInvIdxForParcelLine(nm);
+    const whObj = whIdx >= 0 ? DB.jp_warehouse[whIdx] : null;
+    const invObj = invIdx >= 0 ? DB.inventory[invIdx] : null;
+    const btns = [];
+    if (whIdx >= 0) {
+      btns.push(`<button type="button" class="jp-pm-item-btn" onclick="openJpWhFromParcelModal(${whIdx})" title="打开日本仓单品编辑弹窗（${esc(whObj.id || "")} · 保存/关闭后自动返回此包裹）">日仓编辑 ↗</button>`);
+    }
+    if (invIdx >= 0) {
+      btns.push(`<button type="button" class="jp-pm-item-btn is-inv" onclick="openInvFromParcelModal(${invIdx})" title="打开设备总库编辑页（${esc(invObj.sku || "")}）">总库编辑 ↗</button>`);
+    }
+    if (!btns.length) {
+      btns.push(`<span class="jp-pm-item-miss">未匹配单品记录</span>`);
+    }
+    return `<div class="jp-pm-item-row"><span class="jp-pm-item-name" title="${esc(nm)}"><span class="jp-pm-item-idx">[${String(i + 1).padStart(2, "0")}]</span><span>${esc(nm)}</span></span><span class="jp-pm-item-acts">${btns.join("")}</span></div>`;
+  }).join("");
+}
+function openJpWhFromParcelModal(whIdx) {
+  if (whIdx < 0 || !DB || !Array.isArray(DB.jp_warehouse) || !DB.jp_warehouse[whIdx]) return;
+  _jpReturnToParcelIdx = editingJpParcelIdx;
+  closeJpParcelModal();
+  openJpWhModal(whIdx);
+}
+function openInvFromParcelModal(invIdx) {
+  if (invIdx < 0 || !DB || !Array.isArray(DB.inventory) || !DB.inventory[invIdx]) return;
+  closeJpParcelModal();
+  if (typeof openEditModal === "function") openEditModal(invIdx);
+}
 function onJpModalTrackInput(val) {
   const s = String(val || "").trim();
   if (s.length < 8) return;
