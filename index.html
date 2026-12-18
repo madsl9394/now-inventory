@@ -5118,6 +5118,10 @@ function injectJpTrackStackStyles() {
     .jp-sandbox-foot{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;padding-top:4px;border-top:1px dashed rgba(255,255,255,0.08);}
     .jp-wh-plan-badge{display:inline-flex;align-items:center;gap:4px;padding:1px 6px;font-family:var(--font-mono);font-size:10px;font-weight:700;color:#D4A5FF;background:rgba(184,107,255,0.14);border:1px solid rgba(184,107,255,0.45);cursor:pointer;}
     .jp-wh-plan-badge:hover{background:rgba(184,107,255,0.26);color:#fff;}
+    .jp-wh-pkg-badge{display:inline-flex;align-items:center;gap:4px;padding:1px 6px;font-family:var(--font-mono);font-size:10px;font-weight:700;color:var(--cyan);background:rgba(0,240,255,0.11);border:1px solid rgba(0,240,255,0.45);cursor:pointer;transition:background .14s ease,color .14s ease;}
+    .jp-wh-pkg-badge:hover{background:rgba(0,240,255,0.24);color:#fff;}
+    .jp-wh-pkg-badge.is-missing{color:var(--amber);background:rgba(255,184,0,0.12);border-color:rgba(255,184,0,0.48);cursor:default;}
+    .jp-tr-card.is-flash,.jp-tr-row.is-flash{border-color:var(--cyan)!important;box-shadow:0 0 0 1px var(--cyan),0 0 18px rgba(0,240,255,0.3)!important;}
     .jp-wh-plan-sel{background:#0D0B14;color:var(--cyan);border:1px solid rgba(0,240,255,0.35);font-family:var(--font-mono);font-size:10px;padding:2px 5px;cursor:pointer;}
     .jp-cf-pre-tag{display:inline-flex;align-items:center;padding:1px 5px;margin-right:6px;font-family:var(--font-mono);font-size:9.5px;font-weight:700;line-height:1.25;border-radius:2px;vertical-align:middle;letter-spacing:0.03em;}
     .jp-cf-pre-tag.is-rsv{color:#D4A5FF;background:rgba(184,107,255,0.16);border:1px solid rgba(184,107,255,0.5);}
@@ -5980,21 +5984,37 @@ function renderJpWarehouse() {
       const exp = getExpiryMeta(liveDays, it.free_limit_days);
       const checked = jpSelectedWhIds.has(it.id);
       const diffPlatLocked = Boolean(lockedPlat && it.platform !== lockedPlat);
-      const isUrgent = exp.urgent && it.status !== "已合箱发出";
-      const isCcdBat = it.status !== "已合箱发出" && /ccd|相机/i.test(`${it.category || ""} ${it.name || ""}`) && Boolean(it.has_battery || it.battery_type || it.battery_rule || Number(it.battery_qty) > 0);
+      const isPackedRow = it.status === "已合箱发出" || packedNames.has(String(it.name || "").trim().toLowerCase());
+      const linkedPkg = isPackedRow ? findLinkedParcelForWhItem(it) : null;
+      const isUrgent = exp.urgent && !isPackedRow;
+      const isCcdBat = !isPackedRow && /ccd|相机/i.test(`${it.category || ""} ${it.name || ""}`) && Boolean(it.has_battery || it.battery_type || it.battery_rule || Number(it.battery_qty) > 0);
       const planInfo = whPlanMap.get(it.id) || null;
-      const barColor = checked ? "var(--cyan)" : isUrgent ? "var(--crimson)" : isCcdBat ? "var(--yellow)" : planInfo ? "#B86BFF" : it.status === "平台审核" ? "var(--amber)" : it.status === "已合箱发出" ? "var(--green)" : (it.platform === "日淘任意门" ? "var(--cyan)" : "#B86BFF");
+      const barColor = checked ? "var(--cyan)" : isUrgent ? "var(--crimson)" : isCcdBat ? "var(--yellow)" : planInfo ? "#B86BFF" : it.status === "平台审核" ? "var(--amber)" : isPackedRow ? "var(--green)" : (it.platform === "日淘任意门" ? "var(--cyan)" : "#B86BFF");
       const statusColor = isCcdBat ? "var(--yellow)" : barColor;
       const statusTxt = `${esc(it.status || "未安排")}${it.jp_local_stage ? ` // ${esc(it.jp_local_stage)}` : ""}`;
-      const eligibleRecs = it.status !== "已合箱发出" ? allRecNames.filter(w => !isReceiverBlockedForPlatform(w, it.platform)) : [];
-      const quickPlanHtml = it.status !== "已合箱发出"
+      const eligibleRecs = !isPackedRow ? allRecNames.filter(w => !isReceiverBlockedForPlatform(w, it.platform)) : [];
+      const linkedPkgBadge = isPackedRow
+        ? (linkedPkg
+            ? (() => {
+                const lp = linkedPkg.parcel;
+                const lpSt = typeof getParcelChineseStatus === "function" ? getParcelChineseStatus(lp) : (lp.status || "");
+                const lpItems = getParcelItems(lp.name);
+                const lpTip = `点击跳转至包裹追踪定位此合单\n包裹：${lp.id}（${lp.who || "未指派"} · ${lp.route || "待选"}）\n单号：${lp.tracking_no || "暂无单号"}\n共 ${lpItems.length} 件：${lpItems.join(" / ")}`;
+                return `<button type="button" class="jp-wh-pkg-badge" onclick="event.stopPropagation();jumpWhItemToParcel('${esc(lp.id)}')" title="${esc(lpTip)}">合单: ${esc(lp.id)}${lp.who ? ` · ${esc(lp.who)}` : ""} · ${esc(lpSt)} ↗</button>`;
+              })()
+            : `<span class="jp-wh-pkg-badge is-missing" title="包裹追踪中未找到包含此单品的包裹（可能已被删除或改名），可点右侧「恢复待发」重新入仓">未关联到合箱包裹</span>`)
+        : "";
+      const quickPlanHtml = !isPackedRow
         ? (planInfo
             ? `<button type="button" class="jp-blade-edit" style="color:#D4A5FF;border-color:rgba(184,107,255,0.4);" onclick="event.stopPropagation();removeItemFromJpRecPlan('${esc(planInfo.plan.id)}','${esc(it.id)}')" title="从 ${esc(planInfo.who)} 的预排沙盘拆出">[ 移出沙盘 ]</button>`
             : (eligibleRecs.length ? `<select class="jp-wh-plan-sel" onclick="event.stopPropagation()" onchange="if(this.value){quickAssignWhToRecPlan('${esc(it.id)}',this.value);this.value='';}" title="快速放进某位收件人的预排沙盘"><option value="">+ 预排给...</option>${eligibleRecs.map(w => `<option value="${esc(w)}">${esc(w)}</option>`).join("")}</select>` : ""))
-        : "";
+        : (linkedPkg
+            ? `<button type="button" class="jp-blade-edit" style="color:var(--cyan);border-color:rgba(0,240,255,0.45);" onclick="event.stopPropagation();jumpWhItemToParcel('${esc(linkedPkg.parcel.id)}')" title="跳转到「包裹追踪」查看并定位对应合单 ${esc(linkedPkg.parcel.id)}">[ 查看合单 ↗ ]</button>`
+            : `<button type="button" class="jp-blade-edit" style="color:var(--amber);border-color:rgba(255,184,0,0.45);" onclick="event.stopPropagation();restoreOrphanWhItem(${idx})" title="包裹中未找到对应合单，将此单品恢复为「未安排」以便重新合箱">[ 恢复待发 ]</button>`);
       const metaParts = [
         `<span class="jp-k">SRC: </span>${toTermCode(it.platform)}`,
         `<span class="jp-k">CAT: </span>${esc(it.category)}`,
+        linkedPkgBadge,
         planInfo ? `<button type="button" class="jp-wh-plan-badge" onclick="event.stopPropagation();jumpToRecSandbox('${esc(planInfo.who)}')" title="已排入 ${esc(planInfo.who)} 的预排沙盘（点击跳转调整）">沙盘: ${esc(planInfo.who)} · ${esc(planInfo.window)} #${planInfo.boxNum}</button>` : "",
         it.assigned_who ? `<span class="jp-k">RSV: </span>${esc(it.assigned_who)}` : "",
         it.is_box ? '<span style="color:var(--green);font-weight:700;"><span class="jp-v-full">ORIG_BOX</span><span class="jp-v-short">原盒</span></span>' : "",
@@ -8017,7 +8037,7 @@ function renderJpTransitCard(p, idx, pIdx) {
   ].filter(Boolean);
 
   return `
-    <div class="jp-tr-card ${p.status === "DONE" ? "is-done" : ""} ${isRsv ? "is-pre-rsv" : ""}" style="--blade-bar:${barColor};" onclick="openJpParcelModal(${idx})" title="点击编辑或更新此包裹详情">
+    <div class="jp-tr-card ${p.status === "DONE" ? "is-done" : ""} ${isRsv ? "is-pre-rsv" : ""}" data-pkg-id="${esc(p.id)}" style="--blade-bar:${barColor};" onclick="openJpParcelModal(${idx})" title="点击编辑或更新此包裹详情">
       <div class="jp-tr-card-hd">
         <div class="jp-tr-hd-left">
           ${p.status !== "DONE"
@@ -8285,7 +8305,7 @@ function renderJpTransitCompactRow(p, idx) {
   };
 
   return `
-    <div class="jp-tr-row ${p.status === "DONE" ? "is-done" : ""} ${isRsv ? "is-pre-rsv" : ""} ${jpTrReorderMode ? "is-reorder" : ""}" style="--blade-bar:${barColor};--tr-cols:${colsCss};--tr-cols-md:${colsMdCss};--tr-mob-cols:${mobColsCss};--tr-mob-areas:${mobAreasCss};" ${dragAttrs}${jpTrReorderMode ? ` title="上下拖拽或点右侧箭头调整排序"` : ""}>
+    <div class="jp-tr-row ${p.status === "DONE" ? "is-done" : ""} ${isRsv ? "is-pre-rsv" : ""} ${jpTrReorderMode ? "is-reorder" : ""}" data-pkg-id="${esc(p.id)}" style="--blade-bar:${barColor};--tr-cols:${colsCss};--tr-cols-md:${colsMdCss};--tr-mob-cols:${mobColsCss};--tr-mob-areas:${mobAreasCss};" ${dragAttrs}${jpTrReorderMode ? ` title="上下拖拽或点右侧箭头调整排序"` : ""}>
       ${cols.map(k => cells[k] || "").join("")}
     </div>
   `;
@@ -12205,6 +12225,87 @@ async function deleteJpParcel() {
   DB.jp_parcels.splice(editingJpParcelIdx, 1);
   closeJpParcelModal();
   persistDB("包裹已删除");
+}
+function findLinkedParcelForWhItem(it) {
+  if (!it) return null;
+  const parcels = DB.jp_parcels || [];
+  const whId = String(it.id || "").trim();
+  if (whId) {
+    let idx = parcels.findIndex(p => p && p.status !== "DONE" && Array.isArray(p.item_ids) && p.item_ids.includes(whId));
+    if (idx < 0) idx = parcels.findIndex(p => p && Array.isArray(p.item_ids) && p.item_ids.includes(whId));
+    if (idx >= 0) return { parcel: parcels[idx], idx };
+  }
+  const targetName = String(it.name || "").trim().toLowerCase();
+  if (!targetName) return null;
+  const matchExact = (p, strictPlat, strictWho) => {
+    if (!p) return false;
+    if (strictPlat && it.platform && p.platform && p.platform !== it.platform) return false;
+    if (strictWho && it.assigned_who && p.who && p.who !== it.assigned_who) return false;
+    return getParcelItems(p.name).some(nm => nm.trim().toLowerCase() === targetName);
+  };
+  const passes = [
+    p => p.status !== "DONE" && matchExact(p, true, true),
+    p => p.status !== "DONE" && matchExact(p, true, false),
+    p => p.status !== "DONE" && matchExact(p, false, false),
+    p => matchExact(p, true, false),
+    p => matchExact(p, false, false),
+    p => p && p.status !== "DONE" && (!it.platform || !p.platform || p.platform === it.platform) && String(p.name || "").toLowerCase().includes(targetName),
+    p => p && String(p.name || "").toLowerCase().includes(targetName)
+  ];
+  for (const fn of passes) {
+    const idx = parcels.findIndex(fn);
+    if (idx >= 0) return { parcel: parcels[idx], idx };
+  }
+  return null;
+}
+function jumpWhItemToParcel(parcelId) {
+  const parcels = DB.jp_parcels || [];
+  const idx = parcels.findIndex(p => p && p.id === parcelId);
+  if (idx < 0) {
+    if (typeof showToast === "function") showToast("未在包裹追踪中找到该合单记录", "warn");
+    return;
+  }
+  const p = parcels[idx];
+  jpTrStageFilter = "";
+  jpTrQuickFilter = "";
+  if (jpTrGroupMode === "conflict") {
+    jpTrGroupMode = "stage";
+    try { localStorage.setItem("NOW_JP_TR_GROUP_MODE", "stage"); } catch (e) {}
+  }
+  const sEl = document.getElementById("jpTrSearch"); if (sEl) sEl.value = "";
+  const wEl = document.getElementById("jpTrWho"); if (wEl) wEl.value = "";
+  const pEl = document.getElementById("jpTrPlat"); if (pEl) pEl.value = "";
+  const stEl = document.getElementById("jpTrStatus");
+  if (stEl) stEl.value = p.status === "DONE" ? "DONE" : "active";
+  const stgEl = document.getElementById("jpTrStageSel");
+  if (stgEl) stgEl.value = p.status === "DONE" ? "done" : "";
+  jpTrExpandedIds.add(p.id);
+  switchJpSubTab("transit");
+  setTimeout(() => {
+    const target = [...document.querySelectorAll("#jpTrList [data-pkg-id]")].find(el => el.dataset.pkgId === p.id);
+    if (target) {
+      target.scrollIntoView({ behavior: "smooth", block: "center" });
+      target.classList.add("is-flash");
+      setTimeout(() => target.classList.remove("is-flash"), 2200);
+    }
+    if (typeof showToast === "function") showToast(`已定位至合单 ${p.id}（${p.who || "未指派"}）`);
+  }, 70);
+}
+async function restoreOrphanWhItem(whIdx) {
+  const it = (DB.jp_warehouse || [])[whIdx];
+  if (!it) return;
+  const ok = typeof uiConfirm === "function"
+    ? await uiConfirm({
+        title: "RESTORE_WH // 恢复单品至待发池",
+        message: `未在包裹追踪中找到包含「${it.name}」的合单记录。\n\n是否将其状态恢复为「未安排 / 已入日本仓」，重新参与合箱？`,
+        confirmText: "恢复待发"
+      })
+    : true;
+  if (!ok) return;
+  it.status = "未安排";
+  it.jp_local_stage = "已入日本仓";
+  it.assigned_who = "";
+  persistDB(`已将「${it.name}」恢复为待发未安排状态`);
 }
 function findParcelWarehouseItems(p) {
   const wh = DB.jp_warehouse || [];
