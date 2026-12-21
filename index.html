@@ -4846,7 +4846,7 @@ function getLiveTransitDays(p) {
   if (!p || p.transit_days == null || p.transit_days === "") return 0;
   const base = Number(p.transit_days);
   if (isNaN(base)) return 0;
-  if (p.status === "已签收") return base;
+  if (p.status === "DONE" || p.status === "已签收" || p.intl_stage === "已签收 DONE") return base;
   const anchor = p.days_anchor || getJpLocalDateStr();
   const delta = Math.max(0, diffJpCalendarDays(anchor, getJpLocalDateStr()));
   return base + delta;
@@ -7459,6 +7459,10 @@ function confirmJpInbound(syncInventory) {
   const topShipVal = _inbParseNum(document.getElementById("inbShipCny")?.value);
   const topTaxVal = _inbParseNum(document.getElementById("inbTaxCny")?.value);
 
+  if (p.transit_days != null && p.transit_days !== "") {
+    p.transit_days = getLiveTransitDays(p);
+    p.days_anchor = getJpLocalDateStr();
+  }
   p.status = "DONE";
   p.jp_local_stage = "已完成出库";
   p.intl_stage = "已签收 DONE";
