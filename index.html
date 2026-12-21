@@ -8124,8 +8124,8 @@ function renderJpTransitCard(p, idx, pIdx) {
   let daysCls = "is-pre";
   let daysTxt = "未发出";
   if (p.status === "DONE") {
-    daysCls = "is-ok";
-    daysTxt = days > 0 ? `耗时 ${days}天` : "已签收";
+    daysCls = "is-green";
+    daysTxt = "已签收";
   } else if (isRsv) {
     daysCls = "is-rsv";
     daysTxt = days > 0 ? `预安排 ${days}天` : "预安排";
@@ -8264,7 +8264,7 @@ function renderJpTransitCompactRow(p, idx) {
   let daysTxt = "未发出";
   if (p.status === "DONE") {
     daysCls = "is-green";
-    daysTxt = days > 0 ? `已签收 ${days}天` : "已签收";
+    daysTxt = "已签收";
   } else if (isAbn) {
     daysCls = "is-over";
     daysTxt = days > 0 ? `异常 ${days}天` : "异常";
@@ -9961,11 +9961,15 @@ function renderJpTransit() {
     let globalIdx = 0;
     container.innerHTML = compactHeadHtml + [...byWho.entries()].map(([who, arr]) => {
       const custN = arr.filter(x => isCustomsStage(x.p.intl_stage) || isParcelAbnormal(x.p)).length;
-      const maxD = arr.reduce((m, x) => Math.max(m, getLiveTransitDays(x.p)), 0);
+      const activeArr = arr.filter(x => x.p.status !== "DONE");
+      const maxD = activeArr.reduce((m, x) => Math.max(m, getLiveTransitDays(x.p)), 0);
       const grpColor = custN > 0 ? "var(--amber)" : "var(--cyan)";
       const typeStripHtml = renderJpTypeBreakdownHtml(arr, false);
       const cardsHtml = arr.map(({ p, idx }) => renderJpTransitItem(p, idx, globalIdx++)).join("");
       const sbBarHtml = renderJpTransitWhoSandboxBarHtml(who);
+      const metaTxt = activeArr.length === 0
+        ? "已签收归档"
+        : `${custN > 0 ? `含待办/海关 ${custN} 单 · ` : ""}${maxD > 0 ? `最长在途 ${maxD} 天` : "均未发出"}`;
       return `
         <div class="jp-tr-group ${isCompact ? "is-compact" : ""}">
           <div class="jp-tr-group-hd" style="--grp-c:${grpColor};">
@@ -9974,7 +9978,7 @@ function renderJpTransit() {
               <span class="jp-tr-group-cnt">${arr.length} 单</span>
             </div>
             ${typeStripHtml}
-            <div class="jp-tr-group-meta">${custN > 0 ? `含待办/海关 ${custN} 单 · ` : ""}${maxD > 0 ? `最长在途 ${maxD} 天` : "均未发出"}</div>
+            <div class="jp-tr-group-meta">${metaTxt}</div>
           </div>
           ${sbBarHtml}
           ${cardsHtml}
