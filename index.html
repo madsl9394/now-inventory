@@ -3385,6 +3385,7 @@
             <option value="days_desc">运输天数 ↓</option>
             <option value="days_asc">运输天数 ↑</option>
             <option value="who">按收货人</option>
+            <option value="cat">按商品类型</option>
             <option value="route">按物流线路</option>
           </select>
           <div style="display:flex;gap:6px;">
@@ -4035,6 +4036,7 @@ function resetJpWhFilters() {
 
 let jpTrStageFilter = "";
 let jpTrQuickFilter = "";
+let jpTrTypeFilter = "";
 let jpTrGroupMode = (typeof localStorage !== "undefined" && localStorage.getItem("NOW_JP_TR_GROUP_MODE")) || "stage";
 let jpTrDensity = (typeof localStorage !== "undefined" && localStorage.getItem("NOW_JP_TR_DENSITY"))
   || ((typeof window !== "undefined" && window.innerWidth <= 768) ? "card" : "compact");
@@ -4048,6 +4050,7 @@ let jpTrColDragKey = "";
 
 const JP_TR_COL_DEFS = {
   who: { key: "who", label: "收货人", short: "收货人", track: "58px", trackMd: "52px" },
+  cat: { key: "cat", label: "包裹类型", short: "包裹类型", track: "120px", trackMd: "98px" },
   meta: { key: "meta", label: "数量重量", short: "数量重量", track: "92px", trackMd: "82px" },
   route: { key: "route", label: "运输方式", short: "运输方式", track: "82px", trackMd: "72px" },
   prog: { key: "prog", label: "当前阶段 · 6段进度", short: "6段进度", track: "172px", trackMd: "148px" },
@@ -4056,7 +4059,7 @@ const JP_TR_COL_DEFS = {
   track: { key: "track", label: "单号 / 最新轨迹", short: "单号轨迹", track: "minmax(150px,1.15fr)", trackMd: "minmax(110px,1fr)" },
   acts: { key: "acts", label: "操作", short: "操作", track: "162px", trackMd: "142px" }
 };
-const JP_TR_DEFAULT_COLS = ["who", "route", "prog", "days", "items", "meta", "track", "acts"];
+const JP_TR_DEFAULT_COLS = ["who", "route", "prog", "days", "items", "cat", "meta", "track", "acts"];
 
 function getJpTrColOrder() {
   let raw = null;
@@ -4072,8 +4075,9 @@ function getJpTrColOrder() {
   const valid = raw.filter(k => JP_TR_COL_DEFS[k]);
   JP_TR_DEFAULT_COLS.forEach(k => {
     if (!valid.includes(k)) {
-      if (k === "meta") {
-        const iIdx = valid.indexOf("items");
+      if (k === "cat" || k === "meta") {
+        const anchor = k === "meta" && valid.includes("cat") ? "cat" : "items";
+        const iIdx = valid.indexOf(anchor);
         if (iIdx >= 0) valid.splice(iIdx + 1, 0, k);
         else valid.push(k);
       } else {
@@ -4151,6 +4155,7 @@ function onJpTrStageSelChange(val) {
 function resetJpTrFilters() {
   jpTrStageFilter = "";
   jpTrQuickFilter = "";
+  jpTrTypeFilter = "";
   jpTrReorderMode = false;
   document.getElementById("jpTrSearch").value = "";
   document.getElementById("jpTrStatus").value = "active";
@@ -5414,6 +5419,19 @@ function injectJpTrackStackStyles() {
     .jp-tr-row-items{display:flex;align-items:center;gap:6px;min-width:0;}
     .jp-tr-row-title{font-size:12px;font-weight:600;color:var(--ink);line-height:1.32;min-width:0;flex:1;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word;}
     .jp-tr-row-isep{color:var(--cyan);opacity:0.7;font-weight:700;margin:0 2px;}
+    .jp-tr-row-cat{display:inline-flex;align-items:center;min-width:0;max-width:100%;}
+    .jp-tr-cat-tag{display:inline-flex;align-items:center;gap:4px;max-width:100%;padding:2px 6px;border:1px solid rgba(255,255,255,0.09);border-left:2px solid var(--cat-c,var(--cyan));border-radius:0;background:rgba(255,255,255,0.025);color:var(--cat-c,var(--ink));font-family:var(--font-mono);font-size:10.5px;font-weight:600;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;transition:background .12s ease,border-color .12s ease,filter .12s ease;}
+    .jp-tr-cat-tag:hover{background:rgba(0,240,255,0.09);border-color:var(--cat-c,var(--cyan));filter:brightness(1.15);}
+    .jp-tr-cat-tag.is-active{background:rgba(0,240,255,0.16);border-color:var(--cat-c,var(--cyan));box-shadow:inset 0 0 0 1px var(--cat-c,var(--cyan));}
+    .jp-tr-group-hd{flex-wrap:wrap;}
+    .jp-tr-type-strip{display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap;min-width:0;}
+    .jp-tr-type-lbl{font-family:var(--font-mono);font-size:10px;color:var(--muted);letter-spacing:0.04em;margin-right:1px;}
+    .jp-tr-type-chip{appearance:none;display:inline-flex;align-items:center;gap:4px;padding:1px 6px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.1);border-left:2px solid var(--cat-c,var(--cyan));border-radius:0;color:var(--ink);font-family:var(--font-mono);font-size:10.5px;line-height:1.3;cursor:pointer;transition:background .12s ease,border-color .12s ease,filter .12s ease;}
+    .jp-tr-type-chip b{color:var(--cat-c,var(--cyan));font-weight:700;}
+    .jp-tr-type-chip:hover{background:rgba(0,240,255,0.1);border-color:var(--cat-c,var(--cyan));filter:brightness(1.12);}
+    .jp-tr-type-chip.is-active{background:var(--cat-c,var(--cyan));border-color:var(--cat-c,var(--cyan));color:#0B0A10;font-weight:700;}
+    .jp-tr-type-chip.is-active b{color:#0B0A10;}
+    .jp-tr-type-banner{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:5px 10px;margin-bottom:6px;background:rgba(255,255,255,0.025);border:1px solid rgba(255,255,255,0.07);border-left:2px solid var(--cyan);}
     .jp-tr-row-meta{font-family:var(--font-mono);font-size:10px;color:var(--muted);white-space:nowrap;flex-shrink:0;}
     .jp-tr-row-meta-col{font-family:var(--font-mono);font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right;}
     .jp-tr-row-track{display:flex;flex-direction:column;gap:1px;min-width:0;}
@@ -5528,6 +5546,7 @@ function injectJpTrackStackStyles() {
       .jp-tr-compact-hd{display:none;}
       .jp-tr-row{grid-template-columns:var(--tr-mob-cols, auto auto 1fr auto);grid-template-areas:var(--tr-mob-areas, "who route prog days" "items items items acts" "track track track acts");gap:4px 7px;padding:6px 8px;}
       .jp-tr-row-who{grid-area:who;justify-self:start;justify-content:flex-start;padding:2px 0;}
+      .jp-tr-row-cat{grid-area:cat;}
       .jp-tr-row-meta-col{grid-area:meta;}
       .jp-tr-row-route{grid-area:route;}
       .jp-tr-row-prog{grid-area:prog;}
@@ -7993,8 +8012,90 @@ function toggleJpTrMobFilters() {
   }
 }
 
+const JP_TR_TYPE_TONES = {
+  MEDIA: "var(--cyan)",
+  CAMERA: "#B86BFF",
+  ACC: "var(--amber)",
+  GENERAL20: "var(--amber)",
+  HIGH50: "var(--crimson)",
+  CAR_AUDIO: "#6EB5FF",
+  IT: "#6EB5FF",
+  AV_HOST: "#6EB5FF"
+};
+
+function getJpParcelTypeMeta(p) {
+  const rawCat = String((p && p.category) || "").trim();
+  const genericCat = !rawCat || /^(综合包裹|综合|合箱包裹|合箱|合单|刚发|一套|未分类|其他|一般物品)$/i.test(rawCat);
+  const analyzed = typeof _analyzeParcelCustoms === "function"
+    ? _analyzeParcelCustoms(p || {})
+    : { items: [{ key: "AV_HOST", label: "影音主机 13%", rate: 0.13 }] };
+  const seen = new Map();
+  const withRate = [];
+  (analyzed.items || []).forEach(it => {
+    const k = it.key || "AV_HOST";
+    const cleanLbl = String(it.label || "影音主机").replace(/\s*\d+%$/, "").trim() || "影音主机";
+    if (!seen.has(k)) {
+      seen.set(k, { key: k, label: cleanLbl, color: JP_TR_TYPE_TONES[k] || "var(--cyan)" });
+      withRate.push(it.label || cleanLbl);
+    }
+  });
+  const customsTypes = [...seen.values()];
+  if (!customsTypes.length) customsTypes.push({ key: "AV_HOST", label: "影音主机", color: "#6EB5FF" });
+  const primary = customsTypes[0];
+  const displayLabel = !genericCat
+    ? rawCat
+    : (customsTypes.length > 1 ? customsTypes.slice(0, 2).map(t => t.label).join("·") : primary.label);
+  const tipParts = [];
+  if (rawCat && rawCat !== displayLabel) tipParts.push(`原始分类：${rawCat}`);
+  tipParts.push(`归类：${withRate.join(" / ") || primary.label}`);
+  tipParts.push("点击按此类型快速筛选");
+  return {
+    rawCat,
+    displayLabel,
+    primaryKey: primary.key,
+    primaryLabel: primary.label,
+    color: primary.color,
+    customsTypes,
+    tooltip: tipParts.join(" · ")
+  };
+}
+
+function toggleJpTrTypeFilter(typeKey) {
+  jpTrTypeFilter = jpTrTypeFilter === typeKey ? "" : typeKey;
+  renderJpTransit();
+}
+
+function renderJpTypeBreakdownHtml(entries, showPrefix) {
+  if (!Array.isArray(entries) || !entries.length) return "";
+  const counts = new Map();
+  entries.forEach(({ p }) => {
+    const meta = getJpParcelTypeMeta(p);
+    meta.customsTypes.forEach(t => {
+      if (!counts.has(t.key)) counts.set(t.key, { key: t.key, label: t.label, color: t.color, count: 0, examples: [] });
+      const rec = counts.get(t.key);
+      rec.count += 1;
+      if (rec.examples.length < 5) {
+        const ex = meta.displayLabel || (p && p.name) || "";
+        if (ex && !rec.examples.includes(ex)) rec.examples.push(ex);
+      }
+    });
+  });
+  const sorted = [...counts.values()].sort((a, b) => b.count - a.count);
+  if (!sorted.length) return "";
+  const chips = sorted.map(t => {
+    const isAct = jpTrTypeFilter === t.key;
+    const tip = `${t.label}：${t.count} 单${t.examples.length ? `（${t.examples.join("、")}）` : ""}\n点击${isAct ? "取消" : "仅看此类型"}筛选`;
+    return `<button type="button" class="jp-tr-type-chip ${isAct ? "is-active" : ""}" style="--cat-c:${t.color};" onclick="event.stopPropagation();toggleJpTrTypeFilter('${t.key}')" title="${esc(tip)}"><span>${esc(t.label)}</span><b>×${t.count}</b></button>`;
+  }).join("");
+  const clearBtn = jpTrTypeFilter
+    ? `<button type="button" class="jp-tr-type-chip" style="--cat-c:var(--yellow);color:var(--yellow);" onclick="event.stopPropagation();toggleJpTrTypeFilter('')" title="清除商品类型筛选">全部类型 ✕</button>`
+    : "";
+  return `<div class="jp-tr-type-strip">${showPrefix ? `<span class="jp-tr-type-lbl">TYPES //</span>` : ""}${chips}${clearBtn}</div>`;
+}
+
 function renderJpTransitCard(p, idx, pIdx) {
   const days = getLiveTransitDays(p);
+  const typeMeta = getJpParcelTypeMeta(p);
   const rm = getRouteMeta(p.route);
   const sla = getParcelRouteSla(p.route);
   const items = getParcelItems(p.name);
@@ -8055,6 +8156,7 @@ function renderJpTransitCard(p, idx, pIdx) {
             ? `<span class="jp-tr-stage-pill" style="--st-c:${barColor};cursor:default;">${esc(statusZh)}</span>`
             : `<span class="jp-tr-stage-pill" style="--st-c:${barColor};cursor:default;">${esc(statusZh)}</span>`}
           <span class="jp-tr-who-pill" style="--rc:${getReceiverRiskColor(p.who)};" title="收货人">${esc((p.who || "未指派").toUpperCase())}</span>
+          <span class="jp-tr-cat-tag ${jpTrTypeFilter === typeMeta.primaryKey ? "is-active" : ""}" style="--cat-c:${typeMeta.color};" onclick="event.stopPropagation();toggleJpTrTypeFilter('${typeMeta.primaryKey}')" title="${esc(typeMeta.tooltip)}">${esc(typeMeta.displayLabel)}</span>
           <span class="jp-tr-route-pill" style="color:${rm.color};">${rm.icon}<span>${esc(sla.short)}</span></span>
           <span class="jp-tr-plat-txt">${esc(platShort)}</span>
         </div>
@@ -8204,17 +8306,19 @@ function renderJpTransitCompactRow(p, idx) {
   const colsCss = cols.map(k => JP_TR_COL_DEFS[k].track).join(" ");
   const colsMdCss = cols.map(k => JP_TR_COL_DEFS[k].trackMd).join(" ");
 
-  // 移动端/iOS 3行紧凑布局：拆分末列轨道，避免 acts 撑宽第1行 days/prog 与第2行 items/meta
+  // 移动端/iOS 紧凑布局：拆分末列轨道，避免 acts 撑宽第1行 days/prog 与第2行 items/meta
+  const typeMeta = getJpParcelTypeMeta(p);
   const colSet = new Set(cols);
   const hasItems = colSet.has("items");
+  const hasCat = colSet.has("cat");
   const hasMeta = colSet.has("meta");
   const hasTrack = colSet.has("track");
   const hasActs = colSet.has("acts");
   const mobTop = ["who", "route", "prog", "days"].filter(k => colSet.has(k));
-  if (hasMeta && !hasItems) mobTop.push("meta");
+  if (hasMeta && !hasItems && !hasCat) mobTop.push("meta");
 
-  const actsInlineRow = hasActs && (hasTrack || (hasItems && !hasMeta));
-  const hasShortRight = (mobTop.includes("days") || (hasItems && hasMeta));
+  const actsInlineRow = hasActs && (hasTrack || (hasItems && !hasMeta && !hasCat));
+  const hasShortRight = (mobTop.includes("days") || (hasItems && hasMeta) || (hasCat && hasMeta));
   const splitTail = actsInlineRow && hasShortRight;
 
   let mobColTracks = [];
@@ -8243,7 +8347,7 @@ function renderJpTransitCompactRow(p, idx) {
     }
   }
 
-  const minCols = splitTail ? 3 : ((hasItems && hasMeta) || actsInlineRow ? 2 : 1);
+  const minCols = splitTail ? 3 : (((hasItems || hasCat) && hasMeta) || actsInlineRow ? 2 : 1);
   while (mobColTracks.length < minCols) {
     mobColTracks.unshift(mobColTracks.length === 0 ? "minmax(0,1fr)" : "auto");
     if (r1.length > 0) r1.unshift(r1[0]);
@@ -8256,12 +8360,16 @@ function renderJpTransitCompactRow(p, idx) {
   if (r1.length > 0) mobAreas.push(`'${r1.join(" ")}'`);
   if (hasItems) {
     let r2;
-    if (hasMeta) r2 = Array(mobN - 1).fill("items").concat("meta");
-    else if (!hasTrack && hasActs) {
+    if (hasMeta && !hasCat) r2 = Array(mobN - 1).fill("items").concat("meta");
+    else if (!hasTrack && !hasCat && hasActs) {
       const aSpan = (splitTail && mobN >= 3) ? 2 : 1;
       r2 = Array(mobN - aSpan).fill("items").concat(Array(aSpan).fill("acts"));
     } else r2 = Array(mobN).fill("items");
     mobAreas.push(`'${r2.join(" ")}'`);
+  }
+  if (hasCat) {
+    const rCat = hasMeta ? Array(mobN - 1).fill("cat").concat("meta") : Array(mobN).fill("cat");
+    mobAreas.push(`'${rCat.join(" ")}'`);
   }
   if (hasTrack) {
     let r3;
@@ -8279,6 +8387,7 @@ function renderJpTransitCompactRow(p, idx) {
 
   const cells = {
     who: `<span class="jp-tr-row-who" style="--rc:${getReceiverRiskColor(p.who)};" onclick="event.stopPropagation();${jpTrReorderMode ? "" : `toggleJpTrQuickWho('${esc(p.who || "")}')`}" title="${jpTrReorderMode ? "拖拽调整顺序" : `点击一键筛选收货人：${esc((p.who || "未指派").toUpperCase())}`}">${jpTrReorderMode ? '<span class="jp-tr-drag-ico">⋮⋮</span>' : ""}${esc((p.who || "未指派").toUpperCase())}</span>`,
+    cat: `<div class="jp-tr-row-cat" onclick="event.stopPropagation()"><span class="jp-tr-cat-tag ${jpTrTypeFilter === typeMeta.primaryKey ? "is-active" : ""}" style="--cat-c:${typeMeta.color};" onclick="toggleJpTrTypeFilter('${typeMeta.primaryKey}')" title="${esc(typeMeta.tooltip)}">${esc(typeMeta.displayLabel)}</span></div>`,
     meta: `<span class="jp-tr-row-meta-col" title="${esc(metaBits.join(" · "))}">${metaBits.length ? esc(metaBits.join("·")) : '<span style="opacity:0.35;">—</span>'}</span>`,
     route: `<span class="jp-tr-row-route" style="color:${rm.color};" title="${esc(p.route || "")} · ${esc(p.platform || "")}">${rm.icon}<span>${esc(sla.short)}</span></span>`,
     prog: `<div class="jp-tr-row-prog" style="--st-c:${barColor};--step-c:${stepper.tone};">
@@ -8570,7 +8679,7 @@ function renderJpTrQuickPills(allParcels) {
   });
 
   if (recBar) {
-    const hasFilter = Boolean(fw || fs !== "active" || fp || jpTrStageFilter || jpTrQuickFilter);
+    const hasFilter = Boolean(fw || fs !== "active" || fp || jpTrStageFilter || jpTrQuickFilter || jpTrTypeFilter);
     if (orderedWhos.length || hasFilter) {
       const resetLbl = fs !== "active" ? "返回全部在途 ✕" : "全部 ✕";
       recBar.innerHTML = `<span class="jp-rec-jump-lbl">RECEIVERS //</span>` + orderedWhos.map(([w, c]) => {
@@ -9691,8 +9800,13 @@ function renderJpTransit() {
       if (jpTrQuickFilter === "air" && !/航空|竹蜻蜓|纸飞机|专线/.test(p.route || "")) return;
       if (jpTrQuickFilter === "sea" && !/海运|SAL/i.test(p.route || "")) return;
     }
+    if (jpTrTypeFilter) {
+      const tMeta = getJpParcelTypeMeta(p);
+      if (!tMeta.customsTypes.some(t => t.key === jpTrTypeFilter)) return;
+    }
     if (q) {
-      const hay = [p.id, p.who, p.platform, p.route, p.category, p.name, p.tracking_no, p.latest_progress, p.notes].join(" ").toLowerCase();
+      const tMeta = getJpParcelTypeMeta(p);
+      const hay = [p.id, p.who, p.platform, p.route, p.category, tMeta.displayLabel, tMeta.primaryLabel, p.name, p.tracking_no, p.latest_progress, p.notes].join(" ").toLowerCase();
       if (!hay.includes(q)) return;
     }
     list.push({ p, idx });
@@ -9721,6 +9835,11 @@ function renderJpTransit() {
     if (sortBy === "days_desc") return getLiveTransitDays(b.p) - getLiveTransitDays(a.p);
     if (sortBy === "days_asc") return getLiveTransitDays(a.p) - getLiveTransitDays(b.p);
     if (sortBy === "who") return (a.p.who || "").localeCompare(b.p.who || "") || (getLiveTransitDays(b.p) - getLiveTransitDays(a.p));
+    if (sortBy === "cat") {
+      const ta = getJpParcelTypeMeta(a.p);
+      const tb = getJpParcelTypeMeta(b.p);
+      return ta.primaryLabel.localeCompare(tb.primaryLabel, "zh-CN") || ta.displayLabel.localeCompare(tb.displayLabel, "zh-CN") || (getLiveTransitDays(b.p) - getLiveTransitDays(a.p));
+    }
     if (sortBy === "route") return routeRank(a.p.route) - routeRank(b.p.route) || (getLiveTransitDays(b.p) - getLiveTransitDays(a.p));
     const aRank = stagePriorityRank(a.p);
     const bRank = stagePriorityRank(b.p);
@@ -9767,6 +9886,7 @@ function renderJpTransit() {
 
   const isCompact = (typeof window !== "undefined" && window.innerWidth <= 768) ? true : (jpTrDensity === "compact");
   const whoSortMark = sortBy === "who" ? " ↓" : "";
+  const catSortMark = sortBy === "cat" ? " ↓" : "";
   const routeSortMark = sortBy === "route" ? " ↓" : "";
   const daysSortMark = sortBy === "days_desc" ? " ↓" : sortBy === "days_asc" ? " ↑" : "";
   const allCols = getJpTrColOrder();
@@ -9805,6 +9925,7 @@ function renderJpTransit() {
 
   const hdCells = {
     who: `<button type="button" class="jp-tr-sort-hd ${sortBy === "who" ? "is-active" : ""}" onclick="toggleJpTrColSort('who')" title="点击按收货人排序">收货人${whoSortMark}</button>`,
+    cat: `<button type="button" class="jp-tr-sort-hd ${sortBy === "cat" ? "is-active" : ""}" onclick="toggleJpTrColSort('cat')" title="点击按包裹商品类型排序">包裹类型${catSortMark}</button>`,
     meta: `<span style="text-align:right;">数量重量</span>`,
     route: `<button type="button" class="jp-tr-sort-hd ${sortBy === "route" ? "is-active" : ""}" onclick="toggleJpTrColSort('route')" title="点击按运输方式排序">运输方式${routeSortMark}</button>`,
     prog: `<span>当前阶段 · 6段进度</span>`,
@@ -9813,13 +9934,16 @@ function renderJpTransit() {
     track: `<span>单号 / 最新轨迹</span>`,
     acts: `<span style="text-align:right;">${jpTrReorderMode ? "调整顺序" : "操作"}</span>`
   };
+  const typeSummaryBannerHtml = (fw || jpTrTypeFilter)
+    ? `<div class="jp-tr-type-banner">${renderJpTypeBreakdownHtml(list, true)}<span class="jp-tr-group-meta">${fw ? `${esc(fw.toUpperCase())} · ` : ""}共 ${list.length} 单</span></div>`
+    : "";
   const compactHeadHtml = isCompact
     ? `${colEditBarHtml}${reorderTipHtml}<div class="jp-tr-compact-hd" style="--tr-cols:${colsCss};--tr-cols-md:${colsMdCss};">${cols.map(k => hdCells[k] || "").join("")}</div>`
     : `${colEditBarHtml}${reorderTipHtml}`;
 
   if (jpTrGroupMode === "flat" || jpTrStageFilter) {
     const rowsHtml = list.map(({ p, idx }, pIdx) => renderJpTransitItem(p, idx, pIdx)).join("");
-    container.innerHTML = isCompact ? `<div class="jp-tr-list-compact">${compactHeadHtml}${rowsHtml}</div>` : rowsHtml;
+    container.innerHTML = isCompact ? `<div class="jp-tr-list-compact">${typeSummaryBannerHtml}${compactHeadHtml}${rowsHtml}</div>` : `${typeSummaryBannerHtml}${rowsHtml}`;
     return;
   }
 
@@ -9835,6 +9959,7 @@ function renderJpTransit() {
       const custN = arr.filter(x => isCustomsStage(x.p.intl_stage) || isParcelAbnormal(x.p)).length;
       const maxD = arr.reduce((m, x) => Math.max(m, getLiveTransitDays(x.p)), 0);
       const grpColor = custN > 0 ? "var(--amber)" : "var(--cyan)";
+      const typeStripHtml = renderJpTypeBreakdownHtml(arr, false);
       const cardsHtml = arr.map(({ p, idx }) => renderJpTransitItem(p, idx, globalIdx++)).join("");
       const sbBarHtml = renderJpTransitWhoSandboxBarHtml(who);
       return `
@@ -9844,6 +9969,7 @@ function renderJpTransit() {
               <span>收货人：${esc(who.toUpperCase())}</span>
               <span class="jp-tr-group-cnt">${arr.length} 单</span>
             </div>
+            ${typeStripHtml}
             <div class="jp-tr-group-meta">${custN > 0 ? `含待办/海关 ${custN} 单 · ` : ""}${maxD > 0 ? `最长在途 ${maxD} 天` : "均未发出"}</div>
           </div>
           ${sbBarHtml}
@@ -9874,7 +10000,7 @@ function renderJpTransit() {
 
   let globalIdx = 0;
   const sbStageHtml = renderJpTransitSandboxStageHtml(fw);
-  container.innerHTML = compactHeadHtml + sbStageHtml + stageDefs
+  container.innerHTML = typeSummaryBannerHtml + compactHeadHtml + sbStageHtml + stageDefs
     .filter(s => grouped[s.key] && grouped[s.key].length > 0)
     .map(s => {
       const arr = grouped[s.key];
