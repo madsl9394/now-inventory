@@ -5694,6 +5694,7 @@ function renderJpModule() {
   updateJpWebhookNavBtn();
   injectJpTrackStackStyles();
   ensureJpDaysAnchors();
+  initJpTrFiltersOnce();
   const packedNames = getActiveParcelItemNames();
   const whActive = (DB.jp_warehouse || []).filter(x => x.status !== "已合箱发出" && !packedNames.has(String(x.name || "").trim().toLowerCase()));
   const rtCnt = whActive.filter(x => x.platform === "日淘任意门").length;
@@ -8665,7 +8666,7 @@ function renderJpTrQuickPills(allParcels) {
   const fs = (document.getElementById("jpTrStatus") || {}).value || "active";
   const fw = (document.getElementById("jpTrWho") || {}).value || "";
   const fp = (document.getElementById("jpTrPlat") || {}).value || "";
-  const base = fs === "DONE" ? allParcels.filter(p => p.status === "DONE") : allParcels.filter(p => p.status !== "DONE");
+  const base = fs === "all" ? allParcels : (fs === "DONE" ? allParcels.filter(p => p.status === "DONE") : allParcels.filter(p => p.status !== "DONE"));
 
   const whoMap = new Map();
   base.forEach(p => {
@@ -9762,16 +9763,49 @@ function renderJpTransitConflictMatrix(list, allParcels) {
   return `${summaryHtml}<div class="jp-cf-grid">${cardsHtml}</div>`;
 }
 
+function initJpTrFiltersOnce() {
+  if (jpTrSortInited) return;
+  jpTrSortInited = true;
+  if (typeof localStorage === "undefined") return;
+  const restoreSel = (id, key) => {
+    const el = document.getElementById(id);
+    const val = localStorage.getItem(key);
+    if (el && val !== null && [...el.options].some(o => o.value === val)) {
+      el.value = val;
+    }
+  };
+  restoreSel("jpTrSort", "NOW_JP_TR_SORT");
+  restoreSel("jpTrStatus", "NOW_JP_TR_STATUS");
+  restoreSel("jpTrWho", "NOW_JP_TR_WHO");
+  restoreSel("jpTrPlat", "NOW_JP_TR_PLAT");
+  const savedStage = localStorage.getItem("NOW_JP_TR_STAGE") || "";
+  if (savedStage) {
+    jpTrStageFilter = savedStage;
+    const stgEl = document.getElementById("jpTrStageSel");
+    if (stgEl && [...stgEl.options].some(o => o.value === savedStage)) stgEl.value = savedStage;
+  }
+  const savedType = localStorage.getItem("NOW_JP_TR_TYPE") || "";
+  if (savedType) jpTrTypeFilter = savedType;
+}
+
+function saveJpTrFiltersState() {
+  if (typeof localStorage === "undefined") return;
+  try {
+    const stEl = document.getElementById("jpTrStatus");
+    const whoEl = document.getElementById("jpTrWho");
+    const platEl = document.getElementById("jpTrPlat");
+    if (stEl) localStorage.setItem("NOW_JP_TR_STATUS", stEl.value);
+    if (whoEl) localStorage.setItem("NOW_JP_TR_WHO", whoEl.value);
+    if (platEl) localStorage.setItem("NOW_JP_TR_PLAT", platEl.value);
+    localStorage.setItem("NOW_JP_TR_STAGE", jpTrStageFilter || "");
+    localStorage.setItem("NOW_JP_TR_TYPE", jpTrTypeFilter || "");
+  } catch (e) {}
+}
+
 function renderJpTransit() {
   const allParcels = DB.jp_parcels || [];
-  if (!jpTrSortInited) {
-    jpTrSortInited = true;
-    const savedSort = typeof localStorage !== "undefined" ? localStorage.getItem("NOW_JP_TR_SORT") : "";
-    const sortEl0 = document.getElementById("jpTrSort");
-    if (sortEl0 && savedSort && [...sortEl0.options].some(o => o.value === savedSort)) {
-      sortEl0.value = savedSort;
-    }
-  }
+  initJpTrFiltersOnce();
+  saveJpTrFiltersState();
   renderJpTransitPipeline(allParcels);
   renderJpTrQuickPills(allParcels);
 
