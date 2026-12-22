@@ -30475,7 +30475,8 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     const style = document.createElement("style");
     style.id = "mwModuleStyles";
     style.textContent = `
-      .mw-shell { display:flex; flex-direction:column; gap:14px; }
+      .mw-shell, .mw-modal-backdrop { --text: var(--ink, #F2F4F8); --text-dim: var(--muted, #8E869E); }
+      .mw-shell { display:flex; flex-direction:column; gap:12px; }
       .mw-kpi-grid { display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); gap:10px; }
       @media (max-width: 980px) { .mw-kpi-grid { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
       .mw-kpi { background:rgba(13,18,28,0.88); border:1px solid rgba(0,240,255,0.22); padding:10px 12px; position:relative; }
@@ -30486,20 +30487,88 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
       .mw-kpi-v { font-family:var(--font-hud); font-size:22px; font-weight:700; color:var(--text); margin-top:2px; }
       .mw-kpi-sub { font-size:11px; color:var(--text-dim); margin-top:2px; }
 
-      .mw-toolbar { background:rgba(12,16,24,0.92); border:1px solid rgba(252,238,10,0.25); padding:12px; display:flex; flex-direction:column; gap:10px; }
-      .mw-toolbar-row { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; }
-      .mw-chip-row { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
-      .mw-chip { background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.16); color:var(--text-dim); padding:4px 10px; font-size:12px; font-family:var(--font-hud); cursor:pointer; transition:all .15s; border-radius:0; }
-      .mw-chip:hover { border-color:var(--cyan); color:var(--cyan); }
-      .mw-chip.active { background:rgba(0,240,255,0.14); border-color:var(--cyan); color:var(--cyan); font-weight:700; }
-      .mw-chip.active-y { background:rgba(252,238,10,0.14); border-color:var(--yellow); color:var(--yellow); font-weight:700; }
-      .mw-facet-bar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding-top:6px; border-top:1px dashed rgba(255,255,255,0.12); }
-      .mw-facet-panel { display:flex; flex-wrap:wrap; gap:6px; align-items:center; padding:8px; background:rgba(0,240,255,0.03); border:1px solid rgba(0,240,255,0.16); }
+      /* Flat Cyberpunk 2077 Tactical HUD Console (aligned with #view-inventory) */
+      .mw-toolbar { background:transparent; border:none; padding:0; display:flex; flex-direction:column; gap:8px; }
+      .mw-cmd-row { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+      .mw-search-box { position:relative; display:flex; align-items:center; flex:1 1 220px; min-width:190px; max-width:340px; height:32px; background:#0D0B14; border:1px solid var(--border, #2E2538); transition:border-color .14s ease, background-color .14s ease; }
+      .mw-search-box:hover { border-color:rgba(0,240,255,0.55); background:#110F1A; }
+      .mw-search-box:focus-within, .mw-search-box.is-active { border-color:var(--cyan); background:#13111C; }
+      .mw-search-ico { position:absolute; left:9px; width:13px; height:13px; color:var(--muted, #8E869E); pointer-events:none; flex-shrink:0; transition:color .14s ease; }
+      .mw-search-box:focus-within .mw-search-ico, .mw-search-box.is-active .mw-search-ico { color:var(--cyan); }
+      .mw-search-box input { width:100%; height:100%; border:none !important; background:transparent !important; padding:0 28px 0 28px !important; font-family:var(--font-mono); font-size:11.5px; color:var(--ink, #F2F4F8); outline:none; border-radius:0; }
+      .mw-search-box input::placeholder { color:var(--muted, #8E869E); opacity:0.68; }
+      .mw-search-clear { position:absolute; right:5px; width:20px; height:20px; padding:0; display:none; align-items:center; justify-content:center; background:transparent; border:none; color:var(--muted, #8E869E); cursor:pointer; font-size:14px; line-height:1; }
+      .mw-search-box.is-active .mw-search-clear { display:inline-flex; }
+      .mw-search-clear:hover { color:var(--cyan); }
+      .mw-search-kbd { position:absolute; right:7px; padding:1px 5px; font-family:var(--font-mono); font-size:10px; color:var(--muted, #8E869E); border:1px solid rgba(255,255,255,0.14); opacity:0.6; pointer-events:none; line-height:1.2; }
+      .mw-search-box:focus-within .mw-search-kbd, .mw-search-box.is-active .mw-search-kbd { display:none; }
+
+      .mw-sel { width:auto !important; min-width:110px; height:32px; box-sizing:border-box; background:#0D0B14; border:1px solid var(--border, #2E2538); border-radius:0; padding:0 24px 0 9px; font-family:var(--font-mono); font-size:11.5px; color:var(--ink, #F2F4F8); -webkit-appearance:none; appearance:none; cursor:pointer; outline:none; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 16 16' fill='none' stroke='%238E869E' stroke-width='1.8'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 7px center; transition:border-color .14s ease, background-color .14s ease, color .14s ease; }
+      .mw-sel:hover { border-color:rgba(0,240,255,0.55); background-color:#110F1A; }
+      .mw-sel:focus { border-color:var(--cyan); background-color:#13111C; }
+      .mw-sel.is-active { border-color:var(--cyan); background-color:rgba(0,240,255,0.08); color:var(--cyan); font-weight:600; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 16 16' fill='none' stroke='%2300F0FF' stroke-width='1.8'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E"); }
+
+      .mw-vswitch { display:inline-flex; align-items:stretch; height:32px; background:#0D0B14; border:1px solid var(--border, #2E2538); flex-shrink:0; }
+      .mw-vbtn { border:none; background:transparent; color:var(--muted, #8E869E); padding:0 10px; font-family:var(--font-mono); font-size:11px; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; gap:5px; white-space:nowrap; transition:color .14s ease, background-color .14s ease; }
+      .mw-vbtn + .mw-vbtn { border-left:1px solid var(--border, #2E2538); }
+      .mw-vbtn svg { width:12px; height:12px; flex-shrink:0; }
+      .mw-vbtn:hover { color:var(--ink, #F2F4F8); background:rgba(255,255,255,0.03); }
+      .mw-vbtn.active { color:var(--cyan); background:rgba(0,240,255,0.12); }
+
+      .mw-actions { display:inline-flex; flex-wrap:wrap; align-items:center; gap:6px; margin-left:auto; }
+      .mw-actions .btn { height:32px; min-height:32px; padding:0 11px; font-size:11.5px; white-space:nowrap; }
+      .mw-actions .btn-primary { padding:0 13px; }
+      .mw-actions .btn:disabled { opacity:0.65; cursor:wait; transform:none; }
+      .mw-art-cnt { font-family:var(--font-mono); font-size:10.5px; opacity:0.9; }
+
+      .mw-type-row { display:flex; align-items:center; justify-content:space-between; gap:10px; border-bottom:1px solid rgba(255,255,255,0.09); }
+      .mw-type-tabs { display:flex; align-items:center; gap:2px; overflow-x:auto; scrollbar-width:none; -webkit-overflow-scrolling:touch; min-width:0; }
+      .mw-type-tabs::-webkit-scrollbar { display:none; }
+      .mw-type-tab { flex:0 0 auto; border:none; border-bottom:2px solid transparent; background:transparent; color:var(--muted, #8E869E); padding:7px 11px; margin-bottom:-1px; font-family:var(--font-mono); font-size:11.5px; font-weight:600; cursor:pointer; white-space:nowrap; display:inline-flex; align-items:center; gap:5px; transition:color .14s ease, background-color .14s ease, border-color .14s ease, opacity .14s ease; }
+      .mw-type-tab:hover { color:var(--ink, #F2F4F8); background:rgba(0,240,255,0.05); }
+      .mw-type-tab.active { color:var(--cyan); border-bottom-color:var(--cyan); background:linear-gradient(180deg, rgba(0,240,255,0.02) 0%, rgba(0,240,255,0.12) 100%); }
+      .mw-type-tab.is-empty { opacity:0.38; }
+      .mw-type-tab.is-empty:hover { opacity:0.8; }
+      .mw-type-cnt { font-size:10.5px; opacity:0.75; }
+      .mw-type-tab.active .mw-type-cnt { opacity:1; color:var(--cyan); }
+      .mw-hit-stat { flex-shrink:0; font-family:var(--font-mono); font-size:11px; color:var(--muted, #8E869E); white-space:nowrap; padding-bottom:2px; font-variant-numeric:tabular-nums; }
+      .mw-hit-stat strong { color:var(--cyan); font-weight:700; }
+
+      .mw-chip-row { display:flex; flex-wrap:wrap; gap:5px; align-items:center; }
+      .mw-chip { height:26px; box-sizing:border-box; display:inline-flex; align-items:center; gap:4px; background:#0D0B14; border:1px solid var(--border, #2E2538); color:var(--muted, #8E869E); padding:0 9px; font-size:11px; font-family:var(--font-mono); cursor:pointer; transition:border-color .14s ease, color .14s ease, background-color .14s ease; border-radius:0; white-space:nowrap; }
+      .mw-chip:hover { border-color:var(--cyan); color:var(--cyan); background:#13111C; }
+      .mw-chip.active { background:rgba(0,240,255,0.1); border-color:var(--cyan); color:var(--cyan); font-weight:600; }
+      .mw-chip.active-y { background:rgba(252,238,10,0.1); border-color:var(--yellow); color:var(--yellow); font-weight:600; }
+      .mw-chip .mw-chev { font-size:9px; opacity:0.7; margin-left:1px; }
+      .mw-facet-bar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; }
+      .mw-facet-lbl { font-family:var(--font-mono); font-size:10px; font-weight:700; color:var(--muted, #8E869E); letter-spacing:.8px; opacity:0.75; margin-right:2px; }
+      .mw-facet-panel { display:flex; flex-wrap:wrap; gap:5px; align-items:center; padding:8px 10px; background:rgba(13,11,20,0.85); border:1px solid rgba(0,240,255,0.22); border-left:2px solid var(--cyan); }
+
+      .mw-active-bar { display:flex; align-items:center; gap:5px; flex-wrap:wrap; padding:5px 8px; background:rgba(0,240,255,0.04); border-left:2px solid var(--cyan); }
+      .mw-active-lbl { font-family:var(--font-mono); font-size:10px; color:var(--muted, #8E869E); letter-spacing:0.05em; margin-right:2px; }
+      .mw-active-tag { display:inline-flex; align-items:center; gap:5px; height:22px; padding:0 6px 0 7px; background:rgba(0,240,255,0.1); border:1px solid rgba(0,240,255,0.42); border-radius:0; font-family:var(--font-mono); font-size:10.5px; color:var(--cyan); cursor:pointer; line-height:1; transition:background-color .12s ease, border-color .12s ease, color .12s ease; }
+      .mw-active-tag:hover { background:rgba(255,59,78,0.14); border-color:var(--crimson, #FF3B4E); color:var(--crimson, #FF3B4E); }
+      .mw-active-tag b { font-weight:400; opacity:0.72; }
+      .mw-active-clear { margin-left:auto; background:transparent; border:none; padding:2px 6px; font-family:var(--font-mono); font-size:10.5px; color:var(--yellow); cursor:pointer; }
+      .mw-active-clear:hover { text-decoration:underline; }
+
       .mw-fetch-bar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; padding:8px 12px; background:rgba(0,240,255,0.06); border:1px solid rgba(0,240,255,0.35); border-left:3px solid var(--cyan); font-family:var(--font-mono); font-size:11.5px; color:var(--text); }
       .mw-fetch-track { width:100%; height:3px; background:rgba(0,0,0,0.55); margin-top:6px; overflow:hidden; }
       .mw-fetch-fill { height:100%; background:var(--cyan); transition:width 0.2s ease; }
       @keyframes mwSpin { from { transform:rotate(0deg); } to { transform:rotate(360deg); } }
       .mw-spin { animation:mwSpin 0.85s linear infinite; }
+
+      @media (max-width: 768px) {
+        .mw-cmd-row { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:6px; }
+        .mw-search-box { grid-column:1 / -1; max-width:none; height:36px; }
+        .mw-sel { width:100% !important; min-width:0; height:36px; }
+        .mw-vswitch { grid-column:1 / -1; height:34px; }
+        .mw-vbtn { flex:1; justify-content:center; }
+        .mw-actions { grid-column:1 / -1; margin-left:0; width:100%; }
+        .mw-actions .btn { flex:1 1 auto; justify-content:center; height:34px; min-height:34px; }
+        .mw-type-row { gap:6px; }
+        .mw-type-tab { padding:6px 8px; font-size:11px; }
+      }
 
       .mw-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(350px, 1fr)); gap:12px; }
       .mw-card { background:rgba(13,18,28,0.9); border:1px solid rgba(0,240,255,0.22); display:flex; gap:12px; padding:12px; cursor:pointer; transition:border-color .15s, transform .15s; position:relative; }
@@ -30856,50 +30925,65 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
         </div>
 
         <div class="mw-toolbar">
-          <div class="mw-toolbar-row">
-            <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;flex:1;min-width:240px;">
-              <input type="text" value="${mwEsc(mwQuery)}" oninput="mwSetQuery(this.value)" placeholder="搜索片名 / 英文原名 / 导演配乐 / 氛围短评..." style="flex:1;min-width:200px;max-width:300px;background:#060a12;border:1px solid rgba(0,240,255,0.32);color:var(--text);padding:6px 10px;font-size:12.5px;">
-              <select onchange="mwSetStatusFilter(this.value)" style="background:#060a12;border:1px solid rgba(255,255,255,0.2);color:var(--text);padding:6px 8px;font-size:12px;">
-                <option value="ALL" ${mwStatusFilter === "ALL" ? "selected" : ""}>全部状态</option>
-                ${MW_STATUSES.map((s) => `<option value="${s}" ${mwStatusFilter === s ? "selected" : ""}>${s}</option>`).join("")}
-                <option value="AUTO" ${mwStatusFilter === "AUTO" ? "selected" : ""}>待录自动汇聚 (${totalAuto})</option>
-              </select>
-              <select onchange="mwSetSortBy(this.value)" style="background:#060a12;border:1px solid rgba(255,255,255,0.2);color:var(--text);padding:6px 8px;font-size:12px;" title="排序方式">
-                <option value="default" ${mwSortBy === "default" ? "selected" : ""}>排序：策展权重</option>
-                <option value="tracks" ${mwSortBy === "tracks" ? "selected" : ""}>排序：关联曲数 ↓</option>
-                <option value="year_desc" ${mwSortBy === "year_desc" ? "selected" : ""}>排序：年份 新→旧</option>
-                <option value="year_asc" ${mwSortBy === "year_asc" ? "selected" : ""}>排序：年份 旧→新</option>
-                <option value="title" ${mwSortBy === "title" ? "selected" : ""}>排序：片名 A-Z</option>
-              </select>
-              <div style="display:inline-flex;border:1px solid rgba(0,240,255,0.28);">
-                <button type="button" class="mw-chip ${mwViewMode === "grid" ? "active" : ""}" style="border:none;" onclick="mwSetViewMode('grid')">专柜卡片</button>
-                <button type="button" class="mw-chip ${mwViewMode === "table" ? "active" : ""}" style="border:none;border-left:1px solid rgba(0,240,255,0.28);" onclick="mwSetViewMode('table')">紧凑列表</button>
-              </div>
+          <div class="mw-cmd-row">
+            <div class="mw-search-box ${q ? "is-active" : ""}">
+              <svg class="mw-search-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="7" cy="7" r="4.8"/><path d="M10.8 10.8L14 14"/></svg>
+              <input id="mwSearchInput" type="text" value="${mwEsc(mwQuery)}" oncompositionstart="mwOnCompStart()" oncompositionend="mwOnCompEnd(this)" oninput="mwOnSearchInput(this)" placeholder="搜索片名 / 英文原名 / 导演配乐 / 氛围短评..." autocomplete="off">
+              <span class="mw-search-kbd">/</span>
+              <button type="button" class="mw-search-clear" onclick="mwClearQuery()" title="清空搜索 (Esc)">×</button>
             </div>
-            <div style="display:flex;flex-wrap:wrap;gap:8px;">
-              <button type="button" class="jp-keycap-btn is-cyan" ${mwFetchState.running ? "disabled" : ""} onclick="mwEnrichMissingArtwork(false)" title="自动联网从 iTunes 匹配影视海报与原声专辑封面"><span class="hk-cap">${mwFetchState.running ? `<svg class="hud-ico mw-spin" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 2a6 6 0 1 0 6 6"/></svg>` : `<svg class="hud-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2" y="2.5" width="12" height="11"/><circle cx="5.5" cy="6" r="1.1"/><path d="M2.5 11.5l3.2-3.2 2.4 2.4 2-2 3.4 2.8"/></svg>`}</span><span class="hk-lbl">${mwFetchState.running ? `匹配中 ${mwFetchState.done}/${mwFetchState.total}` : (missingArtCount > 0 ? `匹配封面 [${missingArtCount}]` : "重检封面")}</span></button>
-              ${totalAuto > 0 ? `<button type="button" class="btn btn-sm" onclick="mwPromoteAllAuto()">一键归档 ${totalAuto} 部汇聚作品</button>` : ""}
-              <button type="button" class="btn btn-sm btn-yellow" onclick="mwOpenEditModal(null)">+ 新增影视作品</button>
+            <select class="mw-sel ${mwStatusFilter !== "ALL" ? "is-active" : ""}" onchange="mwSetStatusFilter(this.value)" title="按策展状态筛选">
+              <option value="ALL" ${mwStatusFilter === "ALL" ? "selected" : ""}>全部状态</option>
+              ${MW_STATUSES.map((s) => `<option value="${s}" ${mwStatusFilter === s ? "selected" : ""}>${s}</option>`).join("")}
+              <option value="AUTO" ${mwStatusFilter === "AUTO" ? "selected" : ""}>待录汇聚 (${totalAuto})</option>
+            </select>
+            <select class="mw-sel ${mwSortBy !== "default" ? "is-active" : ""}" onchange="mwSetSortBy(this.value)" title="排序方式">
+              <option value="default" ${mwSortBy === "default" ? "selected" : ""}>排序：策展权重</option>
+              <option value="tracks" ${mwSortBy === "tracks" ? "selected" : ""}>排序：关联曲数 ↓</option>
+              <option value="year_desc" ${mwSortBy === "year_desc" ? "selected" : ""}>排序：年份 新→旧</option>
+              <option value="year_asc" ${mwSortBy === "year_asc" ? "selected" : ""}>排序：年份 旧→新</option>
+              <option value="title" ${mwSortBy === "title" ? "selected" : ""}>排序：片名 A-Z</option>
+            </select>
+            <div class="mw-vswitch" role="group" aria-label="视图切换">
+              <button type="button" class="mw-vbtn ${mwViewMode === "grid" ? "active" : ""}" onclick="mwSetViewMode('grid')" title="专柜卡片视图"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="2" width="5" height="5"/><rect x="9" y="2" width="5" height="5"/><rect x="2" y="9" width="5" height="5"/><rect x="9" y="9" width="5" height="5"/></svg>专柜卡片</button>
+              <button type="button" class="mw-vbtn ${mwViewMode === "table" ? "active" : ""}" onclick="mwSetViewMode('table')" title="紧凑列表视图"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2.5 4h11M2.5 8h11M2.5 12h11"/></svg>紧凑列表</button>
+            </div>
+            <div class="mw-actions">
+              <button type="button" class="btn btn-sm btn-cyan" ${mwFetchState.running ? "disabled" : ""} onclick="mwEnrichMissingArtwork(false)" title="自动联网从 iTunes 匹配影视海报与原声专辑封面">${mwFetchState.running ? `<svg class="hud-ico mw-spin" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 2a6 6 0 1 0 6 6"/></svg><span>匹配中 ${mwFetchState.done}/${mwFetchState.total}</span>` : `<svg class="hud-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="2.5" width="12" height="11"/><circle cx="5.5" cy="6" r="1.1"/><path d="M2.5 11.5l3.2-3.2 2.4 2.4 2-2 3.4 2.8"/></svg><span>${missingArtCount > 0 ? "匹配封面" : "重检封面"}</span>${missingArtCount > 0 ? `<span class="mw-art-cnt">[${missingArtCount}]</span>` : ""}`}</button>
+              ${totalAuto > 0 ? `<button type="button" class="btn btn-sm" onclick="mwPromoteAllAuto()" title="将待录清单自动汇聚的作品一键转为正式档案">归档汇聚 [${totalAuto}]</button>` : ""}
+              <button type="button" class="btn btn-sm btn-primary" onclick="mwOpenEditModal(null)">+ 新增影视作品</button>
             </div>
           </div>
-          <div class="mw-chip-row">
-            <button type="button" class="mw-chip ${mwTypeFilter === "ALL" ? "active" : ""}" onclick="mwSetTypeFilter('ALL')">全部 (${works.length})</button>
-            ${MW_TYPES.map((t) => `<button type="button" class="mw-chip ${mwTypeFilter === t ? "active" : ""}" onclick="mwSetTypeFilter('${t}')">${t} (${typeCounts[t] || 0})</button>`).join("")}
+          <div class="mw-type-row">
+            <div class="mw-type-tabs">
+              <button type="button" class="mw-type-tab ${mwTypeFilter === "ALL" ? "active" : ""}" onclick="mwSetTypeFilter('ALL')">全部 <span class="mw-type-cnt">${works.length}</span></button>
+              ${MW_TYPES.map((t) => { const c = typeCounts[t] || 0; return `<button type="button" class="mw-type-tab ${mwTypeFilter === t ? "active" : ""} ${c === 0 && mwTypeFilter !== t ? "is-empty" : ""}" onclick="mwSetTypeFilter('${t}')">${t} <span class="mw-type-cnt">${c}</span></button>`; }).join("")}
+            </div>
+            <div class="mw-hit-stat">命中 <strong>${filtered.length}</strong> / ${works.length}</div>
           </div>
           <div class="mw-facet-bar">
             <div class="mw-chip-row">
-              <span style="font-family:var(--font-hud);font-size:10.5px;color:var(--text-dim);letter-spacing:.6px;margin-right:2px;">FACET //</span>
-              <button type="button" class="mw-chip ${mwFacetDrawer === "mood" || mwMoodFilter !== "ALL" ? "active-y" : ""}" onclick="mwToggleFacetDrawer('mood')">氛围场景${mwMoodFilter !== "ALL" ? `：${mwEsc(mwMoodFilter)}` : ""}</button>
-              <button type="button" class="mw-chip ${mwFacetDrawer === "decade" || mwDecadeFilter !== "ALL" ? "active-y" : ""}" onclick="mwToggleFacetDrawer('decade')">年代切片${mwDecadeFilter !== "ALL" ? `：${mwEsc(mwDecadeFilter)}` : ""}</button>
-              <button type="button" class="mw-chip ${mwFacetDrawer === "asset" || mwAssetFilter !== "ALL" ? "active-y" : ""}" onclick="mwToggleFacetDrawer('asset')">资产 / 介质${mwAssetFilter !== "ALL" ? `：${mwEsc((ASSET_LABELS.find(([k]) => k === mwAssetFilter) || ["", ""])[1])}` : ""}</button>
-              <button type="button" class="mw-chip ${mwFacetDrawer === "creator" || mwCreatorFilter !== "ALL" ? "active-y" : ""}" onclick="mwToggleFacetDrawer('creator')">大师 / 音乐人${mwCreatorFilter !== "ALL" ? `：${mwEsc(mwCreatorFilter)}` : ""}</button>
-            </div>
-            <div style="display:flex;align-items:center;gap:8px;font-family:var(--font-hud);font-size:11px;color:var(--text-dim);">
-              <span>命中 <strong style="color:var(--cyan);">${filtered.length}</strong> / ${works.length}</span>
-              ${activeFilterCount > 0 ? `<button type="button" class="mw-chip" style="border-color:rgba(252,238,10,0.45);color:var(--yellow);" onclick="mwResetAllFilters()">清空筛选 (${activeFilterCount})</button>` : ""}
+              <span class="mw-facet-lbl">FACET //</span>
+              <button type="button" class="mw-chip ${mwMoodFilter !== "ALL" ? "active-y" : (mwFacetDrawer === "mood" ? "active" : "")}" onclick="mwToggleFacetDrawer('mood')">氛围场景${mwMoodFilter !== "ALL" ? `：${mwEsc(mwMoodFilter)}` : ""}<span class="mw-chev">${mwFacetDrawer === "mood" ? "▴" : "▾"}</span></button>
+              <button type="button" class="mw-chip ${mwDecadeFilter !== "ALL" ? "active-y" : (mwFacetDrawer === "decade" ? "active" : "")}" onclick="mwToggleFacetDrawer('decade')">年代切片${mwDecadeFilter !== "ALL" ? `：${mwEsc(mwDecadeFilter)}` : ""}<span class="mw-chev">${mwFacetDrawer === "decade" ? "▴" : "▾"}</span></button>
+              <button type="button" class="mw-chip ${mwAssetFilter !== "ALL" ? "active-y" : (mwFacetDrawer === "asset" ? "active" : "")}" onclick="mwToggleFacetDrawer('asset')">资产 / 介质${mwAssetFilter !== "ALL" ? `：${mwEsc((ASSET_LABELS.find(([k]) => k === mwAssetFilter) || ["", ""])[1])}` : ""}<span class="mw-chev">${mwFacetDrawer === "asset" ? "▴" : "▾"}</span></button>
+              <button type="button" class="mw-chip ${mwCreatorFilter !== "ALL" ? "active-y" : (mwFacetDrawer === "creator" ? "active" : "")}" onclick="mwToggleFacetDrawer('creator')">大师 / 音乐人${mwCreatorFilter !== "ALL" ? `：${mwEsc(mwCreatorFilter)}` : ""}<span class="mw-chev">${mwFacetDrawer === "creator" ? "▴" : "▾"}</span></button>
             </div>
           </div>
           ${facetPanelHtml}
+          ${activeFilterCount > 0 ? `
+            <div class="mw-active-bar">
+              <span class="mw-active-lbl">ACTIVE //</span>
+              ${q ? `<button type="button" class="mw-active-tag" onclick="mwClearQuery()"><b>词:</b>${mwEsc(mwQuery.trim())} <span>×</span></button>` : ""}
+              ${mwTypeFilter !== "ALL" ? `<button type="button" class="mw-active-tag" onclick="mwSetTypeFilter('ALL')"><b>类型:</b>${mwEsc(mwTypeFilter)} <span>×</span></button>` : ""}
+              ${mwStatusFilter !== "ALL" ? `<button type="button" class="mw-active-tag" onclick="mwSetStatusFilter('ALL')"><b>状态:</b>${mwEsc(mwStatusFilter === "AUTO" ? "待录汇聚" : mwStatusFilter)} <span>×</span></button>` : ""}
+              ${mwMoodFilter !== "ALL" ? `<button type="button" class="mw-active-tag" onclick="mwSetMoodFilter('ALL')"><b>氛围:</b>${mwEsc(mwMoodFilter)} <span>×</span></button>` : ""}
+              ${mwDecadeFilter !== "ALL" ? `<button type="button" class="mw-active-tag" onclick="mwSetDecadeFilter('ALL')"><b>年代:</b>${mwEsc(mwDecadeFilter)} <span>×</span></button>` : ""}
+              ${mwAssetFilter !== "ALL" ? `<button type="button" class="mw-active-tag" onclick="mwSetAssetFilter('ALL')"><b>资产:</b>${mwEsc((ASSET_LABELS.find(([k]) => k === mwAssetFilter) || ["", ""])[1])} <span>×</span></button>` : ""}
+              ${mwCreatorFilter !== "ALL" ? `<button type="button" class="mw-active-tag" onclick="mwSetCreatorFilter('ALL')"><b>大师:</b>${mwEsc(mwCreatorFilter)} <span>×</span></button>` : ""}
+              <button type="button" class="mw-active-clear" onclick="mwResetAllFilters()">清空全部 (${activeFilterCount})</button>
+            </div>
+          ` : ""}
         </div>
 
         ${mwFetchState.running ? `
@@ -31147,12 +31231,32 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
   }
 
   // ---- Interactive Handlers ----
-  window.mwSetTypeFilter = function (t) { mwTypeFilter = t; window.renderMediaWorksModule(); };
+  let mwComposing = false;
+  window.mwOnCompStart = function () { mwComposing = true; };
+  window.mwOnCompEnd = function (el) { mwComposing = false; window.mwOnSearchInput(el); };
+  window.mwOnSearchInput = function (el) {
+    if (mwComposing) return;
+    const pos = el && typeof el.selectionStart === "number" ? el.selectionStart : null;
+    mwQuery = el ? el.value : "";
+    window.renderMediaWorksModule();
+    const nextInp = document.getElementById("mwSearchInput");
+    if (nextInp) {
+      nextInp.focus();
+      if (pos !== null) { try { nextInp.setSelectionRange(pos, pos); } catch (e) {} }
+    }
+  };
+  window.mwClearQuery = function () {
+    mwQuery = "";
+    window.renderMediaWorksModule();
+    const nextInp = document.getElementById("mwSearchInput");
+    if (nextInp) nextInp.focus();
+  };
+  window.mwSetTypeFilter = function (t) { mwTypeFilter = (mwTypeFilter === t && t !== "ALL") ? "ALL" : t; window.renderMediaWorksModule(); };
   window.mwSetStatusFilter = function (s) { mwStatusFilter = s; window.renderMediaWorksModule(); };
-  window.mwSetMoodFilter = function (m) { mwMoodFilter = m; window.renderMediaWorksModule(); };
-  window.mwSetDecadeFilter = function (d) { mwDecadeFilter = d; window.renderMediaWorksModule(); };
-  window.mwSetAssetFilter = function (a) { mwAssetFilter = a; window.renderMediaWorksModule(); };
-  window.mwSetCreatorFilter = function (c) { mwCreatorFilter = c; window.renderMediaWorksModule(); };
+  window.mwSetMoodFilter = function (m) { mwMoodFilter = (mwMoodFilter === m && m !== "ALL") ? "ALL" : m; window.renderMediaWorksModule(); };
+  window.mwSetDecadeFilter = function (d) { mwDecadeFilter = (mwDecadeFilter === d && d !== "ALL") ? "ALL" : d; window.renderMediaWorksModule(); };
+  window.mwSetAssetFilter = function (a) { mwAssetFilter = (mwAssetFilter === a && a !== "ALL") ? "ALL" : a; window.renderMediaWorksModule(); };
+  window.mwSetCreatorFilter = function (c) { mwCreatorFilter = (mwCreatorFilter === c && c !== "ALL") ? "ALL" : c; window.renderMediaWorksModule(); };
   window.mwSetSortBy = function (s) { mwSortBy = s; window.renderMediaWorksModule(); };
   window.mwToggleFacetDrawer = function (name) { mwFacetDrawer = (mwFacetDrawer === name ? "" : name); window.renderMediaWorksModule(); };
   window.mwResetAllFilters = function () {
@@ -31164,10 +31268,33 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     mwCreatorFilter = "ALL";
     mwQuery = "";
     mwSortBy = "default";
+    mwFacetDrawer = "";
     window.renderMediaWorksModule();
   };
   window.mwSetQuery = function (q) { mwQuery = q; window.renderMediaWorksModule(); };
   window.mwSetViewMode = function (m) { mwViewMode = m; window.renderMediaWorksModule(); };
+
+  if (!window.__mwKeybindAttached) {
+    window.__mwKeybindAttached = true;
+    document.addEventListener("keydown", function (e) {
+      const view = document.getElementById("view-works");
+      if (!view || !view.classList.contains("active")) return;
+      const tag = (e.target && e.target.tagName || "").toUpperCase();
+      const inField = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (e.target && e.target.isContentEditable);
+      if (e.key === "/" && !inField && !e.metaKey && !e.ctrlKey && !e.altKey) {
+        const inp = document.getElementById("mwSearchInput");
+        if (inp) { e.preventDefault(); inp.focus(); inp.select(); }
+      } else if (e.key === "Escape") {
+        const editM = document.getElementById("mwEditModal");
+        const detM = document.getElementById("mwDetailModal");
+        if (editM && editM.classList.contains("open")) { window.mwCloseEditModal(); return; }
+        if (detM && detM.classList.contains("open")) { window.mwCloseDetailModal(); return; }
+        const inp = document.getElementById("mwSearchInput");
+        if (inp && document.activeElement === inp && mwQuery) { window.mwClearQuery(); return; }
+        if (mwFacetDrawer) { mwFacetDrawer = ""; window.renderMediaWorksModule(); }
+      }
+    });
+  }
 
   function updateMwFetchBanner() {
     const el = document.getElementById("mwFetchBannerText");
