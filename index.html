@@ -30623,9 +30623,11 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
 
       .mw-modal-backdrop { position:fixed; inset:0; z-index:9400; background:rgba(3,6,12,0.82); display:none; align-items:center; justify-content:center; padding:18px; }
       .mw-modal-backdrop.open { display:flex; }
-      .mw-modal { width:min(880px, 100%); max-height:90vh; overflow-y:auto; background:#0b101b; border:1px solid var(--cyan); box-shadow:0 0 28px rgba(0,240,255,0.18); padding:18px; display:flex; flex-direction:column; gap:14px; }
-      .mw-modal-hd { display:flex; align-items:center; justify-content:space-between; gap:10px; border-bottom:1px solid rgba(0,240,255,0.24); padding-bottom:10px; }
-      .mw-modal-title { font-family:var(--font-hud); font-size:16px; color:var(--yellow); letter-spacing:1px; }
+      .mw-modal { width:min(880px, 100%); max-height:90vh; overflow-y:auto; overscroll-behavior:contain; background:#0b101b; border:1px solid var(--cyan); box-shadow:0 0 28px rgba(0,240,255,0.18); padding:0 18px 18px; display:flex; flex-direction:column; gap:14px; }
+      .mw-modal-hd { position:sticky; top:0; z-index:20; display:flex; align-items:center; justify-content:space-between; gap:10px; margin:0 -18px; padding:14px 18px 12px; background:#0b101b; border-bottom:1px solid rgba(0,240,255,0.28); box-shadow:0 4px 16px rgba(3,6,12,0.65); flex-shrink:0; }
+      .mw-modal-title { font-family:var(--font-hud); font-size:16px; color:var(--yellow); letter-spacing:1px; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+      .mw-modal-hd-actions { display:flex; gap:8px; flex-shrink:0; }
+      .mw-modal-ft { position:sticky; bottom:0; z-index:20; display:flex; justify-content:space-between; align-items:center; gap:8px; margin:0 -18px -18px; padding:12px 18px; background:#0b101b; border-top:1px solid rgba(0,240,255,0.2); box-shadow:0 -4px 16px rgba(3,6,12,0.6); flex-shrink:0; }
       .mw-form-grid { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px; }
       @media (max-width: 720px) { .mw-form-grid { grid-template-columns:1fr; } }
       .mw-field { display:flex; flex-direction:column; gap:4px; }
@@ -30662,11 +30664,14 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
       const editWrap = document.createElement("div");
       editWrap.id = "mwEditModal";
       editWrap.className = "mw-modal-backdrop";
+      editWrap.onclick = function () { window.mwCloseEditModal(); };
       editWrap.innerHTML = `
         <div class="mw-modal" onclick="event.stopPropagation()">
           <div class="mw-modal-hd">
             <div class="mw-modal-title" id="mwEditModalTitle">MEDIA_WORK // 新增影视作品档案</div>
-            <button type="button" class="btn btn-sm" onclick="mwCloseEditModal()">ESC 关闭</button>
+            <div class="mw-modal-hd-actions">
+              <button type="button" class="btn btn-sm" onclick="mwCloseEditModal()">ESC 关闭</button>
+            </div>
           </div>
           <div class="mw-form-grid">
             <div class="mw-field">
@@ -30728,7 +30733,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
               <textarea id="mwFScenes" rows="3" placeholder="00:18:30 | 咖啡馆窗边独白 | 主题曲钢琴版&#10;01:05:10 | 片尾字幕升起 | 完整版 ED"></textarea>
             </div>
           </div>
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:6px;border-top:1px solid rgba(255,255,255,0.1);">
+          <div class="mw-modal-ft">
             <button type="button" class="btn btn-sm" id="mwBtnDelete" style="display:none;border-color:#ff3b5c;color:#ff3b5c;" onclick="mwDeleteWork()">删除此作品档案</button>
             <div style="display:flex;gap:8px;margin-left:auto;">
               <button type="button" class="btn btn-sm" onclick="mwCloseEditModal()">取消</button>
@@ -30744,6 +30749,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
       const detWrap = document.createElement("div");
       detWrap.id = "mwDetailModal";
       detWrap.className = "mw-modal-backdrop";
+      detWrap.onclick = function () { window.mwCloseDetailModal(); };
       detWrap.innerHTML = `<div class="mw-modal" id="mwDetailModalBody" onclick="event.stopPropagation()"></div>`;
       document.body.appendChild(detWrap);
     }
@@ -31131,7 +31137,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     body.innerHTML = `
       <div class="mw-modal-hd">
         <div class="mw-modal-title">WORK_SHOWCASE // ${mwEsc(w.title)}</div>
-        <div style="display:flex;gap:8px;">
+        <div class="mw-modal-hd-actions">
           <button type="button" class="btn btn-sm btn-cyan" onclick="mwOpenEditFromKey('${mwEsc(w._key)}')">${w._isAuto ? "转为正式档案" : "编辑档案"}</button>
           <button type="button" class="btn btn-sm" onclick="mwCloseDetailModal()">ESC 关闭</button>
         </div>
@@ -31531,6 +31537,8 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     if (!w) return;
     mwDetailKey = key;
     renderDetailModalContent(w);
+    const detBody = document.getElementById("mwDetailModalBody");
+    if (detBody) detBody.scrollTop = 0;
     document.getElementById("mwDetailModal")?.classList.add("open");
   };
 
@@ -31560,6 +31568,8 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     const p2 = document.getElementById("mwAlbumPicker"); if (p2) p2.style.display = "none";
     const delBtn = document.getElementById("mwBtnDelete");
     if (delBtn) delBtn.style.display = mwEditingId ? "inline-flex" : "none";
+    const editBox = document.querySelector("#mwEditModal .mw-modal");
+    if (editBox) editBox.scrollTop = 0;
     document.getElementById("mwEditModal")?.classList.add("open");
   };
 
