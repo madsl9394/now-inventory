@@ -443,6 +443,10 @@ jobs:
                   p["status"] = new_status
                   changed_fields.append(f"状态:{old_status or '-'}→{new_status}")
 
+              if new_status == "DONE" and not p.get("done_at"):
+                  ev_dt = str(latest_ev.get("datetime_str") or "").strip()[:10].replace("/", "-")
+                  p["done_at"] = ev_dt if len(ev_dt) == 10 else today_str
+
               if new_status == "DONE" or (new_stage and STAGE_ORDER.get(new_stage, 0) >= 1):
                   if str(p.get("jp_local_stage") or "").strip() not in ("已完成出库", "待付国际运费"):
                       p["jp_local_stage"] = "已完成出库"

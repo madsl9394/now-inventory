@@ -3737,9 +3737,10 @@
           <div class="form-group"><label>平台日本本地进度</label><select id="jpLocalStg"><option>已完成出库</option><option>待付国际运费</option><option>平台审核中</option><option>拣货打包中</option><option>仓库加固中</option><option>预留暂存</option></select></div>
           <div class="form-group"><label style="display:flex;align-items:center;justify-content:space-between;gap:6px;"><span>国际运输进度</span><button type="button" class="jp-blade-edit" style="font-size:10px;padding:1px 6px;" onclick="inferJpParcelStageFromProgress()" title="根据下方最新物流轨迹原文自动匹配进度阶段">[ ↻ 按轨迹匹配 ]</button></label><select id="jpIntlStg"><option>待发出</option><option>离开日本出口互换局</option><option>抵达中国互换局</option><option>海关查验中（待通知）</option><option>海关申报：待补充申报</option><option>海关申请：已补充申报，等待平台反馈</option><option>海关申报：货物申报办理中</option><option>海关申报：等待用户缴税</option><option>海关处理：已申请退运</option><option>已放行</option><option>派送中</option><option>已签收 DONE</option></select></div>
           <div class="form-group"><label>已运输天数</label><input type="number" id="jpDays" min="0" placeholder="如 14"></div>
-          <div class="form-group"><label>包裹总状态</label><select id="jpStatus"><option>运输中</option><option>平台审核</option><option>待付款</option><option>异常</option><option>预留</option><option>DONE</option></select></div>
+          <div class="form-group"><label>包裹总状态</label><select id="jpStatus" onchange="if(this.value==='DONE'&&document.getElementById('jpDoneDate')&&!document.getElementById('jpDoneDate').value&&typeof getJpLocalDateStr==='function'){document.getElementById('jpDoneDate').value=getJpLocalDateStr();}"><option>运输中</option><option>平台审核</option><option>待付款</option><option>异常</option><option>预留</option><option>DONE</option></select></div>
         </div>
       </details>
+      <div class="form-group full" id="jpDoneDateWrap"><label style="display:flex;justify-content:space-between;align-items:center;"><span>已签收日期</span><span style="display:inline-flex;gap:6px;"><button type="button" class="jp-blade-edit" onclick="if(typeof getJpLocalDateStr==='function')document.getElementById('jpDoneDate').value=getJpLocalDateStr()">[ 填今天 ]</button><button type="button" class="jp-blade-edit" onclick="document.getElementById('jpDoneDate').value=''">[ 清空 ]</button></span></label><input type="date" id="jpDoneDate"></div>
       <div class="form-group full"><label>计划发货窗口（未发延后排期 · 选「下月 / 1-2月后」不占当期冲突额度）</label><select id="jpPlanWin"><option value="">正常 / 近期发</option><option value="下周">延后 · 下周发</option><option value="月底">延后 · 月底发</option><option value="下月">延后 · 下月发（不占当期额度）</option><option value="1-2月后">延后 · 1-2月后（不占当期额度）</option></select></div>
       <div class="form-group full"><label>最新物流轨迹原文（粘贴 17TRACK / 邮政最新节点）</label><textarea id="jpProg" rows="2" placeholder="如 2026-11-28 14:22 深圳市 51810349, 待收件人向海关提交申报材料"></textarea></div>
       <div class="form-group full"><label>备注（含申报品名 / 放行日期 / 注意事项）</label><textarea id="jpNotes" rows="2"></textarea></div>
@@ -4054,7 +4055,7 @@ const JP_TR_COL_DEFS = {
   meta: { key: "meta", label: "数量重量", short: "数量重量", track: "92px", trackMd: "82px" },
   route: { key: "route", label: "运输方式", short: "运输方式", track: "82px", trackMd: "72px" },
   prog: { key: "prog", label: "当前阶段 · 6段进度", short: "6段进度", track: "172px", trackMd: "148px" },
-  days: { key: "days", label: "在途", short: "在途", track: "96px", trackMd: "86px" },
+  days: { key: "days", label: "在途", short: "在途", track: "130px", trackMd: "118px" },
   items: { key: "items", label: "商品明细", short: "商品明细", track: "minmax(150px,1.25fr)", trackMd: "minmax(120px,1.2fr)" },
   track: { key: "track", label: "单号 / 最新轨迹", short: "单号轨迹", track: "minmax(150px,1.15fr)", trackMd: "minmax(110px,1fr)" },
   acts: { key: "acts", label: "操作", short: "操作", track: "162px", trackMd: "142px" }
@@ -4850,6 +4851,32 @@ function getLiveTransitDays(p) {
   const anchor = p.days_anchor || getJpLocalDateStr();
   const delta = Math.max(0, diffJpCalendarDays(anchor, getJpLocalDateStr()));
   return base + delta;
+}
+
+function normalizeJpDateYmd(raw) {
+  const s = String(raw || "").trim();
+  if (!s) return "";
+  const m = s.match(/(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/);
+  if (!m) return "";
+  return `${m[1]}-${String(Number(m[2])).padStart(2, "0")}-${String(Number(m[3])).padStart(2, "0")}`;
+}
+
+function getJpParcelDoneDate(p) {
+  if (!p) return "";
+  const direct = normalizeJpDateYmd(p.done_at);
+  if (direct) return direct;
+  if (p.status !== "DONE") return "";
+  const prog = String(p.latest_progress || "");
+  if (/final delivery|delivered|已妥投|已签收|本人签收|代签收|已代收|签收成功/i.test(prog)) {
+    const fromProg = normalizeJpDateYmd(prog);
+    if (fromProg) return fromProg;
+  }
+  const pf = (typeof DB !== "undefined" && DB && DB.parcel_finance && p.id) ? DB.parcel_finance[p.id] : null;
+  if (pf && pf.allocated_at) {
+    const fromPf = normalizeJpDateYmd(pf.allocated_at);
+    if (fromPf) return fromPf;
+  }
+  return "";
 }
 
 const JP_TERM_MAP = {
@@ -6827,6 +6854,10 @@ function ensureJpInboundModal() {
             </div>
             <div id="inbLocChips" style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;"></div>
           </div>
+          <div class="form-group" style="grid-column:1 / -1;">
+            <label>已签收日期</label>
+            <input type="date" id="inbDoneDate">
+          </div>
           <div class="form-group" id="inbCondWrap" style="grid-column:1 / -1;">
             <label>初检成色与功能状态</label>
             <select id="inbCond">
@@ -7429,6 +7460,8 @@ function markParcelDone(idx) {
     ).join("");
   }
 
+  const inbDoneDateEl = document.getElementById("inbDoneDate");
+  if (inbDoneDateEl) inbDoneDateEl.value = getJpParcelDoneDate(p) || getJpLocalDateStr();
   document.getElementById("inbCond").value = (!isMulti && items[0] && items[0].cond) ? items[0].cond : "未测/待确认";
   const shipEl = document.getElementById("inbShipCny");
   const taxEl = document.getElementById("inbTaxCny");
@@ -7472,7 +7505,9 @@ function confirmJpInbound(syncInventory) {
     p.transit_days = getLiveTransitDays(p);
     p.days_anchor = getJpLocalDateStr();
   }
+  const inbDoneDateVal = normalizeJpDateYmd(document.getElementById("inbDoneDate")?.value || "");
   p.status = "DONE";
+  p.done_at = inbDoneDateVal || getJpParcelDoneDate(p) || getJpLocalDateStr();
   p.jp_local_stage = "已完成出库";
   p.intl_stage = "已签收 DONE";
   p.needs_action = false;
@@ -8134,11 +8169,12 @@ function renderJpTransitCard(p, idx, pIdx) {
   const taxBadgeHtml = formatJpParcelDutyHtml(p, valJpy);
   const platShort = p.platform === "日淘任意门" ? "任意门" : p.platform === "乐淘一番" ? "乐淘" : (p.platform || "代购");
 
+  const doneDate = getJpParcelDoneDate(p);
   let daysCls = "is-pre";
   let daysTxt = "未发出";
   if (p.status === "DONE") {
     daysCls = "is-green";
-    daysTxt = "已签收";
+    daysTxt = doneDate ? `已签收 ${doneDate}` : "已签收";
   } else if (isRsv) {
     daysCls = "is-rsv";
     daysTxt = days > 0 ? `预安排 ${days}天` : "预安排";
@@ -8183,7 +8219,7 @@ function renderJpTransitCard(p, idx, pIdx) {
               <button type="button" class="jp-blade-copy" onclick="copyTrackWithFeedback(this,'${esc(p.tracking_no)}')" title="点击一键复制单号"><svg class="hud-ico" style="width:10px;height:10px;opacity:0.75;" viewBox="0 0 16 16"><rect x="5" y="5" width="8.5" height="8.5"/><path d="M3 11V3h8"/></svg><span>${esc(p.tracking_no)}</span></button>
             </span>
           ` : `<button type="button" class="jp-track-empty" style="height:20px;padding:0 6px;font-size:10px;" onclick="event.stopPropagation();openJpParcelModal(${idx},'jpTrack')" title="点击快速录入快递单号">+ 录入单号</button>`}
-          <span class="jp-tr-days-pill ${daysCls}">${daysTxt}</span>
+          <span class="jp-tr-days-pill ${daysCls}" title="${p.status === "DONE" ? (doneDate ? `已签收日期：${esc(doneDate)}` : "暂未记录签收日期，点击编辑可补充") : ""}">${daysTxt}</span>
         </div>
       </div>
 
@@ -8273,11 +8309,12 @@ function renderJpTransitCompactRow(p, idx) {
   const isLocalPending = p.status !== "DONE" && !["已完成出库", "已移交国际承运"].includes(p.jp_local_stage || "");
   const stageFn = isLocalPending ? `cycleLocalStageQuick(${idx})` : `cycleIntlStageQuick(${idx})`;
 
+  const doneDate = getJpParcelDoneDate(p);
   let daysCls = "is-pre";
   let daysTxt = "未发出";
   if (p.status === "DONE") {
     daysCls = "is-green";
-    daysTxt = "已签收";
+    daysTxt = doneDate ? `已签收 ${doneDate}` : "已签收";
   } else if (isAbn) {
     daysCls = "is-over";
     daysTxt = days > 0 ? `异常 ${days}天` : "异常";
@@ -8416,7 +8453,7 @@ function renderJpTransitCompactRow(p, idx) {
           }).join("")}
         </div>
       </div>`,
-    days: `<div class="jp-tr-row-days"><span class="jp-tr-days-pill ${daysCls}">${daysTxt}</span></div>`,
+    days: `<div class="jp-tr-row-days"><span class="jp-tr-days-pill ${daysCls}" title="${p.status === "DONE" ? (doneDate ? `已签收日期：${esc(doneDate)}` : "暂未记录签收日期，点击编辑可补充") : ""}">${daysTxt}</span></div>`,
     items: `<div class="jp-tr-row-items" title="${esc(items.join("\n"))}">
         <span class="jp-tr-row-title">${itemsHtml}</span>
         ${p.status !== "DONE" && /^[A-Z]{2}\d{9}JP$/i.test(String(p.tracking_no || "").replace(/\s+/g, "")) ? `<button type="button" class="jp-mob-single-track-btn" data-single-track-id="${esc(p.id)}" onclick="event.stopPropagation();triggerJpSingleParcelTrack('${esc(p.id)}',this)" aria-label="扫描同步此包裹物流" title="仅强制刷新这一单（不影响其他包裹）"><svg class="jp-refresh-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M3.2 7.2A5 5 0 0 1 11.7 4.1"/><path d="M12.2 2.2v2.4H9.8"/><path d="M12.8 8.8A5 5 0 0 1 4.3 11.9"/><path d="M3.8 13.8v-2.4h2.4"/><rect x="7" y="7" width="2" height="2" transform="rotate(45 8 8)" fill="currentColor" stroke="none"/></svg></button>` : ""}
@@ -12279,6 +12316,8 @@ function openJpParcelModal(idx, focusId) {
   const curLiveT = p.transit_days != null && p.transit_days !== "" ? getLiveTransitDays(p) : "";
   document.getElementById("jpDays").value = curLiveT;
   document.getElementById("jpStatus").value = p.status || "运输中";
+  const doneDateEl = document.getElementById("jpDoneDate");
+  if (doneDateEl) doneDateEl.value = getJpParcelDoneDate(p);
   const planWinEl = document.getElementById("jpPlanWin");
   if (planWinEl) planWinEl.value = (!isParcelShipped(p) && p.plan_window && p.plan_window !== "近期") ? p.plan_window : "";
   document.getElementById("jpProg").value = p.latest_progress || "";
@@ -12429,6 +12468,10 @@ function inferJpParcelStageFromProgress() {
   }
   if (stgEl) stgEl.value = stage;
   if (stEl) stEl.value = status;
+  if (status === "DONE") {
+    const doneDateEl = document.getElementById("jpDoneDate");
+    if (doneDateEl && !doneDateEl.value) doneDateEl.value = normalizeJpDateYmd(raw) || getJpLocalDateStr();
+  }
   showToast(`已按轨迹匹配进度：${stage}`);
 }
 
@@ -12453,6 +12496,8 @@ function saveJpParcel() {
   const rawPlanWin = (document.getElementById("jpPlanWin")?.value || "").trim();
   const isShippedSave = Boolean(trackNo) || st === "运输中" || st === "DONE" || (intlStg && intlStg !== "待发出");
   const existingPkg = editingJpParcelIdx >= 0 ? DB.jp_parcels[editingJpParcelIdx] : null;
+  const rawDoneDate = normalizeJpDateYmd(document.getElementById("jpDoneDate")?.value || "");
+  const resolvedDoneDate = rawDoneDate || (st === "DONE" && (!existingPkg || existingPkg.status !== "DONE") ? getJpLocalDateStr() : "");
   const obj = {
     ...(existingPkg && Array.isArray(existingPkg.item_ids) ? { item_ids: existingPkg.item_ids } : {}),
     id: existingPkg ? existingPkg.id : generateNextJpParcelId(DB.jp_parcels),
@@ -12465,7 +12510,7 @@ function saveJpParcel() {
     price_jpy: Math.max(0, Math.round(Number(document.getElementById("jpPriceJpy")?.value) || 0)),
     is_heavy: wLbl.includes("重物"), is_box: existingPkg ? !!existingPkg.is_box : false,
     name, jp_local_stage: document.getElementById("jpLocalStg").value, intl_stage: intlStg,
-    transit_days: daysVal === "" ? null : parseInt(daysVal, 10), days_anchor: getJpLocalDateStr(), status: st, needs_action: needsAct,
+    transit_days: daysVal === "" ? null : parseInt(daysVal, 10), days_anchor: getJpLocalDateStr(), status: st, done_at: resolvedDoneDate, needs_action: needsAct,
     plan_window: isShippedSave ? "" : rawPlanWin,
     latest_progress: prog, notes
   };
@@ -12900,6 +12945,7 @@ function applyJpBatchEdit() {
   const needsAct = st !== "DONE" && (st === "异常" || st === "平台审核" || st === "待付款" || isCustomsActionStage(intlStg) || (!isRelSave && /待收件人向海关提交申报材料|待补充申报|等待用户缴税|待缴税|缴税|关税/.test(prog + " " + notes)) || /待付款|异常|退运|退回|扣留/.test(prog + " " + notes));
 
   p.status = st;
+  if (st === "DONE" && !p.done_at) p.done_at = getJpParcelDoneDate(p) || getJpLocalDateStr();
   p.jp_local_stage = document.getElementById("jpBatchLocalStg").value;
   p.intl_stage = intlStg;
   p.latest_progress = prog;
@@ -13062,6 +13108,9 @@ function batchNextPkg() {
       updates.forEach(u => {
         if (u && u.patch) {
           Object.assign(target, u.patch);
+          if (target.status === "DONE" && !target.done_at) {
+            target.done_at = (typeof getJpParcelDoneDate === "function" && getJpParcelDoneDate(target)) || (typeof getJpLocalDateStr === "function" ? getJpLocalDateStr() : "");
+          }
           applied++;
         }
       });
@@ -13153,6 +13202,9 @@ function batchNextPkg() {
         const target = (u.id && byId.get(u.id)) || (u.tracking_no && byTrack.get(String(u.tracking_no).toUpperCase()));
         if (!target) return;
         Object.assign(target, u.patch);
+        if (target.status === "DONE" && !target.done_at) {
+          target.done_at = (typeof getJpParcelDoneDate === "function" && getJpParcelDoneDate(target)) || (typeof getJpLocalDateStr === "function" ? getJpLocalDateStr() : "");
+        }
         appliedCount++;
       });
 
