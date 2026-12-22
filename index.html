@@ -31638,6 +31638,27 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     }
   }
 
+  async function searchDeezerTrack(term, stats) {
+    if (!term) return [];
+    const base = "https://" + "api.deezer.com" + "/search";
+    const params = new URLSearchParams({
+      q: term,
+      limit: "5",
+      output: "jsonp"
+    });
+    try {
+      const data = await mwJsonp(`${base}?${params.toString()}`, 6500);
+      if (stats) stats.okReqs++;
+      return Array.isArray(data && data.data) ? data.data : [];
+    } catch (e) {
+      if (stats) {
+        stats.errReqs++;
+        stats.lastErr = (e && e.message) ? e.message : "deezer_err";
+      }
+      return [];
+    }
+  }
+
   function hiResArt(url, isPoster) {
     if (!url) return "";
     return String(url).replace(/\/\d+x\d+bb\./i, isPoster ? "/600x900bb." : "/600x600bb.");
@@ -31832,6 +31853,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
       });
     };
 
+    const thirdCountry = ["us", "jp", "kr"].find((c) => c !== primaryCountry && c !== fallbackCountry) || "kr";
     const bestScore = () => scored.reduce((m, x) => Math.max(m, x.score), -999);
     if (queries[0]) {
       const h1 = await searchItunesMedia(queries[0], "music", "song", primaryCountry, 6, stats);
@@ -31839,6 +31861,10 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
       if (bestScore() < 75 && (!stats || stats.errReqs === 0)) {
         const h2 = await searchItunesMedia(queries[0], "music", "song", fallbackCountry, 6, stats);
         addHits(h2);
+      }
+      if (bestScore() < 70 && (!stats || stats.errReqs === 0)) {
+        const h2b = await searchItunesMedia(queries[0], "music", "song", thirdCountry, 6, stats);
+        addHits(h2b);
       }
     }
     if (bestScore() < 65 && queries[1] && (!stats || stats.errReqs === 0)) {
@@ -31848,7 +31874,39 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
         const h4 = await searchItunesMedia(queries[1], "music", "song", primaryCountry, 6, stats);
         addHits(h4);
       }
+      if (bestScore() < 60 && (!stats || stats.errReqs === 0)) {
+        const h4b = await searchItunesMedia(queries[1], "music", "song", thirdCountry, 6, stats);
+        addHits(h4b);
+      }
     }
+
+    // Deezer JSONP fallback when Apple Music (US/JP/KR) returns no strong hit or lacks 30s preview
+    const hasPreview = scored.some((x) => x.score >= 40 && x.previewUrl);
+    if ((!scored.length || bestScore() < 55 || !hasPreview) && queries[0]) {
+      const dzHits = await searchDeezerTrack(queries[0], stats);
+      dzHits.forEach((d) => {
+        const cov = (d.album && (d.album.cover_xl || d.album.cover_big || d.album.cover_medium)) || "";
+        const pv = String(d.preview || "").trim();
+        if (!cov && !pv) return;
+        const normKey = `dz:${d.id || cov}`;
+        if (seen.has(normKey)) return;
+        seen.add(normKey);
+        const dzScore = scoreItunesTrackHit(
+          { trackName: d.title || "", artistName: (d.artist && d.artist.name) || "", collectionName: (d.album && d.album.title) || "" },
+          tTok,
+          aTok
+        );
+        scored.push({
+          url: cov,
+          appleMusicUrl: "",
+          previewUrl: pv,
+          score: dzScore - 5,
+          label: [d.title, d.artist && d.artist.name].filter(Boolean).join(" · ") + " (Deezer)",
+          album: (d.album && d.album.title) || ""
+        });
+      });
+    }
+
     scored.sort((a, b) => b.score - a.score);
     return scored;
   }
