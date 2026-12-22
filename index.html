@@ -27501,7 +27501,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
 (function () {
   "use strict";
 
-  const MW_TYPES = ["电影", "日剧", "韩剧", "美剧", "动画", "游戏", "纪录片", "广告·综艺"];
+  const MW_TYPES = ["电影", "日剧", "韩剧", "美剧", "英剧", "动画", "游戏", "纪录片", "广告·综艺"];
   const MW_STATUSES = ["策展中", "待补音源", "已成专柜", "书店常驻"];
 
   const DEFAULT_MEDIA_WORKS_SEED = [
@@ -30063,7 +30063,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
           "id": "WRK-071",
           "title": "浴血黑帮",
           "alt_titles": "Peaky Blinders, 剃刀党",
-          "work_type": "美剧",
+          "work_type": "英剧",
           "curated_status": "书店常驻",
           "year": "2013",
           "region": "英国",
@@ -30234,7 +30234,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
           "title": "Red Right Hand",
           "artist": "Nick Cave & The Bad Seeds",
           "dur_sec": 286,
-          "work_type": "美剧",
+          "work_type": "英剧",
           "source_work": "浴血黑帮",
           "work_role": "主题曲",
           "list_name": "英伦暗黑 / 摇滚试音带",
@@ -30244,7 +30244,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
           "title": "Do I Wanna Know?",
           "artist": "Arctic Monkeys",
           "dur_sec": 272,
-          "work_type": "美剧",
+          "work_type": "英剧",
           "source_work": "浴血黑帮",
           "work_role": "插曲",
           "list_name": "英伦暗黑 / 摇滚试音带",
@@ -30254,7 +30254,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
           "title": "To Bring You My Love",
           "artist": "PJ Harvey",
           "dur_sec": 331,
-          "work_type": "美剧",
+          "work_type": "英剧",
           "source_work": "浴血黑帮",
           "work_role": "插曲",
           "list_name": "英伦暗黑 / 摇滚试音带",
@@ -31701,7 +31701,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
         if (!posterUrl && altFirst && altFirst !== pQuery) {
           posterUrl = await searchTvMazePoster(altFirst, work.year, stats);
         }
-      } else if (work.work_type === "日剧" || work.work_type === "韩剧" || work.work_type === "美剧") {
+      } else if (work.work_type === "日剧" || work.work_type === "韩剧" || work.work_type === "美剧" || work.work_type === "英剧") {
         posterUrl = await searchTvMazePoster(pQuery, work.year, stats);
         if (!posterUrl && altFirst && altFirst !== pQuery) {
           posterUrl = await searchTvMazePoster(altFirst, work.year, stats);
@@ -33320,6 +33320,33 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
       }
       DB._mw_restore_wiped_art_v2 = true;
       if (recovered > 0) {
+        try {
+          if (typeof saveDbToLocalStorage === "function") saveDbToLocalStorage(DB, { silent: true });
+        } catch (e) {}
+      }
+    }
+
+    // One-time fix: reclassify Peaky Blinders (浴血黑帮) from 美剧 to 英剧
+    if (!DB._mw_fix_peaky_uk_v1) {
+      let changed = 0;
+      if (Array.isArray(DB.media_works)) {
+        DB.media_works.forEach((w) => {
+          if (mwNorm(w.title || "") === mwNorm("浴血黑帮") && w.work_type !== "英剧") {
+            w.work_type = "英剧";
+            changed++;
+          }
+        });
+      }
+      if (Array.isArray(DB.recording_list)) {
+        DB.recording_list.forEach((t) => {
+          if (mwNorm(t.source_work || "") === mwNorm("浴血黑帮") && t.work_type !== "英剧") {
+            t.work_type = "英剧";
+            changed++;
+          }
+        });
+      }
+      DB._mw_fix_peaky_uk_v1 = true;
+      if (changed > 0) {
         try {
           if (typeof saveDbToLocalStorage === "function") saveDbToLocalStorage(DB, { silent: true });
         } catch (e) {}
@@ -35360,7 +35387,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
           const tvList = await searchTvMazeList(qTrim);
           tvList.forEach((x) => pushOpt(x.url, x.label));
         }
-      } else if (type === "日剧" || type === "韩剧" || type === "美剧") {
+      } else if (type === "日剧" || type === "韩剧" || type === "美剧" || type === "英剧") {
         const tvList = await searchTvMazeList(qTrim);
         tvList.forEach((x) => pushOpt(x.url, x.label));
         if (uniq.length < 4) {
