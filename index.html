@@ -25123,6 +25123,28 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     "已录制"
   ];
 
+  const RL_WORK_TYPES = [
+    "",
+    "电影",
+    "日剧",
+    "韩剧",
+    "美剧",
+    "动画",
+    "游戏",
+    "广告/综艺",
+    "非影视"
+  ];
+
+  const RL_WORK_ROLES = [
+    "",
+    "主题曲",
+    "片头 OP",
+    "片尾 ED",
+    "插曲",
+    "OST 配乐",
+    "名场面"
+  ];
+
   const RL_MEDIA_OPTS = [
     { id: "", label: "媒介不限" },
     { id: "CAS-C46", label: "磁带 C46 (46m)" },
@@ -25152,12 +25174,14 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
   };
 
   let rlSubTab = "lists"; // lists | tracks | archive
+  let rlGroupBy = "list"; // list | work
   let rlFilters = {
     search: "",
     sourceStatus: "",
     priority: "",
     media: "",
-    listName: ""
+    listName: "",
+    workType: ""
   };
   let rlSelectedIds = new Set();
   let rlEditingId = "";
@@ -25217,6 +25241,75 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
       if (n) set.add(n);
     });
     return Array.from(set);
+  }
+
+  function getDistinctWorkNames(list) {
+    const set = new Set();
+    (list || []).forEach(it => {
+      const n = String(it.source_work || "").trim();
+      if (n && !/^馆藏CD\s+/i.test(n)) set.add(n);
+    });
+    return Array.from(set);
+  }
+
+  function workTypeBadgeCls(wt) {
+    if (wt === "电影") return "b-purple";
+    if (wt === "动画") return "b-cyan";
+    if (wt === "日剧" || wt === "韩剧" || wt === "美剧") return "b-magenta";
+    if (wt === "游戏") return "b-green";
+    return "b-amber";
+  }
+
+  function formatWorkTag(it) {
+    const wt = String(it.work_type || "").trim();
+    const sw = String(it.source_work || "").trim();
+    const wr = String(it.work_role || "").trim();
+    if (!wt && !wr) return "";
+    const parts = [];
+    if (wt && wt !== "非影视") parts.push(wt);
+    if (sw && !/^馆藏CD\s+/i.test(sw)) parts.push(sw);
+    if (wr) parts.push(wr);
+    return parts.join(" · ");
+  }
+
+  function inferWorkMetaFromText(text) {
+    const raw = String(text || "").trim();
+    if (!raw) return { work_type: "", work_name: "", work_role: "" };
+    let workType = "";
+    let workRole = "";
+
+    if (/Original\s+Game\s+Soundtrack|游戏原声|\bGame\s+OST\b/i.test(raw)) {
+      workType = "游戏";
+    } else if (/TV\s*Animation|Anime|アニメ|动画|劇場版|剧场版|Ghibli|新海诚|吉卜力/i.test(raw)) {
+      workType = "动画";
+    } else if (/K-?Drama|韩剧|韓劇|드라마/i.test(raw)) {
+      workType = "韩剧";
+    } else if (/J-?Drama|日剧|日劇|ドラマ/i.test(raw)) {
+      workType = "日剧";
+    } else if (/美剧|美劇|TV\s+Series|Netflix\s+Series|HBO/i.test(raw)) {
+      workType = "美剧";
+    } else if (/Original\s+Motion\s+Picture|Motion\s+Picture|Film\s+Score|电影原声|電影原聲|Movie\s+Soundtrack/i.test(raw)) {
+      workType = "电影";
+    }
+
+    if (/\bOP\b|Opening\s+Theme|片头曲|片頭曲/i.test(raw)) workRole = "片头 OP";
+    else if (/\bED\b|Ending\s+Theme|片尾曲|片尾/i.test(raw)) workRole = "片尾 ED";
+    else if (/Theme\s+Song|主题曲|主題曲/i.test(raw)) workRole = "主题曲";
+    else if (/Insert\s+Song|插曲/i.test(raw)) workRole = "插曲";
+    else if (/Original.*Soundtrack|\bOST\b|Soundtrack|原声带|原聲帶|原声/i.test(raw)) workRole = "OST 配乐";
+
+    let workName = "";
+    const fromM = raw.match(/(?:From\s+["“「『]|《)([^"”」』》]+)["”」』》]/i);
+    if (fromM && fromM[1]) {
+      workName = fromM[1].trim();
+    } else if (workType || workRole) {
+      workName = raw
+        .replace(/\s*[\(\[（【][^)\]）】]*(?:Soundtrack|OST|Motion\s+Picture|Original|Animation|Theme|原声|电视剧|电影|动画)[^)\]）】]*[\)\]）】]/gi, "")
+        .replace(/\s*[-—–]\s*(?:Original\s+(?:Motion\s+Picture\s+|Game\s+)?Soundtrack|OST|电视剧原声带|电影原声带|动画原声).*$/i, "")
+        .replace(/\s+(?:Original\s+(?:Motion\s+Picture\s+|Game\s+)?Soundtrack|\bOST\b|电视剧原声带|电影原声带).*$/i, "")
+        .trim();
+    }
+    return { work_type: workType, work_name: workName, work_role: workRole };
   }
 
   function nextRlId(list) {
@@ -25418,12 +25511,20 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
       if (rlFilters.sourceStatus && it.source_status !== rlFilters.sourceStatus) return false;
       if (rlFilters.priority && it.priority !== rlFilters.priority) return false;
       if (rlFilters.media && (it.target_media || "") !== rlFilters.media) return false;
+      if (rlFilters.workType) {
+        const wt = String(it.work_type || "").trim();
+        if (rlFilters.workType === "__MEDIA_ONLY__") {
+          if (!wt || wt === "非影视") return false;
+        } else if (wt !== rlFilters.workType) {
+          return false;
+        }
+      }
       if (rlFilters.listName) {
         if (rlFilters.listName === "__UNGROUPED__" && (it.list_name || "").trim()) return false;
         if (rlFilters.listName !== "__UNGROUPED__" && (it.list_name || "").trim() !== rlFilters.listName) return false;
       }
       if (q) {
-        const hay = `${it.id} ${it.title} ${it.artist} ${it.source_work} ${it.list_name} ${it.mood_tags} ${it.notes} ${it.cd_id} ${it.linked_rec_id}`.toLowerCase();
+        const hay = `${it.id} ${it.title} ${it.artist} ${it.work_type || ""} ${it.source_work} ${it.work_role || ""} ${it.list_name} ${it.mood_tags} ${it.notes} ${it.cd_id} ${it.linked_rec_id}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -25457,17 +25558,22 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
 
   function renderQuickAddBar(list) {
     const names = getDistinctListNames(list);
+    const works = getDistinctWorkNames(list);
     return `
       <div class="rl-quick-add">
         <div class="rl-qa-hd">
-          <span>QUICK_CAPTURE // 随手速记单曲或加入待录列表（留空「所属列表」= 零散单曲灵感池）</span>
+          <span>QUICK_CAPTURE // 随手速记单曲或加入待录列表（可顺手选影视类型与作品名，留空「所属列表」= 零散单曲灵感池）</span>
           <span style="color:var(--muted);">按 Enter 立即入池</span>
         </div>
-        <div class="rl-qa-grid" onkeydown="if(event.key==='Enter'){event.preventDefault();rlQuickAddSubmit();}">
+        <div class="rl-qa-grid" style="grid-template-columns:1.4fr 0.95fr 1fr 86px 1fr 70px 104px auto;" onkeydown="if(event.key==='Enter'){event.preventDefault();rlQuickAddSubmit();}">
           <input id="rlQaTitle" placeholder="歌曲名 *（如：First Love）">
           <input id="rlQaArtist" placeholder="歌手 / 乐队">
-          <input id="rlQaList" list="rlListNameSuggestions" placeholder="所属列表 / 专辑（选填）">
-          <input id="rlQaWork" placeholder="出处（动漫/电影/日剧）">
+          <input id="rlQaList" list="rlListNameSuggestions" placeholder="所属列表（选填）">
+          <select id="rlQaWorkType" title="影视类型（选填）">
+            <option value="">影视类型</option>
+            ${RL_WORK_TYPES.filter(Boolean).map(w => `<option value="${rlEsc(w)}">${rlEsc(w)}</option>`).join("")}
+          </select>
+          <input id="rlQaWork" list="rlWorkNameSuggestions" placeholder="影视/专辑出处（如：星际牛仔）">
           <input id="rlQaDur" value="04:00" placeholder="04:00" title="时长 MM:SS">
           <select id="rlQaSource" title="音源就绪状态">
             ${RL_SOURCE_STATUSES.map(s => `<option value="${rlEsc(s)}">${rlEsc(s)}</option>`).join("")}
@@ -25476,6 +25582,9 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
         </div>
         <datalist id="rlListNameSuggestions">
           ${names.map(n => `<option value="${rlEsc(n)}"></option>`).join("")}
+        </datalist>
+        <datalist id="rlWorkNameSuggestions">
+          ${works.map(w => `<option value="${rlEsc(w)}"></option>`).join("")}
         </datalist>
       </div>
     `;
@@ -25489,8 +25598,13 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
       <div class="hud-sticky-toolbar">
         <div class="filters">
           <div class="search-wrap">
-            <input type="search" id="rlSearchInp" value="${rlEsc(rlFilters.search)}" placeholder="搜索歌名、艺人、列表名、动漫/电影出处、备注..." oninput="rlOnFilter('search', this.value)">
+            <input type="search" id="rlSearchInp" value="${rlEsc(rlFilters.search)}" placeholder="搜索歌名、艺人、列表名、影视作品名、OP/ED、备注..." oninput="rlOnFilter('search', this.value)">
           </div>
+          <select onchange="rlOnFilter('workType', this.value)">
+            <option value="">全部影视类型</option>
+            <option value="__MEDIA_ONLY__" ${rlFilters.workType === "__MEDIA_ONLY__" ? "selected" : ""}>仅看影视/动画/游戏关联</option>
+            ${RL_WORK_TYPES.filter(Boolean).map(w => `<option value="${rlEsc(w)}" ${rlFilters.workType === w ? "selected" : ""}>类型：${rlEsc(w)}</option>`).join("")}
+          </select>
           <select onchange="rlOnFilter('listName', this.value)">
             <option value="">全部列表 / 单曲</option>
             <option value="__UNGROUPED__" ${rlFilters.listName === "__UNGROUPED__" ? "selected" : ""}>仅看零散单曲池</option>
@@ -25513,6 +25627,12 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
         <div class="result-meta">
           <div>当前显示：<b>${filtered.length}</b> 首 · 合计 <b style="color:var(--yellow);">${rlFmtDur(totalSec)}</b> · 音源就绪 <b style="color:var(--green);">${readyCnt}/${filtered.length}</b></div>
           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            ${rlSubTab === "lists" ? `
+              <div class="view-toggle" style="display:inline-flex;">
+                <button type="button" class="vt-btn ${rlGroupBy === "list" ? "active" : ""}" onclick="rlSetGroupBy('list')">按待录列表分组</button>
+                <button type="button" class="vt-btn ${rlGroupBy === "work" ? "active" : ""}" onclick="rlSetGroupBy('work')">按影视作品聚合</button>
+              </div>
+            ` : ""}
             ${filtered.length ? `<button type="button" class="btn btn-sm" onclick="rlToggleSelectVisible()">全选 / 取消当前 ${filtered.length} 首</button>` : ""}
           </div>
         </div>
@@ -25535,6 +25655,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
           <button type="button" class="btn btn-sm btn-primary" onclick="rlSendSelectedToNewSession()">${RL_ICO.send}送入录音工坊 · 新建企划</button>
           <button type="button" class="btn btn-sm btn-cyan" onclick="rlSendSelectedToExistingSession()">追加到已有企划</button>
+          <button type="button" class="btn btn-sm" onclick="rlBatchAssignWork()">标影视作品</button>
           <button type="button" class="btn btn-sm" onclick="rlBatchAssignList()">归入列表</button>
           <button type="button" class="btn btn-sm" onclick="rlBatchMarkStatus('已录制')">标已录制</button>
           <button type="button" class="btn btn-sm btn-danger" onclick="rlBatchDeleteSelected()">删除</button>
@@ -25554,6 +25675,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
   function renderTrackRowHtml(it, idx) {
     const checked = rlSelectedIds.has(it.id);
     const isDone = it.status !== "待录制";
+    const workTag = formatWorkTag(it);
     return `
       <div class="rl-track-item ${checked ? "is-selected" : ""} ${isDone ? "is-done" : ""}">
         <input type="checkbox" class="jp-wh-cb" ${checked ? "checked" : ""} onchange="rlToggleSelect('${rlEsc(it.id)}', this.checked)">
@@ -25561,13 +25683,14 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
         <div class="rl-track-main" onclick="rlOpenEditModal('${rlEsc(it.id)}')">
           <div class="rl-track-title">
             <span>${rlEsc(it.title)}</span>
+            ${workTag ? `<span class="badge ${workTypeBadgeCls(it.work_type)}">${rlEsc(workTag)}</span>` : ""}
             ${it.priority && it.priority !== "P2-备选" ? `<span class="badge ${priorityBadgeCls(it.priority)}">${rlEsc(it.priority)}</span>` : ""}
             ${it.target_media ? `<span class="badge">${rlEsc(it.target_media)}</span>` : ""}
             ${it.cd_id ? `<span class="badge b-cyan">${rlEsc(it.cd_id)}</span>` : ""}
             ${it.linked_rec_id ? `<span class="badge b-green" onclick="event.stopPropagation();rlJumpToSession('${rlEsc(it.linked_rec_id)}')" title="点击跳转至录音工坊查看此企划">${rlEsc(it.linked_rec_id)} ↗</span>` : ""}
           </div>
           <div class="rl-track-sub">
-            ${rlEsc(it.artist || "未知艺人")}${it.source_work ? ` · [${rlEsc(it.source_work)}]` : ""}${it.mood_tags ? ` · ${rlEsc(it.mood_tags)}` : ""}${it.notes ? ` · ${rlEsc(it.notes)}` : ""}
+            ${rlEsc(it.artist || "未知艺人")}${!workTag && it.source_work ? ` · [${rlEsc(it.source_work)}]` : ""}${rlGroupBy === "work" && it.list_name ? ` · 列表：${rlEsc(it.list_name)}` : ""}${it.mood_tags ? ` · ${rlEsc(it.mood_tags)}` : ""}${it.notes ? ` · ${rlEsc(it.notes)}` : ""}
           </div>
         </div>
         <div class="rl-track-right">
@@ -25586,13 +25709,92 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     `;
   }
 
+  function renderWorkGroupedView(filtered) {
+    const workMap = new Map();
+    const unlinked = [];
+    filtered.forEach(it => {
+      const wt = String(it.work_type || "").trim();
+      const sw = String(it.source_work || "").trim();
+      if (!sw || /^馆藏CD\s+/i.test(sw) || wt === "非影视") {
+        if (wt && wt !== "非影视") {
+          const key = `[${wt}] 未命名作品`;
+          if (!workMap.has(key)) workMap.set(key, { type: wt, name: "未命名作品", items: [] });
+          workMap.get(key).items.push(it);
+        } else {
+          unlinked.push(it);
+        }
+      } else {
+        const key = `${wt || "影视/出处"}::${sw}`;
+        if (!workMap.has(key)) workMap.set(key, { type: wt || "出处", name: sw, items: [] });
+        workMap.get(key).items.push(it);
+      }
+    });
+
+    const cards = [];
+    workMap.forEach((grp, key) => {
+      const items = grp.items;
+      const totalSec = items.reduce((s, x) => s + (Number(x.dur_sec) || 0), 0);
+      const readyCnt = items.filter(x => x.source_status === "无损就绪" || x.source_status === "馆藏CD已有").length;
+      const sug = suggestMediaForSec(totalSec, "");
+      const allSelected = items.every(x => rlSelectedIds.has(x.id));
+      cards.push(`
+        <div class="rl-group-card">
+          <div class="rl-group-hd">
+            <div>
+              <div class="rl-group-title">
+                <input type="checkbox" class="jp-wh-cb" ${allSelected ? "checked" : ""} onchange="rlToggleSelectWorkGroup('${rlEsc(grp.name).replace(/'/g, "\\'")}', this.checked)" title="全选此作品曲目">
+                <span class="badge ${workTypeBadgeCls(grp.type)}">${rlEsc(grp.type)}</span>
+                <span>${rlEsc(grp.name)}</span>
+                <span class="badge b-cyan">${items.length} 首 · ${rlFmtDur(totalSec)}</span>
+                <span class="badge b-purple">${rlEsc(sug.label)}</span>
+              </div>
+              <div class="rl-group-meta">
+                <span>音源就绪 <b style="color:${readyCnt === items.length ? "var(--green)" : "var(--amber)"};">${readyCnt}/${items.length}</b></span>
+                <span>·</span>
+                <span>跨歌单按影视作品聚合</span>
+              </div>
+            </div>
+            <div class="rl-group-acts">
+              <button type="button" class="btn btn-sm btn-cyan" onclick="rlSendWorkGroupToStudio('${rlEsc(grp.name).replace(/'/g, "\\'")}', '${rlEsc(grp.type).replace(/'/g, "\\'")}')">${RL_ICO.send}按作品送去排轨</button>
+            </div>
+          </div>
+          <div class="rl-track-rows">
+            ${items.map((it, idx) => renderTrackRowHtml(it, idx)).join("")}
+          </div>
+        </div>
+      `);
+    });
+
+    if (unlinked.length) {
+      const totalSec = unlinked.reduce((s, x) => s + (Number(x.dur_sec) || 0), 0);
+      cards.push(`
+        <div class="rl-group-card is-inbox">
+          <div class="rl-group-hd">
+            <div>
+              <div class="rl-group-title">
+                <span style="color:var(--amber);">未关联影视作品 // NON-MEDIA</span>
+                <span class="badge b-amber">${unlinked.length} 首 · ${rlFmtDur(totalSec)}</span>
+              </div>
+              <div class="rl-group-meta"><span>普通单曲或尚未标注电影 / 剧集 / 动画出处的曲目 · 勾选后点「标影视作品」可批量关联</span></div>
+            </div>
+          </div>
+          <div class="rl-track-rows">
+            ${unlinked.map((it, idx) => renderTrackRowHtml(it, idx)).join("")}
+          </div>
+        </div>
+      `);
+    }
+
+    return `<div class="rl-groups-stack">${cards.join("")}</div>`;
+  }
+
   function renderListsView(filtered) {
     if (!filtered.length) {
       return `
         <div class="rl-empty-hero">
           <div style="font-family:var(--font-display);font-size:15px;font-weight:700;color:var(--ink);">RECORDING_LIST // 待录清单为空</div>
           <div style="font-size:12.5px;color:var(--muted);max-width:520px;line-height:1.6;">
-            平时听歌、看动漫或日剧想到要录进实体介质的曲目，可以直接在上方速记单曲；也可以粘贴整份歌单，或从「实体音乐库」挑选 CD 加入，攒够时长一键送进「录音工坊」排轨。
+            平时听歌、看动漫或日剧想到要录进实体介质的曲目，可以直接在上方速记单曲；也可以粘贴整份歌单、分享链接或 Roon 导出文件，攒够时长一键送进「录音工坊」排轨。
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:4px;">
             <button type="button" class="btn btn-sm btn-primary" onclick="rlOpenBatchPasteModal('')">+ 批量粘贴一份歌单</button>
@@ -25601,6 +25803,8 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
         </div>
       `;
     }
+
+    if (rlGroupBy === "work") return renderWorkGroupedView(filtered);
 
     const groupMap = new Map();
     const ungrouped = [];
@@ -25688,7 +25892,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
           <thead>
             <tr>
               <th style="width:32px;">选</th>
-              <th>歌曲 / 艺人 / 出处</th>
+              <th>歌曲 / 艺人 / 影视出处</th>
               <th>所属列表</th>
               <th>时长</th>
               <th>音源状态</th>
@@ -25701,14 +25905,15 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
           <tbody>
             ${filtered.map(it => {
               const checked = rlSelectedIds.has(it.id);
+              const workTag = formatWorkTag(it);
               return `
                 <tr class="${checked ? "row-selected" : ""}" onclick="rlOpenEditModal('${rlEsc(it.id)}')">
                   <td onclick="event.stopPropagation()">
                     <input type="checkbox" class="jp-wh-cb" ${checked ? "checked" : ""} onchange="rlToggleSelect('${rlEsc(it.id)}', this.checked)">
                   </td>
                   <td class="col-model mct-full" data-label="歌曲 / 艺人">
-                    <div class="t-model-main">${rlEsc(it.title)}</div>
-                    <div class="t-model-sub">${rlEsc(it.artist || "未知艺人")}${it.source_work ? ` · ${rlEsc(it.source_work)}` : ""}${it.cd_id ? ` · ${rlEsc(it.cd_id)}` : ""}</div>
+                    <div class="t-model-main">${rlEsc(it.title)} ${workTag ? `<span class="badge ${workTypeBadgeCls(it.work_type)}">${rlEsc(workTag)}</span>` : ""}</div>
+                    <div class="t-model-sub">${rlEsc(it.artist || "未知艺人")}${!workTag && it.source_work ? ` · ${rlEsc(it.source_work)}` : ""}${it.cd_id ? ` · ${rlEsc(it.cd_id)}` : ""}</div>
                   </td>
                   <td data-label="所属列表">${it.list_name ? `<span class="badge b-cyan">${rlEsc(it.list_name)}</span>` : `<span style="color:var(--muted);">零散单曲</span>`}</td>
                   <td data-label="时长" style="font-family:var(--font-mono);color:var(--yellow);font-weight:700;">${rlFmtDur(it.dur_sec)}</td>
@@ -25750,7 +25955,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     el.id = "rlEditModal";
     el.className = "modal-backdrop";
     el.innerHTML = `
-      <div class="modal" style="max-width:620px;width:95%;">
+      <div class="modal" style="max-width:640px;width:95%;">
         <div class="modal-header">
           <h2 id="rlEditModalTitle">录入待录歌曲</h2>
           <button class="btn btn-sm" onclick="closeRlEditModal()">✕</button>
@@ -25758,8 +25963,20 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
         <div class="form-grid">
           <div class="form-group full"><label>歌曲名称 *</label><input id="rlFTitle" placeholder="如：Plastic Love / Tank!"></div>
           <div class="form-group"><label>艺人 / 歌手</label><input id="rlFArtist" placeholder="如：竹内玛莉亚 / Seatbelts"></div>
-          <div class="form-group"><label>出处（专辑 / 动漫 / 电影 / 日剧）</label><input id="rlFWork" placeholder="如：Cowboy Bebop / Variety"></div>
           <div class="form-group"><label>所属待录列表（留空 = 零散单曲池）</label><input id="rlFListName" list="rlListNameSuggestions" placeholder="如：深夜东京电台 Vol.2"></div>
+          <div class="form-group"><label>影视类型（电影/日剧/韩剧/美剧/动画）</label>
+            <select id="rlFWorkType">
+              <option value="">不关联 / 留空</option>
+              ${RL_WORK_TYPES.filter(Boolean).map(w => `<option value="${rlEsc(w)}">${rlEsc(w)}</option>`).join("")}
+            </select>
+          </div>
+          <div class="form-group"><label>影视作品 / 专辑出处</label><input id="rlFWork" list="rlWorkNameSuggestions" placeholder="如：星际牛仔 / 悠长假期 / 鬼怪"></div>
+          <div class="form-group"><label>曲目角色（OP / ED / 插曲 / OST）</label>
+            <select id="rlFWorkRole">
+              <option value="">留空</option>
+              ${RL_WORK_ROLES.filter(Boolean).map(r => `<option value="${rlEsc(r)}">${rlEsc(r)}</option>`).join("")}
+            </select>
+          </div>
           <div class="form-group"><label>曲目时长 (MM:SS)</label><input id="rlFDur" value="04:00" placeholder="04:18"></div>
           <div class="form-group"><label>音源就绪状态</label>
             <select id="rlFSource">${RL_SOURCE_STATUSES.map(s => `<option value="${rlEsc(s)}">${rlEsc(s)}</option>`).join("")}</select>
@@ -25775,7 +25992,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
           </div>
           <div class="form-group"><label>关联馆藏 CD 编号（选填）</label><input id="rlFCdId" placeholder="如：CD-012"></div>
           <div class="form-group"><label>情绪 / 曲风标签</label><input id="rlFMood" placeholder="如：深夜, 蓝调, City Pop"></div>
-          <div class="form-group full"><label>备注（版本要求 / 排轨想法 / 音源路径）</label><textarea id="rlFNotes" rows="2"></textarea></div>
+          <div class="form-group full"><label>备注（名场面 / 版本要求 / 音源路径）</label><textarea id="rlFNotes" rows="2"></textarea></div>
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-danger" id="rlBtnDel" onclick="rlDeleteEditingItem()">删除</button>
@@ -25851,6 +26068,20 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
             <input id="rlBpListName" list="rlListNameSuggestions" placeholder="如：90s 日剧雨夜精选 / Cowboy Bebop OST 整专" oninput="rlRenderBpQuickLists()">
             <div id="rlBpQuickLists" style="display:flex;gap:5px;flex-wrap:wrap;margin-top:5px;"></div>
           </div>
+          <div class="form-group full">
+            <label>统一关联影视作品（选填 · 解析 OST 链接会自动猜测，也可手动选填整批打标）</label>
+            <div style="display:grid;grid-template-columns:110px 1fr 110px;gap:6px;">
+              <select id="rlBpWorkType">
+                <option value="">影视类型</option>
+                ${RL_WORK_TYPES.filter(Boolean).map(w => `<option value="${rlEsc(w)}">${rlEsc(w)}</option>`).join("")}
+              </select>
+              <input id="rlBpWorkName" list="rlWorkNameSuggestions" placeholder="作品标准名（如：悠长假期 / 鬼怪 / 星际牛仔）">
+              <select id="rlBpWorkRole">
+                <option value="">曲目角色</option>
+                ${RL_WORK_ROLES.filter(Boolean).map(r => `<option value="${rlEsc(r)}">${rlEsc(r)}</option>`).join("")}
+              </select>
+            </div>
+          </div>
           <div class="form-group"><label>默认音源状态</label>
             <select id="rlBpSource">${RL_SOURCE_STATUSES.map(s => `<option value="${rlEsc(s)}">${rlEsc(s)}</option>`).join("")}</select>
           </div>
@@ -25859,7 +26090,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
           </div>
           <div class="form-group full" id="rlBpDropZone" ondragover="event.preventDefault();this.style.outline='1px dashed var(--cyan)';" ondragleave="this.style.outline='';" ondrop="event.preventDefault();this.style.outline='';rlHandlePlaylistFile(event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0]);">
             <label>歌单曲目预览 / 手动粘贴区（可直接把 Roon 导出的 .csv/.m3u 拖入此处，或粘贴链接/文本）</label>
-            <textarea id="rlBpText" rows="8" placeholder="示例：
+            <textarea id="rlBpText" rows="7" placeholder="示例：
 1. Tank! - Seatbelts 03:30
 2. Plastic Love - 竹内玛莉亚 04:53
 3. Stay With Me - 松原美纪
@@ -25960,7 +26191,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
         side,
         title: it.title,
         artist: it.artist || "",
-        source_work: it.source_work || (it.cd_id ? `馆藏CD ${it.cd_id}` : ""),
+        source_work: formatWorkTag(it) || it.source_work || (it.cd_id ? `馆藏CD ${it.cd_id}` : ""),
         dur_sec: d,
         cd_id: it.cd_id || ""
       };
@@ -25973,13 +26204,14 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     });
     const newId = "REC-" + String(maxNum + 1).padStart(3, "0");
     const listTitle = suggestedTitle || items.find(x => x.list_name)?.list_name || `${items[0].title} 等 ${items.length} 首精选`;
+    const hasMediaWork = items.some(x => x.work_type && x.work_type !== "非影视");
 
     const newSess = {
       id: newId,
       title: listTitle,
       creator: "NOW 主理人",
-      memory_type: "个人深夜歌单",
-      ip_source: Array.from(new Set(items.map(x => x.source_work).filter(Boolean))).slice(0, 3).join(" / "),
+      memory_type: hasMediaWork ? "影视/动漫主题" : "个人深夜歌单",
+      ip_source: Array.from(new Set(items.map(x => formatWorkTag(x) || x.source_work).filter(Boolean))).slice(0, 4).join(" / "),
       genre: "Anime OST",
       mood_tags: Array.from(new Set(items.flatMap(x => String(x.mood_tags || "").split(/[,，、]+/)).map(s => s.trim()).filter(Boolean))).slice(0, 4).join(", "),
       memory_story: "",
@@ -26054,6 +26286,11 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     renderRecordingListModule();
   };
 
+  window.rlSetGroupBy = function (mode) {
+    rlGroupBy = mode === "work" ? "work" : "list";
+    renderRecordingListModule();
+  };
+
   window.rlOnFilter = function (key, val) {
     rlFilters[key] = val;
     renderRecordingListModule();
@@ -26064,7 +26301,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
   };
 
   window.rlResetFilters = function () {
-    rlFilters = { search: "", sourceStatus: "", priority: "", media: "", listName: "" };
+    rlFilters = { search: "", sourceStatus: "", priority: "", media: "", listName: "", workType: "" };
     renderRecordingListModule();
   };
 
@@ -26077,12 +26314,17 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
       return;
     }
     const list = ensureRecordingList();
+    const rawWork = (document.getElementById("rlQaWork")?.value || "").trim();
+    const rawWt = document.getElementById("rlQaWorkType")?.value || "";
+    const inferred = !rawWt && rawWork ? inferWorkMetaFromText(rawWork) : { work_type: "", work_role: "" };
     const item = {
       id: nextRlId(list),
       title,
       artist: (document.getElementById("rlQaArtist")?.value || "").trim(),
       list_name: (document.getElementById("rlQaList")?.value || "").trim(),
-      source_work: (document.getElementById("rlQaWork")?.value || "").trim(),
+      work_type: rawWt || inferred.work_type || "",
+      source_work: rawWork,
+      work_role: inferred.work_role || "",
       dur_sec: rlParseDur(document.getElementById("rlQaDur")?.value || "04:00"),
       source_status: document.getElementById("rlQaSource")?.value || "待找无损",
       target_media: "",
@@ -26158,7 +26400,9 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     document.getElementById("rlEditModalTitle").textContent = it ? `编辑待录歌曲 // ${it.id}` : "录入待录歌曲";
     document.getElementById("rlFTitle").value = it ? it.title : "";
     document.getElementById("rlFArtist").value = it ? (it.artist || "") : "";
+    document.getElementById("rlFWorkType").value = it ? (it.work_type || "") : "";
     document.getElementById("rlFWork").value = it ? (it.source_work || "") : "";
+    document.getElementById("rlFWorkRole").value = it ? (it.work_role || "") : "";
     document.getElementById("rlFListName").value = it ? (it.list_name || "") : "";
     document.getElementById("rlFDur").value = it ? rlFmtDur(it.dur_sec) : "04:00";
     document.getElementById("rlFSource").value = it ? (it.source_status || "待找无损") : "待找无损";
@@ -26187,7 +26431,9 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     const payload = {
       title,
       artist: (document.getElementById("rlFArtist")?.value || "").trim(),
+      work_type: document.getElementById("rlFWorkType")?.value || "",
       source_work: (document.getElementById("rlFWork")?.value || "").trim(),
+      work_role: document.getElementById("rlFWorkRole")?.value || "",
       list_name: (document.getElementById("rlFListName")?.value || "").trim(),
       dur_sec: rlParseDur(document.getElementById("rlFDur")?.value || "04:00"),
       source_status: document.getElementById("rlFSource")?.value || "待找无损",
@@ -26261,6 +26507,74 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     });
     rlSelectedIds.clear();
     if (cnt && typeof persistDB === "function") persistDB(`已将 ${cnt} 首歌曲标记为：${newStatus}`);
+    else renderRecordingListModule();
+  };
+
+  window.rlToggleSelectWorkGroup = function (workName, checked) {
+    const list = ensureRecordingList();
+    const filtered = getFilteredItems(list, rlSubTab === "archive" ? "archive" : "active");
+    filtered.forEach(it => {
+      if ((it.source_work || "").trim() === workName) {
+        if (checked) rlSelectedIds.add(it.id);
+        else rlSelectedIds.delete(it.id);
+      }
+    });
+    renderRecordingListModule();
+  };
+
+  window.rlSendWorkGroupToStudio = function (workName, workType) {
+    const list = ensureRecordingList();
+    const items = list.filter(x => x.status === "待录制" && (x.source_work || "").trim() === workName);
+    if (!items.length) {
+      if (typeof showToast === "function") showToast("该作品下暂无待录制曲目", "warn");
+      return;
+    }
+    const title = workType && workType !== "出处" ? `【${workType}】${workName} 精选` : `${workName} 精选`;
+    pushTracksToNewSession(items, title);
+  };
+
+  window.rlBatchAssignWork = async function () {
+    const list = ensureRecordingList();
+    const targets = list.filter(x => rlSelectedIds.has(x.id));
+    if (!targets.length) return;
+    const res = typeof uiFormSheet === "function"
+      ? await uiFormSheet({
+          title: `LINK_MEDIA_WORK // 为 ${targets.length} 首曲目批量关联影视作品`,
+          confirmText: "保存关联",
+          fields: [
+            {
+              name: "work_type",
+              label: "影视类型",
+              type: "select",
+              value: targets[0].work_type || "日剧",
+              options: RL_WORK_TYPES.map(w => ({ value: w, label: w || "留空 / 清除类型" }))
+            },
+            {
+              name: "source_work",
+              label: "影视作品标准名（如：悠长假期 / 鬼怪 / 星际牛仔）",
+              type: "text",
+              value: targets[0].source_work || "",
+              placeholder: "留空则保留各自原出处"
+            },
+            {
+              name: "work_role",
+              label: "曲目角色（选填）",
+              type: "select",
+              value: targets[0].work_role || "",
+              options: RL_WORK_ROLES.map(r => ({ value: r, label: r || "不统一修改" }))
+            }
+          ]
+        })
+      : null;
+    if (!res) return;
+    targets.forEach(it => {
+      it.work_type = res.work_type || "";
+      if (res.source_work && res.source_work.trim()) it.source_work = res.source_work.trim();
+      if (res.work_role) it.work_role = res.work_role;
+      it._updated_at = Date.now();
+    });
+    rlSelectedIds.clear();
+    if (typeof persistDB === "function") persistDB(`已为 ${targets.length} 首曲目关联影视作品${res.source_work ? `：${res.source_work}` : ""}`);
     else renderRecordingListModule();
   };
 
@@ -26500,6 +26814,20 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
         srcSel.value = opts.sourceStatus;
       }
     }
+
+    // 自动猜测 OST / 影视原声带关联
+    const hintText = [
+      (opts && opts.listName) || "",
+      (tracks[0] && tracks[0].source_work) || "",
+      (tracks[0] && tracks[0].title) || ""
+    ].filter(Boolean).join(" ");
+    const inferredWork = inferWorkMetaFromText(hintText);
+    const wtSel = document.getElementById("rlBpWorkType");
+    const wnInp = document.getElementById("rlBpWorkName");
+    const wrSel = document.getElementById("rlBpWorkRole");
+    if (inferredWork.work_type && wtSel && !wtSel.value) wtSel.value = inferredWork.work_type;
+    if (inferredWork.work_name && wnInp && !wnInp.value.trim()) wnInp.value = inferredWork.work_name;
+    if (inferredWork.work_role && wrSel && !wrSel.value) wrSel.value = inferredWork.work_role;
 
     rlRenderBpQuickLists();
     rlUpdateBatchPastePreview();
@@ -26769,6 +27097,12 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     document.getElementById("rlBpText").value = "";
     const linkInp = document.getElementById("rlBpLinkInp");
     if (linkInp) linkInp.value = "";
+    const wtSel = document.getElementById("rlBpWorkType");
+    if (wtSel) wtSel.value = "";
+    const wnInp = document.getElementById("rlBpWorkName");
+    if (wnInp) wnInp.value = "";
+    const wrSel = document.getElementById("rlBpWorkRole");
+    if (wrSel) wrSel.value = "";
     setRlBpLinkStatus("", "");
     renderRlBpModeSwitch();
     rlRenderBpQuickLists();
@@ -26823,6 +27157,9 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     const listName = (document.getElementById("rlBpListName")?.value || "").trim();
     const srcStatus = document.getElementById("rlBpSource")?.value || "待找无损";
     const media = document.getElementById("rlBpMedia")?.value || "";
+    const batchWorkType = document.getElementById("rlBpWorkType")?.value || "";
+    const batchWorkName = (document.getElementById("rlBpWorkName")?.value || "").trim();
+    const batchWorkRole = document.getElementById("rlBpWorkRole")?.value || "";
     const today = new Date().toISOString().slice(0, 10);
     const now = Date.now();
 
@@ -26836,14 +27173,17 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
       }
       existingKeys.add(k);
       const meta = rlBpImportedMeta.get(`${p.title}__${p.artist}`.toLowerCase()) || {};
-      const cdHit = meta.cd_id ? null : matchPhysicalCdForTrack(p.title, p.artist, meta.source_work || listName);
+      const finalWorkName = batchWorkName || meta.source_work || "";
+      const cdHit = meta.cd_id ? null : matchPhysicalCdForTrack(p.title, p.artist, finalWorkName || listName);
       const finalCdId = meta.cd_id || (cdHit ? cdHit.id : "");
       const finalSource = meta.override_source_status || (cdHit ? "馆藏CD已有" : srcStatus);
       list.push({
         id: nextRlId(list),
         title: p.title,
         artist: p.artist,
-        source_work: meta.source_work || "",
+        work_type: batchWorkType,
+        source_work: finalWorkName,
+        work_role: batchWorkRole,
         list_name: listName,
         dur_sec: p.dur_sec,
         source_status: finalSource,
@@ -27031,7 +27371,8 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     const list = ensureRecordingList();
     const cols = [
       ["ID", "id"], ["歌曲名", "title"], ["艺人", "artist"], ["所属列表", "list_name"],
-      ["出处", "source_work"], ["时长(秒)", "dur_sec"], ["音源状态", "source_status"],
+      ["影视类型", "work_type"], ["影视作品/出处", "source_work"], ["曲目角色", "work_role"],
+      ["时长(秒)", "dur_sec"], ["音源状态", "source_status"],
       ["意向媒介", "target_media"], ["优先级", "priority"], ["状态", "status"],
       ["关联企划", "linked_rec_id"], ["馆藏CD", "cd_id"], ["情绪标签", "mood_tags"], ["备注", "notes"]
     ];
