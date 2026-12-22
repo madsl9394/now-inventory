@@ -31105,6 +31105,37 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
       .mw-vbtn svg { width:12px; height:12px; flex-shrink:0; }
       .mw-vbtn:hover { color:var(--ink, #F2F4F8); background:rgba(255,255,255,0.03); }
       .mw-vbtn.active { color:var(--cyan); background:rgba(0,240,255,0.12); }
+      .mw-vbtn-hot.active { color:var(--yellow); background:rgba(255,59,78,0.16); }
+      .mw-hot-dot { width:6px; height:6px; background:#FF3B4E; display:inline-block; flex-shrink:0; box-shadow:0 0 6px rgba(255,59,78,0.85); }
+      .mw-hot-shell { display:flex; flex-direction:column; gap:12px; }
+      .mw-hot-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; background:rgba(13,18,28,0.86); border:1px solid rgba(255,59,78,0.32); border-left:3px solid #FF3B4E; padding:8px 12px; }
+      .mw-hot-tabs { display:flex; flex-wrap:wrap; align-items:center; gap:4px; }
+      .mw-hot-tab { height:28px; padding:0 12px; background:#090B12; border:1px solid rgba(255,255,255,0.14); color:var(--muted, #8E869E); font-family:var(--font-mono); font-size:11.5px; font-weight:600; cursor:pointer; border-radius:0; transition:all .14s ease; }
+      .mw-hot-tab:hover { color:var(--ink, #F2F4F8); border-color:rgba(255,59,78,0.65); }
+      .mw-hot-tab.active { background:rgba(255,59,78,0.16); border-color:#FF3B4E; color:#fff; }
+      .mw-hot-meta-right { display:inline-flex; align-items:center; gap:10px; }
+      .mw-hot-time { font-family:var(--font-mono); font-size:11px; color:var(--muted, #8E869E); }
+      .mw-hot-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(360px, 1fr)); gap:12px; }
+      @media (max-width: 640px) { .mw-hot-grid { grid-template-columns:1fr; } }
+      .mw-hot-card { position:relative; display:flex; gap:12px; padding:12px; background:rgba(13,18,28,0.92); border:1px solid rgba(0,240,255,0.2); transition:border-color .15s, transform .15s; }
+      .mw-hot-card.is-top3 { border-color:rgba(255,59,78,0.45); }
+      .mw-hot-card:hover { border-color:var(--yellow); transform:translateY(-1px); }
+      .mw-hot-rank { position:absolute; top:0; left:0; z-index:3; padding:2px 6px; background:#090B12; border-right:1px solid rgba(0,240,255,0.35); border-bottom:1px solid rgba(0,240,255,0.35); font-family:var(--font-hud); font-size:11px; font-weight:700; color:var(--cyan); letter-spacing:.5px; }
+      .mw-hot-card.is-top3 .mw-hot-rank { background:#FF3B4E; color:#05070C; border-color:#FF3B4E; }
+      .mw-hot-poster { width:92px; min-width:92px; height:136px; position:relative; overflow:hidden; background:linear-gradient(155deg, #10192b 0%, #1d1228 60%, #0b111c 100%); border:1px solid rgba(0,240,255,0.25); display:flex; flex-direction:column; justify-content:space-between; padding:6px; }
+      .mw-hot-poster img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+      .mw-hot-poster .mw-poster-badge { margin-top:16px; }
+      .mw-hot-score { position:relative; z-index:1; align-self:flex-end; background:rgba(5,9,16,0.88); border:1px solid var(--yellow); color:var(--yellow); font-family:var(--font-hud); font-size:10px; font-weight:700; padding:1px 5px; }
+      .mw-hot-body { flex:1; min-width:0; display:flex; flex-direction:column; gap:5px; }
+      .mw-hot-top { display:flex; align-items:flex-start; justify-content:space-between; gap:6px; }
+      .mw-hot-title { font-size:14.5px; font-weight:700; color:var(--text); line-height:1.3; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+      .mw-hot-badge { flex-shrink:0; font-family:var(--font-mono); font-size:10px; padding:2px 6px; border:1px solid rgba(255,59,78,0.5); background:rgba(255,59,78,0.1); color:#ff8ea1; white-space:nowrap; }
+      .mw-hot-sub { display:flex; flex-wrap:wrap; gap:6px; font-family:var(--font-hud); font-size:11px; color:var(--cyan); }
+      .mw-hot-genres { display:flex; flex-wrap:wrap; gap:4px; }
+      .mw-hot-genres span { font-family:var(--font-mono); font-size:10px; padding:1px 5px; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.12); color:var(--text-dim); }
+      .mw-hot-syn { font-size:11.5px; color:var(--text-dim); line-height:1.45; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+      .mw-hot-foot { margin-top:auto; padding-top:4px; display:flex; align-items:center; justify-content:space-between; gap:8px; }
+      .mw-hot-src { font-family:var(--font-mono); font-size:10px; color:var(--text-dim); opacity:0.68; }
 
       .mw-actions { display:inline-flex; flex-wrap:wrap; align-items:center; gap:6px; margin-left:auto; }
       .mw-actions .btn { height:32px; min-height:32px; padding:0 11px; font-size:11.5px; white-space:nowrap; }
@@ -31566,6 +31597,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
             <div class="mw-vswitch" role="group" aria-label="视图切换">
               <button type="button" class="mw-vbtn ${mwViewMode === "grid" ? "active" : ""}" onclick="mwSetViewMode('grid')" title="专柜卡片视图"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="2" width="5" height="5"/><rect x="9" y="2" width="5" height="5"/><rect x="2" y="9" width="5" height="5"/><rect x="9" y="9" width="5" height="5"/></svg>专柜卡片</button>
               <button type="button" class="mw-vbtn ${mwViewMode === "table" ? "active" : ""}" onclick="mwSetViewMode('table')" title="紧凑列表视图"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2.5 4h11M2.5 8h11M2.5 12h11"/></svg>紧凑列表</button>
+              <button type="button" class="mw-vbtn mw-vbtn-hot ${mwViewMode === "hot" ? "active" : ""}" onclick="mwSetViewMode('hot')" title="新鲜热播 // 当季热播、即将上线与流媒新剧"><span class="mw-hot-dot"></span>新鲜热播</button>
             </div>
             <div class="mw-actions">
               <button type="button" class="btn btn-sm btn-cyan" ${mwFetchState.running ? "disabled" : ""} onclick="mwEnrichMissingArtwork(false)" title="自动联网匹配官方影视海报与原声专辑封面">${mwFetchState.running ? `<svg class="hud-ico mw-spin" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 2a6 6 0 1 0 6 6"/></svg><span>匹配中 ${mwFetchState.done}/${mwFetchState.total}</span>` : `<svg class="hud-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="2.5" width="12" height="11"/><circle cx="5.5" cy="6" r="1.1"/><path d="M2.5 11.5l3.2-3.2 2.4 2.4 2-2 3.4 2.8"/></svg><span>${missingArtCount > 0 ? "匹配封面" : "重检封面"}</span>${missingArtCount > 0 ? `<span class="mw-art-cnt">[${missingArtCount}]</span>` : ""}`}</button>
@@ -31574,6 +31606,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
             </div>
           </div>
 
+          ${mwViewMode !== "hot" ? `
           <div class="mw-type-row">
             <div class="mw-type-tabs">
               <button type="button" class="mw-type-tab ${mwTypeFilter === "ALL" ? "active" : ""}" onclick="mwSetTypeFilter('ALL')">全部 <span class="mw-type-cnt">${works.length}</span></button>
@@ -31620,6 +31653,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
               <button type="button" class="mw-active-clear" onclick="mwResetAllFilters()">重置全部 (${activeFilterCount})</button>
             </div>
           ` : ""}
+          ` : ""}
         </div>
 
         ${mwFetchState.running ? `
@@ -31648,9 +31682,11 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
           </div>
         ` : "")}
 
-        ${filtered.length === 0
-          ? `<div class="mw-empty">当前筛选条件下暂无影视作品。<br><span style="font-size:12px;opacity:.8;">你可以点击右上角「+ 新增影视作品」，或在「待录清单」中给曲目标注影视作品，这里会自动汇聚生成专柜。</span></div>`
-          : (mwViewMode === "grid" ? renderGridView(filtered) : renderTableView(filtered))
+        ${mwViewMode === "hot"
+          ? renderHotView(works)
+          : (filtered.length === 0
+            ? `<div class="mw-empty">当前筛选条件下暂无影视作品。<br><span style="font-size:12px;opacity:.8;">你可以点击右上角「+ 新增影视作品」，或在「待录清单」中给曲目标注影视作品，这里会自动汇聚生成专柜。</span></div>`
+            : (mwViewMode === "grid" ? renderGridView(filtered) : renderTableView(filtered)))
         }
       </div>
     `;
@@ -31660,6 +31696,115 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
       if (cur) renderDetailModalContent(cur);
     }
   };
+
+  function renderHotView(works) {
+    const TABS = [
+      ["trending", "当季热播", "GLOBAL TRENDING"],
+      ["upcoming", "即将上线", "COMING SOON"],
+      ["streaming", "流媒新剧", "NETFLIX / STREAMING"],
+      ["local", "馆内新作", "2025–2026 LIBRARY"]
+    ];
+    let items = [];
+    let error = "";
+    let updatedLabel = "";
+
+    if (mwHotTab === "local") {
+      items = works
+        .filter((w) => (parseInt(w.year, 10) || 0) >= 2025)
+        .sort((a, b) => (parseInt(b.year, 10) || 0) - (parseInt(a.year, 10) || 0) || b._reclist.length - a._reclist.length)
+        .map((w) => ({
+          _existingKey: w._key,
+          title: w.title,
+          alt_titles: w.alt_titles || "",
+          work_type: w.work_type || "动画",
+          year: w.year || "",
+          region: w.region || "",
+          director: w.director || "",
+          poster_url: w.poster_url || w.album_cover_url || "",
+          score: "",
+          badge: w._isAuto ? "AUTO 汇聚" : (w.curated_status || "策展中"),
+          genres: (w._moods || []).slice(0, 3),
+          synopsis: w.memory_note || w.physical_video || "",
+          source: "NOW 馆藏"
+        }));
+      updatedLabel = `共 ${items.length} 部 2025–2026 馆内新作`;
+    } else {
+      const cache = mwHotCache[mwHotTab];
+      items = (cache && Array.isArray(cache.items)) ? cache.items : [];
+      error = (cache && cache.error) || "";
+      if (cache && cache.at) {
+        updatedLabel = `更新于 ${new Date(cache.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`;
+      }
+    }
+
+    const q = mwQuery.trim().toLowerCase();
+    const visibleItems = items
+      .map((it, origIdx) => ({ ...it, _origIdx: origIdx }))
+      .filter((it) => {
+        if (!q) return true;
+        return `${it.title} ${it.alt_titles} ${it.director} ${it.badge} ${(it.genres || []).join(" ")} ${it.synopsis}`.toLowerCase().includes(q);
+      });
+
+    return `
+      <div class="mw-hot-shell">
+        <div class="mw-hot-head">
+          <div class="mw-hot-tabs">
+            ${TABS.map(([id, lbl]) => `<button type="button" class="mw-hot-tab ${mwHotTab === id ? "active" : ""}" onclick="mwSetHotTab('${id}')">${lbl}</button>`).join("")}
+          </div>
+          <div class="mw-hot-meta-right">
+            ${updatedLabel ? `<span class="mw-hot-time">${mwEsc(updatedLabel)}</span>` : ""}
+            ${mwHotTab !== "local" ? `<button type="button" class="btn btn-sm btn-cyan" ${mwHotLoading ? "disabled" : ""} onclick="mwRefreshHotFeed()">${mwHotLoading ? "同步中..." : "刷新榜单"}</button>` : ""}
+          </div>
+        </div>
+
+        ${mwHotLoading && !items.length ? `
+          <div class="mw-empty" style="color:var(--cyan);">正在实时拉取新鲜热播榜单（AniList / TVMaze）...</div>
+        ` : (error && !items.length ? `
+          <div class="mw-empty">${mwEsc(error)}<br><button type="button" class="btn btn-sm btn-cyan" style="margin-top:10px;" onclick="mwRefreshHotFeed()">重新拉取</button></div>
+        ` : (visibleItems.length === 0 ? `
+          <div class="mw-empty">当前筛选条件下暂无热播条目。</div>
+        ` : `
+          <div class="mw-hot-grid">
+            ${visibleItems.map((it, idx) => {
+              const rank = String(idx + 1).padStart(2, "0");
+              const existing = it._existingKey ? { _key: it._existingKey } : mwFindExistingWork(works, it.title, it.alt_titles);
+              return `
+                <div class="mw-hot-card ${idx < 3 ? "is-top3" : ""}">
+                  <div class="mw-hot-rank">${rank}</div>
+                  <div class="mw-hot-poster">
+                    ${it.poster_url ? `<img src="${mwEsc(it.poster_url)}" alt="${mwEsc(it.title)}" loading="lazy" onerror="this.style.display='none'">` : `<span class="mw-poster-title" style="padding:6px;">${mwEsc(it.title)}</span>`}
+                    <span class="mw-poster-badge">${mwEsc(it.work_type || "动画")}</span>
+                    ${it.score ? `<span class="mw-hot-score">★ ${mwEsc(it.score)}</span>` : ""}
+                  </div>
+                  <div class="mw-hot-body">
+                    <div class="mw-hot-top">
+                      <div class="mw-hot-title" title="${mwEsc(it.title)}">${mwEsc(it.title)}</div>
+                      <span class="mw-hot-badge">${mwEsc(it.badge || it.year || "HOT")}</span>
+                    </div>
+                    ${it.alt_titles && it.alt_titles !== it.title ? `<div class="mw-card-alt">${mwEsc(it.alt_titles)}</div>` : ""}
+                    <div class="mw-hot-sub">
+                      ${it.year ? `<span>${mwEsc(it.year)}</span>` : ""}
+                      ${it.region ? `<span>${mwEsc(it.region)}</span>` : ""}
+                      ${it.director ? `<span>${mwEsc(it.director)}</span>` : ""}
+                    </div>
+                    ${it.genres && it.genres.length ? `<div class="mw-hot-genres">${it.genres.map((g) => `<span>${mwEsc(g)}</span>`).join("")}</div>` : ""}
+                    ${it.synopsis ? `<div class="mw-hot-syn">${mwEsc(it.synopsis)}</div>` : ""}
+                    <div class="mw-hot-foot">
+                      <span class="mw-hot-src">${mwEsc(it.source || "")}</span>
+                      ${existing
+                        ? `<button type="button" class="btn btn-sm" style="border-color:var(--green);color:var(--green);" onclick="mwOpenDetail('${mwEsc(existing._key)}')">✓ 已在库中 · 查看</button>`
+                        : `<button type="button" class="btn btn-sm btn-yellow" onclick="mwAddHotWorkToLibrary(${it._origIdx})">+ 收入作品库</button>`
+                      }
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        `))}
+      </div>
+    `;
+  }
 
   function renderGridView(list) {
     return `
@@ -31908,7 +32053,214 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     window.renderMediaWorksModule();
   };
   window.mwSetQuery = function (q) { mwQuery = q; window.renderMediaWorksModule(); };
-  window.mwSetViewMode = function (m) { mwViewMode = m; window.renderMediaWorksModule(); };
+  let mwHotTab = "trending"; // trending | upcoming | streaming | local
+  let mwHotLoading = false;
+  const mwHotCache = {};
+
+  function mwStripHtml(str) {
+    return String(str || "")
+      .replace(/<br\s*\/?>/gi, " ")
+      .replace(/<[^>]+>/g, "")
+      .replace(/&quot;/g, '"')
+      .replace(/&#039;|&apos;/g, "'")
+      .replace(/&amp;/g, "&")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function mwFindExistingWork(works, title, altTitles) {
+    const candidates = [title, ...String(altTitles || "").split(/[,，/;|]+/)]
+      .map((s) => mwNorm(s))
+      .filter((n) => n.length >= 2);
+    if (!candidates.length) return null;
+    return works.find((w) => {
+      const tks = w._tokens || getMatchTokens(w);
+      return candidates.some((c) => tks.some((tk) => tk === c || (c.length >= 4 && tk.includes(c)) || (tk.length >= 4 && c.includes(tk))));
+    }) || null;
+  }
+
+  async function mwFetchHotFeed(tab, force) {
+    if (tab === "local") {
+      window.renderMediaWorksModule();
+      return;
+    }
+    const cached = mwHotCache[tab];
+    if (!force && cached && (Date.now() - cached.at) < 15 * 60 * 1000 && cached.items && cached.items.length) {
+      window.renderMediaWorksModule();
+      return;
+    }
+    mwHotLoading = true;
+    window.renderMediaWorksModule();
+
+    let items = [];
+    let error = "";
+    try {
+      if (tab === "trending" || tab === "upcoming") {
+        const isUp = tab === "upcoming";
+        const gql = isUp
+          ? `query { Page(page: 1, perPage: 18) { media(type: ANIME, status: NOT_YET_RELEASED, sort: POPULARITY_DESC) { id title { romaji english native } startDate { year month day } seasonYear averageScore popularity episodes genres studios(isMain: true) { nodes { name } } coverImage { extraLarge large } description(asHtml: false) } } }`
+          : `query { Page(page: 1, perPage: 18) { media(type: ANIME, sort: TRENDING_DESC) { id title { romaji english native } startDate { year month day } seasonYear averageScore popularity episodes status genres studios(isMain: true) { nodes { name } } coverImage { extraLarge large } description(asHtml: false) } } }`;
+        const data = await mwFetchJson("https://graphql.anilist.co", 8000, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Accept": "application/json" },
+          body: JSON.stringify({ query: gql })
+        });
+        const list = data && data.data && data.data.Page && Array.isArray(data.data.Page.media) ? data.data.Page.media : [];
+        if (list.length) {
+          items = list.map((m) => {
+            const tNative = (m.title && m.title.native) || "";
+            const tEng = (m.title && m.title.english) || "";
+            const tRom = (m.title && m.title.romaji) || "";
+            const mainTitle = tNative || tEng || tRom || "未命名作品";
+            const alts = [tEng, tRom, tNative].filter((x) => x && x !== mainTitle);
+            const sd = m.startDate || {};
+            const dateStr = sd.year ? `${sd.year}${sd.month ? "-" + String(sd.month).padStart(2, "0") : ""}` : (m.seasonYear ? String(m.seasonYear) : "待定");
+            const studio = (m.studios && Array.isArray(m.studios.nodes) && m.studios.nodes[0] && m.studios.nodes[0].name) || "";
+            return {
+              title: mainTitle,
+              alt_titles: alts.join(", "),
+              work_type: "动画",
+              year: String(sd.year || m.seasonYear || ""),
+              region: "日本",
+              director: studio,
+              poster_url: (m.coverImage && (m.coverImage.extraLarge || m.coverImage.large)) || "",
+              score: m.averageScore ? (m.averageScore / 10).toFixed(1) : "",
+              badge: isUp ? `预计 ${dateStr}` : (m.status === "RELEASING" ? "热播连载" : dateStr),
+              genres: Array.isArray(m.genres) ? m.genres.slice(0, 3) : [],
+              synopsis: mwStripHtml(m.description).slice(0, 140),
+              source: "AniList"
+            };
+          });
+        } else {
+          // Fallback to Jikan (MyAnimeList)
+          const jUrl = isUp ? "https://api.jikan.moe/v4/seasons/upcoming?limit=15" : "https://api.jikan.moe/v4/seasons/now?limit=15";
+          const jData = await mwFetchJson(jUrl, 8000);
+          const jList = jData && Array.isArray(jData.data) ? jData.data : [];
+          items = jList.map((x) => {
+            const mainTitle = x.title_japanese || x.title_english || x.title || "未命名作品";
+            const alts = [x.title_english, x.title].filter((v) => v && v !== mainTitle);
+            const yr = x.year || (x.aired && x.aired.prop && x.aired.prop.from && x.aired.prop.from.year) || "";
+            const studio = (Array.isArray(x.studios) && x.studios[0] && x.studios[0].name) || "";
+            return {
+              title: mainTitle,
+              alt_titles: alts.join(", "),
+              work_type: "动画",
+              year: String(yr || ""),
+              region: "日本",
+              director: studio,
+              poster_url: (x.images && x.images.jpg && (x.images.jpg.large_image_url || x.images.jpg.image_url)) || "",
+              score: x.score ? Number(x.score).toFixed(1) : "",
+              badge: isUp ? (yr ? `预计 ${yr}` : "即将上线") : "当季热播",
+              genres: Array.isArray(x.genres) ? x.genres.slice(0, 3).map((g) => g.name) : [],
+              synopsis: mwStripHtml(x.synopsis).slice(0, 140),
+              source: "MyAnimeList"
+            };
+          });
+        }
+      } else if (tab === "streaming") {
+        const today = new Date().toISOString().slice(0, 10);
+        const data = await mwFetchJson(`https://api.tvmaze.com/schedule/web?date=${today}`, 8000);
+        const raw = Array.isArray(data) ? data : [];
+        const seenShow = new Set();
+        const shows = [];
+        raw.forEach((ep) => {
+          const sh = ep && ep._embedded && ep._embedded.show;
+          if (!sh || seenShow.has(sh.id) || !sh.image || !(sh.image.original || sh.image.medium)) return;
+          seenShow.add(sh.id);
+          const chName = (sh.webChannel && sh.webChannel.name) || (sh.network && sh.network.name) || "Streaming";
+          const lang = String(sh.language || "");
+          const countryCode = (sh.webChannel && sh.webChannel.country && sh.webChannel.country.code) || (sh.network && sh.network.country && sh.network.country.code) || "";
+          let wt = "美剧";
+          let reg = countryCode || "欧美";
+          if (lang === "Japanese" || countryCode === "JP") { wt = "日剧"; reg = "日本"; }
+          else if (lang === "Korean" || countryCode === "KR") { wt = "韩剧"; reg = "韩国"; }
+          else if (countryCode === "US") { reg = "美国"; }
+          else if (countryCode === "GB") { reg = "英国"; }
+          const isMajor = /netflix|disney|apple tv|prime|hbo|max|hulu|tving|coupang|tvn/i.test(chName);
+          shows.push({
+            _rankScore: (isMajor ? 50 : 0) + (Number(sh.weight) || 0) + ((sh.rating && sh.rating.average) ? sh.rating.average * 8 : 0),
+            title: sh.name || "未命名剧集",
+            alt_titles: sh.name || "",
+            work_type: wt,
+            year: sh.premiered ? String(sh.premiered).slice(0, 4) : today.slice(0, 4),
+            region: reg,
+            director: chName,
+            poster_url: sh.image.original || sh.image.medium,
+            score: (sh.rating && sh.rating.average) ? Number(sh.rating.average).toFixed(1) : "",
+            badge: `${chName} · ${ep.airdate || today}`,
+            genres: Array.isArray(sh.genres) ? sh.genres.slice(0, 3) : [],
+            synopsis: mwStripHtml(sh.summary).slice(0, 140),
+            source: "TVMaze"
+          });
+        });
+        shows.sort((a, b) => b._rankScore - a._rankScore);
+        items = shows.slice(0, 18);
+      }
+      if (!items.length) error = "暂未拉取到最新榜单数据，请检查网络后点右侧「刷新榜单」重试。";
+    } catch (e) {
+      error = "榜单接口请求失败，请稍后重试。";
+    }
+
+    mwHotCache[tab] = { at: Date.now(), items, error };
+    mwHotLoading = false;
+    window.renderMediaWorksModule();
+  }
+
+  window.mwSetViewMode = function (m) {
+    mwViewMode = m;
+    if (m === "hot" && mwHotTab !== "local" && !mwHotCache[mwHotTab]) {
+      mwFetchHotFeed(mwHotTab, false);
+      return;
+    }
+    window.renderMediaWorksModule();
+  };
+
+  window.mwSetHotTab = function (tab) {
+    mwHotTab = tab;
+    if (tab !== "local" && !mwHotCache[tab]) {
+      mwFetchHotFeed(tab, false);
+      return;
+    }
+    window.renderMediaWorksModule();
+  };
+
+  window.mwRefreshHotFeed = function () {
+    mwFetchHotFeed(mwHotTab, true);
+  };
+
+  window.mwAddHotWorkToLibrary = function (idx) {
+    const cache = mwHotCache[mwHotTab];
+    const item = cache && Array.isArray(cache.items) ? cache.items[idx] : null;
+    if (!item) return;
+    const works = buildUnifiedWorks();
+    const existing = mwFindExistingWork(works, item.title, item.alt_titles);
+    if (existing) {
+      window.mwOpenDetail(existing._key);
+      return;
+    }
+    const list = ensureMediaWorks();
+    const newId = nextMwId(list);
+    const today = new Date().toISOString().slice(0, 10);
+    list.unshift({
+      id: newId,
+      title: item.title,
+      alt_titles: item.alt_titles || "",
+      work_type: MW_TYPES.includes(item.work_type) ? item.work_type : "动画",
+      curated_status: "策展中",
+      year: item.year || "",
+      region: item.region || "",
+      director: item.director || "",
+      physical_video: item.badge ? `新鲜热播雷达收录 · ${item.badge}` : "新鲜热播雷达收录",
+      poster_url: item.poster_url || "",
+      album_cover_url: "",
+      poster_query: (String(item.alt_titles || "").split(/[,，/;|]+/)[0] || "").trim() || item.title,
+      album_query: `${(String(item.alt_titles || "").split(/[,，/;|]+/)[0] || "").trim() || item.title} soundtrack`,
+      memory_note: item.synopsis || "",
+      scenes: "",
+      updated_at: today
+    });
+    mwSave(`已从新鲜热播收入作品库：${item.title}`);
+  };
 
   if (!window.__mwKeybindAttached) {
     window.__mwKeybindAttached = true;
