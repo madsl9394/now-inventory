@@ -30876,7 +30876,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
   }
 
   function matchesAssetFilter(w, key) {
-    if (key === "missing_art") return !w._isAuto && (!w.poster_url || isPollutedPoster(w) || !w.album_cover_url);
+    if (key === "missing_art") return !w._isAuto && (!w.poster_url || !w.album_cover_url);
     if (key === "has_cd") return (w._music || []).length > 0;
     if (key === "has_rec") return (w._sessions || []).length > 0;
     if (key === "need_lossless") return (w._reclist || []).some((t) => (t.source_status || "待找无损") === "待找无损");
@@ -33008,7 +33008,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     const totalMu = works.reduce((acc, w) => acc + w._music.length, 0);
     const totalSess = works.reduce((acc, w) => acc + w._sessions.length, 0);
     const totalCurated = works.filter((w) => !w._isAuto && (w.curated_status === "已成专柜" || w.curated_status === "书店常驻")).length;
-    const missingArtCount = works.filter((w) => !w._isAuto && (!w.poster_url || isPollutedPoster(w) || !w.album_cover_url)).length;
+    const missingArtCount = works.filter((w) => !w._isAuto && (!w.poster_url || !w.album_cover_url)).length;
     const allRecList = (typeof DB !== "undefined" && DB && Array.isArray(DB.recording_list)) ? DB.recording_list : [];
     const missingTrackArtCount = allRecList.filter((t) => !t.cover_url).length;
 
@@ -33904,7 +33904,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
   window.mwEnrichMissingArtwork = async function (silent) {
     if (mwEnriching || mwFetchState.running) return;
     const list = ensureMediaWorks();
-    const targets = list.filter((w) => !w.poster_url || isPollutedPoster(w) || !w.album_cover_url);
+    const targets = list.filter((w) => !w.poster_url || !w.album_cover_url);
     const rawTargets = targets.length ? targets : (silent ? [] : list);
     if (!rawTargets.length) {
       if (!silent) mwToast("当前全部作品均已有官方海报与专辑封面（如需重抓可在编辑弹窗单独检索）");
