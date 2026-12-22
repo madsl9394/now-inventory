@@ -27417,6 +27417,99 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
   const MW_TYPES = ["电影", "日剧", "韩剧", "美剧", "动画", "游戏", "纪录片", "广告·综艺"];
   const MW_STATUSES = ["策展中", "待补音源", "已成专柜", "书店常驻"];
 
+  const DEFAULT_MEDIA_WORKS_SEED = [
+    {
+      id: "WRK-001",
+      title: "花样年华",
+      alt_titles: "In the Mood for Love, 花樣年華",
+      work_type: "电影",
+      curated_status: "书店常驻",
+      year: "2000",
+      region: "中国香港",
+      director: "王家卫 · 梅林茂 / Michael Galasso",
+      physical_video: "适合搭配日版 LD / VHS 或原声 CD 专柜展陈",
+      poster_url: "",
+      memory_note: "弦乐华尔兹与拉丁爵士交织的克制与暧昧。极适合用模拟暖声铬带（Type II）录制一盘深夜独处专享带，放在书店核心试听角。",
+      scenes: "00:24:10 | 窄巷买云吞面擦肩而过 | Yumeji's Theme\n00:58:40 | 2046 房门外的克制告别 | Quizás, Quizás, Quizás\n01:31:20 | 吴哥窟树洞倾诉秘密 | Angkor Wat Theme I",
+      updated_at: "2026-12-21"
+    },
+    {
+      id: "WRK-002",
+      title: "悠长假期",
+      alt_titles: "Long Vacation, ロングバケーション, 长假",
+      work_type: "日剧",
+      curated_status: "书店常驻",
+      year: "1996",
+      region: "日本",
+      director: "永山耕三 · 日向大介 (CAGNET) / 久保田利伸",
+      physical_video: "90 年代日剧黄金时代代表作，适合搭配原声 CD 与自录 MD",
+      poster_url: "",
+      memory_note: "「人生不如意的时候，就当做是老天给的长假。」从轻快律动的片头到濑名公寓里的钢琴独奏，最适合做成一张 74 分钟 MD 随身听循环。",
+      scenes: "00:01:20 | 经典片头快切与海边弹力球 | LA·LA·LA LOVE SONG\n00:35:00 | 濑名与小南阳台弹琴对话 | Close to You ~ Sena's Piano II\n00:41:15 | 夜晚街头独白与重逢 | Here We Are Again",
+      updated_at: "2026-12-21"
+    },
+    {
+      id: "WRK-003",
+      title: "星际牛仔",
+      alt_titles: "Cowboy Bebop, カウボーイビバップ",
+      work_type: "动画",
+      curated_status: "已成专柜",
+      year: "1998",
+      region: "日本",
+      director: "渡边信一郎 · 菅野洋子 (Seatbelts)",
+      physical_video: "高动态爵士与蓝调原声，极适合 DAT / 高档金属带 (Type IV) 测试动态",
+      poster_url: "",
+      memory_note: "爵士、蓝调、太空西部片美学的天花板。铜管爆发力与低频弹性是检验老式座机与耳机瞬态的绝佳试音曲库。",
+      scenes: "00:00:00 | 3, 2, 1, Let's Jam! 标志性开场 | Tank!\n00:22:30 | 片尾黑胶质感蓝调余韵 | The Real Folk Blues\n00:19:40 | 第 5 话教堂坠落后的萨克斯独奏 | Space Lion",
+      updated_at: "2026-12-21"
+    },
+    {
+      id: "WRK-004",
+      title: "First Love 初恋",
+      alt_titles: "First Love, 初恋, First Love Hatsukoi",
+      work_type: "日剧",
+      curated_status: "策展中",
+      year: "2022",
+      region: "日本",
+      director: "寒竹百合 · 宇多田光",
+      physical_video: "剧中贯穿 CD 随身听 (Discman) 与实体光盘记忆线索",
+      poster_url: "",
+      memory_note: "以宇多田光跨越二十年的两首名曲为骨架展开的北海道冬日记忆。剧中频繁出现的 CD 随身听与磁带意象，天然契合音乐书店主题。",
+      scenes: "00:46:10 | 札幌冬夜出租车与耳机回响 | First Love\n00:52:00 | 跨越 15 年的机场与雪地重逢 | 初恋 (Hatsukoi)",
+      updated_at: "2026-12-21"
+    },
+    {
+      id: "WRK-005",
+      title: "沉默的舰队 北极海大海战",
+      alt_titles: "The Silent Service: The Great Sea Battle of the Arctic Ocean, 沈黙の艦隊 北極海大海戦",
+      work_type: "电影",
+      curated_status: "策展中",
+      year: "2025",
+      region: "日本",
+      director: "吉野耕平 · Ado / 宫本浩次 / まふまふ",
+      physical_video: "2025 年 9 月日本公映主题曲，MV 以蓝色海洋与送信少女为核心视觉",
+      poster_url: "",
+      memory_note: "宫本浩次词曲、まふまふ编曲、Ado 演唱的跨界合作。人声张力与辽阔海风感极强，适合收录进高解析无损转 MD / DAT 精选。",
+      scenes: "00:00:00 | 蓝色海洋航行与港口送信 MV | The Story of the Wind and I (風と私の物語)",
+      updated_at: "2026-12-21"
+    }
+  ];
+
+  const DEFAULT_WORK_TRACKS_SEED = [
+    { title: "Yumeji's Theme", artist: "Shigeru Umebayashi (梅林茂)", duration: "02:29", work_type: "电影", source_work: "花样年华", work_role: "主题曲", list_name: "花样年华 OST 精选", target_media: "磁带 Cassette" },
+    { title: "Quizás, Quizás, Quizás", artist: "Nat King Cole", duration: "02:45", work_type: "电影", source_work: "花样年华", work_role: "插曲", list_name: "花样年华 OST 精选", target_media: "磁带 Cassette" },
+    { title: "Angkor Wat Theme I", artist: "Michael Galasso", duration: "02:12", work_type: "电影", source_work: "花样年华", work_role: "OST 配乐", list_name: "花样年华 OST 精选", target_media: "磁带 Cassette" },
+    { title: "LA·LA·LA LOVE SONG", artist: "久保田利伸 with Naomi Campbell", duration: "04:40", work_type: "日剧", source_work: "悠长假期", work_role: "主题曲", list_name: "悠长假期 90s 日剧精选", target_media: "MD" },
+    { title: "Close to You ~ Sena's Piano II", artist: "CAGNET (日向大介)", duration: "03:20", work_type: "日剧", source_work: "悠长假期", work_role: "OST 配乐", list_name: "悠长假期 90s 日剧精选", target_media: "MD" },
+    { title: "Here We Are Again", artist: "CAGNET (日向大介)", duration: "03:56", work_type: "日剧", source_work: "悠长假期", work_role: "插曲", list_name: "悠长假期 90s 日剧精选", target_media: "MD" },
+    { title: "Tank!", artist: "Seatbelts (菅野洋子)", duration: "03:30", work_type: "动画", source_work: "星际牛仔", work_role: "片头 OP", list_name: "Cowboy Bebop 爵士试音带", target_media: "DAT" },
+    { title: "The Real Folk Blues", artist: "Seatbelts feat. 山根麻衣", duration: "06:16", work_type: "动画", source_work: "星际牛仔", work_role: "片尾 ED", list_name: "Cowboy Bebop 爵士试音带", target_media: "DAT" },
+    { title: "Space Lion", artist: "Seatbelts (菅野洋子)", duration: "07:10", work_type: "动画", source_work: "星际牛仔", work_role: "OST 配乐", list_name: "Cowboy Bebop 爵士试音带", target_media: "DAT" },
+    { title: "First Love", artist: "宇多田光", duration: "04:18", work_type: "日剧", source_work: "First Love 初恋", work_role: "主题曲", list_name: "First Love 初恋原声记忆", target_media: "MD" },
+    { title: "初恋 (Hatsukoi)", artist: "宇多田光", duration: "04:40", work_type: "日剧", source_work: "First Love 初恋", work_role: "插曲", list_name: "First Love 初恋原声记忆", target_media: "MD" },
+    { title: "The Story of the Wind and I (風と私の物語)", artist: "Ado", duration: "04:20", work_type: "电影", source_work: "沉默的舰队 北极海大海战", work_role: "主题曲", list_name: "Ado / 现代日影主题曲", target_media: "MD" }
+  ];
+
   let mwTypeFilter = "ALL";
   let mwStatusFilter = "ALL";
   let mwQuery = "";
@@ -27439,8 +27532,50 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
       .replace(/[《》「」『』【】()（）\[\]·•\-_:：/\\,，。!！?？\s]+/g, "");
   }
 
+  function seedStarterWorksIfNeeded() {
+    if (typeof DB === "undefined" || !DB) return;
+    if (!Array.isArray(DB.media_works)) DB.media_works = [];
+    if (DB.media_works.length === 0 && !DB._mw_seeded_once) {
+      DB.media_works = JSON.parse(JSON.stringify(DEFAULT_MEDIA_WORKS_SEED));
+      DB._mw_seeded_once = true;
+      if (!Array.isArray(DB.recording_list)) DB.recording_list = [];
+      const existingTitles = new Set(DB.recording_list.map((t) => mwNorm(t.title)));
+      let maxRl = 0;
+      DB.recording_list.forEach((x) => {
+        const m = String(x.id || "").match(/^RL-(\d+)$/i);
+        if (m) maxRl = Math.max(maxRl, parseInt(m[1], 10));
+      });
+      const today = new Date().toISOString().slice(0, 10);
+      DEFAULT_WORK_TRACKS_SEED.forEach((tr) => {
+        if (!existingTitles.has(mwNorm(tr.title))) {
+          maxRl += 1;
+          DB.recording_list.push({
+            id: "RL-" + String(maxRl).padStart(3, "0"),
+            title: tr.title,
+            artist: tr.artist,
+            duration: tr.duration,
+            work_type: tr.work_type,
+            source_work: tr.source_work,
+            work_role: tr.work_role,
+            list_name: tr.list_name,
+            source_status: "待找无损",
+            target_media: tr.target_media,
+            priority: "P1",
+            notes: "",
+            created_at: today
+          });
+          existingTitles.add(mwNorm(tr.title));
+        }
+      });
+      try {
+        if (typeof saveDbToLocalStorage === "function") saveDbToLocalStorage(DB, { silent: true });
+      } catch (e) {}
+    }
+  }
+
   function ensureMediaWorks() {
     if (typeof DB === "undefined" || !DB) return [];
+    seedStarterWorksIfNeeded();
     if (!Array.isArray(DB.media_works)) DB.media_works = [];
     return DB.media_works;
   }
