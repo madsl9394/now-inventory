@@ -31595,6 +31595,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     return data
       .filter((x) => x && x.show && x.show.image && (x.show.image.original || x.show.image.medium))
       .map((x) => ({
+        id: x.show.id || 0,
         url: x.show.image.original || x.show.image.medium,
         year: x.show.premiered ? parseInt(String(x.show.premiered).slice(0, 4), 10) : 0,
         label: [x.show.name, x.show.premiered ? String(x.show.premiered).slice(0, 4) : ""].filter(Boolean).join(" · ")
@@ -31610,6 +31611,22 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
       if (exact) return exact.url;
     }
     return list[0].url;
+  }
+
+  async function searchTvMazeShowImages(showId, label, stats) {
+    if (!showId) return [];
+    const data = await mwFetchJson(`https://api.tvmaze.com/shows/${showId}/images`, 6000);
+    if (!Array.isArray(data)) return [];
+    if (stats) stats.okReqs++;
+    const typeRank = { poster: 1, background: 2, banner: 3, typography: 4 };
+    return data
+      .filter((x) => x && x.resolutions && (x.resolutions.original?.url || x.resolutions.medium?.url))
+      .sort((a, b) => (typeRank[a.type] || 9) - (typeRank[b.type] || 9))
+      .slice(0, 12)
+      .map((x) => ({
+        url: x.resolutions.original?.url || x.resolutions.medium?.url,
+        label: [label, x.type === "poster" ? "海报" : (x.type === "background" ? "剧照" : (x.type || ""))].filter(Boolean).join(" · ")
+      }));
   }
 
   async function searchItunesMedia(term, media, entity, country, limit, stats) {
@@ -35390,13 +35407,23 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
       } else if (type === "日剧" || type === "韩剧" || type === "美剧" || type === "英剧") {
         const tvList = await searchTvMazeList(qTrim);
         tvList.forEach((x) => pushOpt(x.url, x.label));
-        if (uniq.length < 4) {
-          const itTv = await searchItunesMedia(qTrim, "tvShow", "tvSeason", "us", 6);
-          itTv.forEach((r) => {
-            if (r.artworkUrl100 && !/\/Music/i.test(r.artworkUrl100)) {
-              pushOpt(hiResArt(r.artworkUrl100, true), r.collectionName || r.trackName || r.artistName);
-            }
-          });
+        const topShows = tvList.filter((x) => x.id).slice(0, 2);
+        for (const sh of topShows) {
+          if (uniq.length >= 12) break;
+          const gallery = await searchTvMazeShowImages(sh.id, sh.label);
+          gallery.forEach((g) => pushOpt(g.url, g.label));
+        }
+        if (uniq.length < 6) {
+          const stores = type === "日剧" ? ["jp", "us"] : (type === "韩剧" ? ["kr", "us"] : ["us", "jp"]);
+          for (const st of stores) {
+            if (uniq.length >= 8) break;
+            const itTv = await searchItunesMedia(qTrim, "tvShow", "tvSeason", st, 6);
+            itTv.forEach((r) => {
+              if (r.artworkUrl100 && !/\/Music/i.test(r.artworkUrl100)) {
+                pushOpt(hiResArt(r.artworkUrl100, true), r.collectionName || r.trackName || r.artistName);
+              }
+            });
+          }
         }
       } else {
         let itMv = await searchItunesMedia(qTrim, "movie", "movie", "us", 6);
