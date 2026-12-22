@@ -31033,6 +31033,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
   }
   let mwDetailKey = null;
   let mwDetailEdition = "ALL";
+  let mwDetailRestored = false;
   let mwEditingId = null;
   let mwEnriching = false;
   let mwFetchState = { running: false, cancel: false, done: 0, total: 0, matched: 0, syncedTracks: 0, emptyCount: 0, errCount: 0, consecutiveErr: 0, current: "" };
@@ -33150,6 +33151,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
       .mw-table tr:hover td { background:rgba(0,240,255,0.05); cursor:pointer; }
 
       .mw-modal-backdrop { position:fixed; inset:0; z-index:9400; background:rgba(3,6,12,0.82); display:none; align-items:center; justify-content:center; padding:18px; }
+      #mwEditModal { z-index:9520; }
       .mw-modal-backdrop.open { display:flex; }
       .mw-modal { width:min(880px, 100%); max-height:90vh; overflow-y:auto; overscroll-behavior:contain; background:#0b101b; border:1px solid var(--cyan); box-shadow:0 0 28px rgba(0,240,255,0.18); padding:0 18px 18px; display:flex; flex-direction:column; gap:14px; }
       .mw-modal-hd { position:sticky; top:0; z-index:20; display:flex; align-items:center; justify-content:space-between; gap:10px; margin:0 -18px; padding:14px 18px 12px; background:#0b101b; border-bottom:1px solid rgba(0,240,255,0.28); box-shadow:0 4px 16px rgba(3,6,12,0.65); flex-shrink:0; }
@@ -33671,7 +33673,28 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
       </div>
     `;
 
-    if (mwDetailKey && document.getElementById("mwDetailModal")?.classList.contains("open")) {
+    if (!mwDetailRestored) {
+      mwDetailRestored = true;
+      try {
+        const savedKey = sessionStorage.getItem("NOW_MW_OPEN_DETAIL_KEY");
+        const savedEd = sessionStorage.getItem("NOW_MW_OPEN_DETAIL_EDITION") || "ALL";
+        const activeTab = localStorage.getItem("NOW_ACTIVE_TAB") || "";
+        const viewEl = document.getElementById("view-mediaworks");
+        const isMwVisible = (activeTab === "mediaworks") || (viewEl && viewEl.classList.contains("active"));
+        if (savedKey && isMwVisible) {
+          const hit = works.find((w) => w._key === savedKey);
+          if (hit) {
+            mwDetailKey = savedKey;
+            mwDetailEdition = savedEd;
+            renderDetailModalContent(hit);
+            document.getElementById("mwDetailModal")?.classList.add("open");
+          } else {
+            sessionStorage.removeItem("NOW_MW_OPEN_DETAIL_KEY");
+            sessionStorage.removeItem("NOW_MW_OPEN_DETAIL_EDITION");
+          }
+        }
+      } catch (e) {}
+    } else if (mwDetailKey && document.getElementById("mwDetailModal")?.classList.contains("open")) {
       const cur = works.find((w) => w._key === mwDetailKey);
       if (cur) renderDetailModalContent(cur);
     }
@@ -34953,6 +34976,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
 
   window.mwSetDetailEdition = function (edKey) {
     mwDetailEdition = edKey || "ALL";
+    try { sessionStorage.setItem("NOW_MW_OPEN_DETAIL_EDITION", mwDetailEdition); } catch (e) {}
     if (!mwDetailKey) return;
     const works = buildUnifiedWorks();
     const w = works.find((x) => x._key === mwDetailKey);
@@ -34965,6 +34989,10 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     if (!w) return;
     if (mwDetailKey !== key) mwDetailEdition = "ALL";
     mwDetailKey = key;
+    try {
+      sessionStorage.setItem("NOW_MW_OPEN_DETAIL_KEY", key);
+      sessionStorage.setItem("NOW_MW_OPEN_DETAIL_EDITION", mwDetailEdition);
+    } catch (e) {}
     renderDetailModalContent(w);
     const detBody = document.getElementById("mwDetailModalBody");
     if (detBody) detBody.scrollTop = 0;
@@ -34972,6 +35000,12 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
   };
 
   window.mwCloseDetailModal = function () {
+    mwDetailKey = null;
+    mwDetailEdition = "ALL";
+    try {
+      sessionStorage.removeItem("NOW_MW_OPEN_DETAIL_KEY");
+      sessionStorage.removeItem("NOW_MW_OPEN_DETAIL_EDITION");
+    } catch (e) {}
     document.getElementById("mwDetailModal")?.classList.remove("open");
   };
 
