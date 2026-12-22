@@ -25789,16 +25789,61 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     document.body.appendChild(el);
   }
 
+  let rlBpLinkCache = null; // { platform, platform_label, kind, list_name, target_track_id, tracks, mode: 'track'|'album', url }
+  let rlBpImportedMeta = new Map(); // lineKey -> { source_work, notes }
+
+  function getRlMusicWorkerUrl() {
+    try {
+      const a = (localStorage.getItem("NOW_SPEC_WORKER_URL") || "").trim();
+      if (a) return a.replace(/\/+$/, "");
+      const b = (localStorage.getItem("NOW_JP_CF_TRACK_URL") || "").trim();
+      if (b) return b.replace(/\/+$/, "");
+    } catch (_) {}
+    if (typeof DB !== "undefined" && DB && DB.jp_cf_track_url) {
+      return String(DB.jp_cf_track_url).trim().replace(/\/+$/, "");
+    }
+    return "";
+  }
+
+  function detectMusicPlatformUrl(text) {
+    const first = String(text || "").trim().split(/\r?\n/).map(s => s.trim()).find(Boolean) || "";
+    if (!/^https?:\/\//i.test(first)) return null;
+    try {
+      const u = new URL(first);
+      const h = u.hostname.toLowerCase();
+      if (/(?:music|itunes)\.apple\.com$/i.test(h)) return { platform: "apple_music", label: "Apple Music", url: first };
+      if (/spotify\.com$/i.test(h)) return { platform: "spotify", label: "Spotify", url: first };
+      if (/(?:youtube\.com|youtu\.be)$/i.test(h)) return { platform: "youtube_music", label: "YouTube Music", url: first };
+    } catch (_) {}
+    return null;
+  }
+
   function ensureBatchPasteModal() {
     if (document.getElementById("rlBatchPasteModal")) return;
     const el = document.createElement("div");
     el.id = "rlBatchPasteModal";
     el.className = "modal-backdrop";
     el.innerHTML = `
-      <div class="modal" style="max-width:660px;width:95%;">
+      <div class="modal" style="max-width:680px;width:95%;">
         <div class="modal-header">
-          <h2>BATCH_PASTE // 批量粘贴导入待录列表</h2>
+          <h2>BATCH_PASTE // 批量导入待录列表（链接 / Roon 文件 / 文本）</h2>
           <button class="btn btn-sm" onclick="closeRlBatchPasteModal()">✕</button>
+        </div>
+        <div style="background:rgba(0,240,255,0.05);border:1px solid rgba(0,240,255,0.28);padding:9px 10px;margin-bottom:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;font-family:var(--font-mono);font-size:10.5px;color:var(--cyan);">
+            <span>LINK_OR_FILE // 粘贴 Apple Music / YouTube Music / Spotify 分享链接，或导入 Roon / M3U 文件</span>
+            <button type="button" class="rec-mini-btn" onclick="if(typeof configureSpecWorkerUrl==='function')configureSpecWorkerUrl()" title="配置或查看 Cloudflare Worker 地址">Worker 设置</button>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+            <input id="rlBpLinkInp" placeholder="粘贴 Apple Music / YouTube Music / Spotify 专辑或歌单链接..." style="flex:1;min-width:220px;height:32px;padding:0 8px;font-size:12px;" onkeydown="if(event.key==='Enter'){event.preventDefault();rlParseMusicLinkFromModal();}">
+            <button type="button" class="btn btn-sm btn-cyan" id="rlBpParseBtn" onclick="rlParseMusicLinkFromModal()">解析链接</button>
+            <label class="btn btn-sm" style="cursor:pointer;margin:0;" title="支持 Roon 导出的 Soundiiz CSV、M3U/M3U8、Apple Music 导出的 TXT">
+              导入文件 (.csv/.m3u/.txt)
+              <input type="file" id="rlBpFileInp" accept=".csv,.m3u,.m3u8,.txt" style="display:none;" onchange="rlHandlePlaylistFile(this.files && this.files[0]);this.value='';">
+            </label>
+          </div>
+          <div id="rlBpLinkStatus" style="margin-top:6px;font-family:var(--font-mono);font-size:11px;color:var(--muted);display:none;"></div>
+          <div id="rlBpModeSwitch" style="margin-top:6px;display:none;gap:6px;flex-wrap:wrap;align-items:center;"></div>
         </div>
         <div class="form-grid">
           <div class="form-group full"><label>归入待录列表名称（留空则进入「零散单曲灵感池」）</label><input id="rlBpListName" list="rlListNameSuggestions" placeholder="如：90s 日剧雨夜精选 / Cowboy Bebop OST 整专"></div>
@@ -25808,16 +25853,17 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
           <div class="form-group"><label>默认意向媒介</label>
             <select id="rlBpMedia">${RL_MEDIA_OPTS.map(m => `<option value="${rlEsc(m.id)}">${rlEsc(m.label)}</option>`).join("")}</select>
           </div>
-          <div class="form-group full">
-            <label>粘贴歌单文本（每行 1 首，自动识别序号、歌名 - 艺人 与 04:15 时长）</label>
+          <div class="form-group full" id="rlBpDropZone" ondragover="event.preventDefault();this.style.outline='1px dashed var(--cyan)';" ondragleave="this.style.outline='';" ondrop="event.preventDefault();this.style.outline='';rlHandlePlaylistFile(event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0]);">
+            <label>歌单曲目预览 / 手动粘贴区（可直接把 Roon 导出的 .csv/.m3u 拖入此处，或粘贴链接/文本）</label>
             <textarea id="rlBpText" rows="8" placeholder="示例：
 1. Tank! - Seatbelts 03:30
 2. Plastic Love - 竹内玛莉亚 04:53
 3. Stay With Me - 松原美纪
-4. First Love / 宇多田光 (04:18)" oninput="rlUpdateBatchPastePreview()"></textarea>
+4. First Love / 宇多田光 (04:18)
+（也可直接粘贴 Apple Music / YouTube Music / Spotify 链接，会自动识别）" oninput="rlUpdateBatchPastePreview()"></textarea>
           </div>
         </div>
-        <div id="rlBpPreview" style="margin-top:8px;font-family:var(--font-mono);font-size:11px;color:var(--cyan);">等待粘贴歌单文本...</div>
+        <div id="rlBpPreview" style="margin-top:8px;font-family:var(--font-mono);font-size:11px;color:var(--cyan);">等待粘贴歌单文本、分享链接或拖入文件...</div>
         <div class="modal-footer">
           <button type="button" class="btn" onclick="closeRlBatchPasteModal()">取消</button>
           <button type="button" class="btn btn-primary" onclick="rlConfirmBatchPaste()">批量导入待录清单</button>
@@ -26260,11 +26306,283 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     else renderRecordingListModule();
   };
 
+  function setRlBpLinkStatus(msg, color) {
+    const el = document.getElementById("rlBpLinkStatus");
+    if (!el) return;
+    if (!msg) { el.style.display = "none"; el.textContent = ""; return; }
+    el.style.display = "block";
+    el.style.color = color || "var(--cyan)";
+    el.textContent = msg;
+  }
+
+  function applyParsedTracksToModal(tracks, opts) {
+    rlBpImportedMeta = new Map();
+    const lines = tracks.map((t, i) => {
+      const title = String(t.title || "").trim();
+      const artist = String(t.artist || "").trim();
+      const dur = rlFmtDur(t.dur_sec || 240);
+      const line = artist ? `${i + 1}. ${title} - ${artist} ${dur}` : `${i + 1}. ${title} ${dur}`;
+      rlBpImportedMeta.set(`${title}__${artist}`.toLowerCase(), {
+        source_work: t.source_work || "",
+        notes: t.notes || ""
+      });
+      return line;
+    });
+    const txtEl = document.getElementById("rlBpText");
+    if (txtEl) txtEl.value = lines.join("\n");
+    const listInp = document.getElementById("rlBpListName");
+    if (listInp && opts && opts.listName && !listInp.value.trim()) {
+      listInp.value = opts.listName;
+    }
+    const srcSel = document.getElementById("rlBpSource");
+    if (srcSel && opts && opts.sourceStatus && RL_SOURCE_STATUSES.includes(opts.sourceStatus)) {
+      srcSel.value = opts.sourceStatus;
+    }
+    rlUpdateBatchPastePreview();
+  }
+
+  function renderRlBpModeSwitch() {
+    const box = document.getElementById("rlBpModeSwitch");
+    if (!box) return;
+    const c = rlBpLinkCache;
+    if (!c || c.kind !== "album_with_track" || !c.target_track_id || !Array.isArray(c.tracks) || c.tracks.length <= 1) {
+      box.style.display = "none";
+      box.innerHTML = "";
+      return;
+    }
+    box.style.display = "flex";
+    box.innerHTML = `
+      <span style="font-family:var(--font-mono);font-size:10.5px;color:var(--amber);">检测到专辑内单曲链接：</span>
+      <button type="button" class="btn btn-sm ${c.mode === "track" ? "btn-cyan" : ""}" onclick="rlSwitchAppleMusicMode('track')">仅导入此单曲 (1 首)</button>
+      <button type="button" class="btn btn-sm ${c.mode === "album" ? "btn-cyan" : ""}" onclick="rlSwitchAppleMusicMode('album')">导入整张专辑 (${c.tracks.length} 首)</button>
+    `;
+  }
+
+  window.rlSwitchAppleMusicMode = function (mode) {
+    if (!rlBpLinkCache || !Array.isArray(rlBpLinkCache.tracks)) return;
+    rlBpLinkCache.mode = mode;
+    const listInp = document.getElementById("rlBpListName");
+    if (mode === "track") {
+      const hit = rlBpLinkCache.tracks.find(t => String(t.id) === String(rlBpLinkCache.target_track_id)) || rlBpLinkCache.tracks[0];
+      if (listInp && listInp.value === rlBpLinkCache.list_name) listInp.value = "";
+      applyParsedTracksToModal(hit ? [hit] : [], { sourceStatus: rlBpLinkCache.default_source_status });
+    } else {
+      if (listInp && !listInp.value.trim()) listInp.value = rlBpLinkCache.list_name || "";
+      applyParsedTracksToModal(rlBpLinkCache.tracks, { listName: rlBpLinkCache.list_name, sourceStatus: rlBpLinkCache.default_source_status });
+    }
+    renderRlBpModeSwitch();
+  };
+
+  window.rlParseMusicLinkFromModal = async function (overrideUrl) {
+    const inp = document.getElementById("rlBpLinkInp");
+    const raw = (overrideUrl || (inp && inp.value) || "").trim();
+    const detected = detectMusicPlatformUrl(raw);
+    if (!detected) {
+      setRlBpLinkStatus("请粘贴有效的 Apple Music / YouTube Music / Spotify 分享链接", "var(--amber)");
+      return;
+    }
+    if (inp && inp.value.trim() !== detected.url) inp.value = detected.url;
+    const workerBase = getRlMusicWorkerUrl();
+    if (!workerBase) {
+      setRlBpLinkStatus("尚未配置 Cloudflare Worker 地址：请点右上角「Worker 设置」填入你的 Worker 域名，并确认已部署 /api/music-parse", "var(--amber)");
+      return;
+    }
+    const btn = document.getElementById("rlBpParseBtn");
+    if (btn) { btn.disabled = true; btn.textContent = "解析中..."; }
+    setRlBpLinkStatus(`正在通过 Worker 解析 ${detected.label} 链接...`, "var(--cyan)");
+    try {
+      const headers = {};
+      try {
+        const sec = (localStorage.getItem("NOW_JP_CF_TRACK_SECRET") || "").trim();
+        if (sec) headers["X-Worker-Secret"] = sec;
+      } catch (_) {}
+      const endpoint = `${workerBase}/api/music-parse?url=${encodeURIComponent(detected.url)}`;
+      const res = await fetch(endpoint, { headers });
+      if (res.status === 404) {
+        setRlBpLinkStatus("当前 Worker 尚未部署 /api/music-parse 接口（返回 404），请将最新 Worker 代码粘贴部署到 Cloudflare", "var(--amber)");
+        return;
+      }
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok || !Array.isArray(data.tracks) || !data.tracks.length) {
+        setRlBpLinkStatus(data.error || `解析失败（HTTP ${res.status}）`, "var(--crimson)");
+        return;
+      }
+      rlBpLinkCache = {
+        ...data,
+        url: detected.url,
+        mode: (data.kind === "album_with_track" && data.target_track_id) ? "track" : "album"
+      };
+      const tracksWithNote = data.tracks.map(t => ({
+        ...t,
+        notes: detected.url
+      }));
+      rlBpLinkCache.tracks = tracksWithNote;
+      if (rlBpLinkCache.mode === "track") {
+        const hit = tracksWithNote.find(t => String(t.id) === String(data.target_track_id)) || tracksWithNote[0];
+        applyParsedTracksToModal(hit ? [hit] : [], { sourceStatus: data.default_source_status });
+      } else {
+        applyParsedTracksToModal(tracksWithNote, { listName: data.list_name || "", sourceStatus: data.default_source_status });
+      }
+      renderRlBpModeSwitch();
+      setRlBpLinkStatus(
+        `已解析 ${data.platform_label || detected.label}：${data.list_name ? `「${data.list_name}」· ` : ""}共 ${data.tracks.length} 首${data.note ? `（${data.note}）` : ""} · 音源已自动设为「${data.default_source_status || "待找无损"}」`,
+        "var(--green)"
+      );
+    } catch (err) {
+      setRlBpLinkStatus("解析请求失败：" + (err && err.message ? err.message : String(err)), "var(--crimson)");
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = "解析链接"; }
+    }
+  };
+
+  function parseCsvRows(text) {
+    const rows = [];
+    let row = [], cell = "", inQuotes = false;
+    const s = String(text || "").replace(/^\uFEFF/, "");
+    for (let i = 0; i < s.length; i++) {
+      const ch = s[i];
+      if (inQuotes) {
+        if (ch === '"' && s[i + 1] === '"') { cell += '"'; i++; }
+        else if (ch === '"') inQuotes = false;
+        else cell += ch;
+      } else {
+        if (ch === '"') inQuotes = true;
+        else if (ch === ",") { row.push(cell.trim()); cell = ""; }
+        else if (ch === "\n" || ch === "\r") {
+          if (ch === "\r" && s[i + 1] === "\n") i++;
+          row.push(cell.trim());
+          if (row.some(Boolean)) rows.push(row);
+          row = []; cell = "";
+        } else cell += ch;
+      }
+    }
+    row.push(cell.trim());
+    if (row.some(Boolean)) rows.push(row);
+    return rows;
+  }
+
+  function parseImportedPlaylistFile(filename, content) {
+    const ext = (filename.split(".").pop() || "").toLowerCase();
+    const baseName = filename.replace(/\.[^.]+$/, "").trim();
+    const tracks = [];
+    let inferredSource = "无损就绪";
+
+    // 1. M3U / M3U8
+    if (ext === "m3u" || ext === "m3u8" || /^#EXTM3U/i.test(content.trim())) {
+      const lines = content.split(/\r?\n/);
+      for (let i = 0; i < lines.length; i++) {
+        const l = lines[i].trim();
+        if (l.startsWith("#EXTINF:")) {
+          const m = l.match(/^#EXTINF:\s*(-?\d+)\s*,\s*(.+)$/);
+          if (m) {
+            const sec = Math.max(0, parseInt(m[1], 10)) || 240;
+            const raw = m[2].trim();
+            const sep = raw.match(/\s+[-—–]\s+/);
+            const artist = sep ? raw.slice(0, sep.index).trim() : "";
+            const title = sep ? raw.slice(sep.index + sep[0].length).trim() : raw;
+            if (title) tracks.push({ title, artist, source_work: baseName, dur_sec: sec });
+          }
+        }
+      }
+      return { tracks, listName: baseName, sourceStatus: "无损就绪", formatLabel: "M3U 播放列表" };
+    }
+
+    // 2. Apple Music 桌面端导出的制表符 TXT (Name\tArtist\t...\tTime)
+    const firstLine = (content.split(/\r?\n/)[0] || "");
+    if (firstLine.includes("\t")) {
+      const lines = content.split(/\r?\n/).filter(l => l.trim());
+      const headers = lines[0].split("\t").map(h => h.trim().toLowerCase());
+      const iTitle = headers.findIndex(h => /^(name|title|名称|歌曲|曲名)$/.test(h));
+      const iArtist = headers.findIndex(h => /^(artist|艺人|歌手|表演者)$/.test(h));
+      const iAlbum = headers.findIndex(h => /^(album|专辑)$/.test(h));
+      const iTime = headers.findIndex(h => /^(time|duration|时长|时间)$/.test(h));
+      if (iTitle >= 0) {
+        for (let r = 1; r < lines.length; r++) {
+          const cols = lines[r].split("\t");
+          const title = (cols[iTitle] || "").trim();
+          if (!title) continue;
+          const artist = iArtist >= 0 ? (cols[iArtist] || "").trim() : "";
+          const album = iAlbum >= 0 ? (cols[iAlbum] || "").trim() : baseName;
+          const durRaw = iTime >= 0 ? (cols[iTime] || "").trim() : "";
+          const durSec = durRaw ? rlParseDur(durRaw) : 240;
+          tracks.push({ title, artist, source_work: album, dur_sec: durSec });
+        }
+        return { tracks, listName: baseName, sourceStatus: "流媒体直录", formatLabel: "Apple Music 导出 TXT" };
+      }
+    }
+
+    // 3. CSV（兼容 Roon Export to Soundiiz CSV / Spotify Exportify CSV / 通用 CSV）
+    if (ext === "csv" || firstLine.includes(",")) {
+      const rows = parseCsvRows(content);
+      if (rows.length >= 2) {
+        const hdr = rows[0].map(h => h.toLowerCase().replace(/[^a-z0-9_\u4e00-\u9fa5]/g, ""));
+        const findCol = (rxs) => hdr.findIndex(h => rxs.some(rx => rx.test(h)));
+        const iTitle = findCol([/^(title|track|trackname|song|name|歌曲|歌名|曲名)$/]);
+        const iArtist = findCol([/^(artist|artistname|artists|艺人|歌手)$/]);
+        const iAlbum = findCol([/^(album|albumname|专辑|出处)$/]);
+        const iDurMs = findCol([/^(durationms|trackdurationms|lengthms)$/]);
+        const iDur = findCol([/^(duration|time|length|时长)$/]);
+        const isExportify = hdr.includes("trackuri") || hdr.includes("spotifyid");
+        if (isExportify) inferredSource = "待找无损";
+        if (iTitle >= 0) {
+          for (let r = 1; r < rows.length; r++) {
+            const cols = rows[r];
+            const title = (cols[iTitle] || "").trim();
+            if (!title) continue;
+            const artist = iArtist >= 0 ? (cols[iArtist] || "").trim() : "";
+            const album = iAlbum >= 0 ? (cols[iAlbum] || "").trim() : baseName;
+            let durSec = 240;
+            if (iDurMs >= 0 && cols[iDurMs]) durSec = Math.round(Number(cols[iDurMs]) / 1000) || 240;
+            else if (iDur >= 0 && cols[iDur]) durSec = rlParseDur(cols[iDur]);
+            tracks.push({ title, artist, source_work: album, dur_sec: durSec });
+          }
+          return {
+            tracks,
+            listName: baseName,
+            sourceStatus: inferredSource,
+            formatLabel: isExportify ? "Spotify CSV" : "Roon / Soundiiz CSV"
+          };
+        }
+      }
+    }
+
+    // 4. 纯文本逐行回退
+    const fallback = content.split(/\r?\n/).map(parseTrackLine).filter(Boolean);
+    return { tracks: fallback, listName: baseName, sourceStatus: "待找无损", formatLabel: "纯文本歌单" };
+  }
+
+  window.rlHandlePlaylistFile = function (file) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const content = String(reader.result || "");
+      const res = parseImportedPlaylistFile(file.name || "导入歌单", content);
+      if (!res.tracks.length) {
+        setRlBpLinkStatus(`文件「${file.name}」未解析出有效曲目`, "var(--crimson)");
+        return;
+      }
+      rlBpLinkCache = null;
+      renderRlBpModeSwitch();
+      applyParsedTracksToModal(res.tracks, { listName: res.listName, sourceStatus: res.sourceStatus });
+      setRlBpLinkStatus(
+        `已读取 ${res.formatLabel}「${file.name}」：共 ${res.tracks.length} 首 · 音源已自动设为「${res.sourceStatus}」`,
+        "var(--green)"
+      );
+    };
+    reader.readAsText(file, "UTF-8");
+  };
+
   window.rlOpenBatchPasteModal = function (prefillList) {
     ensureBatchPasteModal();
+    rlBpLinkCache = null;
+    rlBpImportedMeta = new Map();
     document.getElementById("rlBpListName").value = prefillList || "";
     document.getElementById("rlBpText").value = "";
-    document.getElementById("rlBpPreview").textContent = "等待粘贴歌单文本...";
+    const linkInp = document.getElementById("rlBpLinkInp");
+    if (linkInp) linkInp.value = "";
+    setRlBpLinkStatus("", "");
+    renderRlBpModeSwitch();
+    document.getElementById("rlBpPreview").textContent = "等待粘贴歌单文本、分享链接或拖入文件...";
     document.getElementById("rlBatchPasteModal").classList.add("open");
   };
 
@@ -26275,11 +26593,16 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
 
   window.rlUpdateBatchPastePreview = function () {
     const raw = document.getElementById("rlBpText")?.value || "";
-    const parsed = raw.split(/\r?\n/).map(parseTrackLine).filter(Boolean);
     const prev = document.getElementById("rlBpPreview");
     if (!prev) return;
+    const detected = detectMusicPlatformUrl(raw);
+    if (detected && raw.trim().split(/\r?\n/).filter(Boolean).length === 1) {
+      prev.innerHTML = `检测到 <b>${rlEsc(detected.label)}</b> 分享链接 · <button type="button" class="rec-mini-btn" style="color:var(--cyan);" onclick="rlParseMusicLinkFromModal('${rlEsc(detected.url).replace(/'/g, "\\'")}')">立即解析曲目 ↗</button>`;
+      return;
+    }
+    const parsed = raw.split(/\r?\n/).map(parseTrackLine).filter(Boolean);
     if (!parsed.length) {
-      prev.textContent = "等待粘贴歌单文本...";
+      prev.textContent = "等待粘贴歌单文本、分享链接或拖入文件...";
       return;
     }
     const sec = parsed.reduce((s, x) => s + x.dur_sec, 0);
@@ -26289,6 +26612,11 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
 
   window.rlConfirmBatchPaste = function () {
     const raw = document.getElementById("rlBpText")?.value || "";
+    const detected = detectMusicPlatformUrl(raw);
+    if (detected && raw.trim().split(/\r?\n/).filter(Boolean).length === 1) {
+      rlParseMusicLinkFromModal(detected.url);
+      return;
+    }
     const parsed = raw.split(/\r?\n/).map(parseTrackLine).filter(Boolean);
     if (!parsed.length) {
       if (typeof showToast === "function") showToast("未解析到有效歌曲行", "warn");
@@ -26302,11 +26630,12 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     const now = Date.now();
 
     parsed.forEach((p, i) => {
+      const meta = rlBpImportedMeta.get(`${p.title}__${p.artist}`.toLowerCase()) || {};
       list.push({
         id: nextRlId(list),
         title: p.title,
         artist: p.artist,
-        source_work: "",
+        source_work: meta.source_work || "",
         list_name: listName,
         dur_sec: p.dur_sec,
         source_status: srcStatus,
@@ -26316,7 +26645,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
         cd_id: "",
         linked_rec_id: "",
         mood_tags: "",
-        notes: "",
+        notes: meta.notes || "",
         created_at: today,
         _updated_at: now + i
       });
