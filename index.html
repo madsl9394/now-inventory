@@ -26535,6 +26535,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
       cover_url: coverUrl,
       cover_source: coverUrl ? "manual" : "",
       apple_music_url: (document.getElementById("rlFAppleUrl")?.value || "").trim(),
+      apple_music_source: (document.getElementById("rlFAppleUrl")?.value || "").trim() ? "manual" : "",
       youtube_music_url: (document.getElementById("rlFYtmUrl")?.value || "").trim(),
       spotify_url: (document.getElementById("rlFSpotifyUrl")?.value || "").trim(),
       notes: (document.getElementById("rlFNotes")?.value || "").trim(),
@@ -30789,68 +30790,238 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
   }
 
   // ---- Streaming Links (Apple Music / YouTube Music / Spotify) & Inline 30s Preview ----
+  const MW_BRAND_ICO = {
+    apple: '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M18.6 3.2L9.5 5.1c-.6.1-1 .6-1 1.2v9.9c-.6-.3-1.3-.4-2.1-.2-1.6.3-2.7 1.6-2.4 3 .3 1.4 1.8 2.2 3.4 1.9 1.4-.3 2.4-1.3 2.5-2.6V10.1l7.6-1.6v5.7c-.6-.3-1.3-.4-2.1-.2-1.6.3-2.7 1.6-2.4 3 .3 1.4 1.8 2.2 3.4 1.9 1.4-.3 2.4-1.3 2.5-2.6V4.4c0-.8-.7-1.4-1.3-1.2z"/></svg>',
+    ytm: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><circle cx="12" cy="12" r="6.2" stroke="#090B12" stroke-width="1.5"/><path d="M10.4 9.2l4.8 2.8-4.8 2.8V9.2z" fill="#090B12"/></svg>',
+    spotify: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M7.3 9.7c3.1-.9 6.7-.7 9.6.8" stroke="#090B12" stroke-width="1.8" stroke-linecap="round"/><path d="M8.1 12.8c2.5-.7 5.5-.5 7.9.7" stroke="#090B12" stroke-width="1.6" stroke-linecap="round"/><path d="M8.9 15.7c2-.5 4.3-.4 6.2.6" stroke="#090B12" stroke-width="1.4" stroke-linecap="round"/></svg>'
+  };
+
   let mwPreviewAudio = null;
   let mwPreviewPlayingId = "";
+  let mwPreviewState = "idle"; // idle | loading | playing | paused
+  let mwPreviewMeta = null; // { id, title, artist, cover, track }
+
+  function mwFmtSec(sec) {
+    const n = Math.max(0, Math.floor(Number(sec) || 0));
+    return `${String(Math.floor(n / 60)).padStart(2, "0")}:${String(n % 60).padStart(2, "0")}`;
+  }
+
+  function mwEnsurePreviewHud() {
+    let hud = document.getElementById("mwPreviewHud");
+    if (!hud) {
+      hud = document.createElement("div");
+      hud.id = "mwPreviewHud";
+      hud.className = "mw-pv-hud";
+      document.body.appendChild(hud);
+    }
+    return hud;
+  }
+
+  function mwRenderPreviewHud() {
+    const hud = mwEnsurePreviewHud();
+    if (mwPreviewState === "idle" || !mwPreviewMeta) {
+      hud.classList.remove("open");
+      return;
+    }
+    const cur = mwPreviewAudio ? (mwPreviewAudio.currentTime || 0) : 0;
+    const dur = (mwPreviewAudio && isFinite(mwPreviewAudio.duration) && mwPreviewAudio.duration > 0) ? mwPreviewAudio.duration : 30;
+    const pct = Math.min(100, Math.max(0, (cur / dur) * 100));
+    const isPlaying = mwPreviewState === "playing";
+    const isLoading = mwPreviewState === "loading";
+    const tr = mwPreviewMeta.track || { title: mwPreviewMeta.title, artist: mwPreviewMeta.artist };
+    const amUrl = window.mwBuildStreamUrl("apple", tr);
+    const ytmUrl = window.mwBuildStreamUrl("ytm", tr);
+    const spUrl = window.mwBuildStreamUrl("spotify", tr);
+
+    hud.innerHTML = `
+      <div class="mw-pv-hud-in">
+        ${mwPreviewMeta.cover
+          ? `<img class="mw-pv-hud-cov" src="${mwEsc(mwPreviewMeta.cover)}" alt="cover" onerror="this.style.display='none'">`
+          : `<div class="mw-pv-hud-cov mw-pv-hud-cov-ph"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="5.5"/><circle cx="8" cy="8" r="1.6"/></svg></div>`
+        }
+        <button type="button" class="mw-pv-hud-play ${isPlaying ? "is-playing" : ""}" onclick="mwToggleHudPlayPause()" title="${isPlaying ? "暂停试听" : "继续试听"}">
+          ${isPlaying
+            ? '<svg viewBox="0 0 16 16" width="13" height="13" fill="currentColor"><rect x="3.5" y="3" width="3.2" height="10"/><rect x="9.3" y="3" width="3.2" height="10"/></svg>'
+            : '<svg viewBox="0 0 16 16" width="13" height="13" fill="currentColor"><path d="M4.5 3L13 8l-8.5 5V3z"/></svg>'
+          }
+        </button>
+        <div class="mw-pv-hud-info">
+          <div class="mw-pv-hud-top">
+            <span class="mw-eq ${isPlaying ? "is-on" : ""}"><i></i><i></i><i></i></span>
+            <span class="mw-pv-hud-title">${mwEsc(mwPreviewMeta.title || "试听中")}</span>
+            ${mwPreviewMeta.artist ? `<span class="mw-pv-hud-artist">- ${mwEsc(mwPreviewMeta.artist)}</span>` : ""}
+            <span class="mw-pv-hud-badge">${isLoading ? "BUFFERING..." : (isPlaying ? "AUDITIONING // 30S" : "PAUSED")}</span>
+          </div>
+          <div class="mw-pv-hud-prog-row">
+            <div class="mw-pv-hud-bar" onclick="mwSeekPreview(event)" title="点击跳转试听进度">
+              <div class="mw-pv-hud-fill" id="mwPvHudFill" style="width:${pct.toFixed(1)}%"></div>
+            </div>
+            <span class="mw-pv-hud-time" id="mwPvHudTime">${mwFmtSec(cur)} / ${mwFmtSec(dur)}</span>
+          </div>
+        </div>
+        <div class="mw-pv-hud-links">
+          ${amUrl ? `<a class="mw-st-btn is-am is-icon" href="${mwEsc(amUrl)}" target="_blank" rel="noopener" title="在 Apple Music 中打开">${MW_BRAND_ICO.apple}</a>` : ""}
+          ${ytmUrl ? `<a class="mw-st-btn is-ytm is-icon" href="${mwEsc(ytmUrl)}" target="_blank" rel="noopener" title="在 YouTube Music 中打开">${MW_BRAND_ICO.ytm}</a>` : ""}
+          ${spUrl ? `<a class="mw-st-btn is-sp is-icon" href="${mwEsc(spUrl)}" target="_blank" rel="noopener" title="在 Spotify 中打开">${MW_BRAND_ICO.spotify}</a>` : ""}
+          <button type="button" class="mw-st-btn mw-pv-hud-close" onclick="mwStopPreview()" title="停止并关闭试听条">✕</button>
+        </div>
+      </div>
+    `;
+    hud.classList.add("open");
+  }
 
   function mwSyncPreviewBtns() {
+    const cur = mwPreviewAudio ? (mwPreviewAudio.currentTime || 0) : 0;
     document.querySelectorAll("[data-mw-pv-btn]").forEach((btn) => {
       const id = btn.getAttribute("data-mw-pv-btn") || "";
-      const active = Boolean(id && id === mwPreviewPlayingId && mwPreviewAudio && !mwPreviewAudio.paused);
-      btn.classList.toggle("is-playing", active);
-      btn.title = active ? "停止试听" : "站内 30 秒试听 (Apple Music Preview)";
-      btn.innerHTML = active
-        ? '<svg viewBox="0 0 16 16" width="11" height="11" fill="currentColor"><rect x="3.5" y="3.5" width="9" height="9"/></svg><span>停止</span>'
-        : '<svg viewBox="0 0 16 16" width="11" height="11" fill="currentColor"><path d="M4.5 3.2L13 8l-8.5 4.8V3.2z"/></svg><span>试听</span>';
+      const isTarget = Boolean(id && id === mwPreviewPlayingId && mwPreviewState !== "idle");
+      const isPlaying = isTarget && mwPreviewState === "playing";
+      const isLoading = isTarget && mwPreviewState === "loading";
+      const isPaused = isTarget && mwPreviewState === "paused";
+      btn.classList.toggle("is-playing", isPlaying);
+      btn.classList.toggle("is-loading", isLoading);
+      btn.classList.toggle("is-paused", isPaused);
+      if (isLoading) {
+        btn.title = "正在加载试听音频...";
+        btn.innerHTML = '<span class="mw-eq is-on"><i></i><i></i><i></i></span><span>加载</span>';
+      } else if (isPlaying) {
+        btn.title = "点击停止试听";
+        btn.innerHTML = `<span class="mw-eq is-on"><i></i><i></i><i></i></span><span>${mwFmtSec(cur)}</span>`;
+      } else if (isPaused) {
+        btn.title = "点击继续试听";
+        btn.innerHTML = '<svg viewBox="0 0 16 16" width="11" height="11" fill="currentColor"><path d="M4.5 3.2L13 8l-8.5 4.8V3.2z"/></svg><span>继续</span>';
+      } else {
+        btn.title = "站内 30 秒试听 (Apple Music Preview)";
+        btn.innerHTML = '<svg viewBox="0 0 16 16" width="11" height="11" fill="currentColor"><path d="M4.5 3.2L13 8l-8.5 4.8V3.2z"/></svg><span>试听</span>';
+      }
     });
+    const fill = document.getElementById("mwPvHudFill");
+    const tm = document.getElementById("mwPvHudTime");
+    if (fill && tm && mwPreviewAudio && mwPreviewState !== "idle") {
+      const dur = (isFinite(mwPreviewAudio.duration) && mwPreviewAudio.duration > 0) ? mwPreviewAudio.duration : 30;
+      fill.style.width = `${Math.min(100, Math.max(0, (cur / dur) * 100)).toFixed(1)}%`;
+      tm.textContent = `${mwFmtSec(cur)} / ${mwFmtSec(dur)}`;
+    }
   }
+
+  window.mwStopPreview = function () {
+    if (mwPreviewAudio) {
+      try { mwPreviewAudio.pause(); mwPreviewAudio.currentTime = 0; } catch (e) {}
+    }
+    mwPreviewPlayingId = "";
+    mwPreviewState = "idle";
+    mwPreviewMeta = null;
+    mwSyncPreviewBtns();
+    mwRenderPreviewHud();
+  };
+
+  window.mwToggleHudPlayPause = function () {
+    if (!mwPreviewAudio || mwPreviewState === "idle") return;
+    if (mwPreviewState === "playing") {
+      mwPreviewAudio.pause();
+    } else {
+      const p = mwPreviewAudio.play();
+      if (p && typeof p.catch === "function") p.catch(() => {});
+    }
+  };
+
+  window.mwSeekPreview = function (ev) {
+    if (!mwPreviewAudio || !ev || !ev.currentTarget) return;
+    const rect = ev.currentTarget.getBoundingClientRect();
+    if (!rect.width) return;
+    const ratio = Math.min(1, Math.max(0, (ev.clientX - rect.left) / rect.width));
+    const dur = (isFinite(mwPreviewAudio.duration) && mwPreviewAudio.duration > 0) ? mwPreviewAudio.duration : 30;
+    mwPreviewAudio.currentTime = ratio * dur;
+    mwSyncPreviewBtns();
+  };
 
   window.mwTogglePreview = function (trackId, previewUrl, ev) {
     if (ev && typeof ev.stopPropagation === "function") ev.stopPropagation();
     if (!previewUrl) {
-      mwToast("此曲暂无 Apple Music 30 秒试听音频，可点 AM 直接跳转播放");
+      mwToast("此曲暂无 30 秒试听音频，可点击右侧 Apple Music 图标跳转播放");
       return;
     }
-    if (mwPreviewAudio && mwPreviewPlayingId === trackId && !mwPreviewAudio.paused) {
-      mwPreviewAudio.pause();
-      mwPreviewAudio.currentTime = 0;
-      mwPreviewPlayingId = "";
-      mwSyncPreviewBtns();
-      return;
+    if (mwPreviewAudio && mwPreviewPlayingId === trackId) {
+      if (mwPreviewState === "playing" || mwPreviewState === "loading") {
+        window.mwStopPreview();
+        return;
+      }
+      if (mwPreviewState === "paused") {
+        const p = mwPreviewAudio.play();
+        if (p && typeof p.catch === "function") p.catch(() => {});
+        return;
+      }
     }
     if (mwPreviewAudio) {
       try { mwPreviewAudio.pause(); } catch (e) {}
     }
+    const list = (typeof DB !== "undefined" && DB && Array.isArray(DB.recording_list)) ? DB.recording_list : [];
+    const tr = list.find((x) => x.id === trackId || mwNorm(x.title) === trackId) || null;
+    mwPreviewMeta = {
+      id: trackId,
+      title: tr ? tr.title : "试听单曲",
+      artist: tr ? (tr.artist || "") : "",
+      cover: tr ? (tr.cover_url || "") : "",
+      track: tr
+    };
     const audio = new Audio(previewUrl);
     mwPreviewAudio = audio;
     mwPreviewPlayingId = trackId;
+    mwPreviewState = "loading";
     mwSyncPreviewBtns();
+    mwRenderPreviewHud();
+
+    audio.onplaying = function () {
+      if (mwPreviewAudio !== audio) return;
+      mwPreviewState = "playing";
+      mwSyncPreviewBtns();
+      mwRenderPreviewHud();
+    };
+    audio.onwaiting = function () {
+      if (mwPreviewAudio !== audio) return;
+      mwPreviewState = "loading";
+      mwSyncPreviewBtns();
+      mwRenderPreviewHud();
+    };
+    audio.onpause = function () {
+      if (mwPreviewAudio !== audio || mwPreviewState === "idle") return;
+      if (audio.ended) return;
+      mwPreviewState = "paused";
+      mwSyncPreviewBtns();
+      mwRenderPreviewHud();
+    };
+    audio.ontimeupdate = function () {
+      if (mwPreviewAudio !== audio || mwPreviewState !== "playing") return;
+      mwSyncPreviewBtns();
+    };
     audio.onended = function () {
-      if (mwPreviewPlayingId === trackId) {
-        mwPreviewPlayingId = "";
-        mwSyncPreviewBtns();
-      }
+      if (mwPreviewAudio !== audio) return;
+      window.mwStopPreview();
     };
     audio.onerror = function () {
-      if (mwPreviewPlayingId === trackId) {
-        mwPreviewPlayingId = "";
-        mwSyncPreviewBtns();
-        mwToast("试听音频加载失败，请点击 AM 直接打开 Apple Music");
-      }
+      if (mwPreviewAudio !== audio) return;
+      window.mwStopPreview();
+      mwToast("试听音频加载失败，请点击 Apple Music 图标跳转播放");
     };
     const p = audio.play();
     if (p && typeof p.catch === "function") {
       p.catch(() => {
-        mwPreviewPlayingId = "";
-        mwSyncPreviewBtns();
+        if (mwPreviewAudio === audio) window.mwStopPreview();
       });
     }
   };
 
   window.mwBuildStreamUrl = function (platform, track) {
     if (!track) return "";
-    if (platform === "apple" && track.apple_music_url) return track.apple_music_url;
     if (platform === "ytm" && track.youtube_music_url) return track.youtube_music_url;
     if (platform === "spotify" && track.spotify_url) return track.spotify_url;
+    // For Apple Music: honor manually pasted links or /cn/ links; for foreign /jp/ or /us/ auto-links that redirect CN users to /cn/new, use storefront-agnostic /search?term=
+    if (platform === "apple" && track.apple_music_url) {
+      const u = String(track.apple_music_url).trim();
+      if (track.apple_music_source === "manual" || /music\.apple\.com\/cn\//i.test(u)) {
+        return u;
+      }
+    }
     const tTok = splitTitleTokens(track.title || "");
     const aTok = pickSearchArtist(track.artist || "");
     const q = [tTok.main || track.title || "", aTok.primary || ""].filter(Boolean).join(" ").trim();
@@ -30865,20 +31036,30 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     if (!track) return "";
     const tid = mwEsc(track.id || mwNorm(track.title || ""));
     const pv = track.preview_url || "";
-    const isPlaying = Boolean(tid && tid === mwPreviewPlayingId && mwPreviewAudio && !mwPreviewAudio.paused);
+    const isTarget = Boolean(tid && tid === mwPreviewPlayingId && mwPreviewState !== "idle");
+    const isPlaying = isTarget && mwPreviewState === "playing";
+    const isLoading = isTarget && mwPreviewState === "loading";
+    const isPaused = isTarget && mwPreviewState === "paused";
+    const cur = (isPlaying && mwPreviewAudio) ? (mwPreviewAudio.currentTime || 0) : 0;
+
     const amUrl = window.mwBuildStreamUrl("apple", track);
     const ytmUrl = window.mwBuildStreamUrl("ytm", track);
     const spUrl = window.mwBuildStreamUrl("spotify", track);
-    const hasExactAm = Boolean(track.apple_music_url);
+    const hasExactAm = Boolean(track.apple_music_url && (track.apple_music_source === "manual" || /music\.apple\.com\/cn\//i.test(track.apple_music_url)));
     const hasExactYtm = Boolean(track.youtube_music_url);
     const hasExactSp = Boolean(track.spotify_url);
 
+    let pvLabel = '<svg viewBox="0 0 16 16" width="11" height="11" fill="currentColor"><path d="M4.5 3.2L13 8l-8.5 4.8V3.2z"/></svg><span>试听</span>';
+    if (isLoading) pvLabel = '<span class="mw-eq is-on"><i></i><i></i><i></i></span><span>加载</span>';
+    else if (isPlaying) pvLabel = `<span class="mw-eq is-on"><i></i><i></i><i></i></span><span>${mwFmtSec(cur)}</span>`;
+    else if (isPaused) pvLabel = '<svg viewBox="0 0 16 16" width="11" height="11" fill="currentColor"><path d="M4.5 3.2L13 8l-8.5 4.8V3.2z"/></svg><span>继续</span>';
+
     return `
       <span class="mw-stream-bar" onclick="event.stopPropagation()">
-        ${pv ? `<button type="button" class="mw-st-btn is-pv ${isPlaying ? "is-playing" : ""}" data-mw-pv-btn="${tid}" onclick="mwTogglePreview('${tid}','${mwEsc(pv)}',event)" title="${isPlaying ? "停止试听" : "站内 30 秒试听 (Apple Music Preview)"}">${isPlaying ? '<svg viewBox="0 0 16 16" width="11" height="11" fill="currentColor"><rect x="3.5" y="3.5" width="9" height="9"/></svg><span>停止</span>' : '<svg viewBox="0 0 16 16" width="11" height="11" fill="currentColor"><path d="M4.5 3.2L13 8l-8.5 4.8V3.2z"/></svg><span>试听</span>'}</button>` : ""}
-        ${amUrl ? `<a class="mw-st-btn is-am ${hasExactAm ? "is-linked" : ""}" href="${mwEsc(amUrl)}" target="_blank" rel="noopener" title="${hasExactAm ? "在 Apple Music 中直接打开此曲" : "在 Apple Music 中搜索此曲"}">AM</a>` : ""}
-        ${ytmUrl ? `<a class="mw-st-btn is-ytm ${hasExactYtm ? "is-linked" : ""}" href="${mwEsc(ytmUrl)}" target="_blank" rel="noopener" title="${hasExactYtm ? "在 YouTube Music 中打开" : "在 YouTube Music 中搜索此曲"}">YTM</a>` : ""}
-        ${spUrl ? `<a class="mw-st-btn is-sp ${hasExactSp ? "is-linked" : ""}" href="${mwEsc(spUrl)}" target="_blank" rel="noopener" title="${hasExactSp ? "在 Spotify 中打开" : "在 Spotify 中搜索此曲"}">SP</a>` : ""}
+        ${pv ? `<button type="button" class="mw-st-btn is-pv ${isPlaying ? "is-playing" : ""} ${isLoading ? "is-loading" : ""} ${isPaused ? "is-paused" : ""}" data-mw-pv-btn="${tid}" onclick="mwTogglePreview('${tid}','${mwEsc(pv)}',event)" title="${isPlaying ? "点击停止试听" : "站内 30 秒试听 (Apple Music Preview)"}">${pvLabel}</button>` : ""}
+        ${amUrl ? `<a class="mw-st-btn is-am is-icon ${hasExactAm ? "is-linked" : ""}" href="${mwEsc(amUrl)}" target="_blank" rel="noopener" title="${hasExactAm ? "Apple Music · 直达此曲" : "在 Apple Music 中打开搜索"}">${MW_BRAND_ICO.apple}</a>` : ""}
+        ${ytmUrl ? `<a class="mw-st-btn is-ytm is-icon ${hasExactYtm ? "is-linked" : ""}" href="${mwEsc(ytmUrl)}" target="_blank" rel="noopener" title="${hasExactYtm ? "YouTube Music · 直达此曲" : "在 YouTube Music 中搜索"}">${MW_BRAND_ICO.ytm}</a>` : ""}
+        ${spUrl ? `<a class="mw-st-btn is-sp is-icon ${hasExactSp ? "is-linked" : ""}" href="${mwEsc(spUrl)}" target="_blank" rel="noopener" title="${hasExactSp ? "Spotify · 直达此曲" : "在 Spotify 中搜索"}">${MW_BRAND_ICO.spotify}</a>` : ""}
       </span>
     `;
   };
@@ -31894,17 +32075,52 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
       .mw-link-row { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 8px; border:1px solid rgba(255,255,255,0.08); background:rgba(0,0,0,0.25); font-size:12.5px; }
       .mw-empty { padding:26px; text-align:center; color:var(--text-dim); border:1px dashed rgba(0,240,255,0.25); font-size:13px; }
       .mw-stream-bar { display:inline-flex; align-items:center; gap:4px; flex-shrink:0; }
-      .mw-st-btn { height:24px; padding:0 6px; display:inline-flex; align-items:center; gap:3px; font-family:var(--font-mono); font-size:10.5px; font-weight:700; letter-spacing:0.3px; text-decoration:none; border-radius:0; background:#090B12; border:1px solid rgba(255,255,255,0.16); color:var(--muted, #8E869E); cursor:pointer; transition:border-color .14s, color .14s, background-color .14s; white-space:nowrap; box-sizing:border-box; }
-      .mw-st-btn:hover { color:var(--ink, #F2F4F8); border-color:var(--cyan); background:rgba(0,240,255,0.08); }
-      .mw-st-btn.is-pv { border-color:rgba(0,240,255,0.42); color:var(--cyan); padding:0 7px; }
-      .mw-st-btn.is-pv:hover { background:rgba(0,240,255,0.15); }
-      .mw-st-btn.is-pv.is-playing { border-color:var(--yellow); color:#05070C; background:var(--yellow); }
-      .mw-st-btn.is-am.is-linked { border-color:rgba(250,45,72,0.62); color:#FF6B7F; background:rgba(250,45,72,0.1); }
-      .mw-st-btn.is-am:hover { border-color:#FA2D48; color:#fff; background:rgba(250,45,72,0.22); }
-      .mw-st-btn.is-ytm.is-linked { border-color:rgba(255,59,78,0.62); color:#FF707E; background:rgba(255,59,78,0.1); }
-      .mw-st-btn.is-ytm:hover { border-color:#FF3B4E; color:#fff; background:rgba(255,59,78,0.2); }
-      .mw-st-btn.is-sp.is-linked { border-color:rgba(29,185,84,0.62); color:#4ADE80; background:rgba(29,185,84,0.1); }
-      .mw-st-btn.is-sp:hover { border-color:#1DB954; color:#fff; background:rgba(29,185,84,0.2); }
+      .mw-st-btn { height:24px; padding:0 6px; display:inline-flex; align-items:center; justify-content:center; gap:4px; font-family:var(--font-mono); font-size:10.5px; font-weight:700; letter-spacing:0.3px; text-decoration:none; border-radius:0; background:#090B12; border:1px solid rgba(255,255,255,0.16); color:var(--muted, #8E869E); cursor:pointer; transition:border-color .14s, color .14s, background-color .14s, transform .12s; white-space:nowrap; box-sizing:border-box; }
+      .mw-st-btn.is-icon { width:26px; padding:0; }
+      .mw-st-btn:hover { transform:translateY(-1px); }
+      .mw-st-btn.is-pv { border-color:rgba(0,240,255,0.45); color:var(--cyan); padding:0 8px; min-width:54px; }
+      .mw-st-btn.is-pv:hover { background:rgba(0,240,255,0.16); border-color:var(--cyan); }
+      .mw-st-btn.is-pv.is-loading { border-color:var(--cyan); background:rgba(0,240,255,0.18); color:#fff; }
+      .mw-st-btn.is-pv.is-playing { border-color:var(--yellow); color:#05070C; background:var(--yellow); box-shadow:0 0 10px rgba(252,238,10,0.35); }
+      .mw-st-btn.is-pv.is-paused { border-color:var(--yellow); color:var(--yellow); background:rgba(252,238,10,0.12); }
+      .mw-st-btn.is-am { border-color:rgba(250,45,72,0.45); color:#FA2D48; background:rgba(250,45,72,0.08); }
+      .mw-st-btn.is-am.is-linked { border-color:rgba(250,45,72,0.78); background:rgba(250,45,72,0.16); }
+      .mw-st-btn.is-am:hover { border-color:#FA2D48; color:#fff; background:#FA2D48; }
+      .mw-st-btn.is-ytm { border-color:rgba(255,0,51,0.42); color:#FF2A4B; background:rgba(255,0,51,0.07); }
+      .mw-st-btn.is-ytm.is-linked { border-color:rgba(255,0,51,0.78); background:rgba(255,0,51,0.16); }
+      .mw-st-btn.is-ytm:hover { border-color:#FF0033; color:#fff; background:#FF0033; }
+      .mw-st-btn.is-sp { border-color:rgba(29,185,84,0.42); color:#1DB954; background:rgba(29,185,84,0.07); }
+      .mw-st-btn.is-sp.is-linked { border-color:rgba(29,185,84,0.78); background:rgba(29,185,84,0.16); }
+      .mw-st-btn.is-sp:hover { border-color:#1DB954; color:#05070C; background:#1DB954; }
+
+      .mw-eq { display:inline-flex; align-items:flex-end; gap:1.5px; height:11px; width:10px; flex-shrink:0; }
+      .mw-eq i { display:block; width:2px; height:3px; background:currentColor; transition:height .15s; }
+      .mw-eq.is-on i:nth-child(1) { animation:mwEqBar .65s ease-in-out infinite alternate; }
+      .mw-eq.is-on i:nth-child(2) { animation:mwEqBar .5s ease-in-out .15s infinite alternate; }
+      .mw-eq.is-on i:nth-child(3) { animation:mwEqBar .72s ease-in-out .3s infinite alternate; }
+      @keyframes mwEqBar { 0% { height:3px; } 100% { height:11px; } }
+
+      .mw-pv-hud { position:fixed; left:50%; bottom:16px; transform:translate(-50%, 120%); z-index:9700; width:min(680px, calc(100vw - 24px)); opacity:0; pointer-events:none; transition:transform .2s ease, opacity .2s ease; }
+      .mw-pv-hud.open { transform:translate(-50%, 0); opacity:1; pointer-events:auto; }
+      .mw-pv-hud-in { display:flex; align-items:center; gap:10px; padding:8px 12px; background:rgba(9,12,20,0.96); border:1px solid var(--yellow); border-left:3px solid var(--cyan); box-shadow:0 8px 32px rgba(0,0,0,0.78), 0 0 18px rgba(0,240,255,0.18); backdrop-filter:blur(8px); }
+      .mw-pv-hud-cov { width:36px; height:36px; object-fit:cover; border:1px solid rgba(0,240,255,0.45); flex-shrink:0; display:block; }
+      .mw-pv-hud-cov-ph { display:flex; align-items:center; justify-content:center; color:var(--cyan); background:#0D1220; }
+      .mw-pv-hud-play { width:30px; height:30px; flex-shrink:0; display:inline-flex; align-items:center; justify-content:center; background:#090B12; border:1px solid var(--cyan); color:var(--cyan); cursor:pointer; border-radius:0; }
+      .mw-pv-hud-play.is-playing { background:var(--yellow); border-color:var(--yellow); color:#05070C; }
+      .mw-pv-hud-info { flex:1; min-width:0; display:flex; flex-direction:column; gap:5px; }
+      .mw-pv-hud-top { display:flex; align-items:center; gap:6px; min-width:0; }
+      .mw-pv-hud-top .mw-eq { color:var(--yellow); }
+      .mw-pv-hud-title { font-size:12.5px; font-weight:700; color:#F2F4F8; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      .mw-pv-hud-artist { font-size:11.5px; color:#8E869E; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; flex-shrink:1; }
+      .mw-pv-hud-badge { margin-left:auto; flex-shrink:0; font-family:var(--font-mono); font-size:9.5px; padding:1px 5px; border:1px solid rgba(0,240,255,0.4); color:var(--cyan); background:rgba(0,240,255,0.08); }
+      .mw-pv-hud-prog-row { display:flex; align-items:center; gap:8px; }
+      .mw-pv-hud-bar { flex:1; height:6px; background:rgba(255,255,255,0.12); cursor:pointer; position:relative; overflow:hidden; }
+      .mw-pv-hud-fill { height:100%; background:linear-gradient(90deg, var(--cyan), var(--yellow)); transition:width .12s linear; }
+      .mw-pv-hud-time { font-family:var(--font-mono); font-size:10.5px; color:var(--yellow); font-variant-numeric:tabular-nums; flex-shrink:0; }
+      .mw-pv-hud-links { display:inline-flex; align-items:center; gap:4px; flex-shrink:0; }
+      .mw-pv-hud-close { width:24px; padding:0; color:#8E869E; border-color:rgba(255,255,255,0.2); }
+      .mw-pv-hud-close:hover { border-color:#ff3b5c; color:#ff3b5c; background:rgba(255,59,92,0.12); }
+      @media (max-width: 640px) { .mw-pv-hud-badge, .mw-pv-hud-artist { display:none; } }
     `;
     document.head.appendChild(style);
   }
