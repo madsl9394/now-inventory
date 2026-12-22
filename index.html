@@ -29677,6 +29677,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
   let mwDetailKey = null;
   let mwEditingId = null;
   let mwEnriching = false;
+  let mwFetchState = { running: false, cancel: false, done: 0, total: 0, matched: 0, syncedTracks: 0, current: "" };
   let mwAutoEnrichAttempted = false;
 
   function mwEsc(s) {
@@ -30325,6 +30326,9 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
       .mw-chip.active-y { background:rgba(252,238,10,0.14); border-color:var(--yellow); color:var(--yellow); font-weight:700; }
       .mw-facet-bar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding-top:6px; border-top:1px dashed rgba(255,255,255,0.12); }
       .mw-facet-panel { display:flex; flex-wrap:wrap; gap:6px; align-items:center; padding:8px; background:rgba(0,240,255,0.03); border:1px solid rgba(0,240,255,0.16); }
+      .mw-fetch-bar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; padding:8px 12px; background:rgba(0,240,255,0.06); border:1px solid rgba(0,240,255,0.35); border-left:3px solid var(--cyan); font-family:var(--font-mono); font-size:11.5px; color:var(--text); }
+      .mw-fetch-track { width:100%; height:3px; background:rgba(0,0,0,0.55); margin-top:6px; overflow:hidden; }
+      .mw-fetch-fill { height:100%; background:var(--cyan); transition:width 0.2s ease; }
 
       .mw-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(350px, 1fr)); gap:12px; }
       .mw-card { background:rgba(13,18,28,0.9); border:1px solid rgba(0,240,255,0.22); display:flex; gap:12px; padding:12px; cursor:pointer; transition:border-color .15s, transform .15s; position:relative; }
@@ -30702,7 +30706,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
               </div>
             </div>
             <div style="display:flex;flex-wrap:wrap;gap:8px;">
-              <button type="button" class="btn btn-sm btn-cyan" ${mwEnriching ? "disabled" : ""} onclick="mwEnrichMissingArtwork(false)">${mwEnriching ? "正在抓取封面..." : (missingArtCount > 0 ? `一键补全海报与专辑图 (${missingArtCount})` : "重新刷新封面")}</button>
+              <button type="button" class="jp-keycap-btn is-cyan" ${mwFetchState.running ? "disabled" : ""} onclick="mwEnrichMissingArtwork(false)" title="自动联网从 iTunes 匹配影视海报与原声专辑封面"><span class="hk-cap">CV</span><span class="hk-lbl">${mwFetchState.running ? `匹配中 ${mwFetchState.done}/${mwFetchState.total}` : (missingArtCount > 0 ? `匹配封面 [${missingArtCount}]` : "重检封面")}</span></button>
               ${totalAuto > 0 ? `<button type="button" class="btn btn-sm" onclick="mwPromoteAllAuto()">一键归档 ${totalAuto} 部汇聚作品</button>` : ""}
               <button type="button" class="btn btn-sm btn-yellow" onclick="mwOpenEditModal(null)">+ 新增影视作品</button>
             </div>
@@ -30726,6 +30730,16 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
           </div>
           ${facetPanelHtml}
         </div>
+
+        ${mwFetchState.running ? `
+          <div class="mw-fetch-bar">
+            <div style="flex:1;min-width:220px;">
+              <div id="mwFetchBannerText">SCANNING ARTWORK // ${mwFetchState.done}/${mwFetchState.total} · 已补全 ${mwFetchState.matched} 部 · 同步 ${mwFetchState.syncedTracks} 首 · ${mwEsc(mwFetchState.current)}</div>
+              <div class="mw-fetch-track"><div id="mwFetchBannerFill" class="mw-fetch-fill" style="width:${mwFetchState.total ? Math.round((mwFetchState.done / mwFetchState.total) * 100) : 0}%"></div></div>
+            </div>
+            <button type="button" class="btn btn-sm btn-danger" onclick="mwCancelArtworkFetch()">停止</button>
+          </div>
+        ` : ""}
 
         ${filtered.length === 0
           ? `<div class="mw-empty">当前筛选条件下暂无影视作品。<br><span style="font-size:12px;opacity:.8;">你可以点击右上角「+ 新增影视作品」，或在「待录清单」中给曲目标注影视作品，这里会自动汇聚生成专柜。</span></div>`
@@ -30978,31 +30992,73 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
   window.mwSetQuery = function (q) { mwQuery = q; window.renderMediaWorksModule(); };
   window.mwSetViewMode = function (m) { mwViewMode = m; window.renderMediaWorksModule(); };
 
+  function updateMwFetchBanner() {
+    const el = document.getElementById("mwFetchBannerText");
+    const fill = document.getElementById("mwFetchBannerFill");
+    if (el) {
+      el.textContent = `SCANNING ARTWORK // ${mwFetchState.done}/${mwFetchState.total} · 已补全 ${mwFetchState.matched} 部 · 同步 ${mwFetchState.syncedTracks} 首 · ${mwFetchState.current}`;
+    }
+    if (fill) {
+      fill.style.width = `${mwFetchState.total ? Math.round((mwFetchState.done / mwFetchState.total) * 100) : 0}%`;
+    }
+  }
+
+  window.mwCancelArtworkFetch = function () {
+    mwFetchState.cancel = true;
+  };
+
   window.mwEnrichMissingArtwork = async function (silent) {
-    if (mwEnriching) return;
+    if (mwEnriching || mwFetchState.running) return;
     const list = ensureMediaWorks();
     const targets = list.filter((w) => !w.poster_url || !w.album_cover_url);
     const runTargets = targets.length ? targets : (silent ? [] : list);
-    if (!runTargets.length) return;
+    if (!runTargets.length) {
+      if (!silent) mwToast("当前全部作品均已有海报与专辑封面（如需重抓可在编辑弹窗单独检索）");
+      return;
+    }
     mwEnriching = true;
+    mwFetchState = { running: true, cancel: false, done: 0, total: runTargets.length, matched: 0, syncedTracks: 0, current: "" };
     window.renderMediaWorksModule();
+
     let updatedWorks = 0;
     let updatedTracks = 0;
     for (const w of runTargets) {
+      if (mwFetchState.cancel) break;
+      mwFetchState.current = `${w.id || ""} · ${w.title}`;
+      updateMwFetchBanner();
+
       if (!silent && !targets.length) {
         w.poster_url = "";
         w.album_cover_url = "";
       }
       const { posterUrl, albumUrl } = await fetchBestArtworkForWork(w);
+      mwFetchState.done++;
       let changed = false;
       if (posterUrl && !w.poster_url) { w.poster_url = posterUrl; changed = true; }
       if (albumUrl && !w.album_cover_url) { w.album_cover_url = albumUrl; changed = true; }
-      if (changed) updatedWorks++;
-      if (w.album_cover_url || w.poster_url) {
-        updatedTracks += syncCoverToLinkedTracks(w, w.album_cover_url || w.poster_url);
+      if (changed) {
+        updatedWorks++;
+        mwFetchState.matched = updatedWorks;
       }
+      if (w.album_cover_url || w.poster_url) {
+        const synced = syncCoverToLinkedTracks(w, w.album_cover_url || w.poster_url);
+        updatedTracks += synced;
+        mwFetchState.syncedTracks = updatedTracks;
+      }
+
+      if (mwFetchState.done % 5 === 0) {
+        window.renderMediaWorksModule();
+      } else {
+        updateMwFetchBanner();
+      }
+      await new Promise((r) => setTimeout(r, 120));
     }
+
+    const wasCanceled = mwFetchState.cancel;
     mwEnriching = false;
+    mwFetchState.running = false;
+    mwFetchState.cancel = false;
+
     if (updatedWorks > 0 || updatedTracks > 0) {
       if (silent) {
         try {
@@ -31011,11 +31067,17 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
         if (typeof renderAll === "function") renderAll();
         else window.renderMediaWorksModule();
       } else {
-        mwSave(`已补全 ${updatedWorks} 部作品海报与专辑封面（同步 ${updatedTracks} 首曲目）`);
+        mwSave(wasCanceled
+          ? `已停止检索，本轮补全 ${updatedWorks} 部（同步 ${updatedTracks} 首）`
+          : `已补全 ${updatedWorks} 部海报与专辑封面（同步 ${updatedTracks} 首曲目）`);
       }
     } else {
       window.renderMediaWorksModule();
-      if (!silent) mwToast("未检索到新的封面图，可在编辑弹窗手动检索或上传");
+      if (!silent) {
+        mwToast(wasCanceled
+          ? "已停止封面检索"
+          : "未检索到新的封面图，可在编辑弹窗手动检索或上传");
+      }
     }
   };
 
