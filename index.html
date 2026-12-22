@@ -29843,7 +29843,57 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     });
   }
 
+  let mwItunesLastAt = 0;
+  let mwJikanLastAt = 0;
+  const mwSessionNotFound = new Set();
+
+  async function mwFetchJson(url, timeoutMs) {
+    const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs || 6500) : null;
+    try {
+      const resp = await fetch(url, ctrl ? { signal: ctrl.signal } : undefined);
+      if (!resp.ok) return null;
+      return await resp.json();
+    } catch (e) {
+      return null;
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  }
+
+  async function searchJikanAnimePoster(term, stats) {
+    if (!term) return "";
+    const wait = 450 - (Date.now() - mwJikanLastAt);
+    if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+    mwJikanLastAt = Date.now();
+    const cleanTerm = String(term).replace(/\b(19|20)\d{2}\b/g, "").trim() || term;
+    const data = await mwFetchJson(`https://api.jikan.moe/v4/anime?q=${encodeURIComponent(cleanTerm)}&limit=3`, 6500);
+    if (data && Array.isArray(data.data)) {
+      if (stats) stats.okReqs++;
+      const hit = data.data.find((x) => x && x.images && x.images.jpg && (x.images.jpg.large_image_url || x.images.jpg.image_url));
+      if (hit) return hit.images.jpg.large_image_url || hit.images.jpg.image_url || "";
+    }
+    return "";
+  }
+
+  async function searchTvMazePoster(term, stats) {
+    if (!term) return "";
+    const cleanTerm = String(term).replace(/\b(19|20)\d{2}\b/g, "").replace(/\bdrama\b/ig, "").trim() || term;
+    const data = await mwFetchJson(`https://api.tvmaze.com/search/shows?q=${encodeURIComponent(cleanTerm)}`, 6000);
+    if (Array.isArray(data)) {
+      if (stats) stats.okReqs++;
+      const hit = data.find((x) => x && x.show && x.show.image && (x.show.image.original || x.show.image.medium));
+      if (hit) return hit.show.image.original || hit.show.image.medium || "";
+    }
+    return "";
+  }
+
   async function searchItunesMedia(term, media, entity, country, limit, stats) {
+    if (mwFetchState.running) {
+      const gap = 1250 - (Date.now() - mwItunesLastAt);
+      if (gap > 0) await new Promise((r) => setTimeout(r, gap));
+    }
+    mwItunesLastAt = Date.now();
     const base = "https://" + "itunes.apple.com" + "/search";
     const params = new URLSearchParams({
       term: term,
@@ -29870,6 +29920,13 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     return String(url).replace(/\/\d+x\d+bb\./i, isPoster ? "/600x900bb." : "/600x600bb.");
   }
 
+  function simplifyArtQuery(q) {
+    return String(q || "")
+      .replace(/\b(Original Soundtrack|Soundtrack|OST|drama)\b/ig, "")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
   async function fetchBestArtworkForWork(work) {
     const altFirst = String(work.alt_titles || "").split(/[,，/;|]+/).map((s) => s.trim()).filter(Boolean)[0] || "";
     const pQuery = work.poster_query || altFirst || work.title || "";
@@ -29879,29 +29936,38 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     let posterUrl = work.poster_url || "";
     let albumUrl = work.album_cover_url || "";
 
+    // 1. Poster: offload anime/TV drama to Jikan & TVMaze first (saves iTunes quota + real vertical posters)
     if (!posterUrl && pQuery) {
-      let res = [];
-      if (work.work_type === "电影" || work.work_type === "纪录片") {
-        res = await searchItunesMedia(pQuery, "movie", "movie", "us", 4, stats);
-        if (!res.length && stats.errReqs < 2) res = await searchItunesMedia(pQuery, "movie", "movie", "jp", 4, stats);
-      } else {
-        res = await searchItunesMedia(pQuery, "tvShow", "tvSeason", "us", 4, stats);
-        if (!res.length && stats.errReqs < 2) res = await searchItunesMedia(pQuery, "tvShow", "tvSeason", "jp", 4, stats);
+      if (work.work_type === "动画") {
+        posterUrl = await searchJikanAnimePoster(pQuery, stats);
+        if (!posterUrl && altFirst && altFirst !== pQuery) {
+          posterUrl = await searchJikanAnimePoster(altFirst, stats);
+        }
+      } else if (work.work_type === "日剧" || work.work_type === "韩剧" || work.work_type === "美剧") {
+        posterUrl = await searchTvMazePoster(pQuery, stats);
+        if (!posterUrl && altFirst && altFirst !== pQuery) {
+          posterUrl = await searchTvMazePoster(altFirst, stats);
+        }
       }
-      if (!res.length && stats.errReqs < 3) {
-        res = await searchItunesMedia(aQuery, "music", "album", "jp", 3, stats);
-      }
-      if (res.length && res[0].artworkUrl100) {
-        posterUrl = hiResArt(res[0].artworkUrl100, res[0].kind === "feature-movie" || res[0].wrapperType === "collection");
+      if (!posterUrl && stats.errReqs === 0) {
+        const media = (work.work_type === "电影" || work.work_type === "纪录片") ? "movie" : "tvShow";
+        const entity = media === "movie" ? "movie" : "tvSeason";
+        const res = await searchItunesMedia(pQuery, media, entity, "us", 4, stats);
+        if (res.length && res[0].artworkUrl100) {
+          posterUrl = hiResArt(res[0].artworkUrl100, res[0].kind === "feature-movie" || res[0].wrapperType === "collection");
+        }
       }
     }
 
-    if (!albumUrl && aQuery && stats.errReqs < 3) {
+    // 2. Album cover: max 2 paced iTunes calls, abort immediately if rate-limited
+    if (!albumUrl && aQuery && stats.errReqs === 0) {
       const isKr = work.work_type === "韩剧" || work.region === "韩国";
       const primaryCountry = isKr ? "kr" : "jp";
       let res = await searchItunesMedia(aQuery, "music", "album", primaryCountry, 4, stats);
-      if (!res.length && stats.errReqs < 3) res = await searchItunesMedia(aQuery, "music", "album", "us", 4, stats);
-      if (!res.length && stats.errReqs < 3) res = await searchItunesMedia(aQuery, "music", "song", primaryCountry, 4, stats);
+      if (!res.length && stats.errReqs === 0) {
+        const shortQ = simplifyArtQuery(aQuery);
+        res = await searchItunesMedia(shortQ && shortQ !== aQuery ? shortQ : aQuery, "music", "song", primaryCountry === "kr" ? "kr" : "us", 4, stats);
+      }
       if (res.length && res[0].artworkUrl100) {
         albumUrl = hiResArt(res[0].artworkUrl100, false);
       }
@@ -31342,11 +31408,18 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     if (mwEnriching || mwFetchState.running) return;
     const list = ensureMediaWorks();
     const targets = list.filter((w) => !w.poster_url || !w.album_cover_url);
-    const runTargets = targets.length ? targets : (silent ? [] : list);
-    if (!runTargets.length) {
+    const rawTargets = targets.length ? targets : (silent ? [] : list);
+    if (!rawTargets.length) {
       if (!silent) mwToast("当前全部作品均已有海报与专辑封面（如需重抓可在编辑弹窗单独检索）");
       return;
     }
+    // Put previously confirmed not-found items at the end so fresh items get priority
+    const runTargets = [...rawTargets].sort((a, b) => {
+      const aMiss = mwSessionNotFound.has(a.id || a.title) ? 1 : 0;
+      const bMiss = mwSessionNotFound.has(b.id || b.title) ? 1 : 0;
+      return aMiss - bMiss;
+    });
+
     mwEnriching = true;
     mwLastFetchReport = null;
     mwFetchState = { running: true, cancel: false, done: 0, total: runTargets.length, matched: 0, syncedTracks: 0, emptyCount: 0, errCount: 0, consecutiveErr: 0, current: "" };
@@ -31357,6 +31430,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     const emptyTitles = [];
     const errTitles = [];
     let abortedReason = "";
+    let cooldownsUsed = 0;
 
     for (const w of runTargets) {
       if (mwFetchState.cancel) {
@@ -31370,7 +31444,29 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
         w.poster_url = "";
         w.album_cover_url = "";
       }
-      const { posterUrl, albumUrl, stats } = await fetchBestArtworkForWork(w);
+      let res = await fetchBestArtworkForWork(w);
+
+      // Adaptive cooldown + single retry if iTunes rate-limits mid-batch
+      if (!res.posterUrl && !res.albumUrl && res.stats && res.stats.errReqs > 0 && res.stats.okReqs === 0 && cooldownsUsed < 2 && !mwFetchState.cancel) {
+        cooldownsUsed++;
+        for (let sec = 18; sec > 0; sec--) {
+          if (mwFetchState.cancel) break;
+          mwFetchState.current = `iTunes 限流冷却中 (${sec}s) · 即将重试 ${w.title}`;
+          updateMwFetchBanner();
+          await new Promise((r) => setTimeout(r, 1000));
+        }
+        if (!mwFetchState.cancel) {
+          mwFetchState.current = `重试中 · ${w.id || ""} · ${w.title}`;
+          updateMwFetchBanner();
+          res = await fetchBestArtworkForWork(w);
+        }
+      }
+      if (mwFetchState.cancel) {
+        abortedReason = "已手动停止";
+        break;
+      }
+
+      const { posterUrl, albumUrl, stats } = res;
       mwFetchState.done++;
 
       let changed = false;
@@ -31378,6 +31474,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
       if (albumUrl && !w.album_cover_url) { w.album_cover_url = albumUrl; changed = true; }
 
       if (changed) {
+        mwSessionNotFound.delete(w.id || w.title);
         w.updated_at = new Date().toISOString().slice(0, 10);
         updatedWorks++;
         mwFetchState.matched = updatedWorks;
@@ -31387,6 +31484,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
         mwFetchState.errCount = errTitles.length;
         mwFetchState.consecutiveErr++;
       } else {
+        mwSessionNotFound.add(w.id || w.title);
         emptyTitles.push(w.title);
         mwFetchState.emptyCount = emptyTitles.length;
         mwFetchState.consecutiveErr = 0;
@@ -31418,8 +31516,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
       } else {
         updateMwFetchBanner();
       }
-      // Friendly throttle to avoid Apple iTunes Search rate limiting
-      await new Promise((r) => setTimeout(r, 450));
+      await new Promise((r) => setTimeout(r, 350));
     }
 
     mwEnriching = false;
