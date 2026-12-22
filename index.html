@@ -29677,7 +29677,8 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
   let mwDetailKey = null;
   let mwEditingId = null;
   let mwEnriching = false;
-  let mwFetchState = { running: false, cancel: false, done: 0, total: 0, matched: 0, syncedTracks: 0, current: "" };
+  let mwFetchState = { running: false, cancel: false, done: 0, total: 0, matched: 0, syncedTracks: 0, emptyCount: 0, errCount: 0, consecutiveErr: 0, current: "" };
+  let mwLastFetchReport = null; // { at, done, total, matched, syncedTracks, emptyTitles, errTitles, abortedReason }
 
   function mwEsc(s) {
     return String(s == null ? "" : s)
@@ -29730,7 +29731,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     });
   }
 
-  async function searchItunesMedia(term, media, entity, country, limit) {
+  async function searchItunesMedia(term, media, entity, country, limit, stats) {
     const base = "https://" + "itunes.apple.com" + "/search";
     const params = new URLSearchParams({
       term: term,
@@ -29741,8 +29742,13 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     });
     try {
       const data = await mwJsonp(`${base}?${params.toString()}`, 7000);
+      if (stats) stats.okReqs++;
       return Array.isArray(data && data.results) ? data.results : [];
     } catch (e) {
+      if (stats) {
+        stats.errReqs++;
+        stats.lastErr = (e && e.message) ? e.message : "error";
+      }
       return [];
     }
   }
@@ -29756,6 +29762,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     const altFirst = String(work.alt_titles || "").split(/[,，/;|]+/).map((s) => s.trim()).filter(Boolean)[0] || "";
     const pQuery = work.poster_query || altFirst || work.title || "";
     const aQuery = work.album_query || (altFirst || work.title || "") + " soundtrack";
+    const stats = { okReqs: 0, errReqs: 0, lastErr: "" };
 
     let posterUrl = work.poster_url || "";
     let albumUrl = work.album_cover_url || "";
@@ -29763,28 +29770,26 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     if (!posterUrl && pQuery) {
       let res = [];
       if (work.work_type === "电影" || work.work_type === "纪录片") {
-        res = await searchItunesMedia(pQuery, "movie", "movie", "us", 4);
-        if (!res.length) res = await searchItunesMedia(pQuery, "movie", "movie", "jp", 4);
+        res = await searchItunesMedia(pQuery, "movie", "movie", "us", 4, stats);
+        if (!res.length && stats.errReqs < 2) res = await searchItunesMedia(pQuery, "movie", "movie", "jp", 4, stats);
       } else {
-        res = await searchItunesMedia(pQuery, "tvShow", "tvSeason", "us", 4);
-        if (!res.length) res = await searchItunesMedia(pQuery, "tvShow", "tvSeason", "jp", 4);
+        res = await searchItunesMedia(pQuery, "tvShow", "tvSeason", "us", 4, stats);
+        if (!res.length && stats.errReqs < 2) res = await searchItunesMedia(pQuery, "tvShow", "tvSeason", "jp", 4, stats);
       }
-      if (!res.length) {
-        // Fallback to music artwork if TV/movie not sold in iTunes Store (e.g. classic 90s J-drama)
-        res = await searchItunesMedia(aQuery, "music", "album", "jp", 3);
+      if (!res.length && stats.errReqs < 3) {
+        res = await searchItunesMedia(aQuery, "music", "album", "jp", 3, stats);
       }
       if (res.length && res[0].artworkUrl100) {
         posterUrl = hiResArt(res[0].artworkUrl100, res[0].kind === "feature-movie" || res[0].wrapperType === "collection");
       }
     }
 
-    if (!albumUrl && aQuery) {
+    if (!albumUrl && aQuery && stats.errReqs < 3) {
       const isKr = work.work_type === "韩剧" || work.region === "韩国";
       const primaryCountry = isKr ? "kr" : "jp";
-      let res = await searchItunesMedia(aQuery, "music", "album", primaryCountry, 4);
-      if (!res.length) res = await searchItunesMedia(aQuery, "music", "album", "us", 4);
-      if (!res.length) res = await searchItunesMedia(aQuery, "music", "song", primaryCountry, 4);
-      if (!res.length) res = await searchItunesMedia(aQuery, "music", "song", "us", 4);
+      let res = await searchItunesMedia(aQuery, "music", "album", primaryCountry, 4, stats);
+      if (!res.length && stats.errReqs < 3) res = await searchItunesMedia(aQuery, "music", "album", "us", 4, stats);
+      if (!res.length && stats.errReqs < 3) res = await searchItunesMedia(aQuery, "music", "song", primaryCountry, 4, stats);
       if (res.length && res[0].artworkUrl100) {
         albumUrl = hiResArt(res[0].artworkUrl100, false);
       }
@@ -29792,7 +29797,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
 
     if (!posterUrl && albumUrl) posterUrl = albumUrl;
     if (!albumUrl && posterUrl) albumUrl = posterUrl;
-    return { posterUrl, albumUrl };
+    return { posterUrl, albumUrl, stats };
   }
 
   function syncCoverToLinkedTracks(work, coverUrl) {
@@ -30740,7 +30745,23 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
             </div>
             <button type="button" class="btn btn-sm btn-danger" onclick="mwCancelArtworkFetch()">停止</button>
           </div>
-        ` : ""}
+        ` : (mwLastFetchReport ? `
+          <div class="mw-fetch-bar" style="border-left-color:${mwLastFetchReport.abortedReason ? "#ff3b5c" : (mwLastFetchReport.matched > 0 ? "var(--green)" : "var(--yellow)")};background:${mwLastFetchReport.abortedReason ? "rgba(255,59,92,0.08)" : "rgba(0,240,255,0.05)"};">
+            <div style="flex:1;min-width:220px;line-height:1.5;">
+              <div>
+                <strong>${mwLastFetchReport.abortedReason ? "FETCH ABORTED // " + mwEsc(mwLastFetchReport.abortedReason) : "FETCH REPORT // 检测完成"}</strong>
+                · 已扫描 ${mwLastFetchReport.done}/${mwLastFetchReport.total}
+                · <span style="color:var(--green);">命中 ${mwLastFetchReport.matched} 部</span>
+                · 同步 ${mwLastFetchReport.syncedTracks} 首
+                · <span style="color:var(--yellow);">未收录 ${mwLastFetchReport.emptyTitles.length} 部</span>
+                · <span style="color:${mwLastFetchReport.errTitles.length ? "#ff3b5c" : "var(--text-dim)"};">接口异常/限流 ${mwLastFetchReport.errTitles.length} 部</span>
+              </div>
+              ${mwLastFetchReport.errTitles.length ? `<div style="font-size:11px;color:#ff8ea1;margin-top:2px;">异常（疑似触发限流或超时）：${mwEsc(mwLastFetchReport.errTitles.slice(0, 8).join("、"))}${mwLastFetchReport.errTitles.length > 8 ? ` 等 ${mwLastFetchReport.errTitles.length} 部` : ""}</div>` : ""}
+              ${mwLastFetchReport.emptyTitles.length ? `<div style="font-size:11px;color:var(--text-dim);margin-top:2px;">未收录（iTunes 无匹配，建议点编辑手动搜图/上传）：${mwEsc(mwLastFetchReport.emptyTitles.slice(0, 8).join("、"))}${mwLastFetchReport.emptyTitles.length > 8 ? ` 等 ${mwLastFetchReport.emptyTitles.length} 部` : ""}</div>` : ""}
+            </div>
+            <button type="button" class="btn btn-sm" onclick="mwDismissFetchReport()">关闭</button>
+          </div>
+        ` : "")}
 
         ${filtered.length === 0
           ? `<div class="mw-empty">当前筛选条件下暂无影视作品。<br><span style="font-size:12px;opacity:.8;">你可以点击右上角「+ 新增影视作品」，或在「待录清单」中给曲目标注影视作品，这里会自动汇聚生成专柜。</span></div>`
@@ -30987,7 +31008,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     const el = document.getElementById("mwFetchBannerText");
     const fill = document.getElementById("mwFetchBannerFill");
     if (el) {
-      el.textContent = `SCANNING ARTWORK // ${mwFetchState.done}/${mwFetchState.total} · 已补全 ${mwFetchState.matched} 部 · 同步 ${mwFetchState.syncedTracks} 首 · ${mwFetchState.current}`;
+      el.textContent = `SCANNING ARTWORK // ${mwFetchState.done}/${mwFetchState.total} · 命中 ${mwFetchState.matched} · 未收录 ${mwFetchState.emptyCount} · 异常 ${mwFetchState.errCount} · ${mwFetchState.current}`;
     }
     if (fill) {
       fill.style.width = `${mwFetchState.total ? Math.round((mwFetchState.done / mwFetchState.total) * 100) : 0}%`;
@@ -30996,6 +31017,11 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
 
   window.mwCancelArtworkFetch = function () {
     mwFetchState.cancel = true;
+  };
+
+  window.mwDismissFetchReport = function () {
+    mwLastFetchReport = null;
+    window.renderMediaWorksModule();
   };
 
   window.mwEnrichMissingArtwork = async function (silent) {
@@ -31008,13 +31034,21 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
       return;
     }
     mwEnriching = true;
-    mwFetchState = { running: true, cancel: false, done: 0, total: runTargets.length, matched: 0, syncedTracks: 0, current: "" };
+    mwLastFetchReport = null;
+    mwFetchState = { running: true, cancel: false, done: 0, total: runTargets.length, matched: 0, syncedTracks: 0, emptyCount: 0, errCount: 0, consecutiveErr: 0, current: "" };
     window.renderMediaWorksModule();
 
     let updatedWorks = 0;
     let updatedTracks = 0;
+    const emptyTitles = [];
+    const errTitles = [];
+    let abortedReason = "";
+
     for (const w of runTargets) {
-      if (mwFetchState.cancel) break;
+      if (mwFetchState.cancel) {
+        abortedReason = "已手动停止";
+        break;
+      }
       mwFetchState.current = `${w.id || ""} · ${w.title}`;
       updateMwFetchBanner();
 
@@ -31022,33 +31056,60 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
         w.poster_url = "";
         w.album_cover_url = "";
       }
-      const { posterUrl, albumUrl } = await fetchBestArtworkForWork(w);
+      const { posterUrl, albumUrl, stats } = await fetchBestArtworkForWork(w);
       mwFetchState.done++;
+
       let changed = false;
       if (posterUrl && !w.poster_url) { w.poster_url = posterUrl; changed = true; }
       if (albumUrl && !w.album_cover_url) { w.album_cover_url = albumUrl; changed = true; }
+
       if (changed) {
         updatedWorks++;
         mwFetchState.matched = updatedWorks;
+        mwFetchState.consecutiveErr = 0;
+      } else if (stats && stats.errReqs > 0 && stats.okReqs === 0) {
+        errTitles.push(`${w.title}(${stats.lastErr || "err"})`);
+        mwFetchState.errCount = errTitles.length;
+        mwFetchState.consecutiveErr++;
+      } else {
+        emptyTitles.push(w.title);
+        mwFetchState.emptyCount = emptyTitles.length;
+        mwFetchState.consecutiveErr = 0;
       }
+
       if (w.album_cover_url || w.poster_url) {
         const synced = syncCoverToLinkedTracks(w, w.album_cover_url || w.poster_url);
         updatedTracks += synced;
         mwFetchState.syncedTracks = updatedTracks;
       }
 
-      if (mwFetchState.done % 5 === 0) {
+      if (mwFetchState.consecutiveErr >= 3) {
+        abortedReason = "连续 3 部接口失败（疑似触发 iTunes 限流/封控），已自动熔断保护";
+        break;
+      }
+
+      if (mwFetchState.done % 4 === 0) {
         window.renderMediaWorksModule();
       } else {
         updateMwFetchBanner();
       }
-      await new Promise((r) => setTimeout(r, 120));
+      // Friendly throttle to avoid Apple iTunes Search rate limiting
+      await new Promise((r) => setTimeout(r, 450));
     }
 
-    const wasCanceled = mwFetchState.cancel;
     mwEnriching = false;
     mwFetchState.running = false;
     mwFetchState.cancel = false;
+    mwLastFetchReport = {
+      at: new Date().toLocaleTimeString(),
+      done: mwFetchState.done,
+      total: mwFetchState.total,
+      matched: updatedWorks,
+      syncedTracks: updatedTracks,
+      emptyTitles,
+      errTitles,
+      abortedReason
+    };
 
     if (updatedWorks > 0 || updatedTracks > 0) {
       if (silent) {
@@ -31058,16 +31119,16 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
         if (typeof renderAll === "function") renderAll();
         else window.renderMediaWorksModule();
       } else {
-        mwSave(wasCanceled
-          ? `已停止检索，本轮补全 ${updatedWorks} 部（同步 ${updatedTracks} 首）`
-          : `已补全 ${updatedWorks} 部海报与专辑封面（同步 ${updatedTracks} 首曲目）`);
+        mwSave(abortedReason
+          ? `${abortedReason} · 本轮已补全 ${updatedWorks} 部`
+          : `检测完成：命中 ${updatedWorks} 部 · 未收录 ${emptyTitles.length} 部 · 异常 ${errTitles.length} 部`);
       }
     } else {
       window.renderMediaWorksModule();
       if (!silent) {
-        mwToast(wasCanceled
-          ? "已停止封面检索"
-          : "未检索到新的封面图，可在编辑弹窗手动检索或上传");
+        mwToast(abortedReason
+          ? abortedReason
+          : `检测完成：新增命中 0 部（未收录 ${emptyTitles.length} 部 / 接口异常 ${errTitles.length} 部）`);
       }
     }
   };
