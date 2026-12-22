@@ -31991,6 +31991,78 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     return false;
   }
 
+
+  const SERIES_EDITIONS_PACK_V4 = [
+    {
+      work: "青之箱",
+      editions: [
+        { id: "bb-s1", format: "S1", title: "第一季 (S1)", year: "2024", note: "Same Blue / 然らば / Teenage Blue / コントラスト", poster_url: "", poster_query: "Blue Box anime 2024" },
+        { id: "bb-s2", format: "S2", title: "第二季 (S2)", year: "2026", note: "aiko《あなたの花の色》/ エルスウェア紀行《blue in》", poster_url: "", poster_query: "Blue Box Season 2 2026" }
+      ],
+      trackMap: [
+        { re: /same blue|teenage blue|然らば|コントラスト|contrast/i, ed: "第一季 (S1)" },
+        { re: /あなたの花の色|color of your flower|blue in/i, ed: "第二季 (S2)" }
+      ]
+    },
+    {
+      work: "药屋少女的呢喃",
+      editions: [
+        { id: "ad-s1", format: "S1", title: "第一季 (S1)", year: "2023", note: "緑黄色社会《花になって》/ Uru《アンビバレント》", poster_url: "", poster_query: "The Apothecary Diaries Season 1" },
+        { id: "ad-s2", format: "S2", title: "第二季 (S2)", year: "2025", note: "幾田りら《百花繚乱》", poster_url: "", poster_query: "The Apothecary Diaries Season 2" }
+      ],
+      trackMap: [
+        { re: /花になって|アンビバレント/i, ed: "第一季 (S1)" },
+        { re: /百花繚乱/i, ed: "第二季 (S2)" }
+      ]
+    },
+    {
+      work: "咒术回战",
+      editions: [
+        { id: "jjk-s1", format: "S1", title: "第一季 (S1)", year: "2020", note: "Eve《廻廻奇譚》", poster_url: "", poster_query: "Jujutsu Kaisen" },
+        { id: "jjk-s2", format: "S2", title: "第二季 (S2)", year: "2023", note: "青のすみか / SPECIALZ / more than words", poster_url: "", poster_query: "Jujutsu Kaisen Season 2" }
+      ],
+      trackMap: [
+        { re: /廻廻奇譚|kaikai kitan/i, ed: "第一季 (S1)" },
+        { re: /青のすみか|where our blue is|specialz|more than words/i, ed: "第二季 (S2)" }
+      ]
+    },
+    {
+      work: "SPY×FAMILY",
+      editions: [
+        { id: "spy-s1", format: "S1", title: "第一季 (S1)", year: "2022", note: "ミックスナッツ / 喜劇 / SOUVENIR", poster_url: "", poster_query: "SPY x FAMILY" },
+        { id: "spy-s2", format: "S2", title: "第二季 (S2)", year: "2023", note: "Ado《クラクラ》", poster_url: "", poster_query: "SPY x FAMILY Season 2" }
+      ],
+      trackMap: [
+        { re: /ミックスナッツ|mixed nuts|喜劇|comedy|souvenir/i, ed: "第一季 (S1)" },
+        { re: /クラクラ|kurakura/i, ed: "第二季 (S2)" }
+      ]
+    },
+    {
+      work: "鬼灭之刃",
+      editions: [
+        { id: "ds-s1", format: "S1", title: "立志篇 (S1)", year: "2019", note: "LiSA《紅蓮華》", poster_url: "", poster_query: "Demon Slayer Kimetsu no Yaiba" },
+        { id: "ds-mv", format: "剧场版", title: "无限列车篇", year: "2020", note: "LiSA《炎》", poster_url: "", poster_query: "Demon Slayer Mugen Train" },
+        { id: "ds-s2", format: "S2", title: "游郭篇 (S2)", year: "2021", note: "Aimer《残響散歌》", poster_url: "", poster_query: "Demon Slayer Entertainment District" }
+      ],
+      trackMap: [
+        { re: /紅蓮華|gurenge/i, ed: "立志篇 (S1)" },
+        { re: /炎|homura/i, ed: "无限列车篇" },
+        { re: /残響散歌|zankyosanka/i, ed: "游郭篇 (S2)" }
+      ]
+    },
+    {
+      work: "MF Ghost",
+      editions: [
+        { id: "mfg-s1", format: "S1", title: "第一季 (S1)", year: "2023", note: "JUNGLE FIRE / Stereo Sunset", poster_url: "", poster_query: "MF Ghost anime" },
+        { id: "mfg-s2", format: "S2", title: "第二季 (S2)", year: "2024", note: "ROCK ME KISS ME", poster_url: "", poster_query: "MF Ghost Season 2" }
+      ],
+      trackMap: [
+        { re: /jungle fire|stereo sunset/i, ed: "第一季 (S1)" },
+        { re: /rock me kiss me/i, ed: "第二季 (S2)" }
+      ]
+    }
+  ];
+
   const EVA_EDITIONS_DEMO_V1 = [
     { id: "tv-1995", format: "TV", title: "TV 版 1-26 话", year: "1995", note: "真嗣的 DAT 随身听启蒙 · 高桥洋子《残酷天使的行动纲领》与鹭巢诗郎经典配乐", poster_url: "", poster_query: "Neon Genesis Evangelion" },
     { id: "eoe-1997", format: "旧剧场版", title: "Air / 真心为你 (EOE)", year: "1997", note: "《Komm, süsser Tod》人类补完名场面 · 必录 DAT / 金属带", poster_url: "", poster_query: "The End of Evangelion" },
@@ -33888,6 +33960,37 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
       try {
         if (typeof saveDbToLocalStorage === "function") saveDbToLocalStorage(DB, { silent: true });
       } catch (e) {}
+    }
+
+    // Versioned one-time merge: multi-season editions & track tags v4 (reusing existing EDITIONS UI)
+    if (!DB._mw_series_editions_v4) {
+      let updatedEd = 0;
+      SERIES_EDITIONS_PACK_V4.forEach((spec) => {
+        if (Array.isArray(DB.media_works)) {
+          const w = DB.media_works.find((x) => mwNorm(x.title) === mwNorm(spec.work));
+          if (w && (!Array.isArray(w.editions) || !w.editions.length)) {
+            w.editions = JSON.parse(JSON.stringify(spec.editions));
+            updatedEd++;
+          }
+        }
+        if (Array.isArray(DB.recording_list)) {
+          DB.recording_list.forEach((tr) => {
+            if (mwNorm(tr.source_work) === mwNorm(spec.work) && !tr.work_edition) {
+              const hit = spec.trackMap.find((m) => m.re.test(String(tr.title || "")));
+              if (hit) {
+                tr.work_edition = hit.ed;
+                updatedEd++;
+              }
+            }
+          });
+        }
+      });
+      DB._mw_series_editions_v4 = true;
+      if (updatedEd > 0) {
+        try {
+          if (typeof saveDbToLocalStorage === "function") saveDbToLocalStorage(DB, { silent: true });
+        } catch (e) {}
+      }
     }
 
     if (!DB._mw_editions_pack_v3) {
