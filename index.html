@@ -3040,7 +3040,7 @@
       <div class="domain-sub-group" data-sub-group="studio">
         <span class="domain-sub-prefix">MUSIC //</span>
         <button class="domain-sub-btn" data-tab="reclist"><svg class="hud-ico" viewBox="0 0 16 16"><path d="M3 4h10M3 8h7M3 12h5"/><circle cx="12.5" cy="11.5" r="2"/><path d="M12.5 9.5V6.5l2 .6"/></svg>待录清单 <span class="cnt" id="cntRecList">0</span></button>
-        <button class="domain-sub-btn" data-tab="works"><svg class="hud-ico" viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="10"/><path d="M2 6h12M5 3v3M9 3v3M12 3v3M6.5 8.2l3.5 1.8-3.5 1.8V8.2z"/></svg>影视作品库 <span class="cnt" id="cntWorks">0</span></button>
+        <button class="domain-sub-btn" data-tab="works"><svg class="hud-ico" viewBox="0 0 16 16"><path d="M2.2 5.2L13.8 5.2 13.8 13 2.2 13z"/><path d="M2.2 5.2L13.2 2.4M5 4.5L4.1 2.8M8.8 3.5L7.9 1.9M12.3 2.6L11.6 1.5"/><path d="M6.8 7.5L10.3 9.2L6.8 10.9z"/></svg>影视作品库 <span class="cnt" id="cntWorks">0</span></button>
         <button class="domain-sub-btn" data-tab="music"><svg class="hud-ico" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><circle cx="8" cy="8" r="2"/><path d="M8 2v2M14 8h-2"/></svg>实体音乐库 <span class="cnt" id="cntMusic">0</span></button>
         <button class="domain-sub-btn" data-tab="recording"><svg class="hud-ico" viewBox="0 0 16 16"><rect x="1.5" y="3.5" width="13" height="9"/><circle cx="5.2" cy="8" r="1.5"/><circle cx="10.8" cy="8" r="1.5"/><path d="M5.2 9.5h5.6"/></svg>录音工坊 <span class="cnt" id="cntRec">0</span></button>
       </div>
@@ -3080,7 +3080,7 @@
 
         <div class="side-group-hd">MUSIC // 音乐书店</div>
         <button class="side-btn" data-tab="reclist" style="display:flex;align-items:center;gap:8px;white-space:nowrap;"><svg class="hud-ico" viewBox="0 0 16 16"><path d="M3 4h10M3 8h7M3 12h5"/><circle cx="12.5" cy="11.5" r="2"/><path d="M12.5 9.5V6.5l2 .6"/></svg>REC LIST // 待录清单</button>
-        <button class="side-btn" data-tab="works" style="display:flex;align-items:center;gap:8px;white-space:nowrap;"><svg class="hud-ico" viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="10"/><path d="M2 6h12M5 3v3M9 3v3M12 3v3M6.5 8.2l3.5 1.8-3.5 1.8V8.2z"/></svg>MEDIA WORKS // 影视作品库</button>
+        <button class="side-btn" data-tab="works" style="display:flex;align-items:center;gap:8px;white-space:nowrap;"><svg class="hud-ico" viewBox="0 0 16 16"><path d="M2.2 5.2L13.8 5.2 13.8 13 2.2 13z"/><path d="M2.2 5.2L13.2 2.4M5 4.5L4.1 2.8M8.8 3.5L7.9 1.9M12.3 2.6L11.6 1.5"/><path d="M6.8 7.5L10.3 9.2L6.8 10.9z"/></svg>MEDIA WORKS // 影视作品库</button>
         <button class="side-btn" data-tab="music" style="display:flex;align-items:center;gap:8px;white-space:nowrap;"><svg class="hud-ico" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><circle cx="8" cy="8" r="2"/><path d="M8 2v2M14 8h-2"/></svg>MUSIC LIB // 实体音乐库</button>
         <button class="side-btn" data-tab="recording" style="display:flex;align-items:center;gap:8px;white-space:nowrap;"><svg class="hud-ico" viewBox="0 0 16 16"><rect x="1.5" y="3.5" width="13" height="9"/><circle cx="5.2" cy="8" r="1.5"/><circle cx="10.8" cy="8" r="1.5"/><path d="M5.2 9.5h5.6"/></svg>RECORDING // 录音工坊</button>
 
@@ -29678,7 +29678,6 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
   let mwEditingId = null;
   let mwEnriching = false;
   let mwFetchState = { running: false, cancel: false, done: 0, total: 0, matched: 0, syncedTracks: 0, current: "" };
-  let mwAutoEnrichAttempted = false;
 
   function mwEsc(s) {
     return String(s == null ? "" : s)
@@ -30329,6 +30328,8 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
       .mw-fetch-bar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; padding:8px 12px; background:rgba(0,240,255,0.06); border:1px solid rgba(0,240,255,0.35); border-left:3px solid var(--cyan); font-family:var(--font-mono); font-size:11.5px; color:var(--text); }
       .mw-fetch-track { width:100%; height:3px; background:rgba(0,0,0,0.55); margin-top:6px; overflow:hidden; }
       .mw-fetch-fill { height:100%; background:var(--cyan); transition:width 0.2s ease; }
+      @keyframes mwSpin { from { transform:rotate(0deg); } to { transform:rotate(360deg); } }
+      .mw-spin { animation:mwSpin 0.85s linear infinite; }
 
       .mw-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(350px, 1fr)); gap:12px; }
       .mw-card { background:rgba(13,18,28,0.9); border:1px solid rgba(0,240,255,0.22); display:flex; gap:12px; padding:12px; cursor:pointer; transition:border-color .15s, transform .15s; position:relative; }
@@ -30706,7 +30707,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
               </div>
             </div>
             <div style="display:flex;flex-wrap:wrap;gap:8px;">
-              <button type="button" class="jp-keycap-btn is-cyan" ${mwFetchState.running ? "disabled" : ""} onclick="mwEnrichMissingArtwork(false)" title="自动联网从 iTunes 匹配影视海报与原声专辑封面"><span class="hk-cap">CV</span><span class="hk-lbl">${mwFetchState.running ? `匹配中 ${mwFetchState.done}/${mwFetchState.total}` : (missingArtCount > 0 ? `匹配封面 [${missingArtCount}]` : "重检封面")}</span></button>
+              <button type="button" class="jp-keycap-btn is-cyan" ${mwFetchState.running ? "disabled" : ""} onclick="mwEnrichMissingArtwork(false)" title="自动联网从 iTunes 匹配影视海报与原声专辑封面"><span class="hk-cap">${mwFetchState.running ? `<svg class="hud-ico mw-spin" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 2a6 6 0 1 0 6 6"/></svg>` : `<svg class="hud-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2" y="2.5" width="12" height="11"/><circle cx="5.5" cy="6" r="1.1"/><path d="M2.5 11.5l3.2-3.2 2.4 2.4 2-2 3.4 2.8"/></svg>`}</span><span class="hk-lbl">${mwFetchState.running ? `匹配中 ${mwFetchState.done}/${mwFetchState.total}` : (missingArtCount > 0 ? `匹配封面 [${missingArtCount}]` : "重检封面")}</span></button>
               ${totalAuto > 0 ? `<button type="button" class="btn btn-sm" onclick="mwPromoteAllAuto()">一键归档 ${totalAuto} 部汇聚作品</button>` : ""}
               <button type="button" class="btn btn-sm btn-yellow" onclick="mwOpenEditModal(null)">+ 新增影视作品</button>
             </div>
@@ -30751,16 +30752,6 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     if (mwDetailKey && document.getElementById("mwDetailModal")?.classList.contains("open")) {
       const cur = works.find((w) => w._key === mwDetailKey);
       if (cur) renderDetailModalContent(cur);
-    }
-
-    // Auto-enrich missing posters & album covers silently once per session
-    if (!mwAutoEnrichAttempted && missingArtCount > 0 && !mwEnriching) {
-      mwAutoEnrichAttempted = true;
-      setTimeout(() => {
-        if (typeof window.mwEnrichMissingArtwork === "function") {
-          window.mwEnrichMissingArtwork(true);
-        }
-      }, 400);
     }
   };
 
