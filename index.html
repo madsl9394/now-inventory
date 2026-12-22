@@ -25686,7 +25686,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     const checked = rlSelectedIds.has(it.id);
     const isDone = it.status !== "待录制";
     const workTag = formatWorkTag(it);
-    const trackCover = it.cover_url || (typeof window.mwGetCoverForWorkName === "function" ? window.mwGetCoverForWorkName(it.source_work) : "");
+    const trackCover = it.cover_url || "";
     return `
       <div class="rl-track-item ${checked ? "is-selected" : ""} ${isDone ? "is-done" : ""}">
         <input type="checkbox" class="jp-wh-cb" ${checked ? "checked" : ""} onchange="rlToggleSelect('${rlEsc(it.id)}', this.checked)">
@@ -25925,7 +25925,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
                   </td>
                   <td class="col-model mct-full" data-label="歌曲 / 艺人">
                     <div style="display:flex;align-items:center;gap:8px;">
-                      ${(it.cover_url || (typeof window.mwGetCoverForWorkName === "function" ? window.mwGetCoverForWorkName(it.source_work) : "")) ? `<img src="${rlEsc(it.cover_url || window.mwGetCoverForWorkName(it.source_work))}" alt="cover" style="width:30px;height:30px;object-fit:cover;border:1px solid rgba(0,240,255,0.35);flex-shrink:0;" onerror="this.style.display='none'">` : ""}
+                      ${it.cover_url ? `<img src="${rlEsc(it.cover_url)}" alt="cover" style="width:30px;height:30px;object-fit:cover;border:1px solid rgba(0,240,255,0.35);flex-shrink:0;" onerror="this.style.display='none'">` : ""}
                       <div>
                         <div class="t-model-main">${rlEsc(it.title)} ${workTag ? `<span class="badge ${workTypeBadgeCls(it.work_type)}">${rlEsc(workTag)}</span>` : ""}</div>
                         <div class="t-model-sub">${rlEsc(it.artist || "未知艺人")}${!workTag && it.source_work ? ` · ${rlEsc(it.source_work)}` : ""}${it.cd_id ? ` · ${rlEsc(it.cd_id)}` : ""}</div>
@@ -26009,6 +26009,14 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
           </div>
           <div class="form-group"><label>关联馆藏 CD 编号（选填）</label><input id="rlFCdId" placeholder="如：CD-012"></div>
           <div class="form-group"><label>情绪 / 曲风标签</label><input id="rlFMood" placeholder="如：深夜, 蓝调, City Pop"></div>
+          <div class="form-group full">
+            <label>单曲 / 专辑独立封面 URL（每首歌独立存储，不与其他曲目混用）</label>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <input id="rlFCoverUrl" style="flex:1;min-width:200px;" placeholder="https://... 或点击右侧自动检索单曲封面">
+              <button type="button" class="btn btn-sm btn-yellow" onclick="rlSearchCoverInModal()">自动检索单曲封面</button>
+            </div>
+            <div id="rlCoverPicker" style="display:none;margin-top:6px;"></div>
+          </div>
           <div class="form-group full"><label>备注（名场面 / 版本要求 / 音源路径）</label><textarea id="rlFNotes" rows="2"></textarea></div>
         </div>
         <div class="modal-footer">
@@ -26428,9 +26436,55 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     document.getElementById("rlFStatus").value = it ? (it.status || "待录制") : "待录制";
     document.getElementById("rlFCdId").value = it ? (it.cd_id || "") : "";
     document.getElementById("rlFMood").value = it ? (it.mood_tags || "") : "";
+    const covInp = document.getElementById("rlFCoverUrl");
+    if (covInp) covInp.value = it ? (it.cover_url || "") : "";
+    const covPicker = document.getElementById("rlCoverPicker");
+    if (covPicker) { covPicker.style.display = "none"; covPicker.innerHTML = ""; }
     document.getElementById("rlFNotes").value = it ? (it.notes || "") : "";
     document.getElementById("rlBtnDel").style.display = it ? "inline-flex" : "none";
     document.getElementById("rlEditModal").classList.add("open");
+  };
+
+  window.rlSearchCoverInModal = async function () {
+    const title = (document.getElementById("rlFTitle")?.value || "").trim();
+    const artist = (document.getElementById("rlFArtist")?.value || "").trim();
+    const wt = document.getElementById("rlFWorkType")?.value || "";
+    const sw = (document.getElementById("rlFWork")?.value || "").trim();
+    if (!title) {
+      if (typeof showToast === "function") showToast("请先填写歌曲名称", "warn");
+      return;
+    }
+    const picker = document.getElementById("rlCoverPicker");
+    if (!picker) return;
+    if (typeof window.mwSearchTrackArtCandidates !== "function") {
+      if (typeof showToast === "function") showToast("封面检索模块未加载", "warn");
+      return;
+    }
+    picker.style.display = "block";
+    picker.innerHTML = `<div style="font-size:11.5px;color:var(--cyan);padding:6px;">正在检索《${rlEsc(title)}》单曲封面...</div>`;
+    const list = await window.mwSearchTrackArtCandidates(title, artist, wt, sw);
+    if (!list || !list.length) {
+      picker.innerHTML = `<div style="font-size:11.5px;color:var(--muted);padding:6px;">未找到匹配单曲封面，请尝试简化歌名或手动粘贴图片链接。</div>`;
+      return;
+    }
+    picker.innerHTML = `
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px;padding:6px;background:rgba(0,240,255,0.04);border:1px solid rgba(0,240,255,0.2);">
+        ${list.slice(0, 6).map(opt => `
+          <div onclick="rlPickCoverInModal('${rlEsc(opt.url)}')" style="border:1px solid rgba(255,255,255,0.16);background:#050910;padding:4px;cursor:pointer;display:flex;flex-direction:column;gap:3px;">
+            <img src="${rlEsc(opt.url)}" style="width:100%;height:84px;object-fit:cover;display:block;">
+            <span title="${rlEsc(opt.label)}" style="font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${rlEsc(opt.label)}</span>
+          </div>
+        `).join("")}
+      </div>
+    `;
+  };
+
+  window.rlPickCoverInModal = function (url) {
+    const inp = document.getElementById("rlFCoverUrl");
+    if (inp) inp.value = url;
+    const picker = document.getElementById("rlCoverPicker");
+    if (picker) picker.style.display = "none";
+    if (typeof showToast === "function") showToast("已选用单曲封面，点击保存生效");
   };
 
   window.closeRlEditModal = function () {
@@ -26445,6 +26499,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
       return;
     }
     const list = ensureRecordingList();
+    const coverUrl = (document.getElementById("rlFCoverUrl")?.value || "").trim();
     const payload = {
       title,
       artist: (document.getElementById("rlFArtist")?.value || "").trim(),
@@ -26459,6 +26514,8 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
       status: document.getElementById("rlFStatus")?.value || "待录制",
       cd_id: (document.getElementById("rlFCdId")?.value || "").trim(),
       mood_tags: (document.getElementById("rlFMood")?.value || "").trim(),
+      cover_url: coverUrl,
+      cover_source: coverUrl ? "manual" : "",
       notes: (document.getElementById("rlFNotes")?.value || "").trim(),
       _updated_at: Date.now()
     };
@@ -28993,6 +29050,126 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     }
 ];
 
+  const EXTRA_PACK_V8_WORKS = [
+      {
+          "id": "WRK-077",
+          "title": "SAKAMOTO DAYS",
+          "alt_titles": "坂本日常, サカモトデイズ, Sakamoto Days",
+          "work_type": "动画",
+          "curated_status": "已成专柜",
+          "year": "2025",
+          "region": "日本",
+          "director": "渡边正树 · TMS Entertainment · Vaundy / Conton Candy",
+          "physical_video": "杀手退隐日常动作喜剧 · Vaundy 高能 OP《走れSAKAMOTO》",
+          "poster_url": "",
+          "album_cover_url": "",
+          "poster_query": "SAKAMOTO DAYS anime 2025",
+          "album_query": "走れSAKAMOTO Vaundy",
+          "memory_note": "Vaundy 献唱的 OP《走れSAKAMOTO》153 BPM 律动极其爽快，Conton Candy 的 ED《普通》呼应坂本商店的日常烟火气。",
+          "scenes": "00:00:00 | 便利店日常切换高燃动作戏 | 走れSAKAMOTO (RUN SAKAMOTO RUN)\n00:00:00 | 坂本家温情片尾 | 普通 (FUTSUU)",
+          "updated_at": "2026-12-22"
+      },
+      {
+          "id": "WRK-078",
+          "title": "愚者之夜",
+          "alt_titles": "Fool Night, フールナイト",
+          "work_type": "动画",
+          "curated_status": "策展中",
+          "year": "2026",
+          "region": "日本",
+          "director": "汤川敦之 · Sunrise × SHAFT · 配乐 加藤达也",
+          "physical_video": "2026 Netflix 科幻暗黑动画 · 转花设定 · Tempalay 迷幻摇滚 OP",
+          "poster_url": "",
+          "album_cover_url": "",
+          "poster_query": "Fool Night anime 2026",
+          "album_query": "Shake spit out Tempalay",
+          "memory_note": "日昇与 SHAFT 联合打造的压抑美学科幻剧。Tempalay 的《Shake! spit out》带来怪诞迷幻的听感，Nowlu 的《息》则承接“灵花”余韵，非常适合深夜 DAT/MD 聆听。",
+          "scenes": "00:00:00 | 厚重云层下的转花都市 | Shake! spit out\n00:00:00 | 植物低语与片尾留白 | 息 (Iki)",
+          "updated_at": "2026-12-22"
+      },
+      {
+          "id": "WRK-079",
+          "title": "废渊战鬼",
+          "alt_titles": "Gachiakuta, ガチアクタ",
+          "work_type": "动画",
+          "curated_status": "策展中",
+          "year": "2025",
+          "region": "日本",
+          "director": "Fumiyuki Goh · Bones Film · 配乐 岩崎琢",
+          "physical_video": "街头涂鸦废土美学 · 岩崎琢配乐 · Paledusk 与 DUSTCELL 主题曲",
+          "poster_url": "",
+          "album_cover_url": "",
+          "poster_query": "Gachiakuta anime 2025",
+          "album_query": "HUGs Paledusk",
+          "memory_note": "岩崎琢标志性的重节奏与电子质感配合骨头社作画，Paledusk《HUGs》炸裂街头能量，DUSTCELL《灯火》冷冽通透，与废渊世界观极度契合。",
+          "scenes": "00:00:00 | 奈落深渊与涂鸦动作开场 | HUGs\n00:00:00 | 废土余烬片尾 | 灯火 (Tomoshibi)",
+          "updated_at": "2026-12-22"
+      }
+  ];
+
+  const EXTRA_PACK_V8_TRACKS = [
+      {
+          "title": "走れSAKAMOTO (RUN SAKAMOTO RUN)",
+          "artist": "Vaundy",
+          "dur_sec": 206,
+          "work_type": "动画",
+          "source_work": "SAKAMOTO DAYS",
+          "work_role": "片头 OP",
+          "list_name": "现代燃系日音试音带",
+          "target_media": "MD"
+      },
+      {
+          "title": "普通 (FUTSUU)",
+          "artist": "Conton Candy",
+          "dur_sec": 0,
+          "work_type": "动画",
+          "source_work": "SAKAMOTO DAYS",
+          "work_role": "片尾 ED",
+          "list_name": "现代燃系日音试音带",
+          "target_media": "MD"
+      },
+      {
+          "title": "Shake! spit out",
+          "artist": "Tempalay",
+          "dur_sec": 0,
+          "work_type": "动画",
+          "source_work": "愚者之夜",
+          "work_role": "片头 OP",
+          "list_name": "废土暗黑 / 朋克电音带",
+          "target_media": "DAT"
+      },
+      {
+          "title": "息 (Iki)",
+          "artist": "Nowlu",
+          "dur_sec": 0,
+          "work_type": "动画",
+          "source_work": "愚者之夜",
+          "work_role": "片尾 ED",
+          "list_name": "废土暗黑 / 朋克电音带",
+          "target_media": "MD"
+      },
+      {
+          "title": "HUGs",
+          "artist": "Paledusk",
+          "dur_sec": 0,
+          "work_type": "动画",
+          "source_work": "废渊战鬼",
+          "work_role": "片头 OP",
+          "list_name": "废土暗黑 / 朋克电音带",
+          "target_media": "MD"
+      },
+      {
+          "title": "灯火 (Tomoshibi)",
+          "artist": "DUSTCELL",
+          "dur_sec": 0,
+          "work_type": "动画",
+          "source_work": "废渊战鬼",
+          "work_role": "片尾 ED",
+          "list_name": "废土暗黑 / 朋克电音带",
+          "target_media": "MD"
+      }
+  ];
+
   const EXTRA_PACK_V7_WORKS = [
       {
           "id": "WRK-069",
@@ -30162,8 +30339,8 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     if (key === "has_rec") return (w._sessions || []).length > 0;
     if (key === "need_lossless") return (w._reclist || []).some((t) => (t.source_status || "待找无损") === "待找无损");
     if (key === "media_cassette") return (w._reclist || []).some((t) => String(t.target_media || "").includes("磁带") || /cassette/i.test(String(t.target_media || "")));
-    if (key === "media_md") return (w._reclist || []).some((t) => /MD/i.test(String(t.target_media || "")));
-    if (key === "media_dat") return (w._reclist || []).some((t) => /DAT/i.test(String(t.target_media || "")));
+    if (key === "media_md") return (w._reclist || []).some((t) => /\bMD\b/i.test(String(t.target_media || "")));
+    if (key === "media_dat") return (w._reclist || []).some((t) => /\bDAT\b/i.test(String(t.target_media || "")));
     return true;
   }
   let mwDetailKey = null;
@@ -30434,13 +30611,157 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     return { posterUrl, albumUrl, stats };
   }
 
+  function splitTitleTokens(raw) {
+    const s = String(raw || "").trim();
+    const parenMatches = [];
+    const main = s.replace(/[（(]([^）)]+)[）)]/g, (_, inner) => {
+      const t = String(inner || "").trim();
+      if (t && !/^(movie ver\.?|tv size|short ver\.?|rock ver\.?|male version|female version|inst\.?|instrumental|ost|op|ed|ver\.?)$/i.test(t)) {
+        parenMatches.push(t);
+      }
+      return " ";
+    }).replace(/\b(movie ver\.?|rock ver\.?|male version|female version|original score|score|ost|feat\..*|with\s+.*|prod\..*)\b/ig, " ").replace(/\s+/g, " ").trim();
+    return { main: main || s, paren: parenMatches[0] || "" };
+  }
+
+  function pickSearchArtist(rawArtist) {
+    const s = String(rawArtist || "").split(/[\/×,、&]+/)[0].trim();
+    if (!s) return { primary: "", alt: "" };
+    const { main, paren } = splitTitleTokens(s);
+    const hasCjkHanOnly = (str) => /[\u4e00-\u9fff]/.test(str) && !/[\u3040-\u30ff\uac00-\ud7af]/.test(str);
+    if (paren && hasCjkHanOnly(main)) {
+      return { primary: paren, alt: main };
+    }
+    return { primary: main, alt: paren };
+  }
+
+  function trackMatchesWorkAlbumQuery(tr, work) {
+    if (!tr || !work || !work.album_query) return false;
+    const aq = String(work.album_query || "");
+    if (/\b(original soundtrack|soundtrack|vocal collection|music record|ost)\b/i.test(aq)) return false;
+    const aqNorm = mwNorm(aq);
+    if (!aqNorm) return false;
+    const tk = splitTitleTokens(tr.title || "");
+    const tMain = mwNorm(tk.main);
+    const tParen = mwNorm(tk.paren);
+    if (tMain.length >= 2 && aqNorm.includes(tMain)) return true;
+    if (tParen.length >= 3 && aqNorm.includes(tParen)) return true;
+    return false;
+  }
+
+  function buildTrackArtQueries(track, work) {
+    const tTok = splitTitleTokens(track.title || "");
+    const aTok = pickSearchArtist(track.artist || "");
+    const queries = [];
+    const pushQ = (q) => {
+      const clean = String(q || "").replace(/\s+/g, " ").trim();
+      if (clean && !queries.includes(clean)) queries.push(clean);
+    };
+    if (tTok.main && aTok.primary) pushQ(`${tTok.main} ${aTok.primary}`);
+    if (tTok.paren && aTok.alt) pushQ(`${tTok.paren} ${aTok.alt}`);
+    else if (tTok.paren && aTok.primary) pushQ(`${tTok.paren} ${aTok.primary}`);
+    else if (tTok.main && aTok.alt) pushQ(`${tTok.main} ${aTok.alt}`);
+    if (!queries.length && tTok.main) pushQ(tTok.main);
+    if (work && work.alt_titles) {
+      const altFirst = String(work.alt_titles).split(/[,，/;|]+/)[0].trim();
+      if (altFirst && tTok.main) pushQ(`${tTok.main} ${altFirst}`);
+    }
+    const blob = `${track.title || ""} ${track.artist || ""} ${track.work_type || ""} ${(work && work.region) || ""}`;
+    const isKr = track.work_type === "韩剧" || (work && (work.work_type === "韩剧" || work.region === "韩国")) || /[\uac00-\ud7af]/.test(blob);
+    const isJp = !isKr && (track.work_type === "日剧" || track.work_type === "动画" || (work && work.region === "日本") || /[\u3040-\u30ff]/.test(blob));
+    const primaryCountry = isKr ? "kr" : (isJp ? "jp" : "us");
+    const fallbackCountry = primaryCountry === "us" ? "jp" : "us";
+    return { queries: queries.slice(0, 2), primaryCountry, fallbackCountry, tTok, aTok };
+  }
+
+  function scoreItunesTrackHit(r, tTok, aTok) {
+    if (!r || !r.artworkUrl100) return -999;
+    const rn = mwNorm(r.trackName || "");
+    const cn = mwNorm(r.collectionName || "");
+    const an = mwNorm(r.artistName || "");
+    const rawMeta = `${r.trackName || ""} ${r.collectionName || ""} ${r.artistName || ""}`;
+    let score = 0;
+    const tMain = mwNorm(tTok.main);
+    const tParen = mwNorm(tTok.paren);
+    const aPrim = mwNorm(aTok.primary);
+    const aAlt = mwNorm(aTok.alt);
+
+    if (tMain && rn === tMain) score += 65;
+    else if (tParen && rn === tParen) score += 60;
+    else if (tMain.length >= 2 && (rn.includes(tMain) || tMain.includes(rn))) score += 38;
+    else if (tParen.length >= 3 && (rn.includes(tParen) || tParen.includes(rn))) score += 34;
+    else if (tMain.length >= 2 && cn.includes(tMain)) score += 18;
+
+    if (aPrim && an === aPrim) score += 45;
+    else if (aAlt && an === aAlt) score += 40;
+    else if (aPrim.length >= 2 && (an.includes(aPrim) || aPrim.includes(an))) score += 26;
+    else if (aAlt.length >= 2 && (an.includes(aAlt) || aAlt.includes(an))) score += 22;
+
+    if (/\b(karaoke|music box|orgel|lullaby|8-?bit|ringtone|piano cover|cover version|tribute to|originally performed)\b|オルゴール|カラオケ/i.test(rawMeta)) {
+      score -= 85;
+    }
+    return score;
+  }
+
+  async function searchTrackArtworkCandidates(track, work, stats) {
+    const { queries, primaryCountry, fallbackCountry, tTok, aTok } = buildTrackArtQueries(track, work);
+    const seen = new Set();
+    const scored = [];
+    const addHits = (hits) => {
+      (hits || []).forEach((r) => {
+        if (!r || !r.artworkUrl100) return;
+        const url = hiResArt(r.artworkUrl100, false);
+        const normKey = url.replace(/\/\d+x\d+bb\./i, "/SIZE.");
+        if (seen.has(normKey)) return;
+        seen.add(normKey);
+        scored.push({
+          url,
+          score: scoreItunesTrackHit(r, tTok, aTok),
+          label: [r.trackName || r.collectionName, r.artistName].filter(Boolean).join(" · "),
+          album: r.collectionName || ""
+        });
+      });
+    };
+
+    if (queries[0]) {
+      const h1 = await searchItunesMedia(queries[0], "music", "song", primaryCountry, 6, stats);
+      addHits(h1);
+      if (scored.length < 2 && (!stats || stats.errReqs === 0)) {
+        const h2 = await searchItunesMedia(queries[0], "music", "song", fallbackCountry, 6, stats);
+        addHits(h2);
+      }
+    }
+    if (!scored.length && queries[1] && (!stats || stats.errReqs === 0)) {
+      const h3 = await searchItunesMedia(queries[1], "music", "song", fallbackCountry, 6, stats);
+      addHits(h3);
+    }
+    scored.sort((a, b) => b.score - a.score);
+    return scored;
+  }
+
+  async function fetchBestArtworkForTrack(track, work) {
+    const stats = { okReqs: 0, errReqs: 0, lastErr: "" };
+    const candidates = await searchTrackArtworkCandidates(track, work, stats);
+    const best = candidates.find((c) => c.score >= -10) || candidates[0];
+    return { coverUrl: best ? best.url : "", stats };
+  }
+
+  window.mwSearchTrackArtCandidates = async function (title, artist, workType, sourceWork) {
+    const fakeTrack = { title: title || "", artist: artist || "", work_type: workType || "", source_work: sourceWork || "" };
+    const works = (typeof DB !== "undefined" && DB && Array.isArray(DB.media_works)) ? DB.media_works : [];
+    const nk = mwNorm(sourceWork || "");
+    const work = nk ? works.find((x) => getMatchTokens(x).some((tk) => tk === nk || tk.includes(nk) || nk.includes(tk))) : null;
+    return await searchTrackArtworkCandidates(fakeTrack, work, null);
+  };
+
   function syncCoverToLinkedTracks(work, coverUrl) {
     if (!coverUrl || typeof DB === "undefined" || !DB || !Array.isArray(DB.recording_list)) return 0;
     const tokens = getMatchTokens(work);
     let updated = 0;
     DB.recording_list.forEach((tr) => {
-      if (!tr.cover_url && textMatchesWork(tr.source_work || "", tokens)) {
+      if (!tr.cover_url && textMatchesWork(tr.source_work || "", tokens) && trackMatchesWorkAlbumQuery(tr, work)) {
         tr.cover_url = coverUrl;
+        tr.cover_source = "track";
         updated++;
       }
     });
@@ -30884,6 +31205,93 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
       try {
         if (typeof saveDbToLocalStorage === "function") saveDbToLocalStorage(DB, { silent: true });
       } catch (e) {}
+    }
+
+    // Versioned one-time merge for user-requested anime pack v8 (3 works + 6 tracks)
+    if (!DB._mw_extra_pack_v8) {
+      if (!Array.isArray(DB.media_works)) DB.media_works = [];
+      if (!Array.isArray(DB.recording_list)) DB.recording_list = [];
+      const existingWorkNames = new Set(DB.media_works.map((w) => mwNorm(w.title)));
+      let maxW = 0;
+      DB.media_works.forEach((w) => {
+        const m = String(w.id || "").match(/^WRK-(\d+)$/i);
+        if (m) maxW = Math.max(maxW, parseInt(m[1], 10));
+      });
+      EXTRA_PACK_V8_WORKS.forEach((ew) => {
+        if (!existingWorkNames.has(mwNorm(ew.title))) {
+          maxW += 1;
+          DB.media_works.push({ ...JSON.parse(JSON.stringify(ew)), id: "WRK-" + String(maxW).padStart(3, "0") });
+          existingWorkNames.add(mwNorm(ew.title));
+        }
+      });
+      const existingTrackNames = new Set(DB.recording_list.map((t) => mwNorm(t.title)));
+      let maxR = 0;
+      DB.recording_list.forEach((t) => {
+        const m = String(t.id || "").match(/^RL-(\d+)$/i);
+        if (m) maxR = Math.max(maxR, parseInt(m[1], 10));
+      });
+      const today = new Date().toISOString().slice(0, 10);
+      EXTRA_PACK_V8_TRACKS.forEach((tr) => {
+        if (!existingTrackNames.has(mwNorm(tr.title))) {
+          maxR += 1;
+          DB.recording_list.push({
+            id: "RL-" + String(maxR).padStart(3, "0"),
+            title: tr.title,
+            artist: tr.artist,
+            dur_sec: tr.dur_sec || 0,
+            work_type: tr.work_type,
+            source_work: tr.source_work,
+            work_role: tr.work_role,
+            list_name: tr.list_name,
+            source_status: "待找无损",
+            target_media: tr.target_media,
+            priority: "P1-必录",
+            status: "待录制",
+            cover_url: "",
+            notes: "",
+            created_at: today
+          });
+          existingTrackNames.add(mwNorm(tr.title));
+        }
+      });
+      DB._mw_extra_pack_v8 = true;
+      try {
+        if (typeof saveDbToLocalStorage === "function") saveDbToLocalStorage(DB, { silent: true });
+      } catch (e) {}
+    }
+
+    // One-time cleanup: clear legacy track covers that were blindly copied from a work's single album_cover_url
+    if (!DB._mw_track_cover_cleanup_v1) {
+      const normImg = (u) => String(u || "").replace(/\/\d+x\d+bb\./i, "/SIZE.");
+      let cleaned = 0;
+      if (Array.isArray(DB.media_works) && Array.isArray(DB.recording_list)) {
+        DB.media_works.forEach((w) => {
+          const wAlb = normImg(w.album_cover_url);
+          const wPos = normImg(w.poster_url);
+          if (!wAlb && !wPos) return;
+          const tokens = getMatchTokens(w);
+          DB.recording_list.forEach((tr) => {
+            if (!tr.cover_url || tr.cover_source === "track" || tr.cover_source === "manual") return;
+            if (!textMatchesWork(tr.source_work || "", tokens)) return;
+            const tUrl = normImg(tr.cover_url);
+            const sameAsWork = (wAlb && tUrl === wAlb) || (wPos && tUrl === wPos);
+            if (sameAsWork) {
+              if (trackMatchesWorkAlbumQuery(tr, w)) {
+                tr.cover_source = "track";
+              } else {
+                tr.cover_url = "";
+                cleaned++;
+              }
+            }
+          });
+        });
+      }
+      DB._mw_track_cover_cleanup_v1 = true;
+      if (cleaned > 0) {
+        try {
+          if (typeof saveDbToLocalStorage === "function") saveDbToLocalStorage(DB, { silent: true });
+        } catch (e) {}
+      }
     }
   }
 
@@ -31338,7 +31746,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
               <div id="mwPosterPicker" style="display:none;"></div>
             </div>
             <div class="mw-field full">
-              <label>原声专辑 / 主题曲封面（方形封面，自动同步给本片待录清单曲目）</label>
+              <label>作品代表原声封面（方形封面 · 仅展示在作品专柜，单曲各自拥有独立专辑封面）</label>
               <div style="display:flex;gap:6px;flex-wrap:wrap;">
                 <input id="mwFAlbumCover" style="flex:1;min-width:200px;" placeholder="https://... 或点击右侧自动检索/上传">
                 <button type="button" class="btn btn-sm btn-yellow" onclick="mwSearchArtInModal('album')">自动检索专辑封面</button>
@@ -31426,6 +31834,8 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     const totalSess = works.reduce((acc, w) => acc + w._sessions.length, 0);
     const totalCurated = works.filter((w) => !w._isAuto && (w.curated_status === "已成专柜" || w.curated_status === "书店常驻")).length;
     const missingArtCount = works.filter((w) => !w._isAuto && (!w.poster_url || isPollutedPoster(w) || !w.album_cover_url)).length;
+    const allRecList = (typeof DB !== "undefined" && DB && Array.isArray(DB.recording_list)) ? DB.recording_list : [];
+    const missingTrackArtCount = allRecList.filter((t) => !t.cover_url).length;
 
     // Precompute facet metadata once
     const moodCounts = {};
@@ -31600,7 +32010,8 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
               <button type="button" class="mw-vbtn mw-vbtn-hot ${mwViewMode === "hot" ? "active" : ""}" onclick="mwSetViewMode('hot')" title="新鲜热播 // 当季热播、即将上线与流媒新剧"><span class="mw-hot-dot"></span>新鲜热播</button>
             </div>
             <div class="mw-actions">
-              <button type="button" class="btn btn-sm btn-cyan" ${mwFetchState.running ? "disabled" : ""} onclick="mwEnrichMissingArtwork(false)" title="自动联网匹配官方影视海报与原声专辑封面">${mwFetchState.running ? `<svg class="hud-ico mw-spin" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 2a6 6 0 1 0 6 6"/></svg><span>匹配中 ${mwFetchState.done}/${mwFetchState.total}</span>` : `<svg class="hud-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="2.5" width="12" height="11"/><circle cx="5.5" cy="6" r="1.1"/><path d="M2.5 11.5l3.2-3.2 2.4 2.4 2-2 3.4 2.8"/></svg><span>${missingArtCount > 0 ? "匹配封面" : "重检封面"}</span>${missingArtCount > 0 ? `<span class="mw-art-cnt">[${missingArtCount}]</span>` : ""}`}</button>
+              <button type="button" class="btn btn-sm btn-cyan" ${mwFetchState.running ? "disabled" : ""} onclick="mwEnrichMissingArtwork(false)" title="自动联网匹配官方影视海报与作品代表封面">${mwFetchState.running ? `<svg class="hud-ico mw-spin" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 2a6 6 0 1 0 6 6"/></svg><span>匹配中 ${mwFetchState.done}/${mwFetchState.total}</span>` : `<svg class="hud-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="2.5" width="12" height="11"/><circle cx="5.5" cy="6" r="1.1"/><path d="M2.5 11.5l3.2-3.2 2.4 2.4 2-2 3.4 2.8"/></svg><span>${missingArtCount > 0 ? "匹配海报" : "重检海报"}</span>${missingArtCount > 0 ? `<span class="mw-art-cnt">[${missingArtCount}]</span>` : ""}`}</button>
+              <button type="button" class="btn btn-sm btn-yellow" ${mwFetchState.running ? "disabled" : ""} onclick="mwEnrichTrackCovers(false)" title="按每首歌曲的歌名与歌手独立匹配各自单曲/专辑封面（不混用作品封面）"><svg class="hud-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="5.5"/><circle cx="8" cy="8" r="1.8"/></svg><span>${missingTrackArtCount > 0 ? "匹配单曲封面" : "重检单曲封面"}</span>${missingTrackArtCount > 0 ? `<span class="mw-art-cnt">[${missingTrackArtCount}]</span>` : ""}</button>
               ${totalAuto > 0 ? `<button type="button" class="btn btn-sm" onclick="mwPromoteAllAuto()" title="将待录清单自动汇聚的作品一键转为正式档案">归档汇聚 [${totalAuto}]</button>` : ""}
               <button type="button" class="btn btn-sm btn-primary" onclick="mwOpenEditModal(null)">+ 新增影视作品</button>
             </div>
@@ -31940,28 +32351,38 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
       <div class="mw-sec-box">
         <div class="mw-sec-hd">
           <span>REC_LIST // 关联待录清单 (${w._reclist.length})</span>
-          <div style="display:flex;gap:6px;">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            ${w._reclist.length ? `<button type="button" class="btn btn-sm" style="border-color:var(--yellow);color:var(--yellow);" ${mwFetchState.running ? "disabled" : ""} onclick="mwEnrichWorkTracksArtwork('${mwEsc(w._key)}')" title="按每首歌名与歌手单独联网抓取对应单曲/专辑封面">匹配本片单曲封面</button>` : ""}
             <button type="button" class="btn btn-sm btn-cyan" onclick="mwQuickAddTrack('${mwEsc(w._key)}')">+ 为本片加待录曲</button>
             ${w._reclist.length ? `<button type="button" class="btn btn-sm btn-yellow" onclick="mwSendWorkToStudio('${mwEsc(w._key)}')">一键送去录音工坊排轨</button>` : ""}
           </div>
         </div>
         ${w._reclist.length
           ? w._reclist.map((t) => {
-              const tCov = t.cover_url || w.album_cover_url || "";
+              const tCov = t.cover_url || "";
+              const safeTid = mwEsc(t.id || "");
+              const safeKey = mwEsc(w._key);
               return `
-                <div class="mw-link-row">
-                  <div style="display:flex;align-items:center;gap:8px;min-width:0;">
-                    ${tCov ? `<img src="${mwEsc(tCov)}" style="width:28px;height:28px;object-fit:cover;border:1px solid rgba(0,240,255,0.35);flex-shrink:0;" onerror="this.style.display='none'">` : ""}
-                    <div style="min-width:0;">
-                      <span style="font-weight:700;color:var(--text);">${mwEsc(t.title)}</span>
-                      ${t.artist ? `<span style="color:var(--text-dim);margin-left:6px;">- ${mwEsc(t.artist)}</span>` : ""}
-                      ${t.work_role ? `<span style="margin-left:6px;padding:1px 5px;border:1px solid rgba(0,240,255,0.35);color:var(--cyan);font-size:10.5px;">${mwEsc(t.work_role)}</span>` : ""}
+                <div style="display:flex;flex-direction:column;gap:4px;">
+                  <div class="mw-link-row">
+                    <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+                      ${tCov
+                        ? `<img src="${mwEsc(tCov)}" title="点击更换此曲独立专辑封面" onclick="mwSearchTrackArtInline('${safeTid}','${safeKey}')" style="width:30px;height:30px;object-fit:cover;border:1px solid rgba(0,240,255,0.45);flex-shrink:0;cursor:pointer;" onerror="this.style.display='none'">`
+                        : `<div title="暂无独立单曲封面 · 点击检索" onclick="mwSearchTrackArtInline('${safeTid}','${safeKey}')" style="width:30px;height:30px;display:flex;align-items:center;justify-content:center;border:1px dashed rgba(0,240,255,0.35);background:rgba(0,240,255,0.04);color:var(--text-dim);flex-shrink:0;cursor:pointer;"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="5.5"/><circle cx="8" cy="8" r="1.6"/></svg></div>`
+                      }
+                      <div style="min-width:0;">
+                        <span style="font-weight:700;color:var(--text);">${mwEsc(t.title)}</span>
+                        ${t.artist ? `<span style="color:var(--text-dim);margin-left:6px;">- ${mwEsc(t.artist)}</span>` : ""}
+                        ${t.work_role ? `<span style="margin-left:6px;padding:1px 5px;border:1px solid rgba(0,240,255,0.35);color:var(--cyan);font-size:10.5px;">${mwEsc(t.work_role)}</span>` : ""}
+                      </div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:6px;white-space:nowrap;">
+                      <span style="font-size:11px;color:var(--yellow);">${mwEsc(t.source_status || "待找无损")}</span>
+                      <button type="button" class="btn btn-sm" onclick="mwSearchTrackArtInline('${safeTid}','${safeKey}')" title="为这首歌单独搜索/更换单曲封面">换封面</button>
+                      <button type="button" class="btn btn-sm" onclick="mwJumpToTab('reclist')">去待录清单</button>
                     </div>
                   </div>
-                  <div style="display:flex;align-items:center;gap:8px;white-space:nowrap;">
-                    <span style="font-size:11px;color:var(--yellow);">${mwEsc(t.source_status || "待找无损")}</span>
-                    <button type="button" class="btn btn-sm" onclick="mwJumpToTab('reclist')">去待录清单</button>
-                  </div>
+                  <div id="mwTrackPicker_${safeTid}" style="display:none;"></div>
                 </div>
               `;
             }).join("")
@@ -32462,6 +32883,209 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     }
   };
 
+  window.mwEnrichTrackCovers = async function (forceAll) {
+    if (mwEnriching || mwFetchState.running) return;
+    if (typeof DB === "undefined" || !DB || !Array.isArray(DB.recording_list)) return;
+    const works = ensureMediaWorks();
+    const findWorkForTrack = (tr) => {
+      const nk = mwNorm(tr.source_work || "");
+      if (!nk) return null;
+      return works.find((w) => getMatchTokens(w).some((tk) => tk === nk || tk.includes(nk) || nk.includes(tk))) || null;
+    };
+    const missing = DB.recording_list.filter((t) => !t.cover_url);
+    const runTargets = forceAll ? [...DB.recording_list] : (missing.length ? missing : [...DB.recording_list]);
+    if (!runTargets.length) {
+      mwToast("待录清单暂无曲目");
+      return;
+    }
+
+    mwEnriching = true;
+    mwLastFetchReport = null;
+    mwFetchState = { running: true, cancel: false, done: 0, total: runTargets.length, matched: 0, syncedTracks: 0, emptyCount: 0, errCount: 0, consecutiveErr: 0, current: "" };
+    window.renderMediaWorksModule();
+
+    let updatedTracks = 0;
+    const emptyTitles = [];
+    const errTitles = [];
+    let abortedReason = "";
+    let cooldownsUsed = 0;
+
+    for (const tr of runTargets) {
+      if (mwFetchState.cancel) {
+        abortedReason = "已手动停止";
+        break;
+      }
+      mwFetchState.current = `${tr.title} - ${tr.artist || ""}`;
+      updateMwFetchBanner();
+
+      const w = findWorkForTrack(tr);
+      let res = await fetchBestArtworkForTrack(tr, w);
+      if (!res.coverUrl && res.stats && res.stats.errReqs > 0 && res.stats.okReqs === 0 && cooldownsUsed < 2 && !mwFetchState.cancel) {
+        cooldownsUsed++;
+        for (let sec = 18; sec > 0; sec--) {
+          if (mwFetchState.cancel) break;
+          mwFetchState.current = `iTunes 限流冷却中 (${sec}s) · 即将重试 ${tr.title}`;
+          updateMwFetchBanner();
+          await new Promise((r) => setTimeout(r, 1000));
+        }
+        if (!mwFetchState.cancel) {
+          res = await fetchBestArtworkForTrack(tr, w);
+        }
+      }
+      if (mwFetchState.cancel) {
+        abortedReason = "已手动停止";
+        break;
+      }
+
+      mwFetchState.done++;
+      if (res.coverUrl) {
+        tr.cover_url = res.coverUrl;
+        tr.cover_source = "track";
+        tr._updated_at = Date.now();
+        updatedTracks++;
+        mwFetchState.matched = updatedTracks;
+        mwFetchState.syncedTracks = updatedTracks;
+        mwFetchState.consecutiveErr = 0;
+      } else if (res.stats && res.stats.errReqs > 0 && res.stats.okReqs === 0) {
+        errTitles.push(`${tr.title}(${res.stats.lastErr || "err"})`);
+        mwFetchState.errCount = errTitles.length;
+        mwFetchState.consecutiveErr++;
+      } else {
+        emptyTitles.push(tr.title);
+        mwFetchState.emptyCount = emptyTitles.length;
+        mwFetchState.consecutiveErr = 0;
+      }
+
+      if (res.coverUrl) {
+        DB.updated_at = new Date().toISOString().slice(0, 10);
+        DB._cloud_updated_at = Date.now();
+        try {
+          if (typeof saveDbToLocalStorage === "function") saveDbToLocalStorage(DB, { silent: true });
+          else if (typeof LS_KEY !== "undefined") localStorage.setItem(LS_KEY, JSON.stringify(DB));
+        } catch (e) {}
+      }
+
+      if (mwFetchState.consecutiveErr >= 3) {
+        abortedReason = "连续 3 首接口失败（疑似触发 iTunes 限流），已自动熔断保护";
+        break;
+      }
+      if (mwFetchState.done % 4 === 0) window.renderMediaWorksModule();
+      else updateMwFetchBanner();
+      await new Promise((r) => setTimeout(r, 350));
+    }
+
+    mwEnriching = false;
+    mwFetchState.running = false;
+    mwFetchState.cancel = false;
+    mwLastFetchReport = {
+      at: new Date().toLocaleTimeString(),
+      done: mwFetchState.done,
+      total: mwFetchState.total,
+      matched: updatedTracks,
+      syncedTracks: updatedTracks,
+      emptyTitles,
+      errTitles,
+      abortedReason
+    };
+
+    if (updatedTracks > 0) {
+      mwSave(abortedReason
+        ? `${abortedReason} · 本轮已匹配 ${updatedTracks} 首独立单曲封面`
+        : `单曲封面匹配完成：命中 ${updatedTracks} 首 · 未收录 ${emptyTitles.length} 首`);
+    } else {
+      window.renderMediaWorksModule();
+      mwToast(abortedReason || `单曲封面检测完成：新增命中 0 首（未收录 ${emptyTitles.length} 首）`);
+    }
+  };
+
+  window.mwEnrichWorkTracksArtwork = async function (workKey) {
+    if (mwEnriching || mwFetchState.running) return;
+    const works = buildUnifiedWorks();
+    const w = works.find((x) => x._key === workKey);
+    if (!w || !w._reclist.length) return;
+    mwEnriching = true;
+    mwToast(`正在为《${w.title}》的 ${w._reclist.length} 首曲目分别匹配独立单曲封面...`);
+    let matched = 0;
+    for (const tr of w._reclist) {
+      const res = await fetchBestArtworkForTrack(tr, w);
+      if (res.coverUrl) {
+        tr.cover_url = res.coverUrl;
+        tr.cover_source = "track";
+        tr._updated_at = Date.now();
+        matched++;
+      }
+      await new Promise((r) => setTimeout(r, 400));
+    }
+    mwEnriching = false;
+    if (matched > 0) {
+      mwSave(`已为《${w.title}》匹配 ${matched}/${w._reclist.length} 首独立单曲封面`);
+    } else {
+      mwToast(`未能在 iTunes 匹配到《${w.title}》的单曲封面，可点单曲右侧「换封面」手动检索`);
+    }
+  };
+
+  window.mwSearchTrackArtInline = async function (trackId, workKey) {
+    if (typeof DB === "undefined" || !DB || !Array.isArray(DB.recording_list)) return;
+    const tr = DB.recording_list.find((x) => x.id === trackId);
+    if (!tr) return;
+    const picker = document.getElementById(`mwTrackPicker_${trackId}`);
+    if (!picker) return;
+    const works = buildUnifiedWorks();
+    const w = works.find((x) => x._key === workKey) || null;
+    const defaultQ = buildTrackArtQueries(tr, w).queries[0] || `${tr.title} ${tr.artist || ""}`.trim();
+    const q = prompt(`为《${tr.title}》检索独立单曲/专辑封面（可修改歌名/歌手关键词）：`, defaultQ);
+    if (!q || !q.trim()) return;
+
+    picker.style.display = "block";
+    picker.innerHTML = `<div style="font-size:11.5px;color:var(--cyan);padding:6px;">正在检索「${mwEsc(q.trim())}」单曲封面...</div>`;
+
+    const isKr = tr.work_type === "韩剧" || (w && w.region === "韩国") || /[\uac00-\ud7af]/.test(q);
+    const c1 = isKr ? "kr" : "jp";
+    let hits = await searchItunesMedia(q.trim(), "music", "song", c1, 6);
+    if (hits.length < 3) {
+      const more = await searchItunesMedia(q.trim(), "music", "song", c1 === "us" ? "jp" : "us", 6);
+      hits = hits.concat(more);
+    }
+    const seen = new Set();
+    const uniq = [];
+    hits.forEach((r) => {
+      if (!r || !r.artworkUrl100) return;
+      const url = hiResArt(r.artworkUrl100, false);
+      const nk = url.replace(/\/\d+x\d+bb\./i, "/SIZE.");
+      if (seen.has(nk)) return;
+      seen.add(nk);
+      uniq.push({ url, label: [r.trackName || r.collectionName, r.artistName].filter(Boolean).join(" · ") });
+    });
+
+    if (!uniq.length) {
+      picker.innerHTML = `<div style="font-size:11.5px;color:var(--text-dim);padding:6px;">未找到匹配封面，可尝试只输入日文/英文歌名或歌手名重试。</div>`;
+      return;
+    }
+
+    picker.innerHTML = `
+      <div class="mw-art-picker">
+        ${uniq.slice(0, 6).map((opt) => `
+          <div class="mw-art-opt" onclick="mwPickTrackArtOption('${mwEsc(trackId)}','${mwEsc(opt.url)}')">
+            <img src="${mwEsc(opt.url)}" alt="${mwEsc(opt.label)}">
+            <span title="${mwEsc(opt.label)}">${mwEsc(opt.label)}</span>
+          </div>
+        `).join("")}
+      </div>
+    `;
+  };
+
+  window.mwPickTrackArtOption = function (trackId, url) {
+    if (typeof DB === "undefined" || !DB || !Array.isArray(DB.recording_list)) return;
+    const tr = DB.recording_list.find((x) => x.id === trackId);
+    if (!tr) return;
+    tr.cover_url = url;
+    tr.cover_source = "manual";
+    tr._updated_at = Date.now();
+    const picker = document.getElementById(`mwTrackPicker_${trackId}`);
+    if (picker) picker.style.display = "none";
+    mwSave(`已更新《${tr.title}》单曲封面`);
+  };
+
   window.mwSearchArtInModal = async function (kind) {
     const title = (document.getElementById("mwFTitle")?.value || "").trim();
     const alt = (document.getElementById("mwFAlt")?.value || "").trim();
@@ -32742,7 +33366,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
       target_media: "媒介不限",
       priority: "P1-必录",
       status: "待录制",
-      cover_url: w.album_cover_url || "",
+      cover_url: "",
       notes: "",
       created_at: new Date().toISOString().slice(0, 10)
     });
