@@ -25749,7 +25749,6 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     const el = document.createElement("div");
     el.id = "rlEditModal";
     el.className = "modal-backdrop";
-    el.onclick = e => { if (e.target === el) closeRlEditModal(); };
     el.innerHTML = `
       <div class="modal" style="max-width:620px;width:95%;">
         <div class="modal-header">
@@ -25795,7 +25794,6 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     const el = document.createElement("div");
     el.id = "rlBatchPasteModal";
     el.className = "modal-backdrop";
-    el.onclick = e => { if (e.target === el) closeRlBatchPasteModal(); };
     el.innerHTML = `
       <div class="modal" style="max-width:660px;width:95%;">
         <div class="modal-header">
@@ -25834,7 +25832,6 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     const el = document.createElement("div");
     el.id = "rlCdPickerModal";
     el.className = "modal-backdrop";
-    el.onclick = e => { if (e.target === el) closeRlCdPickerModal(); };
     el.innerHTML = `
       <div class="modal" style="max-width:680px;width:95%;">
         <div class="modal-header">
