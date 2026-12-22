@@ -31103,12 +31103,12 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
   }
 
   const EVA_EDITIONS_DEMO_V1 = [
-    { id: "tv-1995", format: "TV", title: "TV 版 1-26 话", year: "1995", note: "真嗣的 DAT 随身听启蒙 · 高桥洋子《残酷天使的行动纲领》与鹭巢诗郎经典配乐", poster_url: "" },
-    { id: "eoe-1997", format: "旧剧场版", title: "Air / 真心为你 (EOE)", year: "1997", note: "《Komm, süsser Tod》人类补完名场面 · 必录 DAT / 金属带", poster_url: "" },
-    { id: "rebuild-1", format: "新剧场版", title: "序 (1.11)", year: "2007", note: "宇多田光《Beautiful World》开启新剧场版四部曲", poster_url: "" },
-    { id: "rebuild-2", format: "新剧场版", title: "破 (2.22)", year: "2009", note: "《翼をください》与高动态交响重构", poster_url: "" },
-    { id: "rebuild-3", format: "新剧场版", title: "Q (3.33)", year: "2012", note: "宇多田光《桜流し》与钢琴二重奏《Quatre Mains》", poster_url: "" },
-    { id: "rebuild-4", format: "新剧场版", title: "终 (3.0+1.0)", year: "2021", note: "宇多田光《One Last Kiss》告别二十六年青春", poster_url: "" }
+    { id: "tv-1995", format: "TV", title: "TV 版 1-26 话", year: "1995", note: "真嗣的 DAT 随身听启蒙 · 高桥洋子《残酷天使的行动纲领》与鹭巢诗郎经典配乐", poster_url: "", poster_query: "Neon Genesis Evangelion" },
+    { id: "eoe-1997", format: "旧剧场版", title: "Air / 真心为你 (EOE)", year: "1997", note: "《Komm, süsser Tod》人类补完名场面 · 必录 DAT / 金属带", poster_url: "", poster_query: "The End of Evangelion" },
+    { id: "rebuild-1", format: "新剧场版", title: "序 (1.11)", year: "2007", note: "宇多田光《Beautiful World》开启新剧场版四部曲", poster_url: "", poster_query: "Evangelion: 1.0 You Are (Not) Alone" },
+    { id: "rebuild-2", format: "新剧场版", title: "破 (2.22)", year: "2009", note: "《翼をください》与高动态交响重构", poster_url: "", poster_query: "Evangelion: 2.0 You Can (Not) Advance" },
+    { id: "rebuild-3", format: "新剧场版", title: "Q (3.33)", year: "2012", note: "宇多田光《桜流し》与钢琴二重奏《Quatre Mains》", poster_url: "", poster_query: "Evangelion: 3.0 You Can (Not) Redo" },
+    { id: "rebuild-4", format: "新剧场版", title: "终 (3.0+1.0)", year: "2021", note: "宇多田光《One Last Kiss》告别二十六年青春", poster_url: "", poster_query: "Evangelion: 3.0+1.0 Thrice Upon a Time" }
   ];
 
   function mwJsonp(url, timeoutMs) {
@@ -32560,6 +32560,22 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
       } catch (e) {}
     }
 
+    if (!DB._mw_editions_demo_v2) {
+      if (Array.isArray(DB.media_works)) {
+        const eva = DB.media_works.find((w) => mwNorm(w.title) === mwNorm("新世纪福音战士"));
+        if (eva && Array.isArray(eva.editions)) {
+          eva.editions.forEach((ed) => {
+            const ref = EVA_EDITIONS_DEMO_V1.find((r) => r.id === ed.id || mwNorm(r.title) === mwNorm(ed.title));
+            if (ref && !ed.poster_query) ed.poster_query = ref.poster_query;
+          });
+        }
+      }
+      DB._mw_editions_demo_v2 = true;
+      try {
+        if (typeof saveDbToLocalStorage === "function") saveDbToLocalStorage(DB, { silent: true });
+      } catch (e) {}
+    }
+
 
     // One-time cleanup: clear legacy track covers that were blindly copied from a work's single album_cover_url
     if (!DB._mw_track_cover_cleanup_v1) {
@@ -33165,15 +33181,23 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
 
 
       .mw-stat-tag.has-ed { border-color:rgba(255,42,109,0.65); color:#ff5c8a; background:rgba(255,42,109,0.10); }
-      .mw-ed-strip { display:flex; flex-wrap:wrap; gap:6px; }
-      .mw-ed-tab { display:inline-flex; align-items:center; gap:5px; padding:5px 9px; background:rgba(0,0,0,0.36); border:1px solid rgba(255,255,255,0.16); color:var(--text-dim); font-size:11.5px; cursor:pointer; border-radius:0; transition:border-color .14s, color .14s, background-color .14s; }
-      .mw-ed-tab:hover { border-color:var(--cyan); color:var(--text); }
-      .mw-ed-tab.is-active { border-color:var(--yellow); background:rgba(252,238,10,0.12); color:var(--yellow); box-shadow:inset 2px 0 0 var(--yellow); }
-      .mw-ed-fmt { font-family:var(--font-hud); font-size:10px; padding:0 4px; border:1px solid rgba(0,240,255,0.45); color:var(--cyan); background:rgba(0,240,255,0.08); }
-      .mw-ed-tab.is-active .mw-ed-fmt { border-color:var(--yellow); color:#05070C; background:var(--yellow); font-weight:700; }
-      .mw-ed-yr { font-family:var(--font-hud); font-size:10.5px; opacity:.8; }
-      .mw-ed-cnt { font-family:var(--font-hud); font-size:10px; opacity:.75; }
-      .mw-ed-banner { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:7px 10px; background:rgba(252,238,10,0.06); border:1px solid rgba(252,238,10,0.32); border-left:3px solid var(--yellow); font-size:12px; color:var(--text); }
+      .mw-ed-cards { display:flex; gap:10px; overflow-x:auto; padding:2px 2px 6px; scrollbar-width:thin; }
+      .mw-ed-card { width:104px; min-width:104px; flex-shrink:0; display:flex; flex-direction:column; background:#090D16; border:1px solid rgba(255,255,255,0.16); cursor:pointer; transition:border-color .15s, transform .14s, box-shadow .15s; text-align:left; padding:0; border-radius:0; overflow:hidden; }
+      .mw-ed-card:hover { border-color:var(--cyan); transform:translateY(-2px); }
+      .mw-ed-card.is-active { border-color:var(--yellow); box-shadow:0 0 12px rgba(252,238,10,0.28), inset 0 0 0 1px var(--yellow); }
+      .mw-ed-poster { width:100%; height:142px; position:relative; overflow:hidden; background:linear-gradient(155deg, #10192b 0%, #1a1126 60%, #090d16 100%); display:flex; flex-direction:column; justify-content:space-between; padding:5px; box-sizing:border-box; }
+      .mw-ed-poster > img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; }
+      .mw-ed-poster-ph { position:relative; z-index:1; margin:auto; text-align:center; font-size:11px; font-weight:700; color:rgba(255,255,255,0.72); line-height:1.3; padding:0 4px; }
+      .mw-ed-p-top { position:relative; z-index:2; display:flex; justify-content:space-between; align-items:flex-start; gap:4px; }
+      .mw-ed-p-bot { position:relative; z-index:2; display:flex; justify-content:space-between; align-items:flex-end; gap:4px; }
+      .mw-ed-fmt { font-family:var(--font-hud); font-size:9.5px; padding:1px 4px; border:1px solid rgba(0,240,255,0.65); color:var(--cyan); background:rgba(5,9,16,0.88); line-height:1.2; }
+      .mw-ed-card.is-active .mw-ed-fmt { border-color:var(--yellow); color:#05070C; background:var(--yellow); font-weight:700; }
+      .mw-ed-yr { font-family:var(--font-hud); font-size:10px; padding:1px 4px; background:rgba(5,9,16,0.85); color:var(--cyan); border:1px solid rgba(0,240,255,0.28); }
+      .mw-ed-cnt { font-family:var(--font-hud); font-size:9.5px; padding:1px 4px; background:rgba(5,9,16,0.85); color:var(--yellow); border:1px solid rgba(252,238,10,0.32); }
+      .mw-ed-card-ft { padding:6px 6px 7px; display:flex; flex-direction:column; gap:2px; background:#090D16; border-top:1px solid rgba(255,255,255,0.08); }
+      .mw-ed-card-title { font-size:11.5px; font-weight:700; color:var(--text); line-height:1.25; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+      .mw-ed-card.is-active .mw-ed-card-title { color:var(--yellow); }
+      .mw-ed-banner { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; padding:8px 10px; background:rgba(252,238,10,0.06); border:1px solid rgba(252,238,10,0.32); border-left:3px solid var(--yellow); font-size:12px; color:var(--text); }
       .mw-ed-tag { margin-left:6px; padding:1px 5px; border:1px solid rgba(252,238,10,0.45); color:var(--yellow); background:rgba(252,238,10,0.08); font-size:10.5px; }
       .mw-sec-box { border:1px solid rgba(255,255,255,0.12); background:rgba(255,255,255,0.02); padding:10px 12px; display:flex; flex-direction:column; gap:8px; }
       .mw-sec-hd { display:flex; align-items:center; justify-content:space-between; gap:8px; font-family:var(--font-hud); font-size:12px; color:var(--cyan); letter-spacing:.5px; border-bottom:1px solid rgba(0,240,255,0.16); padding-bottom:6px; }
@@ -33901,35 +33925,61 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
         <div class="mw-sec-box">
           <div class="mw-sec-hd">
             <span>EDITIONS // 收录篇章 · OVA · 剧场版 (${editionsArr.length})</span>
-            ${activeEdObj ? `<button type="button" class="btn btn-sm" onclick="mwSetDetailEdition('ALL')">查看全部篇章</button>` : `<span style="font-size:11px;color:var(--text-dim);">点击篇章筛选曲目与备注</span>`}
+            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+              <button type="button" class="btn btn-sm" style="border-color:var(--yellow);color:var(--yellow);" ${mwFetchState.running ? "disabled" : ""} onclick="mwEnrichWorkEditionsPosters('${mwEsc(w._key)}')" title="按各篇章名称与年份联网抓取独立官方海报">匹配篇章海报</button>
+              ${activeEdObj ? `<button type="button" class="btn btn-sm" onclick="mwSetDetailEdition('ALL')">查看全部篇章</button>` : ""}
+            </div>
           </div>
-          <div class="mw-ed-strip">
-            <button type="button" class="mw-ed-tab ${!activeEdObj ? "is-active" : ""}" onclick="mwSetDetailEdition('ALL')">
-              <span>全部版本</span>
-              <span class="mw-ed-cnt">(${w._reclist.length})</span>
+          <div class="mw-ed-cards">
+            <button type="button" class="mw-ed-card ${!activeEdObj ? "is-active" : ""}" onclick="mwSetDetailEdition('ALL')">
+              <div class="mw-ed-poster">
+                ${w.poster_url ? `<img src="${mwEsc(w.poster_url)}" alt="${mwEsc(w.title)}" loading="lazy" onerror="this.style.display='none'">` : `<div class="mw-ed-poster-ph">${mwEsc(w.title)}</div>`}
+                <div class="mw-ed-p-top"><span class="mw-ed-fmt">ALL</span></div>
+                <div class="mw-ed-p-bot">
+                  <span class="mw-ed-yr">${mwEsc(w.year || "全集")}</span>
+                  <span class="mw-ed-cnt">${w._reclist.length}首</span>
+                </div>
+              </div>
+              <div class="mw-ed-card-ft">
+                <div class="mw-ed-card-title">全部版本汇总</div>
+              </div>
             </button>
-            ${editionsArr.map((ed) => {
+            ${editionsArr.map((ed, idx) => {
               const cnt = w._reclist.filter((t) => trackMatchesEdition(t, ed)).length;
               const isAct = activeEdObj && (activeEdObj.id === ed.id || activeEdObj.title === ed.title);
               return `
-                <button type="button" class="mw-ed-tab ${isAct ? "is-active" : ""}" onclick="mwSetDetailEdition('${mwEsc(ed.id || ed.title)}')">
-                  <span class="mw-ed-fmt">${mwEsc(ed.format || "版本")}</span>
-                  <span>${mwEsc(ed.title)}</span>
-                  ${ed.year ? `<span class="mw-ed-yr">${mwEsc(ed.year)}</span>` : ""}
-                  <span class="mw-ed-cnt">(${cnt})</span>
+                <button type="button" class="mw-ed-card ${isAct ? "is-active" : ""}" onclick="mwSetDetailEdition('${mwEsc(ed.id || ed.title)}')">
+                  <div class="mw-ed-poster">
+                    ${ed.poster_url
+                      ? `<img src="${mwEsc(ed.poster_url)}" alt="${mwEsc(ed.title)}" loading="lazy" onerror="this.style.display='none'">`
+                      : `<div class="mw-ed-poster-ph">${mwEsc(ed.title)}</div>`
+                    }
+                    <div class="mw-ed-p-top"><span class="mw-ed-fmt">${mwEsc(ed.format || "版本")}</span></div>
+                    <div class="mw-ed-p-bot">
+                      ${ed.year ? `<span class="mw-ed-yr">${mwEsc(ed.year)}</span>` : `<span></span>`}
+                      <span class="mw-ed-cnt">${cnt}首</span>
+                    </div>
+                  </div>
+                  <div class="mw-ed-card-ft">
+                    <div class="mw-ed-card-title" title="${mwEsc(ed.title)}">${mwEsc(ed.title)}</div>
+                  </div>
                 </button>
               `;
             }).join("")}
           </div>
           ${activeEdObj ? `
             <div class="mw-ed-banner">
-              <div>
+              <div style="min-width:0;flex:1;">
                 <span style="font-family:var(--font-hud);color:var(--yellow);font-weight:700;">[${mwEsc(activeEdObj.format || "版本")}] ${mwEsc(activeEdObj.title)}</span>
                 ${activeEdObj.year ? `<span style="color:var(--cyan);margin-left:8px;font-family:var(--font-hud);">${mwEsc(activeEdObj.year)}</span>` : ""}
                 ${activeEdObj.note ? `<div style="margin-top:4px;color:var(--text-dim);">${mwEsc(activeEdObj.note)}</div>` : ""}
               </div>
-              <button type="button" class="btn btn-sm btn-cyan" onclick="mwQuickAddTrack('${mwEsc(w._key)}')">+ 给此篇章加曲</button>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;flex-shrink:0;">
+                <button type="button" class="btn btn-sm" style="border-color:var(--yellow);color:var(--yellow);" onclick="mwSearchEditionPosterInline('${mwEsc(w._key)}','${mwEsc(activeEdObj.id || activeEdObj.title)}')">换此篇章海报</button>
+                <button type="button" class="btn btn-sm btn-cyan" onclick="mwQuickAddTrack('${mwEsc(w._key)}')">+ 给此篇章加曲</button>
+              </div>
             </div>
+            <div id="mwEditionPosterPicker" style="display:none;"></div>
           ` : ""}
         </div>
       ` : ""}
@@ -34797,6 +34847,110 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     mwToast("已选用封面图，点击保存生效");
   };
 
+  window.mwEnrichWorkEditionsPosters = async function (workKey) {
+    if (mwFetchState.running) { mwToast("已有联网抓图任务进行中..."); return; }
+    const saved = ensureMediaWorks();
+    const w = saved.find((x) => (x.id || mwNorm(x.title)) === workKey);
+    if (!w || !Array.isArray(w.editions) || !w.editions.length) {
+      mwToast("当前作品尚未配置篇章列表");
+      return;
+    }
+    const missing = w.editions.filter((ed) => ed && ed.title && !ed.poster_url);
+    if (!missing.length) {
+      mwToast("本片所有篇章都已有海报（可点击某个篇章后点「换此篇章海报」单独微调）");
+      return;
+    }
+    mwToast(`正在联网匹配《${w.title}》${missing.length} 个篇章的独立海报...`);
+    let matched = 0;
+    const altFirst = String(w.alt_titles || "").split(/[,，/;|]+/).map((s) => s.trim()).filter(Boolean)[0] || "";
+    for (const ed of missing) {
+      const q = ed.poster_query || [altFirst || w.title, ed.title].filter(Boolean).join(" ");
+      let url = "";
+      if (w.work_type === "动画") {
+        url = await searchAniListAnimePoster(q, ed.year || w.year, null);
+        if (!url) url = await searchJikanAnimePoster(q, ed.year || w.year, null);
+      } else {
+        url = await searchTvMazePoster(q, ed.year || w.year, null);
+        if (!url) {
+          const hits = await searchItunesMedia(q, "movie", "movie", "us", 4, null);
+          const vHit = hits.find((r) => r && r.artworkUrl100 && !/\/Music/i.test(r.artworkUrl100));
+          if (vHit) url = hiResArt(vHit.artworkUrl100, true);
+        }
+      }
+      if (url) {
+        ed.poster_url = url;
+        matched++;
+      }
+    }
+    if (matched > 0) {
+      mwSave(`已为《${w.title}》匹配 ${matched}/${missing.length} 张篇章海报`);
+    } else {
+      mwToast("未自动匹配到新篇章海报，可点击具体篇章后使用「换此篇章海报」手动检索");
+    }
+  };
+
+  window.mwSearchEditionPosterInline = async function (workKey, edKey) {
+    const picker = document.getElementById("mwEditionPosterPicker");
+    if (!picker) return;
+    const saved = ensureMediaWorks();
+    const w = saved.find((x) => (x.id || mwNorm(x.title)) === workKey);
+    if (!w || !Array.isArray(w.editions)) return;
+    const ed = w.editions.find((e) => e && (e.id === edKey || e.title === edKey));
+    if (!ed) return;
+    const altFirst = String(w.alt_titles || "").split(/[,，/;|]+/).map((s) => s.trim()).filter(Boolean)[0] || "";
+    const defaultQ = ed.poster_query || [altFirst || w.title, ed.title].filter(Boolean).join(" ");
+    const q = prompt(`输入「${ed.title}」的英文/日文海报检索词（支持直接粘贴图片 URL）：`, defaultQ);
+    if (q == null || !q.trim()) return;
+    const cleanQ = q.trim();
+    if (/^https?:\/\//i.test(cleanQ) || /^data:image\//i.test(cleanQ)) {
+      ed.poster_url = cleanQ;
+      mwSave(`已更新「${ed.title}」篇章海报`);
+      return;
+    }
+    ed.poster_query = cleanQ;
+    picker.style.display = "block";
+    picker.innerHTML = `<div style="font-size:12px;color:var(--cyan);padding:6px 0;">正在检索「${mwEsc(cleanQ)}」候选海报...</div>`;
+    let opts = [];
+    if (w.work_type === "动画") {
+      const a1 = await searchAniListAnimeList(cleanQ, null);
+      const a2 = a1.length < 4 ? await searchJikanAnimeList(cleanQ, null) : [];
+      opts = a1.concat(a2);
+    } else {
+      opts = await searchTvMazeList(cleanQ, null);
+    }
+    const seen = new Set();
+    opts = opts.filter((o) => {
+      if (!o || !o.url || seen.has(o.url)) return false;
+      seen.add(o.url);
+      return true;
+    }).slice(0, 8);
+    if (!opts.length) {
+      picker.innerHTML = `<div style="font-size:12px;color:var(--yellow);padding:6px 0;">未检索到候选海报，可换英文关键词重试或直接粘贴图片 URL。</div>`;
+      return;
+    }
+    picker.innerHTML = `
+      <div style="font-size:11px;color:var(--cyan);margin-bottom:6px;">点击选用「${mwEsc(ed.title)}」的独立海报：</div>
+      <div class="mw-art-grid">
+        ${opts.map((o) => `
+          <div class="mw-art-opt" onclick="mwPickEditionPoster('${mwEsc(workKey)}','${mwEsc(edKey)}','${mwEsc(o.url)}')">
+            <img src="${mwEsc(o.url)}" alt="" style="height:120px;object-fit:cover;">
+            <span title="${mwEsc(o.label || "")}">${mwEsc(o.label || "官方海报")}</span>
+          </div>
+        `).join("")}
+      </div>
+    `;
+  };
+
+  window.mwPickEditionPoster = function (workKey, edKey, url) {
+    const saved = ensureMediaWorks();
+    const w = saved.find((x) => (x.id || mwNorm(x.title)) === workKey);
+    if (!w || !Array.isArray(w.editions)) return;
+    const ed = w.editions.find((e) => e && (e.id === edKey || e.title === edKey));
+    if (!ed) return;
+    ed.poster_url = url;
+    mwSave(`已更新「${ed.title}」篇章海报`);
+  };
+
   window.mwSetDetailEdition = function (edKey) {
     mwDetailEdition = edKey || "ALL";
     if (!mwDetailKey) return;
@@ -34905,7 +35059,14 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
       album_cover_url: (document.getElementById("mwFAlbumCover")?.value || "").trim(),
       memory_note: (document.getElementById("mwFNote")?.value || "").trim(),
       scenes: (document.getElementById("mwFScenes")?.value || "").trim(),
-      editions: parseEditionsText(document.getElementById("mwFEditions")?.value || ""),
+      editions: (function () {
+        const parsed = parseEditionsText(document.getElementById("mwFEditions")?.value || "");
+        const prev = mwEditingId ? ((list.find((x) => x.id === mwEditingId) || {}).editions || []) : [];
+        return parsed.map((ed) => {
+          const old = prev.find((p) => p && (mwNorm(p.title) === mwNorm(ed.title) || (p.year && p.year === ed.year && p.format === ed.format)));
+          return old && old.poster_query ? { ...ed, poster_query: old.poster_query } : ed;
+        });
+      })(),
       updated_at: new Date().toISOString().slice(0, 10)
     };
     if (mwEditingId) {
