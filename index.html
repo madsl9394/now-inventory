@@ -31023,18 +31023,15 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     const isApple = mwIsAppleDevice();
     if (platform === "apple" && track.apple_music_url) {
       const u = String(track.apple_music_url).trim();
-      if (track.apple_music_source === "manual" || /music\.apple\.com\/cn\//i.test(u)) {
-        return isApple ? u.replace(/^https?:\/\//i, "music://") : u;
-      }
+      return isApple ? u.replace(/^https?:\/\//i, "music://") : u;
     }
     const tTok = splitTitleTokens(track.title || "");
     const aTok = pickSearchArtist(track.artist || "");
     const q = [tTok.main || track.title || "", aTok.primary || ""].filter(Boolean).join(" ").trim();
     if (!q) return "";
     if (platform === "apple") {
-      return isApple
-        ? `music://music.apple.com/search?term=${encodeURIComponent(q)}`
-        : `https://music.apple.com/search?term=${encodeURIComponent(q)}`;
+      // macOS Music.app ignores music://.../search?term=, so fall back to web search only when no catalog ID exists
+      return `https://music.apple.com/search?term=${encodeURIComponent(q)}`;
     }
     if (platform === "ytm") return `https://music.youtube.com/search?q=${encodeURIComponent(q)}`;
     if (platform === "spotify") return `https://open.spotify.com/search/${encodeURIComponent(q)}`;
@@ -31054,7 +31051,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     const amUrl = window.mwBuildStreamUrl("apple", track);
     const ytmUrl = window.mwBuildStreamUrl("ytm", track);
     const spUrl = window.mwBuildStreamUrl("spotify", track);
-    const hasExactAm = Boolean(track.apple_music_url && (track.apple_music_source === "manual" || /music\.apple\.com\/cn\//i.test(track.apple_music_url)));
+    const hasExactAm = Boolean(track.apple_music_url);
     const hasExactYtm = Boolean(track.youtube_music_url);
     const hasExactSp = Boolean(track.spotify_url);
 
@@ -31066,7 +31063,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     return `
       <span class="mw-stream-bar" onclick="event.stopPropagation()">
         ${pv ? `<button type="button" class="mw-st-btn is-pv ${isPlaying ? "is-playing" : ""} ${isLoading ? "is-loading" : ""} ${isPaused ? "is-paused" : ""}" data-mw-pv-btn="${tid}" onclick="mwTogglePreview('${tid}','${mwEsc(pv)}',event)" title="${isPlaying ? "点击停止试听" : "站内 30 秒试听 (Apple Music Preview)"}">${pvLabel}</button>` : ""}
-        ${amUrl ? `<a class="mw-st-btn is-am is-icon ${hasExactAm ? "is-linked" : ""}" href="${mwEsc(amUrl)}" ${/^music:/i.test(amUrl) ? "" : 'target="_blank" rel="noopener"'} title="${hasExactAm ? "直接唤起 Apple Music · 直达此曲" : "直接唤起 Apple Music App 搜索此曲"}">${MW_BRAND_ICO.apple}</a>` : ""}
+        ${amUrl ? `<a class="mw-st-btn is-am is-icon ${hasExactAm ? "is-linked" : ""}" href="${mwEsc(amUrl)}" ${/^music:/i.test(amUrl) ? "" : 'target="_blank" rel="noopener"'} title="${hasExactAm ? "直接唤起 Apple Music 打开此曲" : "在 Apple Music 网页搜索此曲"}">${MW_BRAND_ICO.apple}</a>` : ""}
         ${ytmUrl ? `<a class="mw-st-btn is-ytm is-icon ${hasExactYtm ? "is-linked" : ""}" href="${mwEsc(ytmUrl)}" target="_blank" rel="noopener" title="${hasExactYtm ? "YouTube Music · 直达此曲" : "在 YouTube Music 中搜索"}">${MW_BRAND_ICO.ytm}</a>` : ""}
         ${spUrl ? `<a class="mw-st-btn is-sp is-icon ${hasExactSp ? "is-linked" : ""}" href="${mwEsc(spUrl)}" target="_blank" rel="noopener" title="${hasExactSp ? "Spotify · 直达此曲" : "在 Spotify 中搜索"}">${MW_BRAND_ICO.spotify}</a>` : ""}
       </span>
