@@ -3694,6 +3694,7 @@
       <div class="form-group"><label>物品类型</label><input id="jwCat" list="jpAllCatList" placeholder="如 CCD相机 / MD / Hi-MD / 录像带合单" oninput="autoFillDeclEn('jwCat','jwDeclEn')"></div>
       <div class="form-group full"><label style="display:flex;justify-content:space-between;align-items:center;"><span>英文申报品名（仅限英文）</span><span style="display:inline-flex;gap:8px;"><button type="button" class="jp-blade-edit" onclick="autoFillDeclEn('jwCat','jwDeclEn',true)">[ ↻ 词典匹配 ]</button><button type="button" class="jp-blade-edit" onclick="savePairToDeclDict('jwCat','jwDeclEn')">[ + 存入词典 ]</button></span></label><input id="jwDeclEn" placeholder="如 Used Digital Compact Camera" oninput="enforceEnDeclInput(this)"></div>
       <div class="form-group full"><label>物品名称</label><input id="jwName" placeholder="如 Sony GV-D200"></div>
+      <div class="form-group full"><label>成色等级 (HARD OFF 6级 · 选填，合单与签收入库自动继承)</label><select id="jwGrade"><option value="">未评级（留空）</option><option value="N">N级 · 全新未拆</option><option value="S">S级 · 极品/近全新</option><option value="A">A级 · 良品/无明显伤</option><option value="B">B级 · 通常中古</option><option value="C">C级 · 瑕疵/现状未测</option><option value="JUNK">JUNK · 故障/拆配件</option></select></div>
       <div class="form-group"><label>重量 (克 g)</label><input type="number" id="jwWeightG" min="0" placeholder="如 1603"></div>
       <div class="form-group"><label>重量标注</label><input id="jwWeightLbl" placeholder="如 1603g / 9.4kg重物"></div>
       <div class="form-group"><label>日元价格 (JPY)</label><input type="number" id="jwPriceJpy" min="0" step="100" placeholder="如 15800" oninput="previewJpPrice('jwPriceJpy','jwPriceCnyPreview')"></div>
@@ -5159,17 +5160,38 @@ function injectJpTrackStackStyles() {
     .jp-wh-pkg-badge:hover{background:rgba(0,240,255,0.24);color:#fff;}
     .jp-wh-pkg-badge.is-missing{color:var(--amber);background:rgba(255,184,0,0.12);border-color:rgba(255,184,0,0.48);cursor:default;}
     .jp-tr-card.is-flash,.jp-tr-row.is-flash{border-color:var(--cyan)!important;box-shadow:0 0 0 1px var(--cyan),0 0 18px rgba(0,240,255,0.3)!important;}
-    .jp-pm-item-links{display:flex;flex-direction:column;gap:4px;margin-top:6px;}
+    .jp-pm-item-links{display:flex;flex-direction:column;gap:5px;margin-top:6px;}
     .jp-pm-item-links:empty{display:none;}
-    .jp-pm-item-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 8px;background:rgba(255,255,255,0.025);border:1px solid rgba(255,255,255,0.08);border-left:2px solid var(--cyan);font-size:11.5px;flex-wrap:wrap;}
+    .jp-pm-item-block{display:flex;flex-direction:column;}
+    .jp-pm-item-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 8px;background:rgba(255,255,255,0.025);border:1px solid rgba(255,255,255,0.08);border-left:2px solid var(--cyan);font-size:11.5px;flex-wrap:wrap;}
     .jp-pm-item-name{display:inline-flex;align-items:center;gap:6px;min-width:0;flex:1;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
     .jp-pm-item-idx{font-family:var(--font-mono);font-size:10px;color:var(--cyan);flex-shrink:0;}
-    .jp-pm-item-acts{display:inline-flex;align-items:center;gap:5px;flex-shrink:0;}
+    .jp-pm-item-acts{display:inline-flex;align-items:center;gap:5px;flex-shrink:0;flex-wrap:wrap;}
     .jp-pm-item-btn{appearance:none;background:rgba(0,240,255,0.08);border:1px solid rgba(0,240,255,0.42);color:var(--cyan);font-family:var(--font-mono);font-size:10px;font-weight:700;padding:2px 7px;cursor:pointer;line-height:1.3;transition:background .12s ease,color .12s ease;}
     .jp-pm-item-btn:hover{background:rgba(0,240,255,0.22);color:#fff;}
     .jp-pm-item-btn.is-inv{background:rgba(252,238,10,0.08);border-color:rgba(252,238,10,0.45);color:var(--yellow);}
     .jp-pm-item-btn.is-inv:hover{background:rgba(252,238,10,0.22);color:#fff;}
+    .jp-pm-item-btn.is-link{background:rgba(255,184,0,0.08);border-color:rgba(255,184,0,0.45);color:var(--amber);}
+    .jp-pm-item-btn.is-link:hover{background:rgba(255,184,0,0.22);color:#fff;}
+    .jp-pm-item-btn.is-ghost{background:rgba(255,255,255,0.03);border-color:rgba(255,255,255,0.18);color:var(--muted);}
+    .jp-pm-item-btn.is-ghost:hover{background:rgba(255,255,255,0.12);color:#fff;}
+    .jp-pm-grade-btn{appearance:none;background:transparent;border:0;padding:0;cursor:pointer;display:inline-flex;align-items:center;}
+    .jp-pm-grade-empty{display:inline-flex;align-items:center;padding:1px 6px;font-family:var(--font-mono);font-size:10px;font-weight:700;color:var(--muted);background:rgba(255,255,255,0.03);border:1px dashed rgba(255,255,255,0.24);border-radius:2px;line-height:1.3;}
+    .jp-pm-grade-btn:hover .jp-pm-grade-empty{border-color:var(--cyan);color:var(--cyan);}
     .jp-pm-item-miss{font-family:var(--font-mono);font-size:10px;color:var(--muted);opacity:0.7;}
+    .jp-pm-panel{padding:7px 9px;background:rgba(9,9,17,0.96);border:1px solid rgba(0,240,255,0.28);border-top:0;display:flex;flex-direction:column;gap:6px;}
+    .jp-pm-grade-bar{display:flex;flex-wrap:wrap;align-items:center;gap:5px;}
+    .jp-pm-grade-opt{appearance:none;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.14);color:var(--ink);font-size:11px;padding:3px 7px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;border-radius:2px;}
+    .jp-pm-grade-opt:hover{border-color:var(--cyan);background:rgba(0,240,255,0.1);}
+    .jp-pm-grade-opt.is-cur{border-color:var(--cyan);background:rgba(0,240,255,0.16);}
+    .jp-pm-link-head{display:flex;align-items:center;gap:6px;}
+    .jp-pm-link-input{flex:1;min-width:0;padding:4px 8px;font-size:11.5px;background:#0D0B14;border:1px solid rgba(0,240,255,0.32);color:var(--ink);}
+    .jp-pm-link-list{display:flex;flex-direction:column;gap:3px;max-height:170px;overflow-y:auto;}
+    .jp-pm-link-cand{appearance:none;width:100%;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 7px;background:rgba(255,255,255,0.025);border:1px solid rgba(255,255,255,0.07);color:var(--ink);font-size:11px;cursor:pointer;}
+    .jp-pm-link-cand:hover{background:rgba(0,240,255,0.12);border-color:rgba(0,240,255,0.4);}
+    .jp-pm-link-cand-tag{font-family:var(--font-mono);font-size:9.5px;font-weight:700;padding:1px 5px;border-radius:2px;flex-shrink:0;}
+    .jp-pm-link-cand-tag.is-wh{color:var(--cyan);background:rgba(0,240,255,0.12);border:1px solid rgba(0,240,255,0.35);}
+    .jp-pm-link-cand-tag.is-inv{color:var(--yellow);background:rgba(252,238,10,0.12);border:1px solid rgba(252,238,10,0.35);}
     .jp-wh-plan-sel{background:#0D0B14;color:var(--cyan);border:1px solid rgba(0,240,255,0.35);font-family:var(--font-mono);font-size:10px;padding:2px 5px;cursor:pointer;}
     .jp-cf-pre-tag{display:inline-flex;align-items:center;padding:1px 5px;margin-right:6px;font-family:var(--font-mono);font-size:9.5px;font-weight:700;line-height:1.25;border-radius:2px;vertical-align:middle;letter-spacing:0.03em;}
     .jp-cf-pre-tag.is-rsv{color:#D4A5FF;background:rgba(184,107,255,0.16);border:1px solid rgba(184,107,255,0.5);}
@@ -6860,7 +6882,19 @@ function ensureJpInboundModal() {
             <label>已签收日期</label>
             <input type="date" id="inbDoneDate">
           </div>
-          <div class="form-group" id="inbCondWrap" style="grid-column:1 / -1;">
+          <div class="form-group" id="inbGradeWrap">
+            <label>成色等级 (HARD OFF 6级)</label>
+            <select id="inbGrade">
+              <option value="">未评级（留空）</option>
+              <option value="N">N级 · 全新未拆</option>
+              <option value="S">S级 · 极品/近全新</option>
+              <option value="A">A级 · 良品/无明显伤</option>
+              <option value="B">B级 · 通常中古</option>
+              <option value="C">C级 · 瑕疵/现状未测</option>
+              <option value="JUNK">JUNK · 故障/拆配件</option>
+            </select>
+          </div>
+          <div class="form-group" id="inbCondWrap">
             <label>初检成色与功能状态</label>
             <select id="inbCond">
               ${INB_COND_OPTIONS.map(o => `<option value="${o}">${o}</option>`).join("")}
@@ -6891,6 +6925,16 @@ function ensureJpInboundModal() {
           <div class="inb-items-head">
             <span class="inb-items-title" id="inbItemsTitle">逐件入库明细</span>
             <div class="inb-items-tools">
+              <select id="inbBatchGradeSel" class="inb-mini-select" onchange="applyInbBatchGrade(this.value);this.value='';">
+                <option value="">批量设等级…</option>
+                <option value="__CLEAR__">清空等级</option>
+                <option value="N">N级</option>
+                <option value="S">S级</option>
+                <option value="A">A级</option>
+                <option value="B">B级</option>
+                <option value="C">C级</option>
+                <option value="JUNK">JUNK</option>
+              </select>
               <select id="inbBatchCondSel" class="inb-mini-select" onchange="applyInbBatchCond(this.value);this.value='';">
                 <option value="">批量设成色…</option>
                 ${INB_COND_OPTIONS.map(o => `<option value="${o}">${o}</option>`).join("")}
@@ -6948,7 +6992,53 @@ function _inbParseNum(v) {
 
 function resolveInboundParcelItems(p) {
   const matched = [];
+  const seenInv = new Set();
+  const parcelLines = getParcelItems(p.name || "");
+  const lineLinks = (p && p.line_links && typeof p.line_links === "object") ? p.line_links : {};
+
+  const _inheritGradeForInv = (it) => {
+    if (it && it.grade) return it.grade;
+    for (let li = 0; li < parcelLines.length; li++) {
+      const ln = parcelLines[li];
+      const invIdx = findInvIdxForParcelLine(ln, p, li);
+      if (invIdx >= 0 && DB.inventory[invIdx] === it) {
+        const whIdx = findWhIdxForParcelLine(ln, p, li);
+        const whObj = whIdx >= 0 ? DB.jp_warehouse[whIdx] : null;
+        const g = getJpParcelLineGrade(p, li, ln, whObj, it, false);
+        if (g) return g;
+      }
+    }
+    return "";
+  };
+
+  const _pushMatchedInv = (it) => {
+    if (!it || seenInv.has(it)) return;
+    seenInv.add(it);
+    const fin = (it.finance && typeof it.finance === "object") ? it.finance : {};
+    matched.push({
+      isNew: false,
+      invItem: it,
+      sku: it.sku || "",
+      title: [it.brand, it.model].filter(Boolean).join(" ").trim() || it.model || it.sku || "未命名设备",
+      checked: true,
+      grade: _inheritGradeForInv(it),
+      cond: INB_COND_OPTIONS.includes(it.cond) ? it.cond : "未测/待确认",
+      loc: it.location || "",
+      locTouched: Boolean(it.location),
+      ship: _inbParseNum(fin.intl_ship_cny),
+      tax: _inbParseNum(fin.customs_cny),
+      weightG: Number(fin.weight_g) > 0 ? Number(fin.weight_g) : 0,
+      jpPrice: Number(fin.jp_price_jpy) > 0 ? Number(fin.jp_price_jpy) : 0
+    });
+  };
+
   if (Array.isArray(DB.inventory)) {
+    Object.values(lineLinks).forEach(lk => {
+      if (lk && lk.invSku) {
+        const hit = DB.inventory.find(x => x && x.sku === lk.invSku && x.inv_status !== "已售出");
+        if (hit) _pushMatchedInv(hit);
+      }
+    });
     const tno = (p.tracking_no || "").trim().toLowerCase();
     const pNameLower = (p.name || "").toLowerCase();
     DB.inventory.forEach(it => {
@@ -6958,43 +7048,33 @@ function resolveInboundParcelItems(p) {
       const hitByTno = tno && logLower.includes(tno);
       const hitByModel = !tno && modelLower.length >= 4 && pNameLower.includes(modelLower) &&
         (it.inv_status === "国际在途" || it.inv_status === "日本仓待发" || it.inv_status === "待确认");
-      if (hitByTno || hitByModel) {
-        const fin = (it.finance && typeof it.finance === "object") ? it.finance : {};
-        matched.push({
-          isNew: false,
-          invItem: it,
-          sku: it.sku || "",
-          title: [it.brand, it.model].filter(Boolean).join(" ").trim() || it.model || it.sku || "未命名设备",
-          checked: true,
-          cond: INB_COND_OPTIONS.includes(it.cond) ? it.cond : "未测/待确认",
-          loc: it.location || "",
-          locTouched: Boolean(it.location),
-          ship: _inbParseNum(fin.intl_ship_cny),
-          tax: _inbParseNum(fin.customs_cny),
-          weightG: Number(fin.weight_g) > 0 ? Number(fin.weight_g) : 0,
-          jpPrice: Number(fin.jp_price_jpy) > 0 ? Number(fin.jp_price_jpy) : 0
-        });
-      }
+      if (hitByTno || hitByModel) _pushMatchedInv(it);
     });
   }
   if (matched.length > 0) return matched;
 
-  const lines = (p.name || "").split(/\r?\n|；|;/).map(s => s.trim()).filter(Boolean);
+  const lines = parcelLines.length ? parcelLines : (p.name || "").split(/\r?\n|；|;/).map(s => s.trim()).filter(Boolean);
   const entries = lines.length ? lines : [p.tracking_no || "包裹入库设备"];
-  return entries.map(line => ({
-    isNew: true,
-    invItem: null,
-    sku: "",
-    title: line,
-    checked: true,
-    cond: "未测/待确认",
-    loc: "",
-    locTouched: false,
-    ship: null,
-    tax: null,
-    weightG: 0,
-    jpPrice: 0
-  }));
+  return entries.map((line, i) => {
+    const whIdx = findWhIdxForParcelLine(line, p, i);
+    const whObj = whIdx >= 0 ? DB.jp_warehouse[whIdx] : null;
+    const inheritedGrade = getJpParcelLineGrade(p, i, line, whObj, null, false);
+    return {
+      isNew: true,
+      invItem: null,
+      sku: "",
+      title: line,
+      checked: true,
+      grade: inheritedGrade,
+      cond: "未测/待确认",
+      loc: "",
+      locTouched: false,
+      ship: null,
+      tax: null,
+      weightG: whObj && Number(whObj.weight_g) > 0 ? Number(whObj.weight_g) : 0,
+      jpPrice: whObj && Number(whObj.price_jpy) > 0 ? Number(whObj.price_jpy) : 0
+    };
+  });
 }
 
 function _inbComputeShares(total, items, mode) {
@@ -7170,6 +7250,7 @@ function updateInbConfirmBtnLabel() {
 function renderInbItemsList() {
   const sec = document.getElementById("inbItemsSection");
   const listEl = document.getElementById("inbItemsList");
+  const gradeWrap = document.getElementById("inbGradeWrap");
   const condWrap = document.getElementById("inbCondWrap");
   const syncWrap = document.getElementById("inbSyncLocWrap");
   const applyAllBtn = document.getElementById("inbApplyLocAllBtn");
@@ -7180,6 +7261,7 @@ function renderInbItemsList() {
   const showPerItem = st.isMulti && st.perItemMode;
 
   sec.style.display = showPerItem ? "block" : "none";
+  if (gradeWrap) gradeWrap.style.display = showPerItem ? "none" : "";
   if (condWrap) condWrap.style.display = showPerItem ? "none" : "";
   if (syncWrap) syncWrap.style.display = showPerItem ? "inline-flex" : "none";
   if (applyAllBtn) applyAllBtn.style.display = showPerItem ? "inline-flex" : "none";
@@ -7203,21 +7285,31 @@ function renderInbItemsList() {
     titleEl.textContent = `逐件入库明细 · 已选 ${checkedCount}/${st.items.length} 件`;
   }
 
+  const gradeOpts = ["", "N", "S", "A", "B", "C", "JUNK"];
+  const gradeLblMap = { "": "未评级", N: "N级 · 全新未拆", S: "S级 · 极品", A: "A级 · 良品", B: "B级 · 中古", C: "C级 · 瑕疵", JUNK: "JUNK · 配件" };
   listEl.innerHTML = st.items.map((it, i) => {
     const idxStr = String(i + 1).padStart(2, "0");
     const metaParts = [];
     if (it.jpPrice > 0) metaParts.push(`¥${it.jpPrice.toLocaleString("zh-CN")} JPY`);
     if (it.weightG > 0) metaParts.push(`${it.weightG}g`);
+    const gBadge = (it.grade && typeof renderInvGradeBadge === "function") ? renderInvGradeBadge(it.grade) : "";
     return `
       <div class="inb-item-card${it.checked ? "" : " is-excluded"}${st.activeLocIdx === i ? " is-loc-target" : ""}" id="inbItemCard_${i}">
         <div class="inb-item-top">
           <input type="checkbox" class="inb-item-cb" ${it.checked ? "checked" : ""} onchange="onInbItemCheck(${i}, this.checked)" title="勾选表示本次入库该物品">
           <span class="inb-item-idx">${idxStr}</span>
+          ${gBadge}
           <span class="inb-item-name">${esc(it.title)}</span>
           <span class="inb-item-tag${it.isNew ? " is-new" : ""}">${it.isNew ? "新建入库" : esc(it.sku || "已匹配")}</span>
           ${metaParts.length ? `<span class="inb-item-meta">${esc(metaParts.join(" · "))}</span>` : ""}
         </div>
         <div class="inb-item-grid">
+          <div class="inb-item-field">
+            <label>成色等级 (HARD OFF 6级)</label>
+            <select id="inbItem_grade_${i}" onchange="onInbItemField(${i}, 'grade', this.value)" ${it.checked ? "" : "disabled"}>
+              ${gradeOpts.map(g => `<option value="${g}"${(it.grade || "") === g ? " selected" : ""}>${gradeLblMap[g]}</option>`).join("")}
+            </select>
+          </div>
           <div class="inb-item-field">
             <label>初检成色与功能状态</label>
             <select id="inbItem_cond_${i}" onchange="onInbItemField(${i}, 'cond', this.value)" ${it.checked ? "" : "disabled"}>
@@ -7229,12 +7321,11 @@ function renderInbItemsList() {
             <input id="inbItem_loc_${i}" list="boxLocSuggestions" value="${esc(it.loc)}" placeholder="留空则不改位置" onfocus="setInbLocTarget(${i})" oninput="onInbItemField(${i}, 'loc', this.value)" ${it.checked ? "" : "disabled"}>
           </div>
           <div class="inb-item-field">
-            <label>分摊运费 (CNY)</label>
-            <input type="number" step="0.01" id="inbItem_ship_${i}" value="${it.ship !== null ? esc(String(it.ship)) : ""}" placeholder="0" oninput="onInbItemFinanceInput(${i}, 'ship', this.value)" ${it.checked ? "" : "disabled"}>
-          </div>
-          <div class="inb-item-field">
-            <label>单独关税 (CNY)</label>
-            <input type="number" step="0.01" id="inbItem_tax_${i}" value="${it.tax !== null ? esc(String(it.tax)) : ""}" placeholder="0 (未税留空)" oninput="onInbItemFinanceInput(${i}, 'tax', this.value)" ${it.checked ? "" : "disabled"}>
+            <label>分摊运费 / 关税 (CNY)</label>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;">
+              <input type="number" step="0.01" id="inbItem_ship_${i}" value="${it.ship !== null ? esc(String(it.ship)) : ""}" placeholder="运费" oninput="onInbItemFinanceInput(${i}, 'ship', this.value)" ${it.checked ? "" : "disabled"}>
+              <input type="number" step="0.01" id="inbItem_tax_${i}" value="${it.tax !== null ? esc(String(it.tax)) : ""}" placeholder="关税" oninput="onInbItemFinanceInput(${i}, 'tax', this.value)" ${it.checked ? "" : "disabled"}>
+            </div>
           </div>
         </div>
       </div>
@@ -7402,6 +7493,17 @@ function applyInbBatchCond(condVal) {
   });
 }
 
+function applyInbBatchGrade(gradeVal) {
+  if (!_inboundState || !gradeVal) return;
+  const val = gradeVal === "__CLEAR__" ? "" : gradeVal;
+  _inboundState.items.forEach((it, i) => {
+    if (!it.checked) return;
+    it.grade = val;
+    const sel = document.getElementById(`inbItem_grade_${i}`);
+    if (sel) sel.value = val;
+  });
+}
+
 function markParcelDone(idx) {
   const p = DB.jp_parcels[idx];
   if (!p) return;
@@ -7464,6 +7566,8 @@ function markParcelDone(idx) {
 
   const inbDoneDateEl = document.getElementById("inbDoneDate");
   if (inbDoneDateEl) inbDoneDateEl.value = getJpParcelDoneDate(p) || getJpLocalDateStr();
+  const inbGradeEl = document.getElementById("inbGrade");
+  if (inbGradeEl) inbGradeEl.value = (!isMulti && items[0] && items[0].grade) ? items[0].grade : "";
   document.getElementById("inbCond").value = (!isMulti && items[0] && items[0].cond) ? items[0].cond : "未测/待确认";
   const shipEl = document.getElementById("inbShipCny");
   const taxEl = document.getElementById("inbTaxCny");
@@ -7499,6 +7603,7 @@ function confirmJpInbound(syncInventory) {
   }
 
   const boxLoc = (document.getElementById("inbLoc")?.value || "").trim();
+  const gradeVal = (document.getElementById("inbGrade")?.value || "").trim();
   const condVal = document.getElementById("inbCond")?.value || "未测/待确认";
   const topShipVal = _inbParseNum(document.getElementById("inbShipCny")?.value);
   const topTaxVal = _inbParseNum(document.getElementById("inbTaxCny")?.value);
@@ -7525,6 +7630,7 @@ function confirmJpInbound(syncInventory) {
 
     activeItems.forEach(entry => {
       const itemLoc = usePerItem ? (entry.loc || "").trim() : boxLoc;
+      const itemGrade = usePerItem ? (entry.grade || "").trim() : (gradeVal || (entry.grade || "").trim());
       const itemCond = usePerItem ? (entry.cond || "未测/待确认") : condVal;
       if (itemLoc && typeof addLocationPreset === "function") addLocationPreset(itemLoc);
 
@@ -7532,6 +7638,7 @@ function confirmJpInbound(syncInventory) {
       if (!entry.isNew && targetItem) {
         targetItem.inv_status = "在库";
         if (itemLoc) targetItem.location = itemLoc;
+        if (itemGrade) targetItem.grade = itemGrade;
         if (itemCond !== "未测/待确认" || !targetItem.cond) targetItem.cond = itemCond;
         if (targetItem.logistics && !targetItem.logistics.includes("DONE")) {
           targetItem.logistics = targetItem.logistics + " (DONE)";
@@ -7551,6 +7658,7 @@ function confirmJpInbound(syncInventory) {
           qty: 1,
           unit: "台",
           inv_status: "在库",
+          grade: itemGrade,
           cond: itemCond,
           strategy: "待定",
           tags: "",
@@ -12188,6 +12296,8 @@ function openJpWhModal(idx) {
     jwDeclEl.dataset.autoVal = resolveEnDeclForCat(it.category);
   }
   document.getElementById("jwName").value = it.name || "";
+  const jwGradeEl = document.getElementById("jwGrade");
+  if (jwGradeEl) jwGradeEl.value = it.grade || "";
   document.getElementById("jwWeightG").value = it.weight_g || "";
   document.getElementById("jwWeightLbl").value = it.weight_label || "";
   const jwPriceEl = document.getElementById("jwPriceJpy");
@@ -12274,6 +12384,7 @@ function saveJpWhItem() {
     platform: plat, category: document.getElementById("jwCat").value.trim() || "其他",
     decl_en: sanitizeEnDecl(document.getElementById("jwDeclEn")?.value || "").trim(),
     name,
+    grade: (document.getElementById("jwGrade")?.value || "").trim(),
     weight_g: wg, weight_label: document.getElementById("jwWeightLbl").value.trim() || (wg ? formatWeight(wg) : "待称重"),
     price_jpy: Math.max(0, Math.round(Number(document.getElementById("jwPriceJpy")?.value) || 0)),
     is_heavy: wg >= 3000, is_box: document.getElementById("jwBox").checked, reinforce: document.getElementById("jwReinforce").checked,
@@ -12341,17 +12452,70 @@ function openJpParcelModal(idx, focusId) {
   if (planWinEl) planWinEl.value = (!isParcelShipped(p) && p.plan_window && p.plan_window !== "近期") ? p.plan_window : "";
   document.getElementById("jpProg").value = p.latest_progress || "";
   document.getElementById("jpNotes").value = p.notes || "";
+  _jpParcelDraftLinks = JSON.parse(JSON.stringify((p && p.line_links && typeof p.line_links === "object") ? p.line_links : {}));
+  _jpParcelDraftGrades = JSON.parse(JSON.stringify((p && p.line_grades && typeof p.line_grades === "object") ? p.line_grades : {}));
+  _jpParcelActivePanel = null;
   syncModalPlatformReceiverGuard("jpPlat", "jpWho");
   renderJpParcelModalItemLinks();
   document.getElementById("jpParcelModal").classList.add("open");
   if (focusId) setTimeout(() => { const el = document.getElementById(focusId); if (el) el.focus(); }, 30);
 }
-function closeJpParcelModal() { document.getElementById("jpParcelModal").classList.remove("open"); }
+let _jpParcelDraftLinks = {};
+let _jpParcelDraftGrades = {};
+let _jpParcelActivePanel = null;
+function closeJpParcelModal() {
+  _jpParcelActivePanel = null;
+  document.getElementById("jpParcelModal").classList.remove("open");
+}
 function _normJpItemKey(s) {
   return String(s || "").toLowerCase().replace(/[\s\-_—·\/（）()【】\[\]]+/g, "");
 }
-function findWhIdxForParcelLine(rawName, parcel, lineIdx) {
+function _cleanJpItemName(s) {
+  let t = String(s || "").trim();
+  t = t.replace(/^(?:ga[-_]?fa|ga[-_]?mo|gaga|mo|fa|xy|l)[-_\s]+/i, "");
+  t = t.replace(/[（(【\[][^）)】\]]*[）)】\]]/g, " ");
+  t = t.replace(/(?:[-_\s]+(?:box|原箱|带箱|单机|主机|hk|套|一套|\d+))+$/i, "");
+  t = t.replace(/[x×\*]\s*\d+\s*(?:本|盘|盒|张|台|个|件|套)?/gi, " ");
+  return t.replace(/\s+/g, " ").trim();
+}
+function _extractJpModelTokens(s) {
+  const cleaned = _cleanJpItemName(s).toLowerCase();
+  const rawTokens = cleaned.split(/[\s\/,;；、+]+/).filter(Boolean);
+  const modelTokens = [];
+  rawTokens.forEach(tk => {
+    const compact = tk.replace(/[-_]/g, "");
+    if (compact.length >= 3 && /[a-z]/.test(compact) && /\d/.test(compact)) modelTokens.push(compact);
+  });
+  return { cleaned, norm: _normJpItemKey(cleaned), modelTokens };
+}
+function _scoreJpItemMatch(queryInfo, candText) {
+  if (!candText) return 0;
+  const candInfo = _extractJpModelTokens(candText);
+  if (!candInfo.norm || !queryInfo.norm) return 0;
+  if (candInfo.norm === queryInfo.norm) return 100;
+  if (candInfo.norm.length >= 4 && (queryInfo.norm.includes(candInfo.norm) || candInfo.norm.includes(queryInfo.norm))) return 80;
+  if (queryInfo.modelTokens.length && candInfo.modelTokens.length) {
+    const hits = queryInfo.modelTokens.filter(tk => candInfo.modelTokens.some(ck => ck === tk || (tk.length >= 4 && (ck.includes(tk) || tk.includes(ck)))));
+    if (hits.length > 0) return 55 + Math.min(20, hits.length * 10);
+  }
+  if (queryInfo.modelTokens.length) {
+    const hits = queryInfo.modelTokens.filter(tk => tk.length >= 4 && candInfo.norm.includes(tk));
+    if (hits.length > 0) return 50 + Math.min(15, hits.length * 8);
+  }
+  return 0;
+}
+function _getLineLinkEntry(parcel, lineIdx, useDraft = true) {
+  if (useDraft && _jpParcelDraftLinks && _jpParcelDraftLinks[lineIdx]) return _jpParcelDraftLinks[lineIdx];
+  if (parcel && parcel.line_links && parcel.line_links[lineIdx]) return parcel.line_links[lineIdx];
+  return null;
+}
+function findWhIdxForParcelLine(rawName, parcel, lineIdx, useDraft = true) {
   const wh = (DB && Array.isArray(DB.jp_warehouse)) ? DB.jp_warehouse : [];
+  const lk = _getLineLinkEntry(parcel, lineIdx, useDraft);
+  if (lk && lk.whId) {
+    const byManual = wh.findIndex(x => x && x.id === lk.whId);
+    if (byManual >= 0) return byManual;
+  }
   const target = String(rawName || "").trim().toLowerCase();
   if (!target) return -1;
   if (parcel && Array.isArray(parcel.item_ids) && parcel.item_ids.length) {
@@ -12375,10 +12539,26 @@ function findWhIdxForParcelLine(rawName, parcel, lineIdx) {
     idx = wh.findIndex(x => x && _normJpItemKey(x.name) === normT);
     if (idx >= 0) return idx;
   }
-  return -1;
+  const qInfo = _extractJpModelTokens(rawName);
+  let bestIdx = -1, bestScore = 0;
+  wh.forEach((x, i) => {
+    if (!x || !x.name) return;
+    let sc = _scoreJpItemMatch(qInfo, x.name);
+    if (sc >= 50) {
+      if (plat && x.platform === plat) sc += 4;
+      if (who && x.assigned_who === who) sc += 4;
+      if (sc > bestScore) { bestScore = sc; bestIdx = i; }
+    }
+  });
+  return bestIdx;
 }
-function findInvIdxForParcelLine(rawName) {
+function findInvIdxForParcelLine(rawName, parcel, lineIdx, useDraft = true) {
   const inv = (DB && Array.isArray(DB.inventory)) ? DB.inventory : [];
+  const lk = _getLineLinkEntry(parcel, lineIdx, useDraft);
+  if (lk && lk.invSku) {
+    const byManual = inv.findIndex(it => it && it.sku === lk.invSku);
+    if (byManual >= 0) return byManual;
+  }
   const normT = _normJpItemKey(rawName);
   if (normT.length < 3) return -1;
   let idx = inv.findIndex(it => it && _normJpItemKey(`${it.brand || ""} ${it.model || ""}`) === normT);
@@ -12389,7 +12569,166 @@ function findInvIdxForParcelLine(rawName) {
     const full = _normJpItemKey(`${it.brand || ""} ${it.model || ""}`);
     return (nm.length >= 4 && (normT.includes(nm) || nm.includes(normT))) || (full.length >= 4 && (normT.includes(full) || full.includes(normT)));
   });
-  return idx;
+  if (idx >= 0) return idx;
+  const qInfo = _extractJpModelTokens(rawName);
+  let bestIdx = -1, bestScore = 0;
+  inv.forEach((it, i) => {
+    if (!it) return;
+    const sc = Math.max(_scoreJpItemMatch(qInfo, it.model || ""), _scoreJpItemMatch(qInfo, `${it.brand || ""} ${it.model || ""}`));
+    if (sc >= 55 && sc > bestScore) { bestScore = sc; bestIdx = i; }
+  });
+  return bestIdx;
+}
+function getJpParcelLineGrade(parcel, lineIdx, rawName, whObj, invObj, useDraft = true) {
+  const normK = _normJpItemKey(rawName);
+  if (useDraft && _jpParcelDraftGrades) {
+    if (Object.prototype.hasOwnProperty.call(_jpParcelDraftGrades, lineIdx)) return _jpParcelDraftGrades[lineIdx] || "";
+    if (normK && Object.prototype.hasOwnProperty.call(_jpParcelDraftGrades, normK)) return _jpParcelDraftGrades[normK] || "";
+  }
+  if (invObj && invObj.grade) return invObj.grade;
+  if (whObj && whObj.grade) return whObj.grade;
+  if (parcel && parcel.line_grades) {
+    if (parcel.line_grades[lineIdx]) return parcel.line_grades[lineIdx];
+    if (normK && parcel.line_grades[normK]) return parcel.line_grades[normK];
+  }
+  return "";
+}
+function toggleJpParcelLinePanel(lineIdx, mode) {
+  if (_jpParcelActivePanel && _jpParcelActivePanel.lineIdx === lineIdx && _jpParcelActivePanel.mode === mode) {
+    _jpParcelActivePanel = null;
+  } else {
+    _jpParcelActivePanel = { lineIdx, mode, q: "" };
+  }
+  renderJpParcelModalItemLinks();
+  if (_jpParcelActivePanel && mode === "link") {
+    setTimeout(() => { const el = document.getElementById(`jpPmLinkSearch_${lineIdx}`); if (el) { el.focus(); el.select(); } }, 20);
+  }
+}
+function applyJpParcelLineGrade(lineIdx, gradeVal) {
+  const nameEl = document.getElementById("jpName");
+  const items = getParcelItems(nameEl ? nameEl.value : "");
+  const rawName = items[lineIdx] || "";
+  const normK = _normJpItemKey(rawName);
+  const parcel = editingJpParcelIdx >= 0 ? (DB.jp_parcels || [])[editingJpParcelIdx] : null;
+  const whIdx = findWhIdxForParcelLine(rawName, parcel, lineIdx);
+  const invIdx = findInvIdxForParcelLine(rawName, parcel, lineIdx);
+  const whObj = whIdx >= 0 ? DB.jp_warehouse[whIdx] : null;
+  const invObj = invIdx >= 0 ? DB.inventory[invIdx] : null;
+
+  _jpParcelDraftGrades[lineIdx] = gradeVal;
+  if (normK) _jpParcelDraftGrades[normK] = gradeVal;
+  if (parcel) {
+    if (!parcel.line_grades || typeof parcel.line_grades !== "object") parcel.line_grades = {};
+    parcel.line_grades[lineIdx] = gradeVal;
+    if (normK) parcel.line_grades[normK] = gradeVal;
+  }
+  if (whObj) whObj.grade = gradeVal;
+  if (invObj) { invObj.grade = gradeVal; invObj._updated_at = Date.now(); }
+  _jpParcelActivePanel = null;
+  renderJpParcelModalItemLinks();
+  const lbl = gradeVal && typeof INV_GRADE_META !== "undefined" && INV_GRADE_META[gradeVal] ? INV_GRADE_META[gradeVal].badge : "留空";
+  if (parcel) persistDB(`已更新成色等级：${lbl}`);
+  else if (typeof showToast === "function") showToast(`已设暂存成色：${lbl}`);
+}
+function bindJpParcelLineRecord(lineIdx, kind, refId) {
+  const parcel = editingJpParcelIdx >= 0 ? (DB.jp_parcels || [])[editingJpParcelIdx] : null;
+  const cur = _jpParcelDraftLinks[lineIdx] ? { ..._jpParcelDraftLinks[lineIdx] } : {};
+  if (kind === "wh") cur.whId = refId;
+  if (kind === "inv") cur.invSku = refId;
+  _jpParcelDraftLinks[lineIdx] = cur;
+  if (parcel) {
+    if (!parcel.line_links || typeof parcel.line_links !== "object") parcel.line_links = {};
+    parcel.line_links[lineIdx] = { ...cur };
+    if (kind === "wh") {
+      if (!Array.isArray(parcel.item_ids)) parcel.item_ids = [];
+      if (!parcel.item_ids.includes(refId)) parcel.item_ids.push(refId);
+    }
+    persistDB(`已关联${kind === "wh" ? "日仓单品" : "总库设备"}：${refId}`);
+  } else if (typeof showToast === "function") {
+    showToast(`已选择关联 ${refId}（保存包裹后生效）`);
+  }
+  _jpParcelActivePanel = null;
+  renderJpParcelModalItemLinks();
+}
+function unbindJpParcelLineRecord(lineIdx) {
+  const parcel = editingJpParcelIdx >= 0 ? (DB.jp_parcels || [])[editingJpParcelIdx] : null;
+  const old = _jpParcelDraftLinks[lineIdx] || (parcel && parcel.line_links && parcel.line_links[lineIdx]);
+  delete _jpParcelDraftLinks[lineIdx];
+  if (parcel) {
+    if (parcel.line_links) delete parcel.line_links[lineIdx];
+    if (old && old.whId && Array.isArray(parcel.item_ids)) {
+      parcel.item_ids = parcel.item_ids.filter(id => id !== old.whId);
+    }
+    persistDB("已解除手动关联");
+  }
+  _jpParcelActivePanel = null;
+  renderJpParcelModalItemLinks();
+}
+function quickCreateWhForParcelLine(lineIdx) {
+  const nameEl = document.getElementById("jpName");
+  const items = getParcelItems(nameEl ? nameEl.value : "");
+  const rawName = items[lineIdx] || "";
+  if (!rawName) return;
+  const plat = (document.getElementById("jpPlat") || {}).value || "日淘任意门";
+  const who = (document.getElementById("jpWho") || {}).value || "";
+  const cat = (document.getElementById("jpCat") || {}).value || "其他";
+  const parcel = editingJpParcelIdx >= 0 ? (DB.jp_parcels || [])[editingJpParcelIdx] : null;
+  const curGrade = getJpParcelLineGrade(parcel, lineIdx, rawName, null, null, true);
+  const newId = (plat === "日淘任意门" ? "RT-" : "LT-") + String((DB.jp_warehouse || []).length + 1).padStart(3, "0");
+  const newObj = {
+    id: newId,
+    platform: plat,
+    category: cat.trim() || "其他",
+    decl_en: sanitizeEnDecl((document.getElementById("jpDeclEn") || {}).value || resolveEnDeclForCat(cat)).trim(),
+    name: _cleanJpItemName(rawName) || rawName,
+    grade: curGrade,
+    weight_g: 0,
+    weight_label: "待称重",
+    price_jpy: items.length === 1 ? Math.max(0, Math.round(Number((document.getElementById("jpPriceJpy") || {}).value) || 0)) : 0,
+    is_heavy: false, is_box: false, reinforce: false,
+    storage_days: 0, days_anchor: getJpLocalDateStr(), free_limit_days: 90,
+    jp_local_stage: (document.getElementById("jpLocalStg") || {}).value || "待发货",
+    status: "已合箱发出",
+    assigned_who: who === "未分配" ? "" : who,
+    has_battery: false, battery_type: "", battery_qty: 0, battery_rule: "",
+    notes: `由包裹明细补建（原名：${rawName}）`
+  };
+  if (!Array.isArray(DB.jp_warehouse)) DB.jp_warehouse = [];
+  DB.jp_warehouse.unshift(newObj);
+  bindJpParcelLineRecord(lineIdx, "wh", newId);
+}
+function onJpParcelLinkSearchInput(lineIdx, val) {
+  if (!_jpParcelActivePanel || _jpParcelActivePanel.lineIdx !== lineIdx) return;
+  _jpParcelActivePanel.q = val;
+  const listEl = document.getElementById(`jpPmLinkList_${lineIdx}`);
+  if (listEl) listEl.innerHTML = _buildJpParcelLinkCandidatesHtml(lineIdx, val);
+}
+function _buildJpParcelLinkCandidatesHtml(lineIdx, queryText) {
+  const q = String(queryText || "").trim().toLowerCase();
+  const qInfo = _extractJpModelTokens(q);
+  const cands = [];
+  (DB.jp_warehouse || []).forEach(x => {
+    if (!x || !x.name) return;
+    const hay = `${x.id || ""} ${x.name || ""} ${x.category || ""} ${x.platform || ""}`.toLowerCase();
+    let sc = !q ? 10 : (hay.includes(q) ? 90 : _scoreJpItemMatch(qInfo, x.name));
+    if (sc > 0) cands.push({ kind: "wh", id: x.id, title: x.name, sub: `${x.id} · ${x.platform || "日仓"}`, grade: x.grade || "", sc });
+  });
+  (DB.inventory || []).forEach(it => {
+    if (!it) return;
+    const full = `${it.brand || ""} ${it.model || ""}`.trim() || it.sku;
+    const hay = `${it.sku || ""} ${full} ${it.cat || ""}`.toLowerCase();
+    let sc = !q ? 8 : (hay.includes(q) ? 85 : Math.max(_scoreJpItemMatch(qInfo, it.model || ""), _scoreJpItemMatch(qInfo, full)));
+    if (sc > 0) cands.push({ kind: "inv", id: it.sku, title: full, sub: `${it.sku} · ${it.inv_status || "总库"}`, grade: it.grade || "", sc });
+  });
+  cands.sort((a, b) => b.sc - a.sc);
+  const top = cands.slice(0, 8);
+  if (!top.length) {
+    return `<div style="font-size:11px;color:var(--muted);padding:4px 2px;">未找到匹配记录，可调整关键词或点击右侧「+ 补建日仓」。</div>`;
+  }
+  return top.map(c => {
+    const gBadge = (c.grade && typeof renderInvGradeBadge === "function") ? renderInvGradeBadge(c.grade) : "";
+    return `<button type="button" class="jp-pm-link-cand" onclick="bindJpParcelLineRecord(${lineIdx},'${c.kind}','${esc(c.id)}')"><span style="display:inline-flex;align-items:center;gap:6px;min-width:0;overflow:hidden;"><span class="jp-pm-link-cand-tag ${c.kind === "wh" ? "is-wh" : "is-inv"}">${c.kind === "wh" ? "日仓" : "总库"}</span>${gBadge}<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(c.title)}</span></span><span style="font-family:var(--font-mono);font-size:10px;color:var(--muted);flex-shrink:0;">${esc(c.sub)}</span></button>`;
+  }).join("");
 }
 function renderJpParcelModalItemLinks() {
   const host = document.getElementById("jpParcelItemLinks");
@@ -12400,9 +12739,14 @@ function renderJpParcelModalItemLinks() {
   const parcel = editingJpParcelIdx >= 0 ? (DB.jp_parcels || [])[editingJpParcelIdx] : null;
   host.innerHTML = items.map((nm, i) => {
     const whIdx = findWhIdxForParcelLine(nm, parcel, i);
-    const invIdx = findInvIdxForParcelLine(nm);
+    const invIdx = findInvIdxForParcelLine(nm, parcel, i);
     const whObj = whIdx >= 0 ? DB.jp_warehouse[whIdx] : null;
     const invObj = invIdx >= 0 ? DB.inventory[invIdx] : null;
+    const curGrade = getJpParcelLineGrade(parcel, i, nm, whObj, invObj, true);
+    const gradeBadgeHtml = (curGrade && typeof renderInvGradeBadge === "function")
+      ? renderInvGradeBadge(curGrade)
+      : `<span class="jp-pm-grade-empty">未评 ▾</span>`;
+    const gradeBtn = `<button type="button" class="jp-pm-grade-btn" onclick="toggleJpParcelLinePanel(${i},'grade')" title="点击快选 HARD OFF 6级成色（自动同步日仓/总库并在入库时继承）">${gradeBadgeHtml}</button>`;
     const btns = [];
     if (whIdx >= 0) {
       btns.push(`<button type="button" class="jp-pm-item-btn" onclick="openJpWhFromParcelModal(${whIdx})" title="打开日本仓单品编辑弹窗（${esc(whObj.id || "")} · 保存/关闭后自动返回此包裹）">日仓编辑 ↗</button>`);
@@ -12411,9 +12755,23 @@ function renderJpParcelModalItemLinks() {
       btns.push(`<button type="button" class="jp-pm-item-btn is-inv" onclick="openInvFromParcelModal(${invIdx})" title="打开设备总库编辑页（${esc(invObj.sku || "")}）">总库编辑 ↗</button>`);
     }
     if (!btns.length) {
-      btns.push(`<span class="jp-pm-item-miss">未匹配单品记录</span>`);
+      btns.push(`<button type="button" class="jp-pm-item-btn is-link" onclick="toggleJpParcelLinePanel(${i},'link')" title="手动搜索关联日本仓/总库记录，或一键补建日仓单品">未匹配 · 关联 ↗</button>`);
+    } else {
+      btns.push(`<button type="button" class="jp-pm-item-btn is-ghost" onclick="toggleJpParcelLinePanel(${i},'link')" title="更换或解除关联记录">重连</button>`);
     }
-    return `<div class="jp-pm-item-row"><span class="jp-pm-item-name" title="${esc(nm)}"><span class="jp-pm-item-idx">[${String(i + 1).padStart(2, "0")}]</span><span>${esc(nm)}</span></span><span class="jp-pm-item-acts">${btns.join("")}</span></div>`;
+    let panelHtml = "";
+    if (_jpParcelActivePanel && _jpParcelActivePanel.lineIdx === i) {
+      if (_jpParcelActivePanel.mode === "grade") {
+        const gOpts = (typeof INV_GRADE_OPTS !== "undefined" ? INV_GRADE_OPTS : ["N", "S", "A", "B", "C", "JUNK"]);
+        const gMeta = (typeof INV_GRADE_META !== "undefined" ? INV_GRADE_META : { N:{badge:"N级",label:"全新未拆",cls:"grade-n"}, S:{badge:"S级",label:"极品",cls:"grade-s"}, A:{badge:"A级",label:"良品",cls:"grade-a"}, B:{badge:"B级",label:"中古",cls:"grade-b"}, C:{badge:"C级",label:"瑕疵",cls:"grade-c"}, JUNK:{badge:"JUNK",label:"故障",cls:"grade-junk"} });
+        panelHtml = `<div class="jp-pm-panel"><div class="jp-pm-grade-bar"><button type="button" class="jp-pm-grade-opt ${!curGrade ? "is-cur" : ""}" onclick="applyJpParcelLineGrade(${i},'')">留空</button>${gOpts.map(g => `<button type="button" class="jp-pm-grade-opt ${curGrade === g ? "is-cur" : ""}" onclick="applyJpParcelLineGrade(${i},'${g}')"><span class="grade-badge ${gMeta[g].cls}">${gMeta[g].badge}</span><span>${gMeta[g].label}</span></button>`).join("")}</div></div>`;
+      } else if (_jpParcelActivePanel.mode === "link") {
+        const initQ = _jpParcelActivePanel.q || _cleanJpItemName(nm);
+        const hasManual = Boolean(_getLineLinkEntry(parcel, i, true));
+        panelHtml = `<div class="jp-pm-panel"><div class="jp-pm-link-head"><input id="jpPmLinkSearch_${i}" class="jp-pm-link-input" value="${esc(initQ)}" placeholder="搜索日仓单品或设备总库型号 / SKU…" oninput="onJpParcelLinkSearchInput(${i}, this.value)"><button type="button" class="jp-pm-item-btn" onclick="quickCreateWhForParcelLine(${i})" title="按当前行名称一键补建日本仓单品并绑定">+ 补建日仓</button>${hasManual ? `<button type="button" class="jp-pm-item-btn is-ghost" onclick="unbindJpParcelLineRecord(${i})">解绑</button>` : ""}</div><div class="jp-pm-link-list" id="jpPmLinkList_${i}">${_buildJpParcelLinkCandidatesHtml(i, initQ)}</div></div>`;
+      }
+    }
+    return `<div class="jp-pm-item-block"><div class="jp-pm-item-row"><span class="jp-pm-item-name" title="${esc(nm)}"><span class="jp-pm-item-idx">[${String(i + 1).padStart(2, "0")}]</span>${gradeBtn}<span>${esc(nm)}</span></span><span class="jp-pm-item-acts">${btns.join("")}</span></div>${panelHtml}</div>`;
   }).join("");
 }
 function openJpWhFromParcelModal(whIdx) {
@@ -12517,8 +12875,14 @@ function saveJpParcel() {
   const existingPkg = editingJpParcelIdx >= 0 ? DB.jp_parcels[editingJpParcelIdx] : null;
   const rawDoneDate = normalizeJpDateYmd(document.getElementById("jpDoneDate")?.value || "");
   const resolvedDoneDate = rawDoneDate || (st === "DONE" && (!existingPkg || existingPkg.status !== "DONE") ? getJpLocalDateStr() : "");
+  const mergedItemIds = existingPkg && Array.isArray(existingPkg.item_ids) ? [...existingPkg.item_ids] : [];
+  Object.values(_jpParcelDraftLinks || {}).forEach(lk => {
+    if (lk && lk.whId && !mergedItemIds.includes(lk.whId)) mergedItemIds.push(lk.whId);
+  });
   const obj = {
-    ...(existingPkg && Array.isArray(existingPkg.item_ids) ? { item_ids: existingPkg.item_ids } : {}),
+    ...(mergedItemIds.length ? { item_ids: mergedItemIds } : {}),
+    ...(Object.keys(_jpParcelDraftLinks || {}).length ? { line_links: _jpParcelDraftLinks } : {}),
+    ...(Object.keys(_jpParcelDraftGrades || {}).length ? { line_grades: _jpParcelDraftGrades } : {}),
     id: existingPkg ? existingPkg.id : generateNextJpParcelId(DB.jp_parcels),
     who: document.getElementById("jpWho").value, platform: document.getElementById("jpPlat").value,
     tracking_no: trackNo, route: document.getElementById("jpRoute").value,
