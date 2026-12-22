@@ -3018,7 +3018,7 @@
       <button class="tab-btn" data-group="jppackages" onclick="switchNavGroup('jppackages')" title="快捷键 2 · 日本仓与海淘物流"><span class="tab-idx">02</span><svg class="hud-ico" viewBox="0 0 16 16"><path d="M2 5l6-3 6 3v6l-6 3-6-3V5z"/><path d="M2 5l6 3 6-3M8 8v6"/></svg>JP CARGO <span class="cnt" id="cntJp">0</span></button>
       <button class="tab-btn" data-group="vault" onclick="switchNavGroup('vault')" title="快捷键 3 · 再次点击可在总库/库位/打包/展陈间快速切换"><span class="tab-idx">03</span><svg class="hud-ico" viewBox="0 0 16 16"><rect x="2" y="2.5" width="12" height="3.5"/><rect x="2" y="7" width="12" height="3.5"/><path d="M2 12.5h12M4.5 4.2h1M4.5 8.7h1"/></svg>VAULT <span class="tab-sub-cn">仓储</span></button>
       <button class="tab-btn" data-group="workbench" onclick="switchNavGroup('workbench')" title="快捷键 4 · 再次点击可在维修/配件/AV系统间快速切换"><span class="tab-idx">04</span><svg class="hud-ico" viewBox="0 0 16 16"><path d="M10.5 2.5a3 3 0 00-3.8 3.8L2.5 10.5 5.5 13.5l4.2-4.2a3 3 0 003.8-3.8l-1.8 1.8-1.5-1.5 1.8-1.8z"/></svg>WORKBENCH <span class="tab-sub-cn">整备</span></button>
-      <button class="tab-btn" data-group="studio" onclick="switchNavGroup('studio')" title="快捷键 5 · 再次点击可在待录清单/音乐库/录音工坊间切换"><span class="tab-idx">05</span><svg class="hud-ico" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><circle cx="8" cy="8" r="2"/><path d="M8 2v2M14 8h-2"/></svg>MUSIC <span class="tab-sub-cn">音乐书店</span></button>
+      <button class="tab-btn" data-group="studio" onclick="switchNavGroup('studio')" title="快捷键 5 · 再次点击可在待录清单/影视作品库/音乐库/录音工坊间切换"><span class="tab-idx">05</span><svg class="hud-ico" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><circle cx="8" cy="8" r="2"/><path d="M8 2v2M14 8h-2"/></svg>MUSIC <span class="tab-sub-cn">音乐书店</span></button>
       <button class="tab-btn" data-group="plan" onclick="switchNavGroup('plan')" title="快捷键 6 · 再次点击可在心愿单与账本间切换"><span class="tab-idx">06</span><svg class="hud-ico" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5"/><path d="M8 1.5v2.5M8 12v2.5M1.5 8H4M12 8h2.5"/></svg>PLAN &amp; FIN <span class="tab-sub-cn">财务</span></button>
     </nav>
   </div>
@@ -3040,6 +3040,7 @@
       <div class="domain-sub-group" data-sub-group="studio">
         <span class="domain-sub-prefix">MUSIC //</span>
         <button class="domain-sub-btn" data-tab="reclist"><svg class="hud-ico" viewBox="0 0 16 16"><path d="M3 4h10M3 8h7M3 12h5"/><circle cx="12.5" cy="11.5" r="2"/><path d="M12.5 9.5V6.5l2 .6"/></svg>待录清单 <span class="cnt" id="cntRecList">0</span></button>
+        <button class="domain-sub-btn" data-tab="works"><svg class="hud-ico" viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="10"/><path d="M2 6h12M5 3v3M9 3v3M12 3v3M6.5 8.2l3.5 1.8-3.5 1.8V8.2z"/></svg>影视作品库 <span class="cnt" id="cntWorks">0</span></button>
         <button class="domain-sub-btn" data-tab="music"><svg class="hud-ico" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><circle cx="8" cy="8" r="2"/><path d="M8 2v2M14 8h-2"/></svg>实体音乐库 <span class="cnt" id="cntMusic">0</span></button>
         <button class="domain-sub-btn" data-tab="recording"><svg class="hud-ico" viewBox="0 0 16 16"><rect x="1.5" y="3.5" width="13" height="9"/><circle cx="5.2" cy="8" r="1.5"/><circle cx="10.8" cy="8" r="1.5"/><path d="M5.2 9.5h5.6"/></svg>录音工坊 <span class="cnt" id="cntRec">0</span></button>
       </div>
@@ -3079,6 +3080,7 @@
 
         <div class="side-group-hd">MUSIC // 音乐书店</div>
         <button class="side-btn" data-tab="reclist" style="display:flex;align-items:center;gap:8px;white-space:nowrap;"><svg class="hud-ico" viewBox="0 0 16 16"><path d="M3 4h10M3 8h7M3 12h5"/><circle cx="12.5" cy="11.5" r="2"/><path d="M12.5 9.5V6.5l2 .6"/></svg>REC LIST // 待录清单</button>
+        <button class="side-btn" data-tab="works" style="display:flex;align-items:center;gap:8px;white-space:nowrap;"><svg class="hud-ico" viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="10"/><path d="M2 6h12M5 3v3M9 3v3M12 3v3M6.5 8.2l3.5 1.8-3.5 1.8V8.2z"/></svg>MEDIA WORKS // 影视作品库</button>
         <button class="side-btn" data-tab="music" style="display:flex;align-items:center;gap:8px;white-space:nowrap;"><svg class="hud-ico" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><circle cx="8" cy="8" r="2"/><path d="M8 2v2M14 8h-2"/></svg>MUSIC LIB // 实体音乐库</button>
         <button class="side-btn" data-tab="recording" style="display:flex;align-items:center;gap:8px;white-space:nowrap;"><svg class="hud-ico" viewBox="0 0 16 16"><rect x="1.5" y="3.5" width="13" height="9"/><circle cx="5.2" cy="8" r="1.5"/><circle cx="10.8" cy="8" r="1.5"/><path d="M5.2 9.5h5.6"/></svg>RECORDING // 录音工坊</button>
 
@@ -3435,6 +3437,8 @@
     <section id="view-music" class="view"></section>
     <!-- RECORDING LIST (WISHLIST / QUEUE) VIEW -->
     <section id="view-reclist" class="view"></section>
+    <!-- MEDIA WORKS LIBRARY VIEW -->
+    <section id="view-works" class="view"></section>
     <!-- RECORDING STUDIO & MEMORY BOOKSTORE VIEW -->
     <section id="view-recording" class="view"></section>
     <!-- STORE DISPLAY PROPS VIEW -->
@@ -15355,6 +15359,9 @@ function smartMergeDatabases(localDb, remoteDb) {
   }
   if (Array.isArray(localDb.recording_list) || Array.isArray(remoteDb.recording_list)) {
     merged.recording_list = mergeArrayByKey(localDb.recording_list, remoteDb.recording_list, (x, fb) => x.id || fb, preferLocal);
+  }
+  if (Array.isArray(localDb.media_works) || Array.isArray(remoteDb.media_works)) {
+    merged.media_works = mergeArrayByKey(localDb.media_works, remoteDb.media_works, (x, fb) => x.id || fb, preferLocal);
   }
   if (Array.isArray(localDb.recording_sessions) || Array.isArray(remoteDb.recording_sessions)) {
     merged.recording_sessions = mergeArrayByKey(localDb.recording_sessions, remoteDb.recording_sessions, (x, fb) => x.id || fb, preferLocal);
@@ -27398,6 +27405,913 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
 
 </script>
 <script>
+/* ============================================================================
+ * NOW_看板 // MEDIA WORKS LIBRARY MODULE (影视作品库)
+ * - 定位：05 MUSIC 音乐书店 · 按影视/动画/游戏 IP 聚合的策展专柜
+ * - 自动汇聚 DB.recording_list (source_work) + DB.music_library + DB.recording_sessions
+ * - 持久化：DB.media_works（自动接入 localStorage / 快照 / GitHub Gist 云同步）
+ * ============================================================================ */
+(function () {
+  "use strict";
+
+  const MW_TYPES = ["电影", "日剧", "韩剧", "美剧", "动画", "游戏", "纪录片", "广告·综艺"];
+  const MW_STATUSES = ["策展中", "待补音源", "已成专柜", "书店常驻"];
+
+  let mwTypeFilter = "ALL";
+  let mwStatusFilter = "ALL";
+  let mwQuery = "";
+  let mwViewMode = "grid"; // grid | table
+  let mwDetailKey = null;
+  let mwEditingId = null;
+
+  function mwEsc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function mwNorm(s) {
+    return String(s || "")
+      .toLowerCase()
+      .replace(/[《》「」『』【】()（）\[\]·•\-_:：/\\,，。!！?？\s]+/g, "");
+  }
+
+  function ensureMediaWorks() {
+    if (typeof DB === "undefined" || !DB) return [];
+    if (!Array.isArray(DB.media_works)) DB.media_works = [];
+    return DB.media_works;
+  }
+
+  function nextMwId(list) {
+    let maxN = 0;
+    (list || []).forEach((w) => {
+      const m = String(w.id || "").match(/^WRK-(\d+)$/i);
+      if (m) maxN = Math.max(maxN, parseInt(m[1], 10));
+    });
+    return "WRK-" + String(maxN + 1).padStart(3, "0");
+  }
+
+  function mwSave(msg) {
+    if (typeof saveDB === "function") {
+      saveDB(msg || "已更新影视作品库");
+    } else if (typeof renderAll === "function") {
+      renderAll();
+    }
+  }
+
+  function mwToast(msg) {
+    if (typeof showToast === "function") showToast(msg);
+  }
+
+  function getMatchTokens(work) {
+    const raw = [work.title || ""];
+    if (work.alt_titles) {
+      String(work.alt_titles)
+        .split(/[,，/;|]+/)
+        .forEach((t) => {
+          const s = t.trim();
+          if (s) raw.push(s);
+        });
+    }
+    const tokens = [];
+    raw.forEach((r) => {
+      const n = mwNorm(r);
+      if (n.length >= 2 && !tokens.includes(n)) tokens.push(n);
+    });
+    return tokens;
+  }
+
+  function textMatchesWork(text, tokens) {
+    if (!text || !tokens.length) return false;
+    const hay = mwNorm(text);
+    if (!hay) return false;
+    return tokens.some((tk) => hay.includes(tk) || (hay.length >= 3 && tk.includes(hay)));
+  }
+
+  function buildUnifiedWorks() {
+    const saved = ensureMediaWorks();
+    const recList = (typeof DB !== "undefined" && DB && Array.isArray(DB.recording_list)) ? DB.recording_list : [];
+    const musicLib = (typeof window.getMusicLibraryList === "function")
+      ? window.getMusicLibraryList()
+      : ((typeof DB !== "undefined" && DB && Array.isArray(DB.music_library)) ? DB.music_library : []);
+    const recSessions = (typeof DB !== "undefined" && DB && Array.isArray(DB.recording_sessions)) ? DB.recording_sessions : [];
+
+    const byNorm = new Map();
+    const unified = [];
+
+    // 1. Saved curated works first
+    saved.forEach((w) => {
+      const key = mwNorm(w.title || w.id);
+      const entry = {
+        ...w,
+        _key: w.id || key,
+        _isAuto: false,
+        _tokens: getMatchTokens(w),
+        _reclist: [],
+        _music: [],
+        _sessions: []
+      };
+      unified.push(entry);
+      entry._tokens.forEach((tk) => {
+        if (!byNorm.has(tk)) byNorm.set(tk, entry);
+      });
+      if (key && !byNorm.has(key)) byNorm.set(key, entry);
+    });
+
+    // 2. Auto-discover works from DB.recording_list
+    recList.forEach((item) => {
+      const sw = String(item.source_work || "").trim();
+      if (!sw || /^馆藏CD\s+/i.test(sw)) return;
+      const nk = mwNorm(sw);
+      if (!nk) return;
+      let target = byNorm.get(nk);
+      if (!target) {
+        // fuzzy check against existing tokens
+        target = unified.find((u) => u._tokens.some((tk) => tk === nk || (nk.length >= 3 && tk.includes(nk)) || (tk.length >= 3 && nk.includes(tk))));
+      }
+      if (!target) {
+        const wt = (item.work_type && item.work_type !== "非影视") ? item.work_type : "电影";
+        target = {
+          id: "",
+          title: sw,
+          alt_titles: "",
+          work_type: wt,
+          year: "",
+          region: "",
+          director: "",
+          poster_url: "",
+          curated_status: "待补音源",
+          memory_note: "",
+          scenes: "",
+          physical_video: "",
+          _key: "AUTO::" + nk,
+          _isAuto: true,
+          _tokens: [nk],
+          _reclist: [],
+          _music: [],
+          _sessions: []
+        };
+        unified.push(target);
+        byNorm.set(nk, target);
+      }
+      target._reclist.push(item);
+    });
+
+    // 3. Match physical music library & recording sessions for every unified work
+    unified.forEach((w) => {
+      const tks = w._tokens;
+      if (!tks.length) return;
+      w._music = musicLib.filter((cd) => {
+        const blob = `${cd.album || ""} ${cd.artist || ""} ${cd.notes || ""} ${cd.genre || ""} ${cd.source_work || ""}`;
+        return textMatchesWork(blob, tks);
+      });
+      w._sessions = recSessions.filter((sess) => {
+        const trackBlob = Array.isArray(sess.tracks)
+          ? sess.tracks.map((t) => `${t.title || ""} ${t.artist || ""} ${t.note || ""}`).join(" ")
+          : "";
+        const blob = `${sess.title || ""} ${sess.ip_source || ""} ${sess.memory_story || ""} ${trackBlob}`;
+        return textMatchesWork(blob, tks);
+      });
+    });
+
+    // Sort: curated first (书店常驻 > 已成专柜 > 策展中 > 待补音源), then by total linked assets desc
+    const stWeight = { "书店常驻": 4, "已成专柜": 3, "策展中": 2, "待补音源": 1 };
+    unified.sort((a, b) => {
+      if (a._isAuto !== b._isAuto) return a._isAuto ? 1 : -1;
+      const swDiff = (stWeight[b.curated_status] || 0) - (stWeight[a.curated_status] || 0);
+      if (swDiff !== 0) return swDiff;
+      const cntA = a._reclist.length + a._music.length * 2 + a._sessions.length * 2;
+      const cntB = b._reclist.length + b._music.length * 2 + b._sessions.length * 2;
+      if (cntB !== cntA) return cntB - cntA;
+      return String(a.title || "").localeCompare(String(b.title || ""), "zh-Hans-CN");
+    });
+
+    return unified;
+  }
+
+  function injectStyles() {
+    if (document.getElementById("mwModuleStyles")) return;
+    const style = document.createElement("style");
+    style.id = "mwModuleStyles";
+    style.textContent = `
+      .mw-shell { display:flex; flex-direction:column; gap:14px; }
+      .mw-kpi-grid { display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); gap:10px; }
+      @media (max-width: 980px) { .mw-kpi-grid { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
+      .mw-kpi { background:rgba(13,18,28,0.88); border:1px solid rgba(0,240,255,0.22); padding:10px 12px; position:relative; }
+      .mw-kpi::before { content:""; position:absolute; top:0; left:0; width:3px; height:100%; background:var(--cyan); }
+      .mw-kpi.y::before { background:var(--yellow); }
+      .mw-kpi.g::before { background:var(--green); }
+      .mw-kpi.m::before { background:#ff2a85; }
+      .mw-kpi-k { font-family:var(--font-hud); font-size:10px; letter-spacing:1px; color:var(--text-dim); text-transform:uppercase; }
+      .mw-kpi-v { font-family:var(--font-hud); font-size:22px; font-weight:700; color:var(--text); margin-top:2px; }
+      .mw-kpi-sub { font-size:11px; color:var(--text-dim); margin-top:2px; }
+
+      .mw-toolbar { background:rgba(12,16,24,0.92); border:1px solid rgba(252,238,10,0.25); padding:12px; display:flex; flex-direction:column; gap:10px; }
+      .mw-toolbar-row { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; }
+      .mw-chip-row { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+      .mw-chip { background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.16); color:var(--text-dim); padding:4px 10px; font-size:12px; font-family:var(--font-hud); cursor:pointer; transition:all .15s; border-radius:0; }
+      .mw-chip:hover { border-color:var(--cyan); color:var(--cyan); }
+      .mw-chip.active { background:rgba(0,240,255,0.14); border-color:var(--cyan); color:var(--cyan); font-weight:700; }
+
+      .mw-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(340px, 1fr)); gap:12px; }
+      .mw-card { background:rgba(13,18,28,0.9); border:1px solid rgba(0,240,255,0.22); display:flex; gap:12px; padding:12px; cursor:pointer; transition:border-color .15s, transform .15s; position:relative; }
+      .mw-card:hover { border-color:var(--yellow); transform:translateY(-1px); }
+      .mw-card.is-auto { border-style:dashed; border-color:rgba(252,238,10,0.35); }
+      .mw-poster { width:92px; min-width:92px; height:132px; background:linear-gradient(155deg, #10192b 0%, #1d1228 60%, #0b111c 100%); border:1px solid rgba(0,240,255,0.28); position:relative; overflow:hidden; display:flex; flex-direction:column; justify-content:space-between; padding:8px; }
+      .mw-poster img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+      .mw-poster-badge { position:relative; z-index:1; display:inline-block; align-self:flex-start; background:rgba(5,9,16,0.86); border:1px solid var(--yellow); color:var(--yellow); font-family:var(--font-hud); font-size:10px; padding:1px 5px; letter-spacing:.5px; }
+      .mw-poster-title { position:relative; z-index:1; font-size:13px; font-weight:700; color:#fff; line-height:1.25; word-break:break-word; text-shadow:0 1px 4px rgba(0,0,0,0.9); }
+      .mw-poster-yr { position:relative; z-index:1; font-family:var(--font-hud); font-size:10px; color:var(--cyan); letter-spacing:1px; }
+
+      .mw-card-body { flex:1; min-width:0; display:flex; flex-direction:column; gap:6px; }
+      .mw-card-top { display:flex; align-items:flex-start; justify-content:space-between; gap:6px; }
+      .mw-card-title { font-size:15px; font-weight:700; color:var(--text); line-height:1.3; word-break:break-word; }
+      .mw-card-alt { font-size:11px; color:var(--text-dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      .mw-card-meta { font-size:11.5px; color:var(--cyan); font-family:var(--font-hud); display:flex; flex-wrap:wrap; gap:6px; }
+      .mw-card-note { font-size:12px; color:var(--text-dim); line-height:1.45; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+      .mw-stat-row { display:flex; flex-wrap:wrap; gap:6px; margin-top:auto; padding-top:4px; }
+      .mw-stat-tag { font-family:var(--font-hud); font-size:11px; padding:2px 7px; border:1px solid rgba(255,255,255,0.16); background:rgba(255,255,255,0.03); color:var(--text-dim); }
+      .mw-stat-tag.has-rl { border-color:rgba(0,240,255,0.45); color:var(--cyan); background:rgba(0,240,255,0.08); }
+      .mw-stat-tag.has-mu { border-color:rgba(252,238,10,0.45); color:var(--yellow); background:rgba(252,238,10,0.08); }
+      .mw-stat-tag.has-rec { border-color:rgba(57,255,20,0.45); color:var(--green); background:rgba(57,255,20,0.08); }
+
+      .mw-status-pill { font-family:var(--font-hud); font-size:10px; padding:2px 6px; border:1px solid rgba(0,240,255,0.35); color:var(--cyan); white-space:nowrap; }
+      .mw-status-pill.st-done { border-color:var(--green); color:var(--green); background:rgba(57,255,20,0.08); }
+      .mw-status-pill.st-perm { border-color:var(--yellow); color:var(--yellow); background:rgba(252,238,10,0.12); }
+      .mw-status-pill.st-auto { border-color:rgba(252,238,10,0.45); color:var(--yellow); border-style:dashed; }
+
+      .mw-table-wrap { overflow-x:auto; border:1px solid rgba(0,240,255,0.2); background:rgba(13,18,28,0.88); }
+      .mw-table { width:100%; border-collapse:collapse; font-size:12.5px; }
+      .mw-table th { text-align:left; padding:9px 10px; font-family:var(--font-hud); font-size:11px; color:var(--cyan); border-bottom:1px solid rgba(0,240,255,0.28); background:rgba(0,240,255,0.05); white-space:nowrap; }
+      .mw-table td { padding:9px 10px; border-bottom:1px solid rgba(255,255,255,0.06); vertical-align:middle; }
+      .mw-table tr:hover td { background:rgba(0,240,255,0.05); cursor:pointer; }
+
+      .mw-modal-backdrop { position:fixed; inset:0; z-index:9400; background:rgba(3,6,12,0.82); display:none; align-items:center; justify-content:center; padding:18px; }
+      .mw-modal-backdrop.open { display:flex; }
+      .mw-modal { width:min(860px, 100%); max-height:90vh; overflow-y:auto; background:#0b101b; border:1px solid var(--cyan); box-shadow:0 0 28px rgba(0,240,255,0.18); padding:18px; display:flex; flex-direction:column; gap:14px; }
+      .mw-modal-hd { display:flex; align-items:center; justify-content:space-between; gap:10px; border-bottom:1px solid rgba(0,240,255,0.24); padding-bottom:10px; }
+      .mw-modal-title { font-family:var(--font-hud); font-size:16px; color:var(--yellow); letter-spacing:1px; }
+      .mw-form-grid { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px; }
+      @media (max-width: 720px) { .mw-form-grid { grid-template-columns:1fr; } }
+      .mw-field { display:flex; flex-direction:column; gap:4px; }
+      .mw-field.full { grid-column:1 / -1; }
+      .mw-field label { font-size:11.5px; color:var(--cyan); font-family:var(--font-hud); }
+      .mw-field input, .mw-field select, .mw-field textarea { background:#060a12; border:1px solid rgba(255,255,255,0.2); color:var(--text); padding:7px 9px; font-size:13px; font-family:inherit; border-radius:0; }
+      .mw-field input:focus, .mw-field select:focus, .mw-field textarea:focus { outline:none; border-color:var(--cyan); }
+
+      .mw-detail-hero { display:flex; gap:16px; align-items:flex-start; }
+      @media (max-width: 680px) { .mw-detail-hero { flex-direction:column; } }
+      .mw-detail-poster { width:130px; min-width:130px; height:186px; background:linear-gradient(155deg, #10192b 0%, #1d1228 60%, #0b111c 100%); border:1px solid var(--yellow); position:relative; overflow:hidden; display:flex; flex-direction:column; justify-content:space-between; padding:10px; }
+      .mw-detail-poster img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+      .mw-sec-box { border:1px solid rgba(255,255,255,0.12); background:rgba(255,255,255,0.02); padding:10px 12px; display:flex; flex-direction:column; gap:8px; }
+      .mw-sec-hd { display:flex; align-items:center; justify-content:space-between; gap:8px; font-family:var(--font-hud); font-size:12px; color:var(--cyan); letter-spacing:.5px; border-bottom:1px solid rgba(0,240,255,0.16); padding-bottom:6px; }
+      .mw-link-row { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 8px; border:1px solid rgba(255,255,255,0.08); background:rgba(0,0,0,0.25); font-size:12.5px; }
+      .mw-empty { padding:26px; text-align:center; color:var(--text-dim); border:1px dashed rgba(0,240,255,0.25); font-size:13px; }
+    `;
+    document.head.appendChild(style);
+  }
+
+  function ensureModals() {
+    if (!document.getElementById("mwEditModal")) {
+      const editWrap = document.createElement("div");
+      editWrap.id = "mwEditModal";
+      editWrap.className = "mw-modal-backdrop";
+      editWrap.innerHTML = `
+        <div class="mw-modal" onclick="event.stopPropagation()">
+          <div class="mw-modal-hd">
+            <div class="mw-modal-title" id="mwEditModalTitle">MEDIA_WORK // 新增影视作品档案</div>
+            <button type="button" class="btn btn-sm" onclick="mwCloseEditModal()">ESC 关闭</button>
+          </div>
+          <div class="mw-form-grid">
+            <div class="mw-field">
+              <label>作品主名称 *</label>
+              <input id="mwFTitle" placeholder="如：花样年华 / 悠长假期 / Cowboy Bebop">
+            </div>
+            <div class="mw-field">
+              <label>别名 / 原名 / 英文名（逗号分隔，用于跨库精准匹配）</label>
+              <input id="mwFAlt" placeholder="如：In the Mood for Love, 花樣年華">
+            </div>
+            <div class="mw-field">
+              <label>作品类型</label>
+              <select id="mwFType">${MW_TYPES.map((t) => `<option value="${t}">${t}</option>`).join("")}</select>
+            </div>
+            <div class="mw-field">
+              <label>策展状态</label>
+              <select id="mwFStatus">${MW_STATUSES.map((s) => `<option value="${s}">${s}</option>`).join("")}</select>
+            </div>
+            <div class="mw-field">
+              <label>年份</label>
+              <input id="mwFYear" placeholder="如：2000 / 1996">
+            </div>
+            <div class="mw-field">
+              <label>国家 / 地区</label>
+              <input id="mwFRegion" placeholder="如：中国香港 / 日本 / 韩国 / 美国">
+            </div>
+            <div class="mw-field">
+              <label>导演 / 监督 / 配乐大师</label>
+              <input id="mwFDirector" placeholder="如：王家卫 · 梅林茂 / 渡边信一郎 · 菅野洋子">
+            </div>
+            <div class="mw-field">
+              <label>实体影像载体备注（VHS / Beta / LD / DVD）</label>
+              <input id="mwFVideo" placeholder="如：已收日版 VHS 原版录像带 / 待收 LD">
+            </div>
+            <div class="mw-field full">
+              <label>海报图片链接（或点击右侧上传本地图片）</label>
+              <div style="display:flex;gap:8px;">
+                <input id="mwFPoster" style="flex:1;" placeholder="https://... 或本地上传">
+                <label class="btn btn-sm btn-cyan" style="cursor:pointer;display:inline-flex;align-items:center;">上传海报<input type="file" accept="image/*" style="display:none" onchange="mwHandlePosterFile(event)"></label>
+              </div>
+            </div>
+            <div class="mw-field full">
+              <label>书店策展短评 / 声音记忆</label>
+              <textarea id="mwFNote" rows="3" placeholder="记录这部作品最打动你的声音气质、适合放在书店哪个主题角、或者想为它录一盘怎样的磁带/MD..."></textarea>
+            </div>
+            <div class="mw-field full">
+              <label>经典名场面 / 声音锚点（每行一条，格式如：00:42:15 | 雨夜小巷擦肩 | Yumeji's Theme）</label>
+              <textarea id="mwFScenes" rows="3" placeholder="00:18:30 | 咖啡馆窗边独白 | 主题曲钢琴版&#10;01:05:10 | 片尾字幕升起 | 完整版 ED"></textarea>
+            </div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:6px;border-top:1px solid rgba(255,255,255,0.1);">
+            <button type="button" class="btn btn-sm" id="mwBtnDelete" style="display:none;border-color:#ff3b5c;color:#ff3b5c;" onclick="mwDeleteWork()">删除此作品档案</button>
+            <div style="display:flex;gap:8px;margin-left:auto;">
+              <button type="button" class="btn btn-sm" onclick="mwCloseEditModal()">取消</button>
+              <button type="button" class="btn btn-sm btn-yellow" onclick="mwSubmitEdit()">保存作品档案</button>
+            </div>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(editWrap);
+    }
+
+    if (!document.getElementById("mwDetailModal")) {
+      const detWrap = document.createElement("div");
+      detWrap.id = "mwDetailModal";
+      detWrap.className = "mw-modal-backdrop";
+      detWrap.innerHTML = `<div class="mw-modal" id="mwDetailModalBody" onclick="event.stopPropagation()"></div>`;
+      document.body.appendChild(detWrap);
+    }
+  }
+
+  function statusClass(w) {
+    if (w._isAuto) return "st-auto";
+    if (w.curated_status === "书店常驻") return "st-perm";
+    if (w.curated_status === "已成专柜") return "st-done";
+    return "";
+  }
+
+  function renderPosterBox(w, cls) {
+    if (w.poster_url) {
+      return `
+        <div class="${cls}">
+          <img src="${mwEsc(w.poster_url)}" alt="${mwEsc(w.title)}" onerror="this.style.display='none'">
+          <span class="mw-poster-badge">${mwEsc(w.work_type || "影视")}</span>
+          ${w.year ? `<span class="mw-poster-yr" style="background:rgba(5,9,16,0.82);padding:1px 4px;align-self:flex-start;">${mwEsc(w.year)}</span>` : ""}
+        </div>
+      `;
+    }
+    return `
+      <div class="${cls}">
+        <span class="mw-poster-badge">${mwEsc(w.work_type || "影视")}</span>
+        <div class="mw-poster-title">${mwEsc(w.title)}</div>
+        <div class="mw-poster-yr">${mwEsc(w.year || (w._isAuto ? "AUTO_SYNC" : "NOW_MEDIA"))}</div>
+      </div>
+    `;
+  }
+
+  window.renderMediaWorksModule = function () {
+    injectStyles();
+    ensureModals();
+    const root = document.getElementById("view-works");
+    const works = buildUnifiedWorks();
+
+    // Update top subnav counter
+    const cntEl = document.getElementById("cntWorks");
+    if (cntEl) cntEl.textContent = String(works.length);
+
+    if (!root) return;
+
+    const totalSaved = works.filter((w) => !w._isAuto).length;
+    const totalAuto = works.filter((w) => w._isAuto).length;
+    const totalRl = works.reduce((acc, w) => acc + w._reclist.length, 0);
+    const totalMu = works.reduce((acc, w) => acc + w._music.length, 0);
+    const totalSess = works.reduce((acc, w) => acc + w._sessions.length, 0);
+    const totalCurated = works.filter((w) => !w._isAuto && (w.curated_status === "已成专柜" || w.curated_status === "书店常驻")).length;
+
+    const q = mwQuery.trim().toLowerCase();
+    const filtered = works.filter((w) => {
+      if (mwTypeFilter !== "ALL" && w.work_type !== mwTypeFilter) return false;
+      if (mwStatusFilter !== "ALL") {
+        if (mwStatusFilter === "AUTO") {
+          if (!w._isAuto) return false;
+        } else if (w._isAuto || w.curated_status !== mwStatusFilter) {
+          return false;
+        }
+      }
+      if (q) {
+        const hay = `${w.title} ${w.alt_titles} ${w.director} ${w.region} ${w.year} ${w.memory_note} ${w.physical_video}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    const typeCounts = {};
+    works.forEach((w) => {
+      typeCounts[w.work_type || "电影"] = (typeCounts[w.work_type || "电影"] || 0) + 1;
+    });
+
+    root.innerHTML = `
+      <div class="mw-shell">
+        <div class="mw-kpi-grid">
+          <div class="mw-kpi">
+            <div class="mw-kpi-k">WORKS // 作品总档</div>
+            <div class="mw-kpi-v">${works.length}</div>
+            <div class="mw-kpi-sub">正式档案 ${totalSaved} · 待录汇聚 ${totalAuto}</div>
+          </div>
+          <div class="mw-kpi y">
+            <div class="mw-kpi-k">SHOWCASE // 已成专柜</div>
+            <div class="mw-kpi-v">${totalCurated}</div>
+            <div class="mw-kpi-sub">已成专柜 / 书店常驻</div>
+          </div>
+          <div class="mw-kpi">
+            <div class="mw-kpi-k">REC_LIST // 关联待录</div>
+            <div class="mw-kpi-v">${totalRl}</div>
+            <div class="mw-kpi-sub">已标影视归属曲目</div>
+          </div>
+          <div class="mw-kpi y">
+            <div class="mw-kpi-k">MUSIC_LIB // 实体原声</div>
+            <div class="mw-kpi-v">${totalMu}</div>
+            <div class="mw-kpi-sub">馆藏 CD / 黑胶 / 磁带命中</div>
+          </div>
+          <div class="mw-kpi g">
+            <div class="mw-kpi-k">STUDIO // 录音成品</div>
+            <div class="mw-kpi-v">${totalSess}</div>
+            <div class="mw-kpi-sub">关联母带 / 专属磁带 MD</div>
+          </div>
+        </div>
+
+        <div class="mw-toolbar">
+          <div class="mw-toolbar-row">
+            <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;flex:1;min-width:240px;">
+              <input type="text" value="${mwEsc(mwQuery)}" oninput="mwSetQuery(this.value)" placeholder="搜索片名 / 英文原名 / 导演配乐 / 策展短评..." style="flex:1;min-width:200px;max-width:360px;background:#060a12;border:1px solid rgba(0,240,255,0.32);color:var(--text);padding:6px 10px;font-size:12.5px;">
+              <select onchange="mwSetStatusFilter(this.value)" style="background:#060a12;border:1px solid rgba(255,255,255,0.2);color:var(--text);padding:6px 8px;font-size:12px;">
+                <option value="ALL" ${mwStatusFilter === "ALL" ? "selected" : ""}>全部状态</option>
+                ${MW_STATUSES.map((s) => `<option value="${s}" ${mwStatusFilter === s ? "selected" : ""}>${s}</option>`).join("")}
+                <option value="AUTO" ${mwStatusFilter === "AUTO" ? "selected" : ""}>待录自动汇聚 (${totalAuto})</option>
+              </select>
+              <div style="display:inline-flex;border:1px solid rgba(0,240,255,0.28);">
+                <button type="button" class="mw-chip ${mwViewMode === "grid" ? "active" : ""}" style="border:none;" onclick="mwSetViewMode('grid')">专柜卡片</button>
+                <button type="button" class="mw-chip ${mwViewMode === "table" ? "active" : ""}" style="border:none;border-left:1px solid rgba(0,240,255,0.28);" onclick="mwSetViewMode('table')">紧凑列表</button>
+              </div>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              ${totalAuto > 0 ? `<button type="button" class="btn btn-sm btn-cyan" onclick="mwPromoteAllAuto()">一键归档 ${totalAuto} 部汇聚作品</button>` : ""}
+              <button type="button" class="btn btn-sm btn-yellow" onclick="mwOpenEditModal(null)">+ 新增影视作品</button>
+            </div>
+          </div>
+          <div class="mw-chip-row">
+            <button type="button" class="mw-chip ${mwTypeFilter === "ALL" ? "active" : ""}" onclick="mwSetTypeFilter('ALL')">全部 (${works.length})</button>
+            ${MW_TYPES.map((t) => `<button type="button" class="mw-chip ${mwTypeFilter === t ? "active" : ""}" onclick="mwSetTypeFilter('${t}')">${t} (${typeCounts[t] || 0})</button>`).join("")}
+          </div>
+        </div>
+
+        ${filtered.length === 0
+          ? `<div class="mw-empty">当前筛选条件下暂无影视作品。<br><span style="font-size:12px;opacity:.8;">你可以点击右上角「+ 新增影视作品」，或在「待录清单」中给曲目标注影视作品，这里会自动汇聚生成专柜。</span></div>`
+          : (mwViewMode === "grid" ? renderGridView(filtered) : renderTableView(filtered))
+        }
+      </div>
+    `;
+
+    // If detail modal is currently open, refresh it
+    if (mwDetailKey && document.getElementById("mwDetailModal")?.classList.contains("open")) {
+      const cur = works.find((w) => w._key === mwDetailKey);
+      if (cur) renderDetailModalContent(cur);
+    }
+  };
+
+  function renderGridView(list) {
+    return `
+      <div class="mw-grid">
+        ${list.map((w) => `
+          <div class="mw-card ${w._isAuto ? "is-auto" : ""}" onclick="mwOpenDetail('${mwEsc(w._key)}')">
+            ${renderPosterBox(w, "mw-poster")}
+            <div class="mw-card-body">
+              <div class="mw-card-top">
+                <div style="min-width:0;">
+                  <div class="mw-card-title">${mwEsc(w.title)}</div>
+                  ${w.alt_titles ? `<div class="mw-card-alt">${mwEsc(w.alt_titles)}</div>` : ""}
+                </div>
+                <span class="mw-status-pill ${statusClass(w)}">${w._isAuto ? "AUTO汇聚" : mwEsc(w.curated_status || "策展中")}</span>
+              </div>
+              <div class="mw-card-meta">
+                ${w.year ? `<span>${mwEsc(w.year)}</span>` : ""}
+                ${w.region ? `<span>${mwEsc(w.region)}</span>` : ""}
+                ${w.director ? `<span>${mwEsc(w.director)}</span>` : ""}
+              </div>
+              ${w.memory_note
+                ? `<div class="mw-card-note">${mwEsc(w.memory_note)}</div>`
+                : (w.physical_video ? `<div class="mw-card-note">实体影像：${mwEsc(w.physical_video)}</div>` : `<div class="mw-card-note" style="opacity:.6;">点击查看关联曲目与实体原声，或补全策展档案...</div>`)
+              }
+              <div class="mw-stat-row">
+                <span class="mw-stat-tag ${w._reclist.length ? "has-rl" : ""}">待录 ${w._reclist.length}</span>
+                <span class="mw-stat-tag ${w._music.length ? "has-mu" : ""}">实体原声 ${w._music.length}</span>
+                <span class="mw-stat-tag ${w._sessions.length ? "has-rec" : ""}">录音成品 ${w._sessions.length}</span>
+              </div>
+            </div>
+          </div>
+        `).join("")}
+      </div>
+    `;
+  }
+
+  function renderTableView(list) {
+    return `
+      <div class="mw-table-wrap">
+        <table class="mw-table">
+          <thead>
+            <tr>
+              <th>作品名称</th>
+              <th>类型</th>
+              <th>年份 / 地区</th>
+              <th>导演 / 配乐</th>
+              <th>状态</th>
+              <th>待录曲目</th>
+              <th>实体原声</th>
+              <th>录音成品</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${list.map((w) => `
+              <tr onclick="mwOpenDetail('${mwEsc(w._key)}')">
+                <td>
+                  <div style="font-weight:700;color:var(--text);">${mwEsc(w.title)}</div>
+                  ${w.alt_titles ? `<div style="font-size:11px;color:var(--text-dim);">${mwEsc(w.alt_titles)}</div>` : ""}
+                </td>
+                <td><span class="mw-poster-badge" style="position:static;">${mwEsc(w.work_type || "电影")}</span></td>
+                <td style="font-family:var(--font-hud);font-size:12px;">${mwEsc([w.year, w.region].filter(Boolean).join(" · ") || "-")}</td>
+                <td style="font-size:12px;color:var(--text-dim);">${mwEsc(w.director || "-")}</td>
+                <td><span class="mw-status-pill ${statusClass(w)}">${w._isAuto ? "AUTO汇聚" : mwEsc(w.curated_status || "策展中")}</span></td>
+                <td style="font-family:var(--font-hud);color:${w._reclist.length ? "var(--cyan)" : "var(--text-dim)"};">${w._reclist.length}</td>
+                <td style="font-family:var(--font-hud);color:${w._music.length ? "var(--yellow)" : "var(--text-dim)"};">${w._music.length}</td>
+                <td style="font-family:var(--font-hud);color:${w._sessions.length ? "var(--green)" : "var(--text-dim)"};">${w._sessions.length}</td>
+                <td onclick="event.stopPropagation()">
+                  <button type="button" class="btn btn-sm" onclick="mwOpenEditFromKey('${mwEsc(w._key)}')">${w._isAuto ? "补全档案" : "编辑"}</button>
+                </td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  function renderDetailModalContent(w) {
+    const body = document.getElementById("mwDetailModalBody");
+    if (!body) return;
+    const scenesArr = String(w.scenes || "").split(/\n+/).map((s) => s.trim()).filter(Boolean);
+
+    body.innerHTML = `
+      <div class="mw-modal-hd">
+        <div class="mw-modal-title">WORK_SHOWCASE // ${mwEsc(w.title)}</div>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn btn-sm btn-cyan" onclick="mwOpenEditFromKey('${mwEsc(w._key)}')">${w._isAuto ? "转为正式档案" : "编辑档案"}</button>
+          <button type="button" class="btn btn-sm" onclick="mwCloseDetailModal()">ESC 关闭</button>
+        </div>
+      </div>
+
+      <div class="mw-detail-hero">
+        ${renderPosterBox(w, "mw-detail-poster")}
+        <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:8px;">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+            <span style="font-size:20px;font-weight:700;color:var(--text);">${mwEsc(w.title)}</span>
+            <span class="mw-status-pill ${statusClass(w)}">${w._isAuto ? "待录自动汇聚" : mwEsc(w.curated_status || "策展中")}</span>
+            ${w.id ? `<span style="font-family:var(--font-hud);font-size:11px;color:var(--text-dim);">${mwEsc(w.id)}</span>` : ""}
+          </div>
+          ${w.alt_titles ? `<div style="font-size:12px;color:var(--text-dim);">别名/原名：${mwEsc(w.alt_titles)}</div>` : ""}
+          <div style="font-size:12.5px;color:var(--cyan);font-family:var(--font-hud);display:flex;flex-wrap:wrap;gap:12px;">
+            <span>类型：${mwEsc(w.work_type || "电影")}</span>
+            ${w.year ? `<span>年份：${mwEsc(w.year)}</span>` : ""}
+            ${w.region ? `<span>地区：${mwEsc(w.region)}</span>` : ""}
+            ${w.director ? `<span>导演/配乐：${mwEsc(w.director)}</span>` : ""}
+          </div>
+          ${w.physical_video ? `<div style="font-size:12.5px;color:var(--yellow);">实体影像收藏：${mwEsc(w.physical_video)}</div>` : ""}
+          <div style="font-size:13px;color:var(--text);line-height:1.55;background:rgba(255,255,255,0.03);border-left:2px solid var(--cyan);padding:8px 10px;">
+            ${w.memory_note ? mwEsc(w.memory_note).replace(/\n/g, "<br>") : "<span style='color:var(--text-dim);'>暂无策展短评，点击右上角「编辑档案」补充这部作品的声音记忆。</span>"}
+          </div>
+        </div>
+      </div>
+
+      ${scenesArr.length ? `
+        <div class="mw-sec-box">
+          <div class="mw-sec-hd"><span>SCENES // 经典名场面与声音锚点 (${scenesArr.length})</span></div>
+          ${scenesArr.map((sc) => `<div class="mw-link-row"><span>${mwEsc(sc)}</span></div>`).join("")}
+        </div>
+      ` : ""}
+
+      <div class="mw-sec-box">
+        <div class="mw-sec-hd">
+          <span>REC_LIST // 关联待录清单 (${w._reclist.length})</span>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn btn-sm btn-cyan" onclick="mwQuickAddTrack('${mwEsc(w._key)}')">+ 为本片加待录曲</button>
+            ${w._reclist.length ? `<button type="button" class="btn btn-sm btn-yellow" onclick="mwSendWorkToStudio('${mwEsc(w._key)}')">一键送去录音工坊排轨</button>` : ""}
+          </div>
+        </div>
+        ${w._reclist.length
+          ? w._reclist.map((t) => `
+              <div class="mw-link-row">
+                <div style="min-width:0;">
+                  <span style="font-weight:700;color:var(--text);">${mwEsc(t.title)}</span>
+                  ${t.artist ? `<span style="color:var(--text-dim);margin-left:6px;">- ${mwEsc(t.artist)}</span>` : ""}
+                  ${t.work_role ? `<span style="margin-left:6px;padding:1px 5px;border:1px solid rgba(0,240,255,0.35);color:var(--cyan);font-size:10.5px;">${mwEsc(t.work_role)}</span>` : ""}
+                </div>
+                <div style="display:flex;align-items:center;gap:8px;white-space:nowrap;">
+                  <span style="font-size:11px;color:var(--yellow);">${mwEsc(t.source_status || "待找无损")}</span>
+                  <button type="button" class="btn btn-sm" onclick="mwJumpToTab('reclist')">去待录清单</button>
+                </div>
+              </div>
+            `).join("")
+          : `<div style="font-size:12px;color:var(--text-dim);padding:4px 0;">暂无关联待录曲目，可点击右上角「+ 为本片加待录曲」。</div>`
+        }
+      </div>
+
+      <div class="mw-sec-box">
+        <div class="mw-sec-hd">
+          <span>MUSIC_LIB // 关联实体音乐库 (${w._music.length})</span>
+          <button type="button" class="btn btn-sm" onclick="mwJumpToTab('music')">打开实体音乐库</button>
+        </div>
+        ${w._music.length
+          ? w._music.map((cd) => `
+              <div class="mw-link-row">
+                <div>
+                  <span style="font-family:var(--font-hud);color:var(--yellow);margin-right:6px;">${mwEsc(cd.id || "")}</span>
+                  <span style="font-weight:700;">${mwEsc(cd.album || cd.title || "")}</span>
+                  ${cd.artist ? `<span style="color:var(--text-dim);margin-left:6px;">· ${mwEsc(cd.artist)}</span>` : ""}
+                </div>
+                <span style="font-size:11px;color:var(--cyan);">${mwEsc(cd.cat_no || cd.genre || "")}</span>
+              </div>
+            `).join("")
+          : `<div style="font-size:12px;color:var(--text-dim);padding:4px 0;">未在实体音乐库中自动匹配到原声实体（补充「别名/英文原名」可提高匹配率）。</div>`
+        }
+      </div>
+
+      <div class="mw-sec-box">
+        <div class="mw-sec-hd">
+          <span>RECORDING // 关联录音工坊成品 (${w._sessions.length})</span>
+          <button type="button" class="btn btn-sm" onclick="mwJumpToTab('recording')">打开录音工坊</button>
+        </div>
+        ${w._sessions.length
+          ? w._sessions.map((s) => `
+              <div class="mw-link-row">
+                <div>
+                  <span style="font-family:var(--font-hud);color:var(--green);margin-right:6px;">${mwEsc(s.id || "")}</span>
+                  <span style="font-weight:700;">${mwEsc(s.title || "")}</span>
+                  <span style="color:var(--text-dim);margin-left:6px;">· ${mwEsc(s.media_sub || s.media_id || "")}</span>
+                </div>
+                <span style="font-size:11px;color:var(--green);">${mwEsc(s.status || "")}</span>
+              </div>
+            `).join("")
+          : `<div style="font-size:12px;color:var(--text-dim);padding:4px 0;">尚未在录音工坊为本片录制专属成品。</div>`
+        }
+      </div>
+    `;
+  }
+
+  // ---- Interactive Handlers ----
+  window.mwSetTypeFilter = function (t) { mwTypeFilter = t; window.renderMediaWorksModule(); };
+  window.mwSetStatusFilter = function (s) { mwStatusFilter = s; window.renderMediaWorksModule(); };
+  window.mwSetQuery = function (q) { mwQuery = q; window.renderMediaWorksModule(); };
+  window.mwSetViewMode = function (m) { mwViewMode = m; window.renderMediaWorksModule(); };
+
+  window.mwOpenDetail = function (key) {
+    const works = buildUnifiedWorks();
+    const w = works.find((x) => x._key === key);
+    if (!w) return;
+    mwDetailKey = key;
+    renderDetailModalContent(w);
+    document.getElementById("mwDetailModal")?.classList.add("open");
+  };
+
+  window.mwCloseDetailModal = function () {
+    document.getElementById("mwDetailModal")?.classList.remove("open");
+  };
+
+  window.mwOpenEditModal = function (workObj) {
+    ensureModals();
+    mwEditingId = (workObj && workObj.id) ? workObj.id : null;
+    document.getElementById("mwEditModalTitle").textContent = mwEditingId
+      ? `MEDIA_WORK // 编辑档案 (${mwEditingId})`
+      : (workObj && workObj._isAuto ? `MEDIA_WORK // 补全汇聚作品档案` : `MEDIA_WORK // 新增影视作品档案`);
+    document.getElementById("mwFTitle").value = workObj ? (workObj.title || "") : "";
+    document.getElementById("mwFAlt").value = workObj ? (workObj.alt_titles || "") : "";
+    document.getElementById("mwFType").value = (workObj && MW_TYPES.includes(workObj.work_type)) ? workObj.work_type : "电影";
+    document.getElementById("mwFStatus").value = (workObj && MW_STATUSES.includes(workObj.curated_status)) ? workObj.curated_status : "策展中";
+    document.getElementById("mwFYear").value = workObj ? (workObj.year || "") : "";
+    document.getElementById("mwFRegion").value = workObj ? (workObj.region || "") : "";
+    document.getElementById("mwFDirector").value = workObj ? (workObj.director || "") : "";
+    document.getElementById("mwFVideo").value = workObj ? (workObj.physical_video || "") : "";
+    document.getElementById("mwFPoster").value = workObj ? (workObj.poster_url || "") : "";
+    document.getElementById("mwFNote").value = workObj ? (workObj.memory_note || "") : "";
+    document.getElementById("mwFScenes").value = workObj ? (workObj.scenes || "") : "";
+    const delBtn = document.getElementById("mwBtnDelete");
+    if (delBtn) delBtn.style.display = mwEditingId ? "inline-flex" : "none";
+    document.getElementById("mwEditModal")?.classList.add("open");
+  };
+
+  window.mwOpenEditFromKey = function (key) {
+    const works = buildUnifiedWorks();
+    const w = works.find((x) => x._key === key);
+    if (!w) return;
+    window.mwOpenEditModal(w);
+  };
+
+  window.mwCloseEditModal = function () {
+    document.getElementById("mwEditModal")?.classList.remove("open");
+  };
+
+  window.mwHandlePosterFile = function (ev) {
+    const file = ev.target && ev.target.files && ev.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function (e) {
+      const img = new Image();
+      img.onload = function () {
+        // Compress poster to max 360px wide JPEG to keep localStorage & Gist lean
+        const maxW = 360;
+        const scale = img.width > maxW ? maxW / img.width : 1;
+        const c = document.createElement("canvas");
+        c.width = Math.round(img.width * scale);
+        c.height = Math.round(img.height * scale);
+        const ctx = c.getContext("2d");
+        ctx.drawImage(img, 0, 0, c.width, c.height);
+        const dataUrl = c.toDataURL("image/jpeg", 0.78);
+        const inp = document.getElementById("mwFPoster");
+        if (inp) inp.value = dataUrl;
+        mwToast("海报已压缩载入");
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+    ev.target.value = "";
+  };
+
+  window.mwSubmitEdit = function () {
+    const title = (document.getElementById("mwFTitle")?.value || "").trim();
+    if (!title) {
+      mwToast("请填写作品主名称");
+      return;
+    }
+    const list = ensureMediaWorks();
+    const payload = {
+      title,
+      alt_titles: (document.getElementById("mwFAlt")?.value || "").trim(),
+      work_type: document.getElementById("mwFType")?.value || "电影",
+      curated_status: document.getElementById("mwFStatus")?.value || "策展中",
+      year: (document.getElementById("mwFYear")?.value || "").trim(),
+      region: (document.getElementById("mwFRegion")?.value || "").trim(),
+      director: (document.getElementById("mwFDirector")?.value || "").trim(),
+      physical_video: (document.getElementById("mwFVideo")?.value || "").trim(),
+      poster_url: (document.getElementById("mwFPoster")?.value || "").trim(),
+      memory_note: (document.getElementById("mwFNote")?.value || "").trim(),
+      scenes: (document.getElementById("mwFScenes")?.value || "").trim(),
+      updated_at: new Date().toISOString().slice(0, 10)
+    };
+    if (mwEditingId) {
+      const idx = list.findIndex((x) => x.id === mwEditingId);
+      if (idx >= 0) {
+        list[idx] = { ...list[idx], ...payload };
+        mwDetailKey = list[idx].id;
+      }
+      mwSave(`已更新影视作品：${title}`);
+    } else {
+      const newId = nextMwId(list);
+      list.unshift({ id: newId, ...payload });
+      mwDetailKey = newId;
+      mwSave(`已新增影视作品：${title}`);
+    }
+    window.mwCloseEditModal();
+  };
+
+  window.mwDeleteWork = function () {
+    if (!mwEditingId) return;
+    if (!confirm("确定删除此影视作品档案？（不会删除待录清单中的歌曲）")) return;
+    const list = ensureMediaWorks();
+    const idx = list.findIndex((x) => x.id === mwEditingId);
+    if (idx >= 0) {
+      const name = list[idx].title;
+      list.splice(idx, 1);
+      window.mwCloseEditModal();
+      window.mwCloseDetailModal();
+      mwSave(`已删除影视作品档案：${name}`);
+    }
+  };
+
+  window.mwPromoteAllAuto = function () {
+    const works = buildUnifiedWorks().filter((w) => w._isAuto);
+    if (!works.length) return;
+    const list = ensureMediaWorks();
+    const today = new Date().toISOString().slice(0, 10);
+    works.forEach((w) => {
+      list.unshift({
+        id: nextMwId(list),
+        title: w.title,
+        alt_titles: "",
+        work_type: w.work_type || "电影",
+        curated_status: "策展中",
+        year: "",
+        region: "",
+        director: "",
+        physical_video: "",
+        poster_url: "",
+        memory_note: "",
+        scenes: "",
+        updated_at: today
+      });
+    });
+    mwSave(`已一键归档 ${works.length} 部影视作品`);
+  };
+
+  window.mwQuickAddTrack = function (key) {
+    const works = buildUnifiedWorks();
+    const w = works.find((x) => x._key === key);
+    if (!w) return;
+    const title = prompt(`为《${w.title}》新增待录曲目名称：`);
+    if (!title || !title.trim()) return;
+    const artist = prompt("歌手 / 作曲家（可留空）：") || "";
+    const role = prompt("曲目角色（如 主题曲 / 片头 OP / 片尾 ED / 插曲 / OST 配乐）：", "OST 配乐") || "";
+    if (!Array.isArray(DB.recording_list)) DB.recording_list = [];
+    let maxN = 0;
+    DB.recording_list.forEach((x) => {
+      const m = String(x.id || "").match(/^RL-(\d+)$/i);
+      if (m) maxN = Math.max(maxN, parseInt(m[1], 10));
+    });
+    DB.recording_list.unshift({
+      id: "RL-" + String(maxN + 1).padStart(3, "0"),
+      title: title.trim(),
+      artist: artist.trim(),
+      work_type: w.work_type || "电影",
+      source_work: w.title,
+      work_role: role.trim(),
+      list_name: `${w.title} OST 精选`,
+      source_status: "待找无损",
+      target_media: "媒介不限",
+      priority: "P1",
+      duration: "",
+      notes: "",
+      created_at: new Date().toISOString().slice(0, 10)
+    });
+    mwSave(`已为《${w.title}》添加待录曲目：${title.trim()}`);
+  };
+
+  window.mwSendWorkToStudio = function (key) {
+    const works = buildUnifiedWorks();
+    const w = works.find((x) => x._key === key);
+    if (!w || !w._reclist.length) return;
+    if (!Array.isArray(DB.recording_sessions)) DB.recording_sessions = [];
+    let maxN = 0;
+    DB.recording_sessions.forEach((s) => {
+      const m = String(s.id || "").match(/^REC-(\d+)$/i);
+      if (m) maxN = Math.max(maxN, parseInt(m[1], 10));
+    });
+    const newId = "REC-" + String(maxN + 1).padStart(3, "0");
+    const tracks = w._reclist.map((t, idx) => ({
+      side: idx < Math.ceil(w._reclist.length / 2) ? "A" : "B",
+      title: t.title,
+      artist: t.artist || "",
+      duration: t.duration || "04:00",
+      note: [t.work_role, t.source_status].filter(Boolean).join(" · ")
+    }));
+    DB.recording_sessions.unshift({
+      id: newId,
+      title: `《${w.title}》原声精选母带`,
+      creator: "NOW 主理人",
+      memory_type: w.work_type === "动画" ? "动漫 OST / 插曲" : (w.work_type === "电影" ? "电影原声 / 配乐" : "日剧 / 剧集回忆"),
+      ip_source: [w.title, w.alt_titles].filter(Boolean).join(" / "),
+      genre: w.work_type === "动画" ? "Anime OST" : "Film Score",
+      mood_tags: [w.work_type, w.year, w.region].filter(Boolean).join(", "),
+      memory_story: w.memory_note || `从影视作品库《${w.title}》一键导入的 ${tracks.length} 首曲目排轨方案。`,
+      media_id: "CAS-C60",
+      media_sub: "Type II 铬带 (CrO2)",
+      nr_mode: "Dolby Off",
+      status: "策划排轨中",
+      is_public_recipe: false,
+      tracks
+    });
+    mwSave(`已将《${w.title}》(${tracks.length} 首) 送入录音工坊`);
+    window.mwCloseDetailModal();
+    if (typeof switchTab === "function") switchTab("recording");
+  };
+
+  window.mwJumpToTab = function (tab) {
+    window.mwCloseDetailModal();
+    if (typeof switchTab === "function") switchTab(tab);
+  };
+})();
+
+</script>
+<script>
 /* =========================================================================
    NOW // Recording 录音室 & 记忆音乐书店模块 (recording_studio_module.js)
    阶段一 MVP：
@@ -32924,7 +33838,7 @@ function initStoreOps() {
 }
 </script>
 <script>
-const EMBEDDED_DB = {"version": "3.0", "updated_at": "", "inventory": [], "repair_tickets": [], "audio_chains": [], "wishlist": [], "music_library": [], "recording_list": [], "recording_sessions": [], "recording_presets": [], "recording_blanks": [], "recording_deck_usage": {}, "finance_cfg": {"default_fx_rate": 0.048}, "parcel_finance": {}};
+const EMBEDDED_DB = {"version": "3.0", "updated_at": "", "inventory": [], "repair_tickets": [], "audio_chains": [], "wishlist": [], "music_library": [], "recording_list": [], "media_works": [], "recording_sessions": [], "recording_presets": [], "recording_blanks": [], "recording_deck_usage": {}, "finance_cfg": {"default_fx_rate": 0.048}, "parcel_finance": {}};
 const LS_KEY = "NOW_AUDIO_INVENTORY_DB_V3";
 const CATEGORIES = [
   "磁带 (Cassette)", "MD", "Hi-MD", "DAT", "CD", "黑胶 (LP)",
@@ -33522,7 +34436,7 @@ const NAV_DOMAIN_GROUPS = {
   jppackages: ["jppackages"],
   vault: ["inventory", "storage", "packing", "display"],
   workbench: ["tickets", "parts", "systems"],
-  studio: ["reclist", "music", "recording"],
+  studio: ["reclist", "works", "music", "recording"],
   plan: ["wishlist", "finance"]
 };
 const navDomainLastTab = {
@@ -33789,6 +34703,7 @@ function renderAll() {
   if (typeof renderPartsMatcherModule === "function") renderPartsMatcherModule();
   if (typeof renderMusicLibraryModule === "function") renderMusicLibraryModule();
   if (typeof renderRecordingListModule === "function") renderRecordingListModule();
+  if (typeof renderMediaWorksModule === "function") renderMediaWorksModule();
   if (typeof renderRecordingStudioModule === "function") renderRecordingStudioModule();
   if (typeof renderDisplayPropsModule === "function") renderDisplayPropsModule();
   if (typeof renderPackingAdvisorModule === "function") renderPackingAdvisorModule();
