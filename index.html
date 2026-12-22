@@ -29613,8 +29613,67 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
 
   let mwTypeFilter = "ALL";
   let mwStatusFilter = "ALL";
+  let mwMoodFilter = "ALL";
+  let mwDecadeFilter = "ALL";
+  let mwAssetFilter = "ALL";
+  let mwCreatorFilter = "ALL";
+  let mwSortBy = "default"; // default | tracks | year_desc | year_asc | title
+  let mwFacetDrawer = ""; // "" | "mood" | "decade" | "asset" | "creator"
   let mwQuery = "";
   let mwViewMode = "grid"; // grid | table
+
+  const MW_MOOD_RULES = [
+    { key: "深夜氛围", re: /深夜|夜色|凌晨|雨夜|失眠|克制|暧昧|孤独|孤寂|夜归|花街|暗黑|霓虹|夜行/i },
+    { key: "赛博/机能", re: /赛博|机械|蒸汽|太空|未来|虚拟|义体|EVA|攻壳|阿基拉|遗迹|机器人|高动态|电子/i },
+    { key: "温暖治愈", re: /治愈|温暖|温柔|午后|夏风|稻田|家庭|海风|冲绳|疗愈|济州|纯真|亲子|钢琴|木吉他/i },
+    { key: "爵士/律动", re: /爵士|放克|Funk|Jazz|House|律动|蓝调|Blues|Hip-Hop|Lo-Fi|欺诈|小偷|浅草|铜管/i },
+    { key: "摇滚/热血", re: /摇滚|热血|高燃|燃|Live|失真|吉他|对决|贝斯|拳|动作|少年|音墙|青春摇滚/i },
+    { key: "怀旧青春", re: /怀旧|青春|1988|90 年代|90s|80s|昭和|初恋|回忆|长假|毕业|盛夏|胡同|雪夜|夏末/i }
+  ];
+
+  const MW_CREATOR_LIST = [
+    "宫崎骏", "久石让", "大友克洋", "今敏", "平沢进", "细田守", "押井守", "川井宪次",
+    "新海诚", "RADWIMPS", "渡边信一郎", "菅野洋子", "牛尾宪辅", "山下达郎", "宇多田光",
+    "Aimer", "Eve", "Vaundy", "キタニタツヤ", "Ado", "高木正胜", "蚂蚁", "Creepy Nuts"
+  ];
+
+  function getWorkMoods(w) {
+    const blob = `${w.title || ""} ${w.alt_titles || ""} ${w.director || ""} ${w.memory_note || ""} ${w.physical_video || ""}`;
+    const moods = [];
+    MW_MOOD_RULES.forEach((r) => {
+      if (r.re.test(blob)) moods.push(r.key);
+    });
+    return moods;
+  }
+
+  function getWorkDecade(w) {
+    const m = String(w.year || "").match(/(\d{4})/);
+    if (!m) return "";
+    const y = parseInt(m[1], 10);
+    if (y >= 2020) return "20s新作";
+    if (y >= 2010) return "10s";
+    if (y >= 2000) return "00s";
+    if (y >= 1990) return "90s";
+    if (y >= 1980) return "80s";
+    return "更早";
+  }
+
+  function getWorkCreators(w) {
+    const trackArtists = (w._reclist || []).map((t) => t.artist || "").join(" ");
+    const blob = `${w.director || ""} ${trackArtists} ${w.memory_note || ""}`;
+    return MW_CREATOR_LIST.filter((c) => blob.includes(c));
+  }
+
+  function matchesAssetFilter(w, key) {
+    if (key === "missing_art") return !w._isAuto && (!w.poster_url || !w.album_cover_url);
+    if (key === "has_cd") return (w._music || []).length > 0;
+    if (key === "has_rec") return (w._sessions || []).length > 0;
+    if (key === "need_lossless") return (w._reclist || []).some((t) => (t.source_status || "待找无损") === "待找无损");
+    if (key === "media_cassette") return (w._reclist || []).some((t) => String(t.target_media || "").includes("磁带") || /cassette/i.test(String(t.target_media || "")));
+    if (key === "media_md") return (w._reclist || []).some((t) => /MD/i.test(String(t.target_media || "")));
+    if (key === "media_dat") return (w._reclist || []).some((t) => /DAT/i.test(String(t.target_media || "")));
+    return true;
+  }
   let mwDetailKey = null;
   let mwEditingId = null;
   let mwEnriching = false;
@@ -30263,6 +30322,9 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
       .mw-chip { background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.16); color:var(--text-dim); padding:4px 10px; font-size:12px; font-family:var(--font-hud); cursor:pointer; transition:all .15s; border-radius:0; }
       .mw-chip:hover { border-color:var(--cyan); color:var(--cyan); }
       .mw-chip.active { background:rgba(0,240,255,0.14); border-color:var(--cyan); color:var(--cyan); font-weight:700; }
+      .mw-chip.active-y { background:rgba(252,238,10,0.14); border-color:var(--yellow); color:var(--yellow); font-weight:700; }
+      .mw-facet-bar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding-top:6px; border-top:1px dashed rgba(255,255,255,0.12); }
+      .mw-facet-panel { display:flex; flex-wrap:wrap; gap:6px; align-items:center; padding:8px; background:rgba(0,240,255,0.03); border:1px solid rgba(0,240,255,0.16); }
 
       .mw-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(350px, 1fr)); gap:12px; }
       .mw-card { background:rgba(13,18,28,0.9); border:1px solid rgba(0,240,255,0.22); display:flex; gap:12px; padding:12px; cursor:pointer; transition:border-color .15s, transform .15s; position:relative; }
@@ -30477,6 +30539,38 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     const totalCurated = works.filter((w) => !w._isAuto && (w.curated_status === "已成专柜" || w.curated_status === "书店常驻")).length;
     const missingArtCount = works.filter((w) => !w._isAuto && (!w.poster_url || !w.album_cover_url)).length;
 
+    // Precompute facet metadata once
+    const moodCounts = {};
+    const decadeCounts = {};
+    const creatorCounts = {};
+    const assetCounts = {
+      missing_art: 0,
+      has_cd: 0,
+      has_rec: 0,
+      need_lossless: 0,
+      media_cassette: 0,
+      media_md: 0,
+      media_dat: 0
+    };
+    const typeCounts = {};
+
+    works.forEach((w) => {
+      typeCounts[w.work_type || "电影"] = (typeCounts[w.work_type || "电影"] || 0) + 1;
+      w._moods = getWorkMoods(w);
+      w._decade = getWorkDecade(w);
+      w._creators = getWorkCreators(w);
+      w._moods.forEach((m) => { moodCounts[m] = (moodCounts[m] || 0) + 1; });
+      if (w._decade) decadeCounts[w._decade] = (decadeCounts[w._decade] || 0) + 1;
+      w._creators.forEach((c) => { creatorCounts[c] = (creatorCounts[c] || 0) + 1; });
+      Object.keys(assetCounts).forEach((ak) => {
+        if (matchesAssetFilter(w, ak)) assetCounts[ak]++;
+      });
+    });
+
+    const topCreators = Object.entries(creatorCounts)
+      .filter(([, cnt]) => cnt >= 2)
+      .sort((a, b) => b[1] - a[1]);
+
     const q = mwQuery.trim().toLowerCase();
     const filtered = works.filter((w) => {
       if (mwTypeFilter !== "ALL" && w.work_type !== mwTypeFilter) return false;
@@ -30487,17 +30581,74 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
           return false;
         }
       }
+      if (mwMoodFilter !== "ALL" && !w._moods.includes(mwMoodFilter)) return false;
+      if (mwDecadeFilter !== "ALL" && w._decade !== mwDecadeFilter) return false;
+      if (mwAssetFilter !== "ALL" && !matchesAssetFilter(w, mwAssetFilter)) return false;
+      if (mwCreatorFilter !== "ALL" && !w._creators.includes(mwCreatorFilter)) return false;
       if (q) {
-        const hay = `${w.title} ${w.alt_titles} ${w.director} ${w.region} ${w.year} ${w.memory_note} ${w.physical_video}`.toLowerCase();
+        const hay = `${w.title} ${w.alt_titles} ${w.director} ${w.region} ${w.year} ${w.memory_note} ${w.physical_video} ${(w._moods || []).join(" ")}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
     });
 
-    const typeCounts = {};
-    works.forEach((w) => {
-      typeCounts[w.work_type || "电影"] = (typeCounts[w.work_type || "电影"] || 0) + 1;
-    });
+    if (mwSortBy === "tracks") {
+      filtered.sort((a, b) => (b._reclist.length + b._music.length + b._sessions.length) - (a._reclist.length + a._music.length + a._sessions.length));
+    } else if (mwSortBy === "year_desc") {
+      filtered.sort((a, b) => (parseInt(b.year, 10) || 0) - (parseInt(a.year, 10) || 0));
+    } else if (mwSortBy === "year_asc") {
+      filtered.sort((a, b) => (parseInt(a.year, 10) || 9999) - (parseInt(b.year, 10) || 9999));
+    } else if (mwSortBy === "title") {
+      filtered.sort((a, b) => String(a.title || "").localeCompare(String(b.title || ""), "zh-Hans-CN"));
+    }
+
+    const activeFilterCount = [
+      mwTypeFilter !== "ALL",
+      mwStatusFilter !== "ALL",
+      mwMoodFilter !== "ALL",
+      mwDecadeFilter !== "ALL",
+      mwAssetFilter !== "ALL",
+      mwCreatorFilter !== "ALL",
+      !!q
+    ].filter(Boolean).length;
+
+    const ASSET_LABELS = [
+      ["missing_art", "缺海报/封面"],
+      ["has_cd", "有实体原声"],
+      ["has_rec", "已录成盘"],
+      ["need_lossless", "待找无损"],
+      ["media_cassette", "意向磁带"],
+      ["media_md", "意向 MD"],
+      ["media_dat", "意向 DAT"]
+    ];
+    const DECADE_ORDER = ["80s", "90s", "00s", "10s", "20s新作"];
+
+    let facetPanelHtml = "";
+    if (mwFacetDrawer === "mood") {
+      facetPanelHtml = `
+        <div class="mw-facet-panel">
+          <button type="button" class="mw-chip ${mwMoodFilter === "ALL" ? "active-y" : ""}" onclick="mwSetMoodFilter('ALL')">全部氛围</button>
+          ${MW_MOOD_RULES.map((r) => `<button type="button" class="mw-chip ${mwMoodFilter === r.key ? "active-y" : ""}" onclick="mwSetMoodFilter('${r.key}')">${r.key} (${moodCounts[r.key] || 0})</button>`).join("")}
+        </div>`;
+    } else if (mwFacetDrawer === "decade") {
+      facetPanelHtml = `
+        <div class="mw-facet-panel">
+          <button type="button" class="mw-chip ${mwDecadeFilter === "ALL" ? "active-y" : ""}" onclick="mwSetDecadeFilter('ALL')">全部年代</button>
+          ${DECADE_ORDER.filter((d) => decadeCounts[d]).map((d) => `<button type="button" class="mw-chip ${mwDecadeFilter === d ? "active-y" : ""}" onclick="mwSetDecadeFilter('${d}')">${d} (${decadeCounts[d]})</button>`).join("")}
+        </div>`;
+    } else if (mwFacetDrawer === "asset") {
+      facetPanelHtml = `
+        <div class="mw-facet-panel">
+          <button type="button" class="mw-chip ${mwAssetFilter === "ALL" ? "active-y" : ""}" onclick="mwSetAssetFilter('ALL')">全部资产/介质</button>
+          ${ASSET_LABELS.map(([k, lbl]) => `<button type="button" class="mw-chip ${mwAssetFilter === k ? "active-y" : ""}" onclick="mwSetAssetFilter('${k}')">${lbl} (${assetCounts[k] || 0})</button>`).join("")}
+        </div>`;
+    } else if (mwFacetDrawer === "creator") {
+      facetPanelHtml = `
+        <div class="mw-facet-panel">
+          <button type="button" class="mw-chip ${mwCreatorFilter === "ALL" ? "active-y" : ""}" onclick="mwSetCreatorFilter('ALL')">全部大师/音乐人</button>
+          ${topCreators.map(([name, cnt]) => `<button type="button" class="mw-chip ${mwCreatorFilter === name ? "active-y" : ""}" onclick="mwSetCreatorFilter('${mwEsc(name)}')">${mwEsc(name)} (${cnt})</button>`).join("")}
+        </div>`;
+    }
 
     root.innerHTML = `
       <div class="mw-shell">
@@ -30532,11 +30683,18 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
         <div class="mw-toolbar">
           <div class="mw-toolbar-row">
             <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;flex:1;min-width:240px;">
-              <input type="text" value="${mwEsc(mwQuery)}" oninput="mwSetQuery(this.value)" placeholder="搜索片名 / 英文原名 / 导演配乐 / 策展短评..." style="flex:1;min-width:200px;max-width:340px;background:#060a12;border:1px solid rgba(0,240,255,0.32);color:var(--text);padding:6px 10px;font-size:12.5px;">
+              <input type="text" value="${mwEsc(mwQuery)}" oninput="mwSetQuery(this.value)" placeholder="搜索片名 / 英文原名 / 导演配乐 / 氛围短评..." style="flex:1;min-width:200px;max-width:300px;background:#060a12;border:1px solid rgba(0,240,255,0.32);color:var(--text);padding:6px 10px;font-size:12.5px;">
               <select onchange="mwSetStatusFilter(this.value)" style="background:#060a12;border:1px solid rgba(255,255,255,0.2);color:var(--text);padding:6px 8px;font-size:12px;">
                 <option value="ALL" ${mwStatusFilter === "ALL" ? "selected" : ""}>全部状态</option>
                 ${MW_STATUSES.map((s) => `<option value="${s}" ${mwStatusFilter === s ? "selected" : ""}>${s}</option>`).join("")}
                 <option value="AUTO" ${mwStatusFilter === "AUTO" ? "selected" : ""}>待录自动汇聚 (${totalAuto})</option>
+              </select>
+              <select onchange="mwSetSortBy(this.value)" style="background:#060a12;border:1px solid rgba(255,255,255,0.2);color:var(--text);padding:6px 8px;font-size:12px;" title="排序方式">
+                <option value="default" ${mwSortBy === "default" ? "selected" : ""}>排序：策展权重</option>
+                <option value="tracks" ${mwSortBy === "tracks" ? "selected" : ""}>排序：关联曲数 ↓</option>
+                <option value="year_desc" ${mwSortBy === "year_desc" ? "selected" : ""}>排序：年份 新→旧</option>
+                <option value="year_asc" ${mwSortBy === "year_asc" ? "selected" : ""}>排序：年份 旧→新</option>
+                <option value="title" ${mwSortBy === "title" ? "selected" : ""}>排序：片名 A-Z</option>
               </select>
               <div style="display:inline-flex;border:1px solid rgba(0,240,255,0.28);">
                 <button type="button" class="mw-chip ${mwViewMode === "grid" ? "active" : ""}" style="border:none;" onclick="mwSetViewMode('grid')">专柜卡片</button>
@@ -30553,6 +30711,20 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
             <button type="button" class="mw-chip ${mwTypeFilter === "ALL" ? "active" : ""}" onclick="mwSetTypeFilter('ALL')">全部 (${works.length})</button>
             ${MW_TYPES.map((t) => `<button type="button" class="mw-chip ${mwTypeFilter === t ? "active" : ""}" onclick="mwSetTypeFilter('${t}')">${t} (${typeCounts[t] || 0})</button>`).join("")}
           </div>
+          <div class="mw-facet-bar">
+            <div class="mw-chip-row">
+              <span style="font-family:var(--font-hud);font-size:10.5px;color:var(--text-dim);letter-spacing:.6px;margin-right:2px;">FACET //</span>
+              <button type="button" class="mw-chip ${mwFacetDrawer === "mood" || mwMoodFilter !== "ALL" ? "active-y" : ""}" onclick="mwToggleFacetDrawer('mood')">氛围场景${mwMoodFilter !== "ALL" ? `：${mwEsc(mwMoodFilter)}` : ""}</button>
+              <button type="button" class="mw-chip ${mwFacetDrawer === "decade" || mwDecadeFilter !== "ALL" ? "active-y" : ""}" onclick="mwToggleFacetDrawer('decade')">年代切片${mwDecadeFilter !== "ALL" ? `：${mwEsc(mwDecadeFilter)}` : ""}</button>
+              <button type="button" class="mw-chip ${mwFacetDrawer === "asset" || mwAssetFilter !== "ALL" ? "active-y" : ""}" onclick="mwToggleFacetDrawer('asset')">资产 / 介质${mwAssetFilter !== "ALL" ? `：${mwEsc((ASSET_LABELS.find(([k]) => k === mwAssetFilter) || ["", ""])[1])}` : ""}</button>
+              <button type="button" class="mw-chip ${mwFacetDrawer === "creator" || mwCreatorFilter !== "ALL" ? "active-y" : ""}" onclick="mwToggleFacetDrawer('creator')">大师 / 音乐人${mwCreatorFilter !== "ALL" ? `：${mwEsc(mwCreatorFilter)}` : ""}</button>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;font-family:var(--font-hud);font-size:11px;color:var(--text-dim);">
+              <span>命中 <strong style="color:var(--cyan);">${filtered.length}</strong> / ${works.length}</span>
+              ${activeFilterCount > 0 ? `<button type="button" class="mw-chip" style="border-color:rgba(252,238,10,0.45);color:var(--yellow);" onclick="mwResetAllFilters()">清空筛选 (${activeFilterCount})</button>` : ""}
+            </div>
+          </div>
+          ${facetPanelHtml}
         </div>
 
         ${filtered.length === 0
@@ -30786,6 +30958,23 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
   // ---- Interactive Handlers ----
   window.mwSetTypeFilter = function (t) { mwTypeFilter = t; window.renderMediaWorksModule(); };
   window.mwSetStatusFilter = function (s) { mwStatusFilter = s; window.renderMediaWorksModule(); };
+  window.mwSetMoodFilter = function (m) { mwMoodFilter = m; window.renderMediaWorksModule(); };
+  window.mwSetDecadeFilter = function (d) { mwDecadeFilter = d; window.renderMediaWorksModule(); };
+  window.mwSetAssetFilter = function (a) { mwAssetFilter = a; window.renderMediaWorksModule(); };
+  window.mwSetCreatorFilter = function (c) { mwCreatorFilter = c; window.renderMediaWorksModule(); };
+  window.mwSetSortBy = function (s) { mwSortBy = s; window.renderMediaWorksModule(); };
+  window.mwToggleFacetDrawer = function (name) { mwFacetDrawer = (mwFacetDrawer === name ? "" : name); window.renderMediaWorksModule(); };
+  window.mwResetAllFilters = function () {
+    mwTypeFilter = "ALL";
+    mwStatusFilter = "ALL";
+    mwMoodFilter = "ALL";
+    mwDecadeFilter = "ALL";
+    mwAssetFilter = "ALL";
+    mwCreatorFilter = "ALL";
+    mwQuery = "";
+    mwSortBy = "default";
+    window.renderMediaWorksModule();
+  };
   window.mwSetQuery = function (q) { mwQuery = q; window.renderMediaWorksModule(); };
   window.mwSetViewMode = function (m) { mwViewMode = m; window.renderMediaWorksModule(); };
 
