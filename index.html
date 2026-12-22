@@ -3016,9 +3016,9 @@
     <nav class="nav-tabs" id="navTabs">
       <button class="tab-btn active" data-group="dashboard" onclick="switchNavGroup('dashboard')" title="快捷键 1 · 系统总览"><span class="tab-idx">01</span><svg class="hud-ico" viewBox="0 0 16 16"><rect x="2" y="2" width="5" height="5"/><rect x="9" y="2" width="5" height="3"/><rect x="9" y="7" width="5" height="7"/><rect x="2" y="9" width="5" height="5"/></svg>OVERVIEW</button>
       <button class="tab-btn" data-group="jppackages" onclick="switchNavGroup('jppackages')" title="快捷键 2 · 日本仓与海淘物流"><span class="tab-idx">02</span><svg class="hud-ico" viewBox="0 0 16 16"><path d="M2 5l6-3 6 3v6l-6 3-6-3V5z"/><path d="M2 5l6 3 6-3M8 8v6"/></svg>JP CARGO <span class="cnt" id="cntJp">0</span></button>
-      <button class="tab-btn" data-group="vault" onclick="switchNavGroup('vault')" title="快捷键 3 · 再次点击可在总库与库位间快速切换"><span class="tab-idx">03</span><svg class="hud-ico" viewBox="0 0 16 16"><rect x="2" y="2.5" width="12" height="3.5"/><rect x="2" y="7" width="12" height="3.5"/><path d="M2 12.5h12M4.5 4.2h1M4.5 8.7h1"/></svg>VAULT <span class="tab-sub-cn">仓储</span></button>
-      <button class="tab-btn" data-group="workbench" onclick="switchNavGroup('workbench')" title="快捷键 4 · 再次点击可在维修与配件间快速切换"><span class="tab-idx">04</span><svg class="hud-ico" viewBox="0 0 16 16"><path d="M10.5 2.5a3 3 0 00-3.8 3.8L2.5 10.5 5.5 13.5l4.2-4.2a3 3 0 003.8-3.8l-1.8 1.8-1.5-1.5 1.8-1.8z"/></svg>WORKBENCH <span class="tab-sub-cn">整备</span></button>
-      <button class="tab-btn" data-group="studio" onclick="switchNavGroup('studio')" title="快捷键 5 · 再次点击可在系统/音乐库/录音间切换"><span class="tab-idx">05</span><svg class="hud-ico" viewBox="0 0 16 16"><path d="M2.5 10V6M5.2 12V4M8 13.5V2.5M10.8 11V5M13.5 9.5v-3"/></svg>STUDIO <span class="tab-sub-cn">门店</span></button>
+      <button class="tab-btn" data-group="vault" onclick="switchNavGroup('vault')" title="快捷键 3 · 再次点击可在总库/库位/打包/展陈间快速切换"><span class="tab-idx">03</span><svg class="hud-ico" viewBox="0 0 16 16"><rect x="2" y="2.5" width="12" height="3.5"/><rect x="2" y="7" width="12" height="3.5"/><path d="M2 12.5h12M4.5 4.2h1M4.5 8.7h1"/></svg>VAULT <span class="tab-sub-cn">仓储</span></button>
+      <button class="tab-btn" data-group="workbench" onclick="switchNavGroup('workbench')" title="快捷键 4 · 再次点击可在维修/配件/AV系统间快速切换"><span class="tab-idx">04</span><svg class="hud-ico" viewBox="0 0 16 16"><path d="M10.5 2.5a3 3 0 00-3.8 3.8L2.5 10.5 5.5 13.5l4.2-4.2a3 3 0 003.8-3.8l-1.8 1.8-1.5-1.5 1.8-1.8z"/></svg>WORKBENCH <span class="tab-sub-cn">整备</span></button>
+      <button class="tab-btn" data-group="studio" onclick="switchNavGroup('studio')" title="快捷键 5 · 再次点击可在待录清单/音乐库/录音工坊间切换"><span class="tab-idx">05</span><svg class="hud-ico" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><circle cx="8" cy="8" r="2"/><path d="M8 2v2M14 8h-2"/></svg>MUSIC <span class="tab-sub-cn">音乐书店</span></button>
       <button class="tab-btn" data-group="plan" onclick="switchNavGroup('plan')" title="快捷键 6 · 再次点击可在心愿单与账本间切换"><span class="tab-idx">06</span><svg class="hud-ico" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5"/><path d="M8 1.5v2.5M8 12v2.5M1.5 8H4M12 8h2.5"/></svg>PLAN &amp; FIN <span class="tab-sub-cn">财务</span></button>
     </nav>
   </div>
@@ -3029,19 +3029,19 @@
         <button class="domain-sub-btn" data-tab="inventory"><svg class="hud-ico" viewBox="0 0 16 16"><rect x="2" y="2.5" width="12" height="3.5"/><rect x="2" y="7" width="12" height="3.5"/><path d="M2 12.5h12M4.5 4.2h1M4.5 8.7h1"/></svg>设备总库 <span class="cnt" id="cntInv">0</span></button>
         <button class="domain-sub-btn" data-tab="storage"><svg class="hud-ico" viewBox="0 0 16 16"><path d="M2 3h12v10H2zM2 8h12M7.5 3v10"/></svg>库位地图 <span class="cnt" id="cntStor">0</span></button>
         <button class="domain-sub-btn" data-tab="packing"><svg class="hud-ico" viewBox="0 0 16 16"><path d="M2 4.5L8 2l6 2.5v7L8 14l-6-2.5v-7z"/><path d="M2 4.5L8 7l6-2.5M8 7v7"/></svg>打包建议 <span class="cnt" id="cntPack">0</span></button>
+        <button class="domain-sub-btn" data-tab="display"><svg class="hud-ico" viewBox="0 0 16 16"><path d="M2 13h12M3.5 13V4h9v9M6 7h4M6 9.5h4"/></svg>展陈道具 <span class="cnt" id="cntDisplay">0</span></button>
       </div>
       <div class="domain-sub-group" data-sub-group="workbench">
         <span class="domain-sub-prefix">WORKBENCH //</span>
         <button class="domain-sub-btn" data-tab="tickets"><svg class="hud-ico" viewBox="0 0 16 16"><path d="M10.5 2.5a3 3 0 00-3.8 3.8L2.5 10.5 5.5 13.5l4.2-4.2a3 3 0 003.8-3.8l-1.8 1.8-1.5-1.5 1.8-1.8z"/></svg>维修工单 <span class="cnt" id="cntTick">0</span></button>
         <button class="domain-sub-btn" data-tab="parts"><svg class="hud-ico" viewBox="0 0 16 16"><path d="M2.5 6.5h4v-3h3v3h4v3h-4v3h-3v-3h-4z"/></svg>配件匹配 <span class="cnt" id="cntParts">0</span></button>
+        <button class="domain-sub-btn" data-tab="systems"><svg class="hud-ico" viewBox="0 0 16 16"><path d="M2.5 10V6M5.2 12V4M8 13.5V2.5M10.8 11V5M13.5 9.5v-3"/></svg>AV系统 <span class="cnt" id="cntSys">0</span></button>
       </div>
       <div class="domain-sub-group" data-sub-group="studio">
-        <span class="domain-sub-prefix">STUDIO //</span>
+        <span class="domain-sub-prefix">MUSIC //</span>
         <button class="domain-sub-btn" data-tab="reclist"><svg class="hud-ico" viewBox="0 0 16 16"><path d="M3 4h10M3 8h7M3 12h5"/><circle cx="12.5" cy="11.5" r="2"/><path d="M12.5 9.5V6.5l2 .6"/></svg>待录清单 <span class="cnt" id="cntRecList">0</span></button>
-        <button class="domain-sub-btn" data-tab="systems"><svg class="hud-ico" viewBox="0 0 16 16"><path d="M2.5 10V6M5.2 12V4M8 13.5V2.5M10.8 11V5M13.5 9.5v-3"/></svg>AV系统 <span class="cnt" id="cntSys">0</span></button>
         <button class="domain-sub-btn" data-tab="music"><svg class="hud-ico" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><circle cx="8" cy="8" r="2"/><path d="M8 2v2M14 8h-2"/></svg>实体音乐库 <span class="cnt" id="cntMusic">0</span></button>
         <button class="domain-sub-btn" data-tab="recording"><svg class="hud-ico" viewBox="0 0 16 16"><rect x="1.5" y="3.5" width="13" height="9"/><circle cx="5.2" cy="8" r="1.5"/><circle cx="10.8" cy="8" r="1.5"/><path d="M5.2 9.5h5.6"/></svg>录音工坊 <span class="cnt" id="cntRec">0</span></button>
-        <button class="domain-sub-btn" data-tab="display"><svg class="hud-ico" viewBox="0 0 16 16"><path d="M2 13h12M3.5 13V4h9v9M6 7h4M6 9.5h4"/></svg>展陈道具 <span class="cnt" id="cntDisplay">0</span></button>
       </div>
       <div class="domain-sub-group" data-sub-group="plan">
         <span class="domain-sub-prefix">PLAN &amp; FIN //</span>
@@ -3066,18 +3066,21 @@
       <nav class="side-nav" id="sideNav">
         <button class="side-btn active" data-tab="dashboard" style="display:flex;align-items:center;gap:8px;white-space:nowrap;"><svg class="hud-ico" viewBox="0 0 16 16"><rect x="2" y="2" width="5" height="5"/><rect x="9" y="2" width="5" height="3"/><rect x="9" y="7" width="5" height="7"/><rect x="2" y="9" width="5" height="5"/></svg>TELEMETRY // 总览</button>
 
-        <div class="side-group-hd">ASSETS // 资产与展陈</div>
-        <button class="side-btn" data-tab="inventory" style="display:flex;align-items:center;gap:8px;white-space:nowrap;"><svg class="hud-ico" viewBox="0 0 16 16"><rect x="2" y="2.5" width="12" height="3.5"/><rect x="2" y="7" width="12" height="3.5"/><path d="M2 12.5h12M4.5 4.2h1M4.5 8.7h1"/></svg>HARDWARE // 库存</button>
-        <button class="side-btn" data-tab="reclist" style="display:flex;align-items:center;gap:8px;white-space:nowrap;"><svg class="hud-ico" viewBox="0 0 16 16"><path d="M3 4h10M3 8h7M3 12h5"/><circle cx="12.5" cy="11.5" r="2"/><path d="M12.5 9.5V6.5l2 .6"/></svg>REC LIST // 待录清单</button>
-        <button class="side-btn" data-tab="music" style="display:flex;align-items:center;gap:8px;white-space:nowrap;"><svg class="hud-ico" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><circle cx="8" cy="8" r="2"/><path d="M8 2v2M14 8h-2"/></svg>MUSIC LIB // 实体音乐库</button>
-        <button class="side-btn" data-tab="recording" style="display:flex;align-items:center;gap:8px;white-space:nowrap;"><svg class="hud-ico" viewBox="0 0 16 16"><rect x="1.5" y="3.5" width="13" height="9"/><circle cx="5.2" cy="8" r="1.5"/><circle cx="10.8" cy="8" r="1.5"/><path d="M5.2 9.5h5.6"/></svg>RECORDING // 录音室</button>
-        <button class="side-btn" data-tab="storage" style="display:flex;align-items:center;gap:8px;white-space:nowrap;"><svg class="hud-ico" viewBox="0 0 16 16"><path d="M2 3h12v10H2zM2 8h12M7.5 3v10"/></svg>STORAGE // 仓库货架</button>
+        <div class="side-group-hd">VAULT // 仓储与展陈</div>
+        <button class="side-btn" data-tab="inventory" style="display:flex;align-items:center;gap:8px;white-space:nowrap;"><svg class="hud-ico" viewBox="0 0 16 16"><rect x="2" y="2.5" width="12" height="3.5"/><rect x="2" y="7" width="12" height="3.5"/><path d="M2 12.5h12M4.5 4.2h1M4.5 8.7h1"/></svg>HARDWARE // 设备总库</button>
+        <button class="side-btn" data-tab="storage" style="display:flex;align-items:center;gap:8px;white-space:nowrap;"><svg class="hud-ico" viewBox="0 0 16 16"><path d="M2 3h12v10H2zM2 8h12M7.5 3v10"/></svg>STORAGE // 库位地图</button>
         <button class="side-btn" data-tab="packing" style="display:flex;align-items:center;gap:8px;white-space:nowrap;"><svg class="hud-ico" viewBox="0 0 16 16"><path d="M2 4.5L8 2l6 2.5v7L8 14l-6-2.5v-7z"/><path d="M2 4.5L8 7l6-2.5M8 7v7"/></svg>PACKING // 打包建议</button>
-        <button class="side-btn" data-tab="systems" style="display:flex;align-items:center;gap:8px;white-space:nowrap;"><svg class="hud-ico" viewBox="0 0 16 16"><path d="M2.5 10V6M5.2 12V4M8 13.5V2.5M10.8 11V5M13.5 9.5v-3"/></svg>AV CONFIG // 方案</button>
+        <button class="side-btn" data-tab="display" style="display:flex;align-items:center;gap:8px;white-space:nowrap;"><svg class="hud-ico" viewBox="0 0 16 16"><path d="M2 13h12M3.5 13V4h9v9M6 7h4M6 9.5h4"/></svg>DISPLAY // 展陈道具</button>
 
-        <div class="side-group-hd">WORKSHOP // 整备与维修</div>
+        <div class="side-group-hd">WORKSHOP // 整备与系统</div>
         <button class="side-btn" data-tab="tickets" style="display:flex;align-items:center;gap:8px;white-space:nowrap;"><svg class="hud-ico" viewBox="0 0 16 16"><path d="M10.5 2.5a3 3 0 00-3.8 3.8L2.5 10.5 5.5 13.5l4.2-4.2a3 3 0 003.8-3.8l-1.8 1.8-1.5-1.5 1.8-1.8z"/></svg>DIAGNOSTICS // 维修</button>
         <button class="side-btn" data-tab="parts" style="display:flex;align-items:center;gap:8px;white-space:nowrap;"><svg class="hud-ico" viewBox="0 0 16 16"><path d="M2.5 6.5h4v-3h3v3h4v3h-4v3h-3v-3h-4z"/></svg>PARTS // 缺件配对</button>
+        <button class="side-btn" data-tab="systems" style="display:flex;align-items:center;gap:8px;white-space:nowrap;"><svg class="hud-ico" viewBox="0 0 16 16"><path d="M2.5 10V6M5.2 12V4M8 13.5V2.5M10.8 11V5M13.5 9.5v-3"/></svg>AV CONFIG // AV系统</button>
+
+        <div class="side-group-hd">MUSIC // 音乐书店</div>
+        <button class="side-btn" data-tab="reclist" style="display:flex;align-items:center;gap:8px;white-space:nowrap;"><svg class="hud-ico" viewBox="0 0 16 16"><path d="M3 4h10M3 8h7M3 12h5"/><circle cx="12.5" cy="11.5" r="2"/><path d="M12.5 9.5V6.5l2 .6"/></svg>REC LIST // 待录清单</button>
+        <button class="side-btn" data-tab="music" style="display:flex;align-items:center;gap:8px;white-space:nowrap;"><svg class="hud-ico" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><circle cx="8" cy="8" r="2"/><path d="M8 2v2M14 8h-2"/></svg>MUSIC LIB // 实体音乐库</button>
+        <button class="side-btn" data-tab="recording" style="display:flex;align-items:center;gap:8px;white-space:nowrap;"><svg class="hud-ico" viewBox="0 0 16 16"><rect x="1.5" y="3.5" width="13" height="9"/><circle cx="5.2" cy="8" r="1.5"/><circle cx="10.8" cy="8" r="1.5"/><path d="M5.2 9.5h5.6"/></svg>RECORDING // 录音工坊</button>
 
         <div class="side-group-hd">SUPPLY // 采购与账本</div>
         <button class="side-btn" data-tab="wishlist" style="display:flex;align-items:center;gap:8px;white-space:nowrap;"><svg class="hud-ico" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5"/><path d="M8 1.5v2.5M8 12v2.5M1.5 8H4M12 8h2.5"/></svg>WISHLIST // 心愿</button>
@@ -33517,9 +33520,9 @@ function persistDB(msg = "已保存") {
 const NAV_DOMAIN_GROUPS = {
   dashboard: ["dashboard"],
   jppackages: ["jppackages"],
-  vault: ["inventory", "storage", "packing"],
-  workbench: ["tickets", "parts"],
-  studio: ["reclist", "systems", "music", "recording", "display"],
+  vault: ["inventory", "storage", "packing", "display"],
+  workbench: ["tickets", "parts", "systems"],
+  studio: ["reclist", "music", "recording"],
   plan: ["wishlist", "finance"]
 };
 const navDomainLastTab = {
