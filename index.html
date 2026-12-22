@@ -30329,10 +30329,26 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
   }
 
   function mwSave(msg) {
-    if (typeof saveDB === "function") {
-      saveDB(msg || "已更新影视作品库");
-    } else if (typeof renderAll === "function") {
-      renderAll();
+    const text = msg || "已更新影视作品库";
+    if (typeof persistDB === "function") {
+      persistDB(text);
+    } else if (typeof saveDB === "function") {
+      saveDB(text);
+    } else {
+      if (typeof DB !== "undefined" && DB) {
+        DB.updated_at = new Date().toISOString().slice(0, 10);
+        DB._cloud_updated_at = Date.now();
+        try {
+          if (typeof saveDbToLocalStorage === "function") {
+            saveDbToLocalStorage(DB, { silent: false });
+          } else if (typeof LS_KEY !== "undefined") {
+            localStorage.setItem(LS_KEY, JSON.stringify(DB));
+          }
+        } catch (e) {}
+      }
+      if (typeof showToast === "function") showToast("✓ " + text);
+      if (typeof renderAll === "function") renderAll();
+      if (typeof scheduleCloudAutoPush === "function") scheduleCloudAutoPush();
     }
   }
 
@@ -31356,6 +31372,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
       if (albumUrl && !w.album_cover_url) { w.album_cover_url = albumUrl; changed = true; }
 
       if (changed) {
+        w.updated_at = new Date().toISOString().slice(0, 10);
         updatedWorks++;
         mwFetchState.matched = updatedWorks;
         mwFetchState.consecutiveErr = 0;
@@ -31369,10 +31386,20 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
         mwFetchState.consecutiveErr = 0;
       }
 
+      let synced = 0;
       if (w.album_cover_url || w.poster_url) {
-        const synced = syncCoverToLinkedTracks(w, w.album_cover_url || w.poster_url);
+        synced = syncCoverToLinkedTracks(w, w.album_cover_url || w.poster_url);
         updatedTracks += synced;
         mwFetchState.syncedTracks = updatedTracks;
+      }
+
+      if ((changed || synced > 0) && typeof DB !== "undefined" && DB) {
+        DB.updated_at = new Date().toISOString().slice(0, 10);
+        DB._cloud_updated_at = Date.now();
+        try {
+          if (typeof saveDbToLocalStorage === "function") saveDbToLocalStorage(DB, { silent: true });
+          else if (typeof LS_KEY !== "undefined") localStorage.setItem(LS_KEY, JSON.stringify(DB));
+        } catch (e) {}
       }
 
       if (mwFetchState.consecutiveErr >= 3) {
