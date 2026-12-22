@@ -33395,7 +33395,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
         <div class="mw-sec-hd">
           <span>REC_LIST // 关联待录清单 (${w._reclist.length})</span>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            ${w._reclist.length ? `<button type="button" class="btn btn-sm" style="border-color:var(--yellow);color:var(--yellow);" ${mwFetchState.running ? "disabled" : ""} onclick="mwEnrichWorkTracksArtwork('${mwEsc(w._key)}')" title="按每首歌名与歌手单独联网抓取对应单曲/专辑封面">匹配本片单曲封面</button>` : ""}
+            ${w._reclist.length ? `<button type="button" class="btn btn-sm" style="border-color:var(--yellow);color:var(--yellow);" ${mwFetchState.running ? "disabled" : ""} onclick="mwEnrichWorkTracksArtwork('${mwEsc(w._key)}')" title="按每首歌名与歌手单独联网抓取对应单曲/专辑封面、30 秒试听与 Apple Music 链接">匹配本片封面 / 试听 / AM</button>` : ""}
             <button type="button" class="btn btn-sm btn-cyan" onclick="mwQuickAddTrack('${mwEsc(w._key)}')">+ 为本片加待录曲</button>
             ${w._reclist.length ? `<button type="button" class="btn btn-sm btn-yellow" onclick="mwSendWorkToStudio('${mwEsc(w._key)}')">一键送去录音工坊排轨</button>` : ""}
           </div>
@@ -33936,7 +33936,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
       if (!nk) return null;
       return works.find((w) => getMatchTokens(w).some((tk) => tk === nk || tk.includes(nk) || nk.includes(tk))) || null;
     };
-    const missing = DB.recording_list.filter((t) => !t.cover_url);
+    const missing = DB.recording_list.filter((t) => !t.cover_url || !t.apple_music_url || !t.preview_url);
     const runTargets = forceAll ? [...DB.recording_list] : (missing.length ? missing : [...DB.recording_list]);
     if (!runTargets.length) {
       mwToast("待录清单暂无曲目");
@@ -33982,9 +33982,11 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
       }
 
       mwFetchState.done++;
-      if (res.coverUrl) {
-        tr.cover_url = res.coverUrl;
-        tr.cover_source = "track";
+      if (res.coverUrl || res.appleMusicUrl || res.previewUrl) {
+        if (res.coverUrl) {
+          tr.cover_url = res.coverUrl;
+          tr.cover_source = "track";
+        }
         if (res.appleMusicUrl && !tr.apple_music_url) tr.apple_music_url = res.appleMusicUrl;
         if (res.previewUrl && !tr.preview_url) tr.preview_url = res.previewUrl;
         tr._updated_at = Date.now();
@@ -34002,7 +34004,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
         mwFetchState.consecutiveErr = 0;
       }
 
-      if (res.coverUrl) {
+      if (res.coverUrl || res.appleMusicUrl || res.previewUrl) {
         DB.updated_at = new Date().toISOString().slice(0, 10);
         DB._cloud_updated_at = Date.now();
         try {
