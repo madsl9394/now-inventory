@@ -27708,6 +27708,52 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     { title: "괜찮을거예요", artist: "Paul Kim", dur_sec: 225, work_type: "韩剧", source_work: "努力克服自卑的我们", work_role: "插曲", list_name: "努力克服自卑的我们 OST", target_media: "MD" }
   ];
 
+  const EXTRA_PACK_V2_WORKS = [
+    {
+      id: "WRK-014",
+      title: "冬日的什么呀，春日的什么呢",
+      alt_titles: "冬のなんかさ、春のなんかね, Sounds of Winter",
+      work_type: "日剧",
+      curated_status: "策展中",
+      year: "2026",
+      region: "日本",
+      director: "今泉力哉 / 山下敦弘 · 主演 杉咲花 · 主题曲 Homecomings · 配乐 ゲイリー芦屋",
+      physical_video: "2026 NTV / Netflix 冬季水十日剧，京都独立摇滚 Homecomings 献唱主题曲",
+      poster_url: "",
+      album_cover_url: "",
+      poster_query: "Sounds of Winter",
+      album_query: "knit Homecomings",
+      memory_note: "今泉力哉与杉咲花合作的日常系恋爱物语。Homecomings 的《knit》在零下 17 度雪原拍 MV，清冽吉他声极适合冬春交替时用 MD 随身听循环。",
+      scenes: "00:00:00 | 冬日雪原与日常对话的温柔余韵 | knit",
+      updated_at: "2026-12-21"
+    },
+    {
+      id: "WRK-015",
+      title: "弗里斯科之王",
+      alt_titles: "Frisco King",
+      work_type: "美剧",
+      curated_status: "策展中",
+      year: "2026",
+      region: "美国",
+      director: "Paramount+ · 泰勒·谢里丹 · 主演 塞缪尔·杰克逊",
+      physical_video: "2026 Paramount+《塔尔萨之王》衍生剧，老派德州乡村与放克蓝调配乐",
+      poster_url: "",
+      album_cover_url: "",
+      poster_query: "Frisco King",
+      album_query: "Hey There Cowboy Olivia Harms",
+      memory_note: "泰勒·谢里丹打造的硬核犯罪喜剧，塞缪尔·杰克逊领衔。原声混搭传统德州乡村（Olivia Harms）与经典放克（Floyd Smith），粗粝律动非常适合磁带模拟味。",
+      scenes: "00:00:00 | 德州公路与老派黑帮重出江湖 | Hey There Cowboy",
+      updated_at: "2026-12-21"
+    }
+  ];
+
+  const EXTRA_PACK_V2_TRACKS = [
+    { title: "knit", artist: "Homecomings", dur_sec: 235, work_type: "日剧", source_work: "冬日的什么呀，春日的什么呢", work_role: "主题曲", list_name: "冬日的什么呀，春日的什么呢 OST", target_media: "MD" },
+    { title: "冬のなんかさ、春のなんかね Original Score", artist: "ゲイリー芦屋 (Gary Ashiya)", dur_sec: 190, work_type: "日剧", source_work: "冬日的什么呀，春日的什么呢", work_role: "OST 配乐", list_name: "冬日的什么呀，春日的什么呢 OST", target_media: "MD" },
+    { title: "Hey There Cowboy", artist: "Olivia Harms", dur_sec: 205, work_type: "美剧", source_work: "弗里斯科之王", work_role: "插曲", list_name: "弗里斯科之王 OST", target_media: "磁带 Cassette" },
+    { title: "The Bump", artist: "Floyd Smith", dur_sec: 195, work_type: "美剧", source_work: "弗里斯科之王", work_role: "插曲", list_name: "弗里斯科之王 OST", target_media: "磁带 Cassette" }
+  ];
+
   let mwTypeFilter = "ALL";
   let mwStatusFilter = "ALL";
   let mwQuery = "";
@@ -27962,6 +28008,59 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
         }
       });
       DB._mw_kdrama_pack_v1 = true;
+      try {
+        if (typeof saveDbToLocalStorage === "function") saveDbToLocalStorage(DB, { silent: true });
+      } catch (e) {}
+    }
+
+    // Versioned one-time merge for JP & US drama pack v2 (2 works + 4 tracks)
+    if (!DB._mw_extra_pack_v2) {
+      if (!Array.isArray(DB.media_works)) DB.media_works = [];
+      if (!Array.isArray(DB.recording_list)) DB.recording_list = [];
+      const existingWorkNames = new Set(DB.media_works.map((w) => mwNorm(w.title)));
+      let maxW = 0;
+      DB.media_works.forEach((w) => {
+        const m = String(w.id || "").match(/^WRK-(\d+)$/i);
+        if (m) maxW = Math.max(maxW, parseInt(m[1], 10));
+      });
+      EXTRA_PACK_V2_WORKS.forEach((ew) => {
+        if (!existingWorkNames.has(mwNorm(ew.title))) {
+          maxW += 1;
+          DB.media_works.push({ ...JSON.parse(JSON.stringify(ew)), id: "WRK-" + String(maxW).padStart(3, "0") });
+          existingWorkNames.add(mwNorm(ew.title));
+        }
+      });
+      const existingTrackNames = new Set(DB.recording_list.map((t) => mwNorm(t.title)));
+      let maxR = 0;
+      DB.recording_list.forEach((t) => {
+        const m = String(t.id || "").match(/^RL-(\d+)$/i);
+        if (m) maxR = Math.max(maxR, parseInt(m[1], 10));
+      });
+      const today = new Date().toISOString().slice(0, 10);
+      EXTRA_PACK_V2_TRACKS.forEach((tr) => {
+        if (!existingTrackNames.has(mwNorm(tr.title))) {
+          maxR += 1;
+          DB.recording_list.push({
+            id: "RL-" + String(maxR).padStart(3, "0"),
+            title: tr.title,
+            artist: tr.artist,
+            dur_sec: tr.dur_sec || 0,
+            work_type: tr.work_type,
+            source_work: tr.source_work,
+            work_role: tr.work_role,
+            list_name: tr.list_name,
+            source_status: "待找无损",
+            target_media: tr.target_media,
+            priority: "P1-必录",
+            status: "待录制",
+            cover_url: "",
+            notes: "",
+            created_at: today
+          });
+          existingTrackNames.add(mwNorm(tr.title));
+        }
+      });
+      DB._mw_extra_pack_v2 = true;
       try {
         if (typeof saveDbToLocalStorage === "function") saveDbToLocalStorage(DB, { silent: true });
       } catch (e) {}
