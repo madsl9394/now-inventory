@@ -3700,7 +3700,7 @@
       <div class="form-group"><label style="display:flex;justify-content:space-between;align-items:center;"><span>折合人民币 (CNY · 可直接填写)</span><span id="jwPriceCnyPreviewHint" style="font-family:var(--font-mono);font-size:10.5px;color:var(--muted);"></span></label><input type="number" id="jwPriceCnyPreview" min="0" step="10" placeholder="如 758 · 汇率联动" oninput="syncJpPriceFromCny('jwPriceJpy','jwPriceCnyPreview')"></div>
       <div class="form-group"><label>已存仓天数</label><input type="number" id="jwDays" min="0" placeholder="如 45"></div>
       <div class="form-group"><label>免费仓储上限 (天)</label><input type="number" id="jwLimit" min="15" value="90"></div>
-      <div class="form-group"><label>平台日本本地进度</label><select id="jwLocalStage"><option>已入日本仓</option><option>待合箱申请</option><option>合箱打包中</option><option>仓库加固中</option><option>平台审核中</option><option>待付国际运费</option><option>预留暂存</option><option>已移交国际承运</option></select></div>
+      <div class="form-group"><label>平台日本本地进度</label><select id="jwLocalStage"><option>已入日本仓</option><option>预留暂存</option><option>待合箱申请</option><option>平台审核中</option><option>合箱打包中</option><option>仓库加固中</option><option>待付国际运费</option><option>待发货</option><option>已移交国际承运</option></select></div>
       <div class="form-group"><label>安排状态</label><select id="jwStatus"><option>未安排</option><option>预留</option><option>平台审核</option><option>已合箱发出</option></select></div>
       <div class="form-group"><label>拟分配收货人</label><select id="jwWho"><option value="">待分配</option><option>XY</option><option>ga-fa</option><option>ga-mo</option><option>L</option><option>Fa</option><option>Mo</option><option>gaga</option></select></div>
       <div class="form-group"><label>原箱 (BOX) / 加固</label><div style="display:flex;gap:12px;align-items:center;padding-top:6px;"><label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" id="jwBox" style="width:auto"> BOX原箱</label><label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" id="jwReinforce" style="width:auto"> 需气泡柱加固</label></div></div>
@@ -3734,7 +3734,7 @@
           <span style="font-size:10px;color:var(--cyan);">展开</span>
         </summary>
         <div class="form-grid" style="margin-top:10px;">
-          <div class="form-group"><label>平台日本本地进度</label><select id="jpLocalStg"><option>已完成出库</option><option>待付国际运费</option><option>平台审核中</option><option>拣货打包中</option><option>仓库加固中</option><option>预留暂存</option></select></div>
+          <div class="form-group"><label>平台日本本地进度</label><select id="jpLocalStg"><option>预留暂存</option><option>平台审核中</option><option>拣货打包中</option><option>仓库加固中</option><option>待付国际运费</option><option>待发货</option><option>已完成出库</option></select></div>
           <div class="form-group"><label style="display:flex;align-items:center;justify-content:space-between;gap:6px;"><span>国际运输进度</span><button type="button" class="jp-blade-edit" style="font-size:10px;padding:1px 6px;" onclick="inferJpParcelStageFromProgress()" title="根据下方最新物流轨迹原文自动匹配进度阶段">[ ↻ 按轨迹匹配 ]</button></label><select id="jpIntlStg"><option>待发出</option><option>离开日本出口互换局</option><option>抵达中国互换局</option><option>海关查验中（待通知）</option><option>海关申报：待补充申报</option><option>海关申请：已补充申报，等待平台反馈</option><option>海关申报：货物申报办理中</option><option>海关申报：等待用户缴税</option><option>海关处理：已申请退运</option><option>已放行</option><option>派送中</option><option>已签收 DONE</option></select></div>
           <div class="form-group"><label>已运输天数</label><input type="number" id="jpDays" min="0" placeholder="如 14"></div>
           <div class="form-group"><label>包裹总状态</label><select id="jpStatus" onchange="if(this.value==='DONE'&&document.getElementById('jpDoneDate')&&!document.getElementById('jpDoneDate').value&&typeof getJpLocalDateStr==='function'){document.getElementById('jpDoneDate').value=getJpLocalDateStr();}"><option>运输中</option><option>平台审核</option><option>待付款</option><option>异常</option><option>预留</option><option>DONE</option></select></div>
@@ -3787,7 +3787,7 @@
               <option>运输中</option><option>平台审核</option><option>待付款</option><option>异常</option><option>预留</option><option>DONE</option>
             </select></div>
             <div class="form-group"><label>平台日本本地进度</label><select id="jpBatchLocalStg">
-              <option>已完成出库</option><option>待付国际运费</option><option>平台审核中</option><option>拣货打包中</option><option>仓库加固中</option><option>预留暂存</option>
+              <option>预留暂存</option><option>平台审核中</option><option>拣货打包中</option><option>仓库加固中</option><option>待付国际运费</option><option>待发货</option><option>已完成出库</option>
             </select></div>
             <div class="form-group"><label>国际运输进度</label><select id="jpBatchIntlStg">
               <option>待发出</option><option>离开日本出口互换局</option><option>抵达中国互换局</option><option>海关查验中（待通知）</option><option>海关申报：待补充申报</option><option>海关申请：已补充申报，等待平台反馈</option><option>海关申报：货物申报办理中</option><option>海关申报：等待用户缴税</option><option>海关处理：已申请退运</option><option>已放行</option><option>派送中</option><option>已签收 DONE</option>
@@ -4884,7 +4884,7 @@ const JP_TERM_MAP = {
   "运输中": "IN_TRANSIT", "DONE": "SIGNED_DONE", "异常": "ABNORMAL_ALERT", "待付款": "PAYMENT_PENDING",
   "已入日本仓": "WH_ARRIVED", "预留暂存": "WH_HOLD", "待合箱申请": "AWAIT_BUNDLE",
   "合箱打包中": "PACKING", "拣货打包中": "PACKING", "仓库加固中": "REINFORCING",
-  "平台审核中": "AUDIT_IN_PROGRESS", "待付国际运费": "FREIGHT_UNPAID",
+  "平台审核中": "AUDIT_IN_PROGRESS", "待付国际运费": "FREIGHT_UNPAID", "待发货": "AWAIT_DISPATCH",
   "已完成出库": "CARRIER_HANDOFF", "已移交国际承运": "CARRIER_HANDOFF",
   "待发出": "PRE_DISPATCH", "离开日本出口互换局": "DEPARTED_JP_OE", "抵达中国互换局": "ARRIVED_CN_OE",
   "海关查验中（待通知）": "CUSTOMS_INSPECT // AWAIT_NOTICE",
@@ -6405,12 +6405,13 @@ function quickAdvanceStage(idx, track, stepIdx) {
   const p = DB.jp_parcels[idx];
   if (!p) return;
   if (track === "local") {
-    const localStages = ["已入日本仓", "合箱打包中", "平台审核中", "待付国际运费", "已完成出库"];
+    const localStages = ["已入日本仓", "平台审核中", "合箱打包中", "待付国际运费", "待发货", "已完成出库"];
     const next = localStages[stepIdx];
     if (!next) return;
     p.jp_local_stage = next;
     if (next === "平台审核中") { p.status = "平台审核"; p.needs_action = true; }
     else if (next === "待付国际运费") { p.needs_action = true; }
+    else if (next === "待发货") { p.needs_action = false; }
     else if (next === "已完成出库" && p.status === "平台审核") { p.status = "运输中"; p.needs_action = isCustomsStage(p.intl_stage); }
     else if (next === "已完成出库" && !isCustomsStage(p.intl_stage) && p.status !== "待付款") { p.needs_action = isParcelAbnormal(p); }
     persistDB(`已更新日本本地进度：${next}`);
@@ -6465,22 +6466,23 @@ function cycleIntlStageQuick(idx) {
 function cycleLocalStageQuick(idx) {
   const p = DB.jp_parcels[idx];
   if (!p) return;
-  const seq = ["已入日本仓", "合箱打包中", "平台审核中", "待付国际运费", "已完成出库"];
+  const seq = ["预留暂存", "平台审核中", "拣货打包中", "仓库加固中", "待付国际运费", "待发货", "已完成出库"];
   const cur = seq.indexOf(p.jp_local_stage);
   const next = seq[(cur + 1) % seq.length];
   p.jp_local_stage = next;
   if (next === "平台审核中") { p.status = "平台审核"; p.needs_action = true; }
   else if (next === "待付国际运费") { p.needs_action = true; }
+  else if (next === "待发货") { p.needs_action = false; }
   else if (next === "已完成出库") { p.status = "运输中"; p.needs_action = isCustomsActionStage(p.intl_stage) || isParcelAbnormal(p); }
   persistDB(`已切换日本端进度：${next}`);
 }
 
 function renderDualStageTrack(p, pidx) {
-  const localMap = { "已入日本仓": 0, "预留暂存": 0, "待合箱申请": 0, "合箱打包中": 1, "拣货打包中": 1, "仓库加固中": 1, "平台审核中": 2, "待付国际运费": 3, "已完成出库": 4, "已移交国际承运": 4 };
+  const localMap = { "已入日本仓": 0, "预留暂存": 0, "待合箱申请": 0, "平台审核中": 1, "合箱打包中": 2, "拣货打包中": 2, "仓库加固中": 2, "待付国际运费": 3, "待发货": 4, "已完成出库": 5, "已移交国际承运": 5 };
   const intlMap = { "待发出": 0, "离开日本出口互换局": 1, "抵达中国互换局": 2, "海关查验中（待通知）": 3, "海关申报：待补充申报": 3, "海关申请：已补充申报，等待平台反馈": 3, "海关申报：货物申报办理中": 3, "海关申报：等待用户缴税": 3, "海关处理：已申请退运": 3, "海关查验/待申报": 3, "已放行": 3, "派送中": 3, "已放行/派送中": 3, "已签收 DONE": 4 };
-  const lIdx = localMap[p.jp_local_stage] != null ? localMap[p.jp_local_stage] : (p.status === "DONE" ? 4 : 0);
+  const lIdx = localMap[p.jp_local_stage] != null ? localMap[p.jp_local_stage] : (p.status === "DONE" ? 5 : 0);
   const iIdx = intlMap[p.intl_stage] != null ? intlMap[p.intl_stage] : (p.status === "DONE" ? 4 : 0);
-  const lLabels = ["入仓", "合箱", "审核", "运费", "出库"];
+  const lLabels = ["入仓", "审核", "打包", "运费", "待发货", "出库"];
   const customsStepLbl = p.intl_stage === "海关查验中（待通知）" ? "查验中" : (p.intl_stage === "海关申报：待补充申报" || p.intl_stage === "海关查验/待申报") ? "待补充申报" : p.intl_stage === "海关申请：已补充申报，等待平台反馈" ? "等平台反馈" : p.intl_stage === "海关申报：货物申报办理中" ? "货物申报" : p.intl_stage === "海关申报：等待用户缴税" ? "等待缴税" : p.intl_stage === "海关处理：已申请退运" ? "已申请退运" : p.intl_stage === "派送中" ? "派送中" : (p.intl_stage === "已放行" || p.intl_stage === "已放行/派送中") ? "已放行" : "海关申报";
   const iLabels = ["待发出", "离日出口", "抵华互换", customsStepLbl, "签收"];
   const isAbn = isParcelAbnormal(p);
@@ -6489,7 +6491,7 @@ function renderDualStageTrack(p, pidx) {
   const isRel = !isAbn && !isCust && !needsAct && isReleasedStage(p);
   const intlTxtColor = isAbn ? "var(--crimson)" : (isCust || needsAct) ? "var(--amber)" : "var(--green)";
 
-  if (lIdx < 4) {
+  if (lIdx < 5) {
     return `<span class="jp-stage-link" onclick="cycleLocalStageQuick(${pidx})" title="点击快速推进日本端进度（到达「已完成出库」后自动切入国际物流）">日本端：${esc(p.jp_local_stage || "已入日本仓")} ↻</span>`;
   }
   return `<span class="jp-stage-link" onclick="cycleIntlStageQuick(${pidx})" title="点击快速切换国际物流/海关节点">国际：${esc(p.intl_stage || "待发出")} ↻</span>`;
@@ -7817,9 +7819,11 @@ function getParcelStepperState(p) {
   const needsAct = isParcelNeedsAction(p);
 
   const jpLbl = !shipped
-    ? (p.jp_local_stage === "平台审核中" ? "审核中"
+    ? (p.jp_local_stage === "待发货" ? "待发货"
       : p.jp_local_stage === "待付国际运费" ? "待付运费"
+      : p.jp_local_stage === "仓库加固中" ? "加固中"
       : p.jp_local_stage === "合箱打包中" || p.jp_local_stage === "拣货打包中" ? "打包中"
+      : p.jp_local_stage === "平台审核中" ? "审核中"
       : isRsv ? "预安排" : "待发")
     : "已出库";
 
@@ -8178,6 +8182,9 @@ function renderJpTransitCard(p, idx, pIdx) {
   } else if (isRsv) {
     daysCls = "is-rsv";
     daysTxt = days > 0 ? `预安排 ${days}天` : "预安排";
+  } else if (!isShipped && p.jp_local_stage === "待发货") {
+    daysCls = "is-ok";
+    daysTxt = days > 0 ? `待发货 ${days}天` : "待发货";
   } else if (days > 0) {
     if (days >= sla.over) { daysCls = "is-over"; daysTxt = `${days}天 · 超期`; }
     else if (days >= sla.warn) { daysCls = "is-warn"; daysTxt = `${days}天 · 关注`; }
@@ -8322,9 +8329,18 @@ function renderJpTransitCompactRow(p, idx) {
     daysCls = "is-rsv";
     daysTxt = days > 0 ? `预安排 ${days}天` : "预安排";
   } else if (!isShipped) {
-    const preLbl = /审|核|付/.test((p.jp_local_stage || "") + (p.status || "")) ? "审核中" : "待出库";
-    daysCls = "is-pre";
-    daysTxt = days > 0 ? `${preLbl} ${days}天` : "未发出";
+    if (p.jp_local_stage === "待发货") {
+      daysCls = "is-ok";
+      daysTxt = days > 0 ? `待发货 ${days}天` : "待发货";
+    } else {
+      const preLbl = p.jp_local_stage === "待付国际运费" ? "待付运费"
+        : (p.jp_local_stage === "拣货打包中" || p.jp_local_stage === "合箱打包中") ? "打包中"
+        : p.jp_local_stage === "仓库加固中" ? "加固中"
+        : /审|核/.test((p.jp_local_stage || "") + (p.status || "")) ? "审核中"
+        : "待出库";
+      daysCls = "is-pre";
+      daysTxt = days > 0 ? `${preLbl} ${days}天` : (p.jp_local_stage === "待付国际运费" ? "待付运费" : "未发出");
+    }
   } else if (isCust) {
     daysCls = days >= sla.over ? "is-over" : "is-warn";
     daysTxt = days > 0 ? `清关中 ${days}天` : "清关中";
@@ -9739,7 +9755,9 @@ function renderJpTransitConflictMatrix(list, allParcels) {
               ? `<span class="jp-cf-pre-tag is-aud" title="刚合单，平台审核中">刚合单·审核${pw && pw !== "近期" ? `(${esc(pw)})` : ""}</span>`
               : isPayPre
                 ? `<span class="jp-cf-pre-tag is-pay" title="已打包，待付国际运费">待付款${pw && pw !== "近期" ? `(${esc(pw)})` : ""}</span>`
-                : (!shipped && !isAbn && !isCust ? `<span class="jp-cf-pre-tag is-pre" title="尚未发出">未发${pw && pw !== "近期" ? `(${esc(pw)})` : ""}</span>` : "");
+                : (!shipped && p.jp_local_stage === "待发货"
+                  ? `<span class="jp-cf-pre-tag is-pre" title="已付费打包，待平台发出">待发货${pw && pw !== "近期" ? `(${esc(pw)})` : ""}</span>`
+                  : (!shipped && !isAbn && !isCust ? `<span class="jp-cf-pre-tag is-pre" title="尚未发出">未发${pw && pw !== "近期" ? `(${esc(pw)})` : ""}</span>` : ""));
           const stageTxt = isAbn ? "异常"
             : isCust ? "清关中"
             : bkt === "released" ? (p.intl_stage === "派送中" ? "派送中" : "已放行")
@@ -9748,6 +9766,7 @@ function renderJpTransitConflictMatrix(list, allParcels) {
             : isReservedPre ? "预安排"
             : isAuditPre ? "平台审核"
             : isPayPre ? "待付运费"
+            : p.jp_local_stage === "待发货" ? "待发货"
             : "待发出";
           const stageClr = isAbn ? "var(--crimson)"
             : isCust ? "var(--amber)"
