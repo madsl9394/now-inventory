@@ -31032,6 +31032,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     return true;
   }
   let mwDetailKey = null;
+  let mwDetailEdition = "ALL";
   let mwEditingId = null;
   let mwEnriching = false;
   let mwFetchState = { running: false, cancel: false, done: 0, total: 0, matched: 0, syncedTracks: 0, emptyCount: 0, errCount: 0, consecutiveErr: 0, current: "" };
@@ -31051,6 +31052,64 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
       .toLowerCase()
       .replace(/[《》「」『』【】()（）\[\]·•\-_:：/\\,，。!！?？\s]+/g, "");
   }
+
+  function parseEditionsText(raw) {
+    return String(raw || "")
+      .split(/\n+/)
+      .map((line) => line.trim())
+      .filter(Boolean)
+      .map((line, idx) => {
+        const parts = line.split("|").map((s) => s.trim());
+        if (parts.length >= 2) {
+          return {
+            id: "ed-" + (idx + 1),
+            format: parts[0] || "版本",
+            title: parts[1] || parts[0] || "",
+            year: parts[2] || "",
+            note: parts[3] || "",
+            poster_url: parts[4] || ""
+          };
+        }
+        return {
+          id: "ed-" + (idx + 1),
+          format: "版本",
+          title: parts[0],
+          year: "",
+          note: "",
+          poster_url: ""
+        };
+      })
+      .filter((e) => e.title);
+  }
+
+  function formatEditionsText(editions) {
+    if (!Array.isArray(editions) || !editions.length) return "";
+    return editions.map((e) => {
+      const cols = [e.format || "版本", e.title || "", e.year || "", e.note || "", e.poster_url || ""];
+      while (cols.length > 2 && !cols[cols.length - 1]) cols.pop();
+      return cols.join(" | ");
+    }).join("\n");
+  }
+
+  function trackMatchesEdition(track, edition) {
+    if (!track || !edition) return false;
+    const te = mwNorm(track.work_edition || "");
+    if (!te) return false;
+    const et = mwNorm(edition.title || "");
+    const eid = mwNorm(edition.id || "");
+    if (te === et || (eid && te === eid)) return true;
+    if (et.length >= 2 && (te.includes(et) || et.includes(te))) return true;
+    return false;
+  }
+
+  const EVA_EDITIONS_DEMO_V1 = [
+    { id: "tv-1995", format: "TV", title: "TV 版 1-26 话", year: "1995", note: "真嗣的 DAT 随身听启蒙 · 高桥洋子《残酷天使的行动纲领》与鹭巢诗郎经典配乐", poster_url: "" },
+    { id: "eoe-1997", format: "旧剧场版", title: "Air / 真心为你 (EOE)", year: "1997", note: "《Komm, süsser Tod》人类补完名场面 · 必录 DAT / 金属带", poster_url: "" },
+    { id: "rebuild-1", format: "新剧场版", title: "序 (1.11)", year: "2007", note: "宇多田光《Beautiful World》开启新剧场版四部曲", poster_url: "" },
+    { id: "rebuild-2", format: "新剧场版", title: "破 (2.22)", year: "2009", note: "《翼をください》与高动态交响重构", poster_url: "" },
+    { id: "rebuild-3", format: "新剧场版", title: "Q (3.33)", year: "2012", note: "宇多田光《桜流し》与钢琴二重奏《Quatre Mains》", poster_url: "" },
+    { id: "rebuild-4", format: "新剧场版", title: "终 (3.0+1.0)", year: "2021", note: "宇多田光《One Last Kiss》告别二十六年青春", poster_url: "" }
+  ];
 
   function mwJsonp(url, timeoutMs) {
     return new Promise((resolve, reject) => {
@@ -32474,6 +32533,34 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
       } catch (e) {}
     }
 
+    // Versioned one-time merge for Scheme A editions demo (EVA multi-edition drawer + track edition tagging)
+    if (!DB._mw_editions_demo_v1) {
+      if (Array.isArray(DB.media_works)) {
+        const eva = DB.media_works.find((w) => mwNorm(w.title) === mwNorm("新世纪福音战士"));
+        if (eva && (!Array.isArray(eva.editions) || !eva.editions.length)) {
+          eva.editions = JSON.parse(JSON.stringify(EVA_EDITIONS_DEMO_V1));
+        }
+      }
+      if (Array.isArray(DB.recording_list)) {
+        const evaTrackEditionMap = [
+          { re: /残酷な天使のテーゼ|残酷天使/i, ed: "TV 版 1-26 话" },
+          { re: /komm.*s[uü]sser.*tod/i, ed: "Air / 真心为你 (EOE)" },
+          { re: /one\s*last\s*kiss/i, ed: "终 (3.0+1.0)" }
+        ];
+        DB.recording_list.forEach((tr) => {
+          if (mwNorm(tr.source_work) === mwNorm("新世纪福音战士") && !tr.work_edition) {
+            const hit = evaTrackEditionMap.find((m) => m.re.test(String(tr.title || "")));
+            if (hit) tr.work_edition = hit.ed;
+          }
+        });
+      }
+      DB._mw_editions_demo_v1 = true;
+      try {
+        if (typeof saveDbToLocalStorage === "function") saveDbToLocalStorage(DB, { silent: true });
+      } catch (e) {}
+    }
+
+
     // One-time cleanup: clear legacy track covers that were blindly copied from a work's single album_cover_url
     if (!DB._mw_track_cover_cleanup_v1) {
       const normImg = (u) => String(u || "").replace(/\/\d+x\d+bb\./i, "/SIZE.");
@@ -33076,6 +33163,18 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
       .mw-detail-album img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
       .mw-detail-album-lbl { position:relative; z-index:1; background:rgba(5,9,16,0.86); border:1px solid var(--cyan); color:var(--cyan); font-family:var(--font-hud); font-size:9.5px; padding:1px 5px; align-self:flex-start; }
 
+
+      .mw-stat-tag.has-ed { border-color:rgba(255,42,109,0.65); color:#ff5c8a; background:rgba(255,42,109,0.10); }
+      .mw-ed-strip { display:flex; flex-wrap:wrap; gap:6px; }
+      .mw-ed-tab { display:inline-flex; align-items:center; gap:5px; padding:5px 9px; background:rgba(0,0,0,0.36); border:1px solid rgba(255,255,255,0.16); color:var(--text-dim); font-size:11.5px; cursor:pointer; border-radius:0; transition:border-color .14s, color .14s, background-color .14s; }
+      .mw-ed-tab:hover { border-color:var(--cyan); color:var(--text); }
+      .mw-ed-tab.is-active { border-color:var(--yellow); background:rgba(252,238,10,0.12); color:var(--yellow); box-shadow:inset 2px 0 0 var(--yellow); }
+      .mw-ed-fmt { font-family:var(--font-hud); font-size:10px; padding:0 4px; border:1px solid rgba(0,240,255,0.45); color:var(--cyan); background:rgba(0,240,255,0.08); }
+      .mw-ed-tab.is-active .mw-ed-fmt { border-color:var(--yellow); color:#05070C; background:var(--yellow); font-weight:700; }
+      .mw-ed-yr { font-family:var(--font-hud); font-size:10.5px; opacity:.8; }
+      .mw-ed-cnt { font-family:var(--font-hud); font-size:10px; opacity:.75; }
+      .mw-ed-banner { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:7px 10px; background:rgba(252,238,10,0.06); border:1px solid rgba(252,238,10,0.32); border-left:3px solid var(--yellow); font-size:12px; color:var(--text); }
+      .mw-ed-tag { margin-left:6px; padding:1px 5px; border:1px solid rgba(252,238,10,0.45); color:var(--yellow); background:rgba(252,238,10,0.08); font-size:10.5px; }
       .mw-sec-box { border:1px solid rgba(255,255,255,0.12); background:rgba(255,255,255,0.02); padding:10px 12px; display:flex; flex-direction:column; gap:8px; }
       .mw-sec-hd { display:flex; align-items:center; justify-content:space-between; gap:8px; font-family:var(--font-hud); font-size:12px; color:var(--cyan); letter-spacing:.5px; border-bottom:1px solid rgba(0,240,255,0.16); padding-bottom:6px; }
       .mw-link-row { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 8px; border:1px solid rgba(255,255,255,0.08); background:rgba(0,0,0,0.25); font-size:12.5px; }
@@ -33203,6 +33302,10 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
             <div class="mw-field full">
               <label>经典名场面 / 声音锚点（每行一条，格式如：00:42:15 | 雨夜小巷擦肩 | Yumeji's Theme）</label>
               <textarea id="mwFScenes" rows="3" placeholder="00:18:30 | 咖啡馆窗边独白 | 主题曲钢琴版&#10;01:05:10 | 片尾字幕升起 | 完整版 ED"></textarea>
+            </div>
+            <div class="mw-field full">
+              <label>收录篇章 / OVA / 剧场版（可选，每行一条：形式 | 篇章名 | 年份 | 备注 | 海报URL）</label>
+              <textarea id="mwFEditions" rows="3" placeholder="TV | TV 版 1-26 话 | 1995 | 真嗣的 DAT 随身听启蒙&#10;旧剧场版 | Air / 真心为你 (EOE) | 1997 | Komm, süsser Tod 名场面"></textarea>
             </div>
           </div>
           <div class="mw-modal-ft">
@@ -33686,6 +33789,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
                 <span class="mw-stat-tag ${w._reclist.length ? "has-rl" : ""}">待录 ${w._reclist.length}</span>
                 <span class="mw-stat-tag ${w._music.length ? "has-mu" : ""}">实体原声 ${w._music.length}</span>
                 <span class="mw-stat-tag ${w._sessions.length ? "has-rec" : ""}">录音成品 ${w._sessions.length}</span>
+                ${Array.isArray(w.editions) && w.editions.length ? `<span class="mw-stat-tag has-ed">篇章 ${w.editions.length}</span>` : ""}
               </div>
             </div>
           </div>
@@ -33718,7 +33822,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
                   <div style="display:flex;align-items:center;gap:8px;">
                     ${(w.poster_url || w.album_cover_url) ? `<img src="${mwEsc(w.poster_url || w.album_cover_url)}" style="width:28px;height:38px;object-fit:cover;border:1px solid rgba(0,240,255,0.35);flex-shrink:0;" onerror="this.style.display='none'">` : ""}
                     <div>
-                      <div style="font-weight:700;color:var(--text);">${mwEsc(w.title)}</div>
+                      <div style="font-weight:700;color:var(--text);">${mwEsc(w.title)}${Array.isArray(w.editions) && w.editions.length ? `<span class="mw-ed-tag">含 ${w.editions.length} 篇章</span>` : ""}</div>
                       ${w.alt_titles ? `<div style="font-size:11px;color:var(--text-dim);">${mwEsc(w.alt_titles)}</div>` : ""}
                     </div>
                   </div>
@@ -33745,6 +33849,16 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     const body = document.getElementById("mwDetailModalBody");
     if (!body) return;
     const scenesArr = String(w.scenes || "").split(/\n+/).map((s) => s.trim()).filter(Boolean);
+    const editionsArr = Array.isArray(w.editions) ? w.editions.filter((e) => e && e.title) : [];
+    const activeEdObj = (mwDetailEdition && mwDetailEdition !== "ALL")
+      ? (editionsArr.find((e) => e.id === mwDetailEdition || e.title === mwDetailEdition) || null)
+      : null;
+    const heroWork = (activeEdObj && activeEdObj.poster_url)
+      ? { ...w, poster_url: activeEdObj.poster_url, year: activeEdObj.year || w.year }
+      : w;
+    const visibleTracks = activeEdObj
+      ? w._reclist.filter((t) => trackMatchesEdition(t, activeEdObj))
+      : w._reclist;
 
     body.innerHTML = `
       <div class="mw-modal-hd">
@@ -33757,7 +33871,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
 
       <div class="mw-detail-hero">
         <div class="mw-detail-art-col">
-          ${renderPosterBox(w, "mw-detail-poster", false)}
+          ${renderPosterBox(heroWork, "mw-detail-poster", false)}
           <div class="mw-detail-album" title="原声专辑 / 主题曲封面">
             ${w.album_cover_url ? `<img src="${mwEsc(w.album_cover_url)}" alt="OST Cover" onerror="this.style.display='none'">` : `<div style="font-size:11px;color:var(--text-dim);margin:auto;text-align:center;">暂无专辑封面<br>点击编辑检索</div>`}
             <span class="mw-detail-album-lbl">OST COVER</span>
@@ -33783,6 +33897,43 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
         </div>
       </div>
 
+      ${editionsArr.length ? `
+        <div class="mw-sec-box">
+          <div class="mw-sec-hd">
+            <span>EDITIONS // 收录篇章 · OVA · 剧场版 (${editionsArr.length})</span>
+            ${activeEdObj ? `<button type="button" class="btn btn-sm" onclick="mwSetDetailEdition('ALL')">查看全部篇章</button>` : `<span style="font-size:11px;color:var(--text-dim);">点击篇章筛选曲目与备注</span>`}
+          </div>
+          <div class="mw-ed-strip">
+            <button type="button" class="mw-ed-tab ${!activeEdObj ? "is-active" : ""}" onclick="mwSetDetailEdition('ALL')">
+              <span>全部版本</span>
+              <span class="mw-ed-cnt">(${w._reclist.length})</span>
+            </button>
+            ${editionsArr.map((ed) => {
+              const cnt = w._reclist.filter((t) => trackMatchesEdition(t, ed)).length;
+              const isAct = activeEdObj && (activeEdObj.id === ed.id || activeEdObj.title === ed.title);
+              return `
+                <button type="button" class="mw-ed-tab ${isAct ? "is-active" : ""}" onclick="mwSetDetailEdition('${mwEsc(ed.id || ed.title)}')">
+                  <span class="mw-ed-fmt">${mwEsc(ed.format || "版本")}</span>
+                  <span>${mwEsc(ed.title)}</span>
+                  ${ed.year ? `<span class="mw-ed-yr">${mwEsc(ed.year)}</span>` : ""}
+                  <span class="mw-ed-cnt">(${cnt})</span>
+                </button>
+              `;
+            }).join("")}
+          </div>
+          ${activeEdObj ? `
+            <div class="mw-ed-banner">
+              <div>
+                <span style="font-family:var(--font-hud);color:var(--yellow);font-weight:700;">[${mwEsc(activeEdObj.format || "版本")}] ${mwEsc(activeEdObj.title)}</span>
+                ${activeEdObj.year ? `<span style="color:var(--cyan);margin-left:8px;font-family:var(--font-hud);">${mwEsc(activeEdObj.year)}</span>` : ""}
+                ${activeEdObj.note ? `<div style="margin-top:4px;color:var(--text-dim);">${mwEsc(activeEdObj.note)}</div>` : ""}
+              </div>
+              <button type="button" class="btn btn-sm btn-cyan" onclick="mwQuickAddTrack('${mwEsc(w._key)}')">+ 给此篇章加曲</button>
+            </div>
+          ` : ""}
+        </div>
+      ` : ""}
+
       ${scenesArr.length ? `
         <div class="mw-sec-box">
           <div class="mw-sec-hd"><span>SCENES // 经典名场面与声音锚点 (${scenesArr.length})</span></div>
@@ -33792,15 +33943,15 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
 
       <div class="mw-sec-box">
         <div class="mw-sec-hd">
-          <span>REC_LIST // 关联待录清单 (${w._reclist.length})</span>
+          <span>REC_LIST // 关联待录清单 (${activeEdObj ? `${visibleTracks.length} / ${w._reclist.length} · ${mwEsc(activeEdObj.title)}` : w._reclist.length})</span>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
             ${w._reclist.length ? `<button type="button" class="btn btn-sm" style="border-color:var(--yellow);color:var(--yellow);" ${mwFetchState.running ? "disabled" : ""} onclick="mwEnrichWorkTracksArtwork('${mwEsc(w._key)}')" title="按每首歌名与歌手单独联网抓取对应单曲/专辑封面、30 秒试听与 Apple Music 链接">匹配本片封面 / 试听 / AM</button>` : ""}
             <button type="button" class="btn btn-sm btn-cyan" onclick="mwQuickAddTrack('${mwEsc(w._key)}')">+ 为本片加待录曲</button>
             ${w._reclist.length ? `<button type="button" class="btn btn-sm btn-yellow" onclick="mwSendWorkToStudio('${mwEsc(w._key)}')">一键送去录音工坊排轨</button>` : ""}
           </div>
         </div>
-        ${w._reclist.length
-          ? w._reclist.map((t) => {
+        ${visibleTracks.length
+          ? visibleTracks.map((t) => {
               const tCov = t.cover_url || "";
               const safeTid = mwEsc(t.id || "");
               const safeKey = mwEsc(w._key);
@@ -33816,6 +33967,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
                         <span style="font-weight:700;color:var(--text);">${mwEsc(t.title)}</span>
                         ${t.artist ? `<span style="color:var(--text-dim);margin-left:6px;">- ${mwEsc(t.artist)}</span>` : ""}
                         ${t.work_role ? `<span style="margin-left:6px;padding:1px 5px;border:1px solid rgba(0,240,255,0.35);color:var(--cyan);font-size:10.5px;">${mwEsc(t.work_role)}</span>` : ""}
+                        ${t.work_edition ? `<span class="mw-ed-tag">${mwEsc(t.work_edition)}</span>` : ""}
                       </div>
                     </div>
                     <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
@@ -33829,7 +33981,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
                 </div>
               `;
             }).join("")
-          : `<div style="font-size:12px;color:var(--text-dim);padding:4px 0;">暂无关联待录曲目，可点击右上角「+ 为本片加待录曲」。</div>`
+          : `<div style="font-size:12px;color:var(--text-dim);padding:4px 0;">${activeEdObj ? `「${mwEsc(activeEdObj.title)}」暂无关联待录曲目，可点击上方「+ 给此篇章加曲」或切回全部版本。` : `暂无关联待录曲目，可点击右上角「+ 为本片加待录曲」。`}</div>`
         }
       </div>
 
@@ -34645,10 +34797,19 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     mwToast("已选用封面图，点击保存生效");
   };
 
+  window.mwSetDetailEdition = function (edKey) {
+    mwDetailEdition = edKey || "ALL";
+    if (!mwDetailKey) return;
+    const works = buildUnifiedWorks();
+    const w = works.find((x) => x._key === mwDetailKey);
+    if (w) renderDetailModalContent(w);
+  };
+
   window.mwOpenDetail = function (key) {
     const works = buildUnifiedWorks();
     const w = works.find((x) => x._key === key);
     if (!w) return;
+    if (mwDetailKey !== key) mwDetailEdition = "ALL";
     mwDetailKey = key;
     renderDetailModalContent(w);
     const detBody = document.getElementById("mwDetailModalBody");
@@ -34678,6 +34839,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     document.getElementById("mwFAlbumCover").value = workObj ? (workObj.album_cover_url || "") : "";
     document.getElementById("mwFNote").value = workObj ? (workObj.memory_note || "") : "";
     document.getElementById("mwFScenes").value = workObj ? (workObj.scenes || "") : "";
+    const edEl = document.getElementById("mwFEditions"); if (edEl) edEl.value = workObj ? formatEditionsText(workObj.editions) : "";
     const p1 = document.getElementById("mwPosterPicker"); if (p1) p1.style.display = "none";
     const p2 = document.getElementById("mwAlbumPicker"); if (p2) p2.style.display = "none";
     const delBtn = document.getElementById("mwBtnDelete");
@@ -34743,6 +34905,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
       album_cover_url: (document.getElementById("mwFAlbumCover")?.value || "").trim(),
       memory_note: (document.getElementById("mwFNote")?.value || "").trim(),
       scenes: (document.getElementById("mwFScenes")?.value || "").trim(),
+      editions: parseEditionsText(document.getElementById("mwFEditions")?.value || ""),
       updated_at: new Date().toISOString().slice(0, 10)
     };
     if (mwEditingId) {
@@ -34812,6 +34975,15 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     if (!title || !title.trim()) return;
     const artist = prompt("歌手 / 作曲家（可留空）：") || "";
     const role = prompt("曲目角色（如 主题曲 / 片头 OP / 片尾 ED / 插曲 / OST 配乐）：", "OST 配乐") || "";
+    const editionsArr = Array.isArray(w.editions) ? w.editions.filter((e) => e && e.title) : [];
+    let workEdition = "";
+    if (editionsArr.length) {
+      const activeEdObj = (mwDetailEdition && mwDetailEdition !== "ALL")
+        ? editionsArr.find((e) => e.id === mwDetailEdition || e.title === mwDetailEdition)
+        : null;
+      const defaultEd = activeEdObj ? activeEdObj.title : editionsArr[0].title;
+      workEdition = (prompt(`所属篇章/版本（可选，已有：${editionsArr.map((e) => e.title).join(" / ")}）：`, defaultEd) || "").trim();
+    }
     if (!Array.isArray(DB.recording_list)) DB.recording_list = [];
     let maxN = 0;
     DB.recording_list.forEach((x) => {
@@ -34826,6 +34998,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
       work_type: w.work_type || "电影",
       source_work: w.title,
       work_role: role.trim(),
+      work_edition: workEdition,
       list_name: `${w.title} OST 精选`,
       source_status: "待找无损",
       target_media: "媒介不限",
