@@ -27935,6 +27935,1064 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     { title: "Someday I'll Find My Way Home", artist: "Carole & Tuesday (Nai Br.XX & Celeina Ann)", dur_sec: 215, work_type: "动画", source_work: "Carole & Tuesday", work_role: "插曲", list_name: "Carole & Tuesday 火星书店歌单", target_media: "磁带 Cassette" }
   ];
 
+  const EXTRA_PACK_V4_WORKS = [
+    {
+        "id": "WRK-024",
+        "title": "若能与你共乘海浪之上",
+        "alt_titles": "Ride Your Wave, きみと、波にのれたら",
+        "work_type": "动画",
+        "curated_status": "策展中",
+        "year": "2019",
+        "region": "日本",
+        "director": "汤浅政明 · GENERATIONS from EXILE TRIBE / 大岛满",
+        "physical_video": "2019 汤浅政明夏日海浪奇幻爱情动画电影",
+        "poster_url": "",
+        "album_cover_url": "",
+        "poster_query": "Ride Your Wave 2019",
+        "album_query": "Brand New Story GENERATIONS from EXILE TRIBE",
+        "memory_note": "夏日海岸、冲浪与思念。《Brand New Story》在全片反复吟唱，是串联记忆与离别的声音钥匙，很适合放在夏日 MD 精选里。",
+        "scenes": "00:00:00 | 海岸夕阳与副歌合唱 | Brand New Story",
+        "updated_at": "2026-12-21"
+    },
+    {
+        "id": "WRK-025",
+        "title": "穿越时空的少女",
+        "alt_titles": "The Girl Who Leapt Through Time, 時をかける少女, 穿越时空的少年",
+        "work_type": "动画",
+        "curated_status": "书店常驻",
+        "year": "2006",
+        "region": "日本",
+        "director": "细田守 · 奥华子 / 吉田洁",
+        "physical_video": "细田守成名作 · 奥华子钢琴弹唱经典催泪神曲",
+        "poster_url": "",
+        "album_cover_url": "",
+        "poster_query": "The Girl Who Leapt Through Time",
+        "album_query": "ガーネット 奥華子",
+        "memory_note": "「我在未来等你。」奥华子的《ガーネット (石榴石)》与《変わらないもの (不变的事物)》是无数人青春期的夏末记忆。",
+        "scenes": "00:00:00 | 夕阳铁道口与奔跑 | ガーネット (Garnet)",
+        "updated_at": "2026-12-21"
+    },
+    {
+        "id": "WRK-026",
+        "title": "夏日大作战",
+        "alt_titles": "Summer Wars, サマーウォーズ",
+        "work_type": "动画",
+        "curated_status": "已成专柜",
+        "year": "2009",
+        "region": "日本",
+        "director": "细田守 · 山下达郎 / 松本晃彦",
+        "physical_video": "细田守 × 山下达郎盛夏家庭与赛博世界代表作",
+        "poster_url": "",
+        "album_cover_url": "",
+        "poster_query": "Summer Wars",
+        "album_query": "僕らの夏の夢 山下達郎",
+        "memory_note": "山下达郎献唱的《僕らの夏の夢》极具盛夏透明感，松本晃彦的弦乐交响《The Summer Wars》把大家族与 OZ 空间的气势推向顶点。",
+        "scenes": "00:00:00 | 盛夏乡间大宅与花札对决 | 僕らの夏の夢",
+        "updated_at": "2026-12-21"
+    },
+    {
+        "id": "WRK-027",
+        "title": "怪物之子",
+        "alt_titles": "The Boy and the Beast, バケモノの子",
+        "work_type": "动画",
+        "curated_status": "策展中",
+        "year": "2015",
+        "region": "日本",
+        "director": "细田守 · Mr.Children / 高木正胜",
+        "physical_video": "细田守师徒成长电影 · 高木正胜钢琴配乐与 Mr.Children 主题曲",
+        "poster_url": "",
+        "album_cover_url": "",
+        "poster_query": "The Boy and the Beast",
+        "album_query": "Starting Over Mr.Children",
+        "memory_note": "涩谷街巷与涩天街的双向奔赴。Mr.Children 的《Starting Over》情绪层次极为饱满，高木正胜的钢琴配乐也很耐听。",
+        "scenes": "00:00:00 | 涩谷十字路口与最终对决 | Starting Over",
+        "updated_at": "2026-12-21"
+    },
+    {
+        "id": "WRK-028",
+        "title": "未来的未来",
+        "alt_titles": "Mirai, 未来のミライ",
+        "work_type": "动画",
+        "curated_status": "策展中",
+        "year": "2018",
+        "region": "日本",
+        "director": "细田守 · 山下达郎 / 高木正胜",
+        "physical_video": "细田守家庭时空物语 · 山下达郎再度合作",
+        "poster_url": "",
+        "album_cover_url": "",
+        "poster_query": "Mirai 2018",
+        "album_query": "ミライのテーマ 山下達郎",
+        "memory_note": "山下达郎轻快明亮的《ミライのテーマ》和温暖的《うたのきしゃ》，最适合书店白昼轻松氛围循环。",
+        "scenes": "00:00:00 | 庭院奇幻穿梭与家庭日常 | ミライのテーマ",
+        "updated_at": "2026-12-21"
+    },
+    {
+        "id": "WRK-029",
+        "title": "龙和雀斑公主",
+        "alt_titles": "Belle, 竜とそばかすの姫",
+        "work_type": "动画",
+        "curated_status": "书店常驻",
+        "year": "2021",
+        "region": "日本",
+        "director": "细田守 · millennium parade × Belle (中村佳穗) / 岩崎太整",
+        "physical_video": "声音与虚拟世界主题动画 · 极具试音价值的宏大空间感与人声",
+        "poster_url": "",
+        "album_cover_url": "",
+        "poster_query": "Belle 2021",
+        "album_query": "U millennium parade Belle",
+        "memory_note": "常田大希操刀的《U》节奏爆发力极强，中村佳穗清澈又具穿透力的《歌よ》《はなればなれの君へ》是检验耳机人声与声场的绝佳曲目。",
+        "scenes": "00:05:00 | 虚拟世界 U 万人合唱开场 | U",
+        "updated_at": "2026-12-21"
+    },
+    {
+        "id": "WRK-030",
+        "title": "千年女优",
+        "alt_titles": "Millennium Actress, 千年女優",
+        "work_type": "动画",
+        "curated_status": "书店常驻",
+        "year": "2001",
+        "region": "日本",
+        "director": "今敏 · 平沢进",
+        "physical_video": "今敏 × 平沢进代表作 · 电子交响与戏梦人生",
+        "poster_url": "",
+        "album_cover_url": "",
+        "poster_query": "Millennium Actress",
+        "album_query": "ロタティオン LOTUS-2 平沢進",
+        "memory_note": "平沢进用宏大的合成器与合唱构建出跨越千年的奔跑蒙太奇。《ロタティオン (LOTUS-2)》几乎是日系动画电影史上最震撼的片尾曲之一。",
+        "scenes": "01:22:00 | 穿越时空奔向宇宙尽头 | ロタティオン (LOTUS-2)",
+        "updated_at": "2026-12-21"
+    },
+    {
+        "id": "WRK-031",
+        "title": "东京教父",
+        "alt_titles": "Tokyo Godfathers, 東京ゴッドファーザーズ",
+        "work_type": "动画",
+        "curated_status": "已成专柜",
+        "year": "2003",
+        "region": "日本",
+        "director": "今敏 · 铃木庆一 / 贝多芬",
+        "physical_video": "今敏冬夜东京温情奇迹 · 圣诞与复古都市氛围",
+        "poster_url": "",
+        "album_cover_url": "",
+        "poster_query": "Tokyo Godfathers",
+        "album_query": "Tokyo Godfathers Original Soundtrack Keiichi Suzuki",
+        "memory_note": "铃木庆一巧妙融入古典变奏与圣诞爵士小品，在雪夜新宿的流浪与重逢之间透着温暖的人情味。",
+        "scenes": "00:00:00 | 东京冬夜街头奇迹追逐 | No.9",
+        "updated_at": "2026-12-21"
+    },
+    {
+        "id": "WRK-032",
+        "title": "红辣椒",
+        "alt_titles": "Paprika, パプリカ",
+        "work_type": "动画",
+        "curated_status": "书店常驻",
+        "year": "2006",
+        "region": "日本",
+        "director": "今敏 · 平沢进",
+        "physical_video": "今敏梦境狂欢巅峰 · 平沢进电子迷幻神专",
+        "poster_url": "",
+        "album_cover_url": "",
+        "poster_query": "Paprika 2006",
+        "album_query": "白虎野の娘 平沢進",
+        "memory_note": "平沢进为梦境游行写下的《パレード》《白虎野の娘》《媒介野》，密度极高的电子与人声堆叠，用 DAT 或金属带收录极具冲击力。",
+        "scenes": "00:00:00 | 梦境百鬼夜行游行 | パレード (Parade)",
+        "updated_at": "2026-12-21"
+    },
+    {
+        "id": "WRK-033",
+        "title": "未麻的部屋",
+        "alt_titles": "Perfect Blue, パーフェクトブルー",
+        "work_type": "动画",
+        "curated_status": "已成专柜",
+        "year": "1997",
+        "region": "日本",
+        "director": "今敏 · 幾見雅博 / 吉田裕二 / 岩男润子",
+        "physical_video": "今敏长片处女作 · 90s 偶像流行与心理惊悚反差配乐",
+        "poster_url": "",
+        "album_cover_url": "",
+        "poster_query": "Perfect Blue",
+        "album_query": "Perfect Blue Original Soundtrack",
+        "memory_note": "一边是甜美清亮的 90 年代 J-Pop 偶像曲《愛の天使》，一边是压抑诡谲的心理惊悚弦乐《Mima's Theme》，反差张力堪称教科书。",
+        "scenes": "00:00:00 | 偶像舞台告别与虚实错乱 | 愛の天使",
+        "updated_at": "2026-12-21"
+    },
+    {
+        "id": "WRK-034",
+        "title": "阿基拉",
+        "alt_titles": "Akira, アキラ",
+        "work_type": "动画",
+        "curated_status": "书店常驻",
+        "year": "1988",
+        "region": "日本",
+        "director": "大友克洋 · 艺能山城组",
+        "physical_video": "赛博朋克与复古机能看板的灵魂图腾 · 极高动态打击乐试音圣经",
+        "poster_url": "",
+        "album_cover_url": "",
+        "poster_query": "Akira 1988",
+        "album_query": "Symphonic Suite Akira Geinoh Yamashirogumi",
+        "memory_note": "艺能山城组融合印尼甘美兰、日本太鼓与合成器的《Kaneda》《Requiem》，是与赛博 2077 看板气质 100% 契合的镇店母带。",
+        "scenes": "00:05:00 | 新东京高速红色摩托追逐 | Kaneda",
+        "updated_at": "2026-12-21"
+    },
+    {
+        "id": "WRK-035",
+        "title": "蒸汽男孩",
+        "alt_titles": "Steamboy, スチームボーイ",
+        "work_type": "动画",
+        "curated_status": "策展中",
+        "year": "2004",
+        "region": "日本",
+        "director": "大友克洋 · Steve Jablonsky",
+        "physical_video": "大友克洋蒸汽朋克巨制 · 宏大交响管弦原声",
+        "poster_url": "",
+        "album_cover_url": "",
+        "poster_query": "Steamboy",
+        "album_query": "Steamboy Original Soundtrack Steve Jablonsky",
+        "memory_note": "Steve Jablonsky 谱写的伦敦交响管弦乐，极具工业史诗感与机械轰鸣层次，适合用座机音箱体验大场面。",
+        "scenes": "00:00:00 | 蒸汽城起航与机械运转 | Steamroller",
+        "updated_at": "2026-12-21"
+    },
+    {
+        "id": "WRK-036",
+        "title": "遗迹守护者",
+        "alt_titles": "Spriggan, スプリガン",
+        "work_type": "动画",
+        "curated_status": "策展中",
+        "year": "1998",
+        "region": "日本",
+        "director": "川崎博嗣 (大友克洋监修) · 配岛邦明",
+        "physical_video": "90 年代末硬核作画动作剧场版 · 冷峻工业电子配乐",
+        "poster_url": "",
+        "album_cover_url": "",
+        "poster_query": "Spriggan 1998",
+        "album_query": "Spriggan Original Soundtrack Kuniaki Haishima",
+        "memory_note": "配岛邦明打造的神秘古代遗迹氛围与高速动作鼓点，充满世纪末科幻电影的厚重感。",
+        "scenes": "00:00:00 | 亚拉腊山遗迹与特种作战 | Spriggan Main Title",
+        "updated_at": "2026-12-21"
+    },
+    {
+        "id": "WRK-037",
+        "title": "机器人嘉年华",
+        "alt_titles": "Robot Carnival, ロボット・カーニバル",
+        "work_type": "动画",
+        "curated_status": "策展中",
+        "year": "1987",
+        "region": "日本",
+        "director": "大友克洋 / 北久保弘之 / 森本晃司等 · 久石让",
+        "physical_video": "1987 殿堂级九段短篇合集 · 久石让早期合成器与交响原声",
+        "poster_url": "",
+        "album_cover_url": "",
+        "poster_query": "Robot Carnival",
+        "album_query": "Robot Carnival Original Soundtrack Joe Hisaishi",
+        "memory_note": "久石让操刀的 80 年代复古电子交响原声，既有诡谲机械律动也有浪漫抒情，非常契合 80s 随身听/磁带黄金年代。",
+        "scenes": "00:00:00 | 沙漠行进的巨大机器嘉年华 | Opening",
+        "updated_at": "2026-12-21"
+    },
+    {
+        "id": "WRK-038",
+        "title": "回忆三部曲",
+        "alt_titles": "Memories, メモリーズ",
+        "work_type": "动画",
+        "curated_status": "书店常驻",
+        "year": "1995",
+        "region": "日本",
+        "director": "大友克洋 / 森本晃司 / 冈村天斋 · 菅野洋子 / 三宅纯 / 长嶌寛幸",
+        "physical_video": "《她的回忆》《最臭兵器》《大炮之街》· 菅野洋子歌剧与三宅纯爵士神配乐",
+        "poster_url": "",
+        "album_cover_url": "",
+        "poster_query": "Memories 1995",
+        "album_query": "Memories Original Soundtrack Yoko Kanno",
+        "memory_note": "《她的回忆》里菅野洋子化用普契尼歌剧《蝴蝶夫人》与空灵电子声景，营造出太空歌剧史上最迷人又孤寂的幻梦。",
+        "scenes": "00:00:00 | 玫瑰太空船内的歌剧幻影 | Magnetic Rose",
+        "updated_at": "2026-12-21"
+    },
+    {
+        "id": "WRK-039",
+        "title": "新世纪福音战士",
+        "alt_titles": "EVA, Neon Genesis Evangelion, 新世紀エヴァンゲリオン",
+        "work_type": "动画",
+        "curated_status": "书店常驻",
+        "year": "1995",
+        "region": "日本",
+        "director": "庵野秀明 · 鹭巢诗郎 / 高桥洋子 / 宇多田光",
+        "physical_video": "动画史上最伟大的声音资产库之一 · 磁带/DAT/MD 必收",
+        "poster_url": "",
+        "album_cover_url": "",
+        "poster_query": "Neon Genesis Evangelion",
+        "album_query": "残酷な天使のテーゼ 高橋洋子",
+        "memory_note": "真嗣手里的 DAT 随身听本身就是无数人对复古音频的启蒙。从《残酷天使的行动纲领》到《Komm, süsser Tod》与宇多田光《One Last Kiss》，每一首都是镇店级存在。",
+        "scenes": "00:00:00 | 经典片头快切与铜管齐鸣 | 残酷な天使のテーゼ\n01:05:00 | 人类补完与钢琴前奏 | Komm, süsser Tod",
+        "updated_at": "2026-12-21"
+    },
+    {
+        "id": "WRK-040",
+        "title": "攻壳机动队",
+        "alt_titles": "Ghost in the Shell, GHOST IN THE SHELL 攻殻機動隊",
+        "work_type": "动画",
+        "curated_status": "书店常驻",
+        "year": "1995",
+        "region": "日本",
+        "director": "押井守 · 川井宪次",
+        "physical_video": "赛博朋克美学与配乐巅峰 · 必录 DAT / 金属带试音神专",
+        "poster_url": "",
+        "album_cover_url": "",
+        "poster_query": "Ghost in the Shell 1995",
+        "album_query": "Making of Cyborg Kenji Kawai",
+        "memory_note": "川井宪次的《Making of Cyborg》用民谣合唱与冰冷合成器定格了 90 年代新香港赛博雨夜，也是《NOW_看板》最具精神共鸣的一张原声。",
+        "scenes": "00:03:00 | 义体制造片头与冷冽女声合唱 | Making of Cyborg",
+        "updated_at": "2026-12-21"
+    },
+    {
+        "id": "WRK-041",
+        "title": "人狼 JIN-ROH",
+        "alt_titles": "Jin-Roh: The Wolf Brigade, 人狼, 人浪",
+        "work_type": "动画",
+        "curated_status": "已成专柜",
+        "year": "1999",
+        "region": "日本",
+        "director": "冲浦启之 (押井守剧本) · 沟口肇",
+        "physical_video": "硬派写实动画巅峰 · 沟口肇沉郁大提琴与管弦乐",
+        "poster_url": "",
+        "album_cover_url": "",
+        "poster_query": "Jin-Roh The Wolf Brigade",
+        "album_query": "Jin-Roh Original Soundtrack Hajime Mizoguchi",
+        "memory_note": "沟口肇的弦乐与《Grace - Jinroh Main Theme》自带深沉宿命感，低音提琴与大提琴质感极适合中低频温润的模拟磁带。",
+        "scenes": "00:00:00 | 战后东京街头与地下水道 | Grace - Jinroh Main Theme",
+        "updated_at": "2026-12-21"
+    },
+    {
+        "id": "WRK-042",
+        "title": "空中杀手",
+        "alt_titles": "The Sky Crawlers, スカイ・クロラ",
+        "work_type": "动画",
+        "curated_status": "策展中",
+        "year": "2008",
+        "region": "日本",
+        "director": "押井守 · 川井宪次 / 绚香",
+        "physical_video": "押井守 × 川井宪次苍凉空战美学",
+        "poster_url": "",
+        "album_cover_url": "",
+        "poster_query": "The Sky Crawlers",
+        "album_query": "The Sky Crawlers Original Soundtrack Kenji Kawai",
+        "memory_note": "川井宪次的空灵弦乐与螺旋桨轰鸣交织出永恒少年的孤寂，绚香献唱的主题曲《今夜も星に抱かれて…》余韵悠长。",
+        "scenes": "00:00:00 | 阴云高空与静谧基地 | Main Theme (The Sky Crawlers)",
+        "updated_at": "2026-12-21"
+    },
+    {
+        "id": "WRK-043",
+        "title": "你的名字",
+        "alt_titles": "Your Name., 君の名は。",
+        "work_type": "动画",
+        "curated_status": "已成专柜",
+        "year": "2016",
+        "region": "日本",
+        "director": "新海诚 · RADWIMPS",
+        "physical_video": "新海诚 × RADWIMPS 现象级国民原声专辑",
+        "poster_url": "",
+        "album_cover_url": "",
+        "poster_query": "Your Name 2016",
+        "album_query": "君の名は RADWIMPS",
+        "memory_note": "整张专辑几乎就是电影本身的声音剧本。《前前前世》《スパークル》《なんでもないや》和纯钢琴《三葉のテーマ》非常适合做成一整张 74 分钟 MD。",
+        "scenes": "00:00:00 | 彗星划破夜空与黄昏之时 | スパークル (Sparkle)",
+        "updated_at": "2026-12-21"
+    },
+    {
+        "id": "WRK-044",
+        "title": "天气之子",
+        "alt_titles": "Weathering with You, 天気の子",
+        "work_type": "动画",
+        "curated_status": "已成专柜",
+        "year": "2019",
+        "region": "日本",
+        "director": "新海诚 · RADWIMPS feat. 三浦透子",
+        "physical_video": "东京雨夜与云端阳光 · 高动态人声合唱与电子摇滚",
+        "poster_url": "",
+        "album_cover_url": "",
+        "poster_query": "Weathering with You",
+        "album_query": "天気の子 RADWIMPS",
+        "memory_note": "雨声贯穿全片，三浦透子清冷通透的《グランドエスケープ》在突破云层那一刻极具震撼力。",
+        "scenes": "00:00:00 | 突破积雨云与晴天祈愿 | グランドエスケープ (Grand Escape)",
+        "updated_at": "2026-12-21"
+    },
+    {
+        "id": "WRK-045",
+        "title": "千与千寻",
+        "alt_titles": "Spirited Away, 千と千尋の神隠し",
+        "work_type": "动画",
+        "curated_status": "书店常驻",
+        "year": "2001",
+        "region": "日本",
+        "director": "宫崎骏 · 久石让 / 木村弓",
+        "physical_video": "吉卜力最经典常驻专柜 · 久石让钢琴与交响代表作",
+        "poster_url": "",
+        "album_cover_url": "",
+        "poster_query": "Spirited Away",
+        "album_query": "千と千尋の神隠し サウンドトラック 久石譲",
+        "memory_note": "《那个夏天 (One Summer's Day)》第一声钢琴落下就是时光静止。《いつも何度でも》与《第六站》极适合温暖的书店下午。",
+        "scenes": "00:00:00 | 穿过隧道与海上电车 | One Summer's Day / The Sixth Station",
+        "updated_at": "2026-12-21"
+    },
+    {
+        "id": "WRK-046",
+        "title": "幽灵公主",
+        "alt_titles": "Princess Mononoke, もののけ姫",
+        "work_type": "动画",
+        "curated_status": "已成专柜",
+        "year": "1997",
+        "region": "日本",
+        "director": "宫崎骏 · 久石让 / 米良美一",
+        "physical_video": "吉卜力宏大史诗交响 · 久石让最具重量感的原声之一",
+        "poster_url": "",
+        "album_cover_url": "",
+        "poster_query": "Princess Mononoke",
+        "album_query": "もののけ姫 サウンドトラック 久石譲",
+        "memory_note": "开篇《アシタカせっき》的弦乐齐奏气象万千，米良美一假声男高音演绎的《もののけ姫》空灵神秘。",
+        "scenes": "00:00:00 | 远古森林与麒麟兽降临 | アシタカせっき (Legend of Ashitaka)",
+        "updated_at": "2026-12-21"
+    },
+    {
+        "id": "WRK-047",
+        "title": "天空之城",
+        "alt_titles": "Castle in the Sky, 天空の城ラピュタ",
+        "work_type": "动画",
+        "curated_status": "书店常驻",
+        "year": "1986",
+        "region": "日本",
+        "director": "宫崎骏 · 久石让 / 井上杏美",
+        "physical_video": "吉卜力黄金时代起点 · 伴随无数人长大的旋律",
+        "poster_url": "",
+        "album_cover_url": "",
+        "poster_query": "Castle in the Sky",
+        "album_query": "君をのせて 天空の城ラピュタ 井上あずみ",
+        "memory_note": "井上杏美演唱的《君をのせて (伴随着你)》与小号独奏《ハトと少年》，自带 80 年代模拟录音的纯净温暖。",
+        "scenes": "00:00:00 | 清晨鸽群飞过矿山小镇 | 君をのせて (Carrying You)",
+        "updated_at": "2026-12-21"
+    },
+    {
+        "id": "WRK-048",
+        "title": "风之谷",
+        "alt_titles": "Nausicaä of the Valley of the Wind, 風の谷のナウシカ",
+        "work_type": "动画",
+        "curated_status": "已成专柜",
+        "year": "1984",
+        "region": "日本",
+        "director": "宫崎骏 · 久石让 / 安田成美",
+        "physical_video": "宫崎骏 × 久石让传奇合作起点 · 80 年代复古合成器",
+        "poster_url": "",
+        "album_cover_url": "",
+        "poster_query": "Nausicaa of the Valley of the Wind",
+        "album_query": "風の谷のナウシカ 久石譲",
+        "memory_note": "久石让在 1984 年用模拟合成器与交响打造的传奇原声，《ナウシカ・レクイエム》童声哼唱令人过耳难忘。",
+        "scenes": "00:00:00 | 腐海滑翔与金色草原 | ナウシカ・レクイエム",
+        "updated_at": "2026-12-21"
+    },
+    {
+        "id": "WRK-049",
+        "title": "龙猫",
+        "alt_titles": "My Neighbor Totoro, となりのトトロ",
+        "work_type": "动画",
+        "curated_status": "书店常驻",
+        "year": "1988",
+        "region": "日本",
+        "director": "宫崎骏 · 久石让 / 井上杏美",
+        "physical_video": "治愈系常驻标配 · 适合书店亲子/白昼轻松循环",
+        "poster_url": "",
+        "album_cover_url": "",
+        "poster_query": "My Neighbor Totoro",
+        "album_query": "となりのトトロ 久石譲",
+        "memory_note": "《风之甬道 (風のとおり道)》轻柔得像穿过稻田的夏风，几乎是任何音频设备上听都无比舒服的治愈曲。",
+        "scenes": "00:00:00 | 雨夜公交站与大龙猫 | 風のとおり道 (Path of the Wind)",
+        "updated_at": "2026-12-21"
+    },
+    {
+        "id": "WRK-050",
+        "title": "起风了",
+        "alt_titles": "The Wind Rises, 風立ちぬ",
+        "work_type": "动画",
+        "curated_status": "已成专柜",
+        "year": "2013",
+        "region": "日本",
+        "director": "宫崎骏 · 久石让 / 荒井由实 (松任谷由实)",
+        "physical_video": "昭和怀旧手风琴/曼陀林与荒井由实经典名曲《ひこうき雲》",
+        "poster_url": "",
+        "album_cover_url": "",
+        "poster_query": "The Wind Rises",
+        "album_query": "ひこうき雲 荒井由実",
+        "memory_note": "久石让用手风琴与巴拉莱卡琴谱出轻盈忧伤的飞行梦，片尾响起荒井由实 1973 年的《ひこうき雲》堪称神来之笔。",
+        "scenes": "00:00:00 | 纸飞机与晴空云迹 | ひこうき雲 (Vapor Trail)",
+        "updated_at": "2026-12-21"
+    },
+    {
+        "id": "WRK-051",
+        "title": "哈尔的移动城堡",
+        "alt_titles": "Howl's Moving Castle, ハウルの動く城",
+        "work_type": "动画",
+        "curated_status": "书店常驻",
+        "year": "2004",
+        "region": "日本",
+        "director": "宫崎骏 · 久石让 / 倍赏千惠子",
+        "physical_video": "华尔兹经典原声 · 音乐书店最受欢迎的试听曲之一",
+        "poster_url": "",
+        "album_cover_url": "",
+        "poster_query": "Howl's Moving Castle",
+        "album_query": "人生のメリーゴーランド 久石譲",
+        "memory_note": "《人生的旋转木马 (Merry-Go-Round of Life)》是一首听过一遍就永远忘不掉的三拍子华尔兹，黑胶/磁带/CD 都很值得收藏。",
+        "scenes": "00:12:00 | 空中漫步与移动城堡 | 人生のメリーゴーランド",
+        "updated_at": "2026-12-21"
+    },
+    {
+        "id": "WRK-052",
+        "title": "灌篮高手",
+        "alt_titles": "SLAM DUNK, スラムダンク, The First Slam Dunk",
+        "work_type": "动画",
+        "curated_status": "书店常驻",
+        "year": "1993",
+        "region": "日本",
+        "director": "井上雄彦 · BAAD / WANDS / 大黑摩季 / The Birthday / 10-FEET",
+        "physical_video": "90s TV 热血回忆杀 + 2022 剧场版现代摇滚双时代神专",
+        "poster_url": "",
+        "album_cover_url": "",
+        "poster_query": "The First Slam Dunk",
+        "album_query": "世界が終るまでは WANDS",
+        "memory_note": "横跨 30 年的青春图腾：TV 版有《好想大声说爱你》《直到世界的尽头》《只凝视着你》，剧场版有 The Birthday《LOVE ROCKETS》和 10-FEET《第ゼロ感》。",
+        "scenes": "00:00:00 | 湘北五虎集结与绝杀时刻 | 世界が終るまでは… / 第ゼロ感",
+        "updated_at": "2026-12-21"
+    }
+];
+
+  const EXTRA_PACK_V4_TRACKS = [
+    {
+        "title": "Brand New Story",
+        "artist": "GENERATIONS from EXILE TRIBE",
+        "dur_sec": 215,
+        "work_type": "动画",
+        "source_work": "若能与你共乘海浪之上",
+        "work_role": "主题曲",
+        "list_name": "汤浅政明 / 细田守剧场版精选",
+        "target_media": "MD"
+    },
+    {
+        "title": "ガーネット (Garnet)",
+        "artist": "奥华子 (Hanako Oku)",
+        "dur_sec": 318,
+        "work_type": "动画",
+        "source_work": "穿越时空的少女",
+        "work_role": "主题曲",
+        "list_name": "汤浅政明 / 细田守剧场版精选",
+        "target_media": "磁带 Cassette"
+    },
+    {
+        "title": "変わらないもの (不变的事物)",
+        "artist": "奥华子 (Hanako Oku)",
+        "dur_sec": 274,
+        "work_type": "动画",
+        "source_work": "穿越时空的少女",
+        "work_role": "插曲",
+        "list_name": "汤浅政明 / 细田守剧场版精选",
+        "target_media": "磁带 Cassette"
+    },
+    {
+        "title": "僕らの夏の夢",
+        "artist": "山下达郎 (Tatsuro Yamashita)",
+        "dur_sec": 304,
+        "work_type": "动画",
+        "source_work": "夏日大作战",
+        "work_role": "主题曲",
+        "list_name": "汤浅政明 / 细田守剧场版精选",
+        "target_media": "MD"
+    },
+    {
+        "title": "The Summer Wars",
+        "artist": "松本晃彦 (Akihiko Matsumoto)",
+        "dur_sec": 235,
+        "work_type": "动画",
+        "source_work": "夏日大作战",
+        "work_role": "OST 配乐",
+        "list_name": "汤浅政明 / 细田守剧场版精选",
+        "target_media": "MD"
+    },
+    {
+        "title": "Starting Over",
+        "artist": "Mr.Children",
+        "dur_sec": 299,
+        "work_type": "动画",
+        "source_work": "怪物之子",
+        "work_role": "主题曲",
+        "list_name": "汤浅政明 / 细田守剧场版精选",
+        "target_media": "MD"
+    },
+    {
+        "title": "ミライのテーマ",
+        "artist": "山下达郎 (Tatsuro Yamashita)",
+        "dur_sec": 258,
+        "work_type": "动画",
+        "source_work": "未来的未来",
+        "work_role": "片头 OP",
+        "list_name": "汤浅政明 / 细田守剧场版精选",
+        "target_media": "MD"
+    },
+    {
+        "title": "うたのきしゃ",
+        "artist": "山下达郎 (Tatsuro Yamashita)",
+        "dur_sec": 275,
+        "work_type": "动画",
+        "source_work": "未来的未来",
+        "work_role": "片尾 ED",
+        "list_name": "汤浅政明 / 细田守剧场版精选",
+        "target_media": "MD"
+    },
+    {
+        "title": "U",
+        "artist": "millennium parade × Belle (中村佳穗)",
+        "dur_sec": 191,
+        "work_type": "动画",
+        "source_work": "龙和雀斑公主",
+        "work_role": "主题曲",
+        "list_name": "龙和雀斑公主 / Belle 试音精选",
+        "target_media": "DAT"
+    },
+    {
+        "title": "歌よ (Gales of Song)",
+        "artist": "Belle (中村佳穗)",
+        "dur_sec": 239,
+        "work_type": "动画",
+        "source_work": "龙和雀斑公主",
+        "work_role": "插曲",
+        "list_name": "龙和雀斑公主 / Belle 试音精选",
+        "target_media": "DAT"
+    },
+    {
+        "title": "はなればなれの君へ (A Million Miles Away)",
+        "artist": "Belle (中村佳穗)",
+        "dur_sec": 480,
+        "work_type": "动画",
+        "source_work": "龙和雀斑公主",
+        "work_role": "插曲",
+        "list_name": "龙和雀斑公主 / Belle 试音精选",
+        "target_media": "DAT"
+    },
+    {
+        "title": "ロタティオン (LOTUS-2)",
+        "artist": "平沢进 (Susumu Hirasawa)",
+        "dur_sec": 285,
+        "work_type": "动画",
+        "source_work": "千年女优",
+        "work_role": "主题曲",
+        "list_name": "今敏 × 平沢进 梦境磁带",
+        "target_media": "磁带 Cassette"
+    },
+    {
+        "title": "Run (Millennium Actress)",
+        "artist": "平沢进 (Susumu Hirasawa)",
+        "dur_sec": 215,
+        "work_type": "动画",
+        "source_work": "千年女优",
+        "work_role": "OST 配乐",
+        "list_name": "今敏 × 平沢进 梦境磁带",
+        "target_media": "磁带 Cassette"
+    },
+    {
+        "title": "No.9 (Tokyo Godfathers)",
+        "artist": "铃木庆一 (Keiichi Suzuki)",
+        "dur_sec": 200,
+        "work_type": "动画",
+        "source_work": "东京教父",
+        "work_role": "主题曲",
+        "list_name": "今敏 × 平沢进 梦境磁带",
+        "target_media": "磁带 Cassette"
+    },
+    {
+        "title": "パレード (Parade)",
+        "artist": "平沢进 (Susumu Hirasawa)",
+        "dur_sec": 345,
+        "work_type": "动画",
+        "source_work": "红辣椒",
+        "work_role": "插曲",
+        "list_name": "今敏 × 平沢进 梦境磁带",
+        "target_media": "DAT"
+    },
+    {
+        "title": "白虎野の娘",
+        "artist": "平沢进 (Susumu Hirasawa)",
+        "dur_sec": 287,
+        "work_type": "动画",
+        "source_work": "红辣椒",
+        "work_role": "主题曲",
+        "list_name": "今敏 × 平沢进 梦境磁带",
+        "target_media": "DAT"
+    },
+    {
+        "title": "媒介野",
+        "artist": "平沢进 (Susumu Hirasawa)",
+        "dur_sec": 195,
+        "work_type": "动画",
+        "source_work": "红辣椒",
+        "work_role": "OST 配乐",
+        "list_name": "今敏 × 平沢进 梦境磁带",
+        "target_media": "DAT"
+    },
+    {
+        "title": "愛の天使 (Angel of Love)",
+        "artist": "M-VOICE / 岩男润子",
+        "dur_sec": 270,
+        "work_type": "动画",
+        "source_work": "未麻的部屋",
+        "work_role": "插曲",
+        "list_name": "今敏 × 平沢进 梦境磁带",
+        "target_media": "磁带 Cassette"
+    },
+    {
+        "title": "Mima's Theme",
+        "artist": "幾見雅博 / 吉田裕二",
+        "dur_sec": 198,
+        "work_type": "动画",
+        "source_work": "未麻的部屋",
+        "work_role": "OST 配乐",
+        "list_name": "今敏 × 平沢进 梦境磁带",
+        "target_media": "磁带 Cassette"
+    },
+    {
+        "title": "Kaneda",
+        "artist": "艺能山城组 (Geinoh Yamashirogumi)",
+        "dur_sec": 190,
+        "work_type": "动画",
+        "source_work": "阿基拉",
+        "work_role": "OST 配乐",
+        "list_name": "大友克洋 / 赛博经典母带",
+        "target_media": "DAT"
+    },
+    {
+        "title": "Requiem (AKIRA)",
+        "artist": "艺能山城组 (Geinoh Yamashirogumi)",
+        "dur_sec": 860,
+        "work_type": "动画",
+        "source_work": "阿基拉",
+        "work_role": "OST 配乐",
+        "list_name": "大友克洋 / 赛博经典母带",
+        "target_media": "DAT"
+    },
+    {
+        "title": "Tetsuo",
+        "artist": "艺能山城组 (Geinoh Yamashirogumi)",
+        "dur_sec": 618,
+        "work_type": "动画",
+        "source_work": "阿基拉",
+        "work_role": "OST 配乐",
+        "list_name": "大友克洋 / 赛博经典母带",
+        "target_media": "DAT"
+    },
+    {
+        "title": "Steamboy Main Theme",
+        "artist": "Steve Jablonsky",
+        "dur_sec": 240,
+        "work_type": "动画",
+        "source_work": "蒸汽男孩",
+        "work_role": "主题曲",
+        "list_name": "大友克洋 / 赛博经典母带",
+        "target_media": "DAT"
+    },
+    {
+        "title": "Spriggan Main Title",
+        "artist": "配岛邦明 (Kuniaki Haishima)",
+        "dur_sec": 210,
+        "work_type": "动画",
+        "source_work": "遗迹守护者",
+        "work_role": "主题曲",
+        "list_name": "大友克洋 / 赛博经典母带",
+        "target_media": "DAT"
+    },
+    {
+        "title": "Robot Carnival Opening",
+        "artist": "久石让 (Joe Hisaishi)",
+        "dur_sec": 255,
+        "work_type": "动画",
+        "source_work": "机器人嘉年华",
+        "work_role": "片头 OP",
+        "list_name": "大友克洋 / 赛博经典母带",
+        "target_media": "磁带 Cassette"
+    },
+    {
+        "title": "Magnetic Rose (彼女の想いで)",
+        "artist": "菅野洋子 (Yoko Kanno)",
+        "dur_sec": 320,
+        "work_type": "动画",
+        "source_work": "回忆三部曲",
+        "work_role": "OST 配乐",
+        "list_name": "大友克洋 / 赛博经典母带",
+        "target_media": "DAT"
+    },
+    {
+        "title": "残酷な天使のテーゼ",
+        "artist": "高桥洋子 (Yoko Takahashi)",
+        "dur_sec": 245,
+        "work_type": "动画",
+        "source_work": "新世纪福音战士",
+        "work_role": "片头 OP",
+        "list_name": "EVA / 攻壳 赛博镇店带",
+        "target_media": "DAT"
+    },
+    {
+        "title": "Komm, süsser Tod",
+        "artist": "ARIANNE / 鹭巢诗郎",
+        "dur_sec": 462,
+        "work_type": "动画",
+        "source_work": "新世纪福音战士",
+        "work_role": "插曲",
+        "list_name": "EVA / 攻壳 赛博镇店带",
+        "target_media": "DAT"
+    },
+    {
+        "title": "One Last Kiss",
+        "artist": "宇多田光 (Hikaru Utada)",
+        "dur_sec": 252,
+        "work_type": "动画",
+        "source_work": "新世纪福音战士",
+        "work_role": "主题曲",
+        "list_name": "EVA / 攻壳 赛博镇店带",
+        "target_media": "MD"
+    },
+    {
+        "title": "Making of Cyborg (傀儡谣)",
+        "artist": "川井宪次 (Kenji Kawai)",
+        "dur_sec": 269,
+        "work_type": "动画",
+        "source_work": "攻壳机动队",
+        "work_role": "主题曲",
+        "list_name": "EVA / 攻壳 赛博镇店带",
+        "target_media": "DAT"
+    },
+    {
+        "title": "Floating Museum",
+        "artist": "川井宪次 (Kenji Kawai)",
+        "dur_sec": 304,
+        "work_type": "动画",
+        "source_work": "攻壳机动队",
+        "work_role": "OST 配乐",
+        "list_name": "EVA / 攻壳 赛博镇店带",
+        "target_media": "DAT"
+    },
+    {
+        "title": "Grace - Jinroh Main Theme",
+        "artist": "沟口肇 (Hajime Mizoguchi)",
+        "dur_sec": 285,
+        "work_type": "动画",
+        "source_work": "人狼 JIN-ROH",
+        "work_role": "主题曲",
+        "list_name": "EVA / 攻壳 赛博镇店带",
+        "target_media": "磁带 Cassette"
+    },
+    {
+        "title": "今夜も星に抱かれて…",
+        "artist": "绚香 (Ayaka)",
+        "dur_sec": 252,
+        "work_type": "动画",
+        "source_work": "空中杀手",
+        "work_role": "主题曲",
+        "list_name": "EVA / 攻壳 赛博镇店带",
+        "target_media": "MD"
+    },
+    {
+        "title": "The Sky Crawlers Main Theme",
+        "artist": "川井宪次 (Kenji Kawai)",
+        "dur_sec": 230,
+        "work_type": "动画",
+        "source_work": "空中杀手",
+        "work_role": "OST 配乐",
+        "list_name": "EVA / 攻壳 赛博镇店带",
+        "target_media": "MD"
+    },
+    {
+        "title": "前前前世 (movie ver.)",
+        "artist": "RADWIMPS",
+        "dur_sec": 285,
+        "work_type": "动画",
+        "source_work": "你的名字",
+        "work_role": "主题曲",
+        "list_name": "新海诚 × RADWIMPS 精选",
+        "target_media": "MD"
+    },
+    {
+        "title": "スパークル (Sparkle)",
+        "artist": "RADWIMPS",
+        "dur_sec": 534,
+        "work_type": "动画",
+        "source_work": "你的名字",
+        "work_role": "插曲",
+        "list_name": "新海诚 × RADWIMPS 精选",
+        "target_media": "MD"
+    },
+    {
+        "title": "なんでもないや (Nandemonaiya)",
+        "artist": "RADWIMPS",
+        "dur_sec": 344,
+        "work_type": "动画",
+        "source_work": "你的名字",
+        "work_role": "片尾 ED",
+        "list_name": "新海诚 × RADWIMPS 精选",
+        "target_media": "MD"
+    },
+    {
+        "title": "愛にできることはまだあるかい",
+        "artist": "RADWIMPS",
+        "dur_sec": 414,
+        "work_type": "动画",
+        "source_work": "天气之子",
+        "work_role": "主题曲",
+        "list_name": "新海诚 × RADWIMPS 精选",
+        "target_media": "MD"
+    },
+    {
+        "title": "グランドエスケープ (Grand Escape)",
+        "artist": "RADWIMPS feat. 三浦透子",
+        "dur_sec": 339,
+        "work_type": "动画",
+        "source_work": "天气之子",
+        "work_role": "插曲",
+        "list_name": "新海诚 × RADWIMPS 精选",
+        "target_media": "MD"
+    },
+    {
+        "title": "One Summer's Day (あの夏へ)",
+        "artist": "久石让 (Joe Hisaishi)",
+        "dur_sec": 190,
+        "work_type": "动画",
+        "source_work": "千与千寻",
+        "work_role": "主题曲",
+        "list_name": "吉卜力 × 久石让 温暖书店带",
+        "target_media": "磁带 Cassette"
+    },
+    {
+        "title": "いつも何度でも (Always with Me)",
+        "artist": "木村弓 (Youmi Kimura)",
+        "dur_sec": 215,
+        "work_type": "动画",
+        "source_work": "千与千寻",
+        "work_role": "片尾 ED",
+        "list_name": "吉卜力 × 久石让 温暖书店带",
+        "target_media": "磁带 Cassette"
+    },
+    {
+        "title": "アシタカせっき (Legend of Ashitaka)",
+        "artist": "久石让 (Joe Hisaishi)",
+        "dur_sec": 324,
+        "work_type": "动画",
+        "source_work": "幽灵公主",
+        "work_role": "OST 配乐",
+        "list_name": "吉卜力 × 久石让 温暖书店带",
+        "target_media": "DAT"
+    },
+    {
+        "title": "もののけ姫 (Princess Mononoke)",
+        "artist": "米良美一 (Yoshikazu Mera)",
+        "dur_sec": 212,
+        "work_type": "动画",
+        "source_work": "幽灵公主",
+        "work_role": "主题曲",
+        "list_name": "吉卜力 × 久石让 温暖书店带",
+        "target_media": "DAT"
+    },
+    {
+        "title": "君をのせて (Carrying You)",
+        "artist": "井上杏美 (Azumi Inoue)",
+        "dur_sec": 199,
+        "work_type": "动画",
+        "source_work": "天空之城",
+        "work_role": "主题曲",
+        "list_name": "吉卜力 × 久石让 温暖书店带",
+        "target_media": "磁带 Cassette"
+    },
+    {
+        "title": "ナウシカ・レクイエム",
+        "artist": "久石让 (Joe Hisaishi)",
+        "dur_sec": 175,
+        "work_type": "动画",
+        "source_work": "风之谷",
+        "work_role": "OST 配乐",
+        "list_name": "吉卜力 × 久石让 温暖书店带",
+        "target_media": "磁带 Cassette"
+    },
+    {
+        "title": "風のとおり道 (Path of the Wind)",
+        "artist": "久石让 (Joe Hisaishi)",
+        "dur_sec": 195,
+        "work_type": "动画",
+        "source_work": "龙猫",
+        "work_role": "OST 配乐",
+        "list_name": "吉卜力 × 久石让 温暖书店带",
+        "target_media": "磁带 Cassette"
+    },
+    {
+        "title": "ひこうき雲 (Vapor Trail)",
+        "artist": "荒井由实 (Yumi Arai)",
+        "dur_sec": 203,
+        "work_type": "动画",
+        "source_work": "起风了",
+        "work_role": "主题曲",
+        "list_name": "吉卜力 × 久石让 温暖书店带",
+        "target_media": "磁带 Cassette"
+    },
+    {
+        "title": "人生のメリーゴーランド (Merry-Go-Round of Life)",
+        "artist": "久石让 (Joe Hisaishi)",
+        "dur_sec": 311,
+        "work_type": "动画",
+        "source_work": "哈尔的移动城堡",
+        "work_role": "主题曲",
+        "list_name": "吉卜力 × 久石让 温暖书店带",
+        "target_media": "磁带 Cassette"
+    },
+    {
+        "title": "君が好きだと叫びたい",
+        "artist": "BAAD",
+        "dur_sec": 230,
+        "work_type": "动画",
+        "source_work": "灌篮高手",
+        "work_role": "片头 OP",
+        "list_name": "灌篮高手 青春摇滚带",
+        "target_media": "磁带 Cassette"
+    },
+    {
+        "title": "世界が終るまでは…",
+        "artist": "WANDS",
+        "dur_sec": 314,
+        "work_type": "动画",
+        "source_work": "灌篮高手",
+        "work_role": "片尾 ED",
+        "list_name": "灌篮高手 青春摇滚带",
+        "target_media": "磁带 Cassette"
+    },
+    {
+        "title": "あなただけ見つめてる",
+        "artist": "大黑摩季 (Maki Ohguro)",
+        "dur_sec": 284,
+        "work_type": "动画",
+        "source_work": "灌篮高手",
+        "work_role": "片尾 ED",
+        "list_name": "灌篮高手 青春摇滚带",
+        "target_media": "磁带 Cassette"
+    },
+    {
+        "title": "LOVE ROCKETS",
+        "artist": "The Birthday",
+        "dur_sec": 217,
+        "work_type": "动画",
+        "source_work": "灌篮高手",
+        "work_role": "片头 OP",
+        "list_name": "灌篮高手 青春摇滚带",
+        "target_media": "DAT"
+    },
+    {
+        "title": "第ゼロ感 (Dai Zero Kan)",
+        "artist": "10-FEET",
+        "dur_sec": 287,
+        "work_type": "动画",
+        "source_work": "灌篮高手",
+        "work_role": "片尾 ED",
+        "list_name": "灌篮高手 青春摇滚带",
+        "target_media": "DAT"
+    }
+];
+
   let mwTypeFilter = "ALL";
   let mwStatusFilter = "ALL";
   let mwQuery = "";
@@ -28295,6 +29353,59 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
         }
       });
       DB._mw_extra_pack_v3 = true;
+      try {
+        if (typeof saveDbToLocalStorage === "function") saveDbToLocalStorage(DB, { silent: true });
+      } catch (e) {}
+    }
+
+    // Versioned one-time merge for classic anime masters pack v4 (29 works + 53 tracks)
+    if (!DB._mw_extra_pack_v4) {
+      if (!Array.isArray(DB.media_works)) DB.media_works = [];
+      if (!Array.isArray(DB.recording_list)) DB.recording_list = [];
+      const existingWorkNames = new Set(DB.media_works.map((w) => mwNorm(w.title)));
+      let maxW = 0;
+      DB.media_works.forEach((w) => {
+        const m = String(w.id || "").match(/^WRK-(\d+)$/i);
+        if (m) maxW = Math.max(maxW, parseInt(m[1], 10));
+      });
+      EXTRA_PACK_V4_WORKS.forEach((ew) => {
+        if (!existingWorkNames.has(mwNorm(ew.title))) {
+          maxW += 1;
+          DB.media_works.push({ ...JSON.parse(JSON.stringify(ew)), id: "WRK-" + String(maxW).padStart(3, "0") });
+          existingWorkNames.add(mwNorm(ew.title));
+        }
+      });
+      const existingTrackNames = new Set(DB.recording_list.map((t) => mwNorm(t.title)));
+      let maxR = 0;
+      DB.recording_list.forEach((t) => {
+        const m = String(t.id || "").match(/^RL-(\d+)$/i);
+        if (m) maxR = Math.max(maxR, parseInt(m[1], 10));
+      });
+      const today = new Date().toISOString().slice(0, 10);
+      EXTRA_PACK_V4_TRACKS.forEach((tr) => {
+        if (!existingTrackNames.has(mwNorm(tr.title))) {
+          maxR += 1;
+          DB.recording_list.push({
+            id: "RL-" + String(maxR).padStart(3, "0"),
+            title: tr.title,
+            artist: tr.artist,
+            dur_sec: tr.dur_sec || 0,
+            work_type: tr.work_type,
+            source_work: tr.source_work,
+            work_role: tr.work_role,
+            list_name: tr.list_name,
+            source_status: "待找无损",
+            target_media: tr.target_media,
+            priority: "P1-必录",
+            status: "待录制",
+            cover_url: "",
+            notes: "",
+            created_at: today
+          });
+          existingTrackNames.add(mwNorm(tr.title));
+        }
+      });
+      DB._mw_extra_pack_v4 = true;
       try {
         if (typeof saveDbToLocalStorage === "function") saveDbToLocalStorage(DB, { silent: true });
       } catch (e) {}
