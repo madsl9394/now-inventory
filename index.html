@@ -30860,7 +30860,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
           </div>
         </div>
         <div class="mw-pv-hud-links">
-          ${amUrl ? `<a class="mw-st-btn is-am is-icon" href="${mwEsc(amUrl)}" target="_blank" rel="noopener" title="在 Apple Music 中打开">${MW_BRAND_ICO.apple}</a>` : ""}
+          ${amUrl ? `<a class="mw-st-btn is-am is-icon" href="${mwEsc(amUrl)}" ${/^music:/i.test(amUrl) ? "" : 'target="_blank" rel="noopener"'} title="直接唤起 Apple Music 打开">${MW_BRAND_ICO.apple}</a>` : ""}
           ${ytmUrl ? `<a class="mw-st-btn is-ytm is-icon" href="${mwEsc(ytmUrl)}" target="_blank" rel="noopener" title="在 YouTube Music 中打开">${MW_BRAND_ICO.ytm}</a>` : ""}
           ${spUrl ? `<a class="mw-st-btn is-sp is-icon" href="${mwEsc(spUrl)}" target="_blank" rel="noopener" title="在 Spotify 中打开">${MW_BRAND_ICO.spotify}</a>` : ""}
           <button type="button" class="mw-st-btn mw-pv-hud-close" onclick="mwStopPreview()" title="停止并关闭试听条">✕</button>
@@ -31011,22 +31011,31 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     }
   };
 
+  function mwIsAppleDevice() {
+    if (typeof navigator === "undefined") return false;
+    return /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent || "");
+  }
+
   window.mwBuildStreamUrl = function (platform, track) {
     if (!track) return "";
     if (platform === "ytm" && track.youtube_music_url) return track.youtube_music_url;
     if (platform === "spotify" && track.spotify_url) return track.spotify_url;
-    // For Apple Music: honor manually pasted links or /cn/ links; for foreign /jp/ or /us/ auto-links that redirect CN users to /cn/new, use storefront-agnostic /search?term=
+    const isApple = mwIsAppleDevice();
     if (platform === "apple" && track.apple_music_url) {
       const u = String(track.apple_music_url).trim();
       if (track.apple_music_source === "manual" || /music\.apple\.com\/cn\//i.test(u)) {
-        return u;
+        return isApple ? u.replace(/^https?:\/\//i, "music://") : u;
       }
     }
     const tTok = splitTitleTokens(track.title || "");
     const aTok = pickSearchArtist(track.artist || "");
     const q = [tTok.main || track.title || "", aTok.primary || ""].filter(Boolean).join(" ").trim();
     if (!q) return "";
-    if (platform === "apple") return `https://music.apple.com/search?term=${encodeURIComponent(q)}`;
+    if (platform === "apple") {
+      return isApple
+        ? `music://music.apple.com/search?term=${encodeURIComponent(q)}`
+        : `https://music.apple.com/search?term=${encodeURIComponent(q)}`;
+    }
     if (platform === "ytm") return `https://music.youtube.com/search?q=${encodeURIComponent(q)}`;
     if (platform === "spotify") return `https://open.spotify.com/search/${encodeURIComponent(q)}`;
     return "";
@@ -31057,7 +31066,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     return `
       <span class="mw-stream-bar" onclick="event.stopPropagation()">
         ${pv ? `<button type="button" class="mw-st-btn is-pv ${isPlaying ? "is-playing" : ""} ${isLoading ? "is-loading" : ""} ${isPaused ? "is-paused" : ""}" data-mw-pv-btn="${tid}" onclick="mwTogglePreview('${tid}','${mwEsc(pv)}',event)" title="${isPlaying ? "点击停止试听" : "站内 30 秒试听 (Apple Music Preview)"}">${pvLabel}</button>` : ""}
-        ${amUrl ? `<a class="mw-st-btn is-am is-icon ${hasExactAm ? "is-linked" : ""}" href="${mwEsc(amUrl)}" target="_blank" rel="noopener" title="${hasExactAm ? "Apple Music · 直达此曲" : "在 Apple Music 中打开搜索"}">${MW_BRAND_ICO.apple}</a>` : ""}
+        ${amUrl ? `<a class="mw-st-btn is-am is-icon ${hasExactAm ? "is-linked" : ""}" href="${mwEsc(amUrl)}" ${/^music:/i.test(amUrl) ? "" : 'target="_blank" rel="noopener"'} title="${hasExactAm ? "直接唤起 Apple Music · 直达此曲" : "直接唤起 Apple Music App 搜索此曲"}">${MW_BRAND_ICO.apple}</a>` : ""}
         ${ytmUrl ? `<a class="mw-st-btn is-ytm is-icon ${hasExactYtm ? "is-linked" : ""}" href="${mwEsc(ytmUrl)}" target="_blank" rel="noopener" title="${hasExactYtm ? "YouTube Music · 直达此曲" : "在 YouTube Music 中搜索"}">${MW_BRAND_ICO.ytm}</a>` : ""}
         ${spUrl ? `<a class="mw-st-btn is-sp is-icon ${hasExactSp ? "is-linked" : ""}" href="${mwEsc(spUrl)}" target="_blank" rel="noopener" title="${hasExactSp ? "Spotify · 直达此曲" : "在 Spotify 中搜索"}">${MW_BRAND_ICO.spotify}</a>` : ""}
       </span>
@@ -31677,6 +31686,28 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
       }
       DB._mw_work_posters_fallback_v1 = true;
       if (filledPosters > 0) {
+        try {
+          if (typeof saveDbToLocalStorage === "function") saveDbToLocalStorage(DB, { silent: true });
+        } catch (e) {}
+      }
+    }
+
+    // One-time backfill: if a work is missing album_cover_url, fill from its first linked track's verified cover
+    if (!DB._mw_work_album_from_track_v1) {
+      let filledAlb = 0;
+      if (Array.isArray(DB.media_works) && Array.isArray(DB.recording_list)) {
+        DB.media_works.forEach((w) => {
+          if (w.album_cover_url) return;
+          const tokens = getMatchTokens(w);
+          const hit = DB.recording_list.find((tr) => tr.cover_url && textMatchesWork(tr.source_work || "", tokens));
+          if (hit) {
+            w.album_cover_url = hit.cover_url;
+            filledAlb++;
+          }
+        });
+      }
+      DB._mw_work_album_from_track_v1 = true;
+      if (filledAlb > 0) {
         try {
           if (typeof saveDbToLocalStorage === "function") saveDbToLocalStorage(DB, { silent: true });
         } catch (e) {}
