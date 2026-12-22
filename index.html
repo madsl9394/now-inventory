@@ -33786,7 +33786,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
       ${scenesArr.length ? `
         <div class="mw-sec-box">
           <div class="mw-sec-hd"><span>SCENES // 经典名场面与声音锚点 (${scenesArr.length})</span></div>
-          ${scenesArr.map((sc) => `<div class="mw-link-row"><span>${mwEsc(sc)}</span></div>`).join("")}
+          ${scenesArr.map((sc) => `<div class="mw-link-row"><span>${mwEsc(String(sc || "").replace(/^00:00(?::00)?\s*\|\s*/, "").replace(/\s*\|\s*/g, " · "))}</span></div>`).join("")}
         </div>
       ` : ""}
 
