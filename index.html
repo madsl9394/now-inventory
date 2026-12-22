@@ -29072,6 +29072,27 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     }
 ];
 
+  const EXTRA_PACK_V20_WORKS = [
+      {
+          "id": "WRK-166",
+          "title": "家族计划",
+          "alt_titles": "가족계획, Family Matters, Family Planning",
+          "work_type": "韩剧",
+          "curated_status": "待补音源",
+          "year": "2024",
+          "region": "韩国",
+          "director": "金暄 / 金曲 · 编剧 金正敏 · 主演 裴斗娜 / 柳承范 / 白润植 · 配乐 张英奎",
+          "physical_video": "Coupang Play 黑色幽默奇幻惊悚剧（6集）· 配乐大师张英奎操刀",
+          "poster_url": "https://static.tvmaze.com/uploads/images/original_untouched/622/1556546.jpg",
+          "album_cover_url": "https://static.tvmaze.com/uploads/images/original_untouched/622/1556546.jpg",
+          "poster_query": "Family Matters 2024 Korean drama",
+          "album_query": "가족계획 OST 장영규",
+          "memory_note": "裴斗娜、柳承范、白润植主演的高口碑黑色幽默惊悚剧，配乐由张英奎（《哭声》《釜山行》）操刀。目前 Apple Music 暂未上架官方 OST 专辑，已标记为「待补音源」并保留官方竖版海报。",
+          "scenes": "",
+          "updated_at": "2026-12-22"
+      }
+  ];
+
   const EXTRA_PACK_V19_WORKS = [
       {
           "id": "WRK-132",
@@ -36216,6 +36237,28 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
         }
       });
       DB._mw_extra_pack_v19 = true;
+      try {
+        if (typeof saveDbToLocalStorage === "function") saveDbToLocalStorage(DB, { silent: true });
+      } catch (e) {}
+    }
+
+    // Versioned one-time merge for Family Matters K-drama pack v20 (1 work with official poster, OST pending)
+    if (!DB._mw_extra_pack_v20) {
+      if (!Array.isArray(DB.media_works)) DB.media_works = [];
+      const existingWorkNames = new Set(DB.media_works.map((w) => mwNorm(w.title)));
+      let maxW = 0;
+      DB.media_works.forEach((w) => {
+        const m = String(w.id || "").match(/^WRK-(\d+)$/i);
+        if (m) maxW = Math.max(maxW, parseInt(m[1], 10));
+      });
+      EXTRA_PACK_V20_WORKS.forEach((ew) => {
+        if (!existingWorkNames.has(mwNorm(ew.title))) {
+          maxW += 1;
+          DB.media_works.push({ ...JSON.parse(JSON.stringify(ew)), id: "WRK-" + String(maxW).padStart(3, "0") });
+          existingWorkNames.add(mwNorm(ew.title));
+        }
+      });
+      DB._mw_extra_pack_v20 = true;
       try {
         if (typeof saveDbToLocalStorage === "function") saveDbToLocalStorage(DB, { silent: true });
       } catch (e) {}
