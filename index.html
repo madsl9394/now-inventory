@@ -29072,6 +29072,73 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     }
 ];
 
+  const EDITIONS_POSTER_OVERRIDE_V1 = {
+  "小森林": {
+    "poster_url": "",
+    "editions": [
+      {
+        "id": "lf-sa",
+        "format": "剧场版",
+        "title": "夏秋篇 (2014)",
+        "year": "2014",
+        "note": "桥本爱主演 · 小森村的盛夏与金秋农耕料理 · FLOWER FLOWER《夏》《秋》",
+        "poster_url": "",
+        "poster_query": "Little Forest Summer Autumn 2014"
+      },
+      {
+        "id": "lf-ws",
+        "format": "剧场版",
+        "title": "冬春篇 (2015)",
+        "year": "2015",
+        "note": "桥本爱主演 · 冰雪隆冬与万物复苏之春 · FLOWER FLOWER《冬》《春》",
+        "poster_url": "",
+        "poster_query": "Little Forest Winter Spring 2015"
+      }
+    ]
+  },
+  "杀神 JOHN WICK（疾速追杀 1–4）": {
+    "poster_url": "https://upload.wikimedia.org/wikipedia/en/9/98/John_Wick_TeaserPoster.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+    "editions": [
+      {
+        "id": "jw-1",
+        "format": "电影",
+        "title": "第1部 (2014)",
+        "year": "2014",
+        "note": "红圈夜店与浴场名场面 · KALEIDA《Think》/ Le Castle Vania《LED Spirals》",
+        "poster_url": "https://upload.wikimedia.org/wikipedia/en/9/98/John_Wick_TeaserPoster.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+        "poster_query": "John Wick 2014"
+      },
+      {
+        "id": "jw-2",
+        "format": "电影",
+        "title": "第2部 (2017)",
+        "year": "2017",
+        "note": "罗马地下墓穴枪战 · Le Castle Vania《John Wick Mode》",
+        "poster_url": "https://upload.wikimedia.org/wikipedia/en/3/31/John_Wick_Chapter_Two.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+        "poster_query": "John Wick Chapter 2"
+      },
+      {
+        "id": "jw-3",
+        "format": "电影",
+        "title": "第3部 (2019)",
+        "year": "2019",
+        "note": "全面通缉 Parabellum · Tyler Bates《Winter At The Continental》",
+        "poster_url": "https://upload.wikimedia.org/wikipedia/en/9/94/John_Wick_Chapter_3_Parabellum.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+        "poster_query": "John Wick Chapter 3 Parabellum"
+      },
+      {
+        "id": "jw-4",
+        "format": "电影",
+        "title": "第4部 (2023)",
+        "year": "2023",
+        "note": "巴黎凯旋门与圣心堂决战 · Rina Sawayama《Eye For An Eye》",
+        "poster_url": "https://upload.wikimedia.org/wikipedia/en/d/d0/John_Wick_-_Chapter_4_promotional_poster.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+        "poster_query": "John Wick Chapter 4"
+      }
+    ]
+  }
+};
+
   const EXTRA_PACK_V36_WORKS = [
   {
     "id": "WRK-330",
@@ -43884,6 +43951,54 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
       } catch (e) {}
     }
 
+
+    if (!DB._mw_editions_object_upgrade_v1) {
+      let changedEd = 0;
+      if (Array.isArray(DB.media_works)) {
+        DB.media_works.forEach((w) => {
+          const ov = EDITIONS_POSTER_OVERRIDE_V1[w.title];
+          if (ov) {
+            if (ov.poster_url) {
+              w.poster_url = ov.poster_url;
+            } else if (w.title === "小森林" && /Little_Forest_2018|Little_Forest_poster/i.test(w.poster_url || "")) {
+              w.poster_url = w.album_cover_url || "";
+            }
+            if (Array.isArray(ov.editions) && ov.editions.length) {
+              w.editions = JSON.parse(JSON.stringify(ov.editions));
+              if (w.title === "小森林") {
+                w.editions.forEach((ed) => { if (!ed.poster_url && w.album_cover_url) ed.poster_url = ""; });
+              }
+              changedEd++;
+              return;
+            }
+          }
+          if (Array.isArray(w.editions) && w.editions.length && w.editions.some((e) => typeof e === "string")) {
+            w.editions = w.editions.map((e, i) => {
+              if (typeof e !== "string") return e;
+              const ym = e.match(/(19\d{2}|20\d{2})/);
+              const fmt = /S\d|季/.test(e) ? ("S" + (i + 1)) : (/电影|篇|部/.test(e) ? "电影" : "篇章");
+              return {
+                id: mwNorm(w.title).slice(0, 8) + "-ed-" + (i + 1),
+                format: fmt,
+                title: e,
+                year: ym ? ym[1] : String(w.year || ""),
+                note: "",
+                poster_url: "",
+                poster_query: (w.poster_query || w.title) + " " + e
+              };
+            });
+            changedEd++;
+          }
+        });
+      }
+      DB._mw_editions_object_upgrade_v1 = true;
+      if (changedEd > 0) {
+        try {
+          if (typeof saveDbToLocalStorage === "function") saveDbToLocalStorage(DB, { silent: true });
+        } catch (e) {}
+      }
+    }
+
     // Versioned one-time merge for Scheme A editions demo (EVA multi-edition drawer + track edition tagging)
     if (!DB._mw_editions_demo_v1) {
       if (Array.isArray(DB.media_works)) {
@@ -45640,7 +45755,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     const body = document.getElementById("mwDetailModalBody");
     if (!body) return;
     const scenesArr = String(w.scenes || "").split(/\n+/).map((s) => s.trim()).filter(Boolean);
-    const editionsArr = Array.isArray(w.editions) ? w.editions.filter((e) => e && e.title) : [];
+    const editionsArr = Array.isArray(w.editions) ? w.editions.map((e, i) => (typeof e === "string" ? { id: "ed-" + i, format: "篇章", title: e, year: String(w.year || ""), note: "", poster_url: "", poster_query: (w.poster_query || w.title) + " " + e } : e)).filter((e) => e && e.title) : [];
     const activeEdObj = (mwDetailEdition && mwDetailEdition !== "ALL")
       ? (editionsArr.find((e) => e.id === mwDetailEdition || e.title === mwDetailEdition) || null)
       : null;
