@@ -29139,6 +29139,50 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
   }
 };
 
+  const EXTRA_PACK_V43_OFFLINE_TRACKS = [
+  {
+    "title": "青春アミーゴ",
+    "artist": "修二と彰",
+    "dur_sec": 273,
+    "work_type": "日剧",
+    "source_work": "野猪大改造",
+    "work_role": "主题曲",
+    "work_edition": "",
+    "list_name": "平成校园日剧原声",
+    "source_status": "实体CD/外部无损",
+    "target_media": "磁带 Cassette",
+    "notes": "百万销量实体单曲，暂未上架 Apple Music"
+  },
+  {
+    "title": "生きる",
+    "artist": "ザ・クロマニヨンズ (The Cro-Magnons)",
+    "dur_sec": 196,
+    "work_type": "日剧",
+    "source_work": "3年A班",
+    "work_role": "主题曲",
+    "work_edition": "",
+    "list_name": "日剧校园悬疑原声",
+    "source_status": "实体CD/外部无损",
+    "target_media": "MD",
+    "notes": "乐队仅发行实体 CD，暂未上架流媒"
+  },
+  {
+    "title": "トウキョウコンプリート",
+    "artist": "東京女子図鑑",
+    "dur_sec": 210,
+    "work_type": "日剧",
+    "source_work": "东京女子图鉴",
+    "work_role": "片尾曲",
+    "work_edition": "",
+    "list_name": "都市题材日剧原声",
+    "source_status": "实体CD/外部无损",
+    "target_media": "MD",
+    "notes": "暂未上架 Apple Music，可从剧集/外部音源补录"
+  }
+];
+
+  const V43_ARCHIVE_ONLY_TITLES = ["20 世纪的少女", "人生删除事务所 dele", "猎犬", "啊！因为是男高，所以很幸福", "Move to Heaven", "宁静海", "路基完", "终极博弈 THE MATCH", "梦境 WONDERLAND", "巴黎复仇者"];
+
   const EXTRA_PACK_V42_TRACKS = [
   {
     "title": "Flip My World",
@@ -45458,6 +45502,62 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
         }
       });
       DB._mw_extra_pack_v42 = true;
+      try {
+        if (typeof saveDbToLocalStorage === "function") saveDbToLocalStorage(DB, { silent: true });
+      } catch (e) {}
+    }
+
+
+    if (!DB._mw_extra_pack_v43) {
+      const archiveSet = new Set(V43_ARCHIVE_ONLY_TITLES.map((t) => mwNorm(t)));
+      DB.media_works.forEach((w) => {
+        const nk = mwNorm(w.title);
+        if (nk === mwNorm("我的荒糖恋爱") || nk === mwNorm("3年A班") || nk === mwNorm("东京女子图鉴")) {
+          w.curated_status = "已成专柜";
+        } else if (nk === mwNorm("野猪大改造")) {
+          w.curated_status = "书店常驻";
+        } else if (archiveSet.has(nk) && w.curated_status === "待补音源") {
+          w.curated_status = "策展中";
+          if (!String(w.notes || "").includes("观影档案")) {
+            w.notes = (w.notes ? w.notes + " " : "") + "[观影档案 · 官方未发行独立 OST 专辑]";
+          }
+        }
+      });
+      const existingTrackNames = new Set(DB.recording_list.map((t) => mwNorm(t.title)));
+      let maxR = 0;
+      DB.recording_list.forEach((t) => {
+        const m = String(t.id || "").match(/^RL-(\d+)$/i);
+        if (m) maxR = Math.max(maxR, parseInt(m[1], 10));
+      });
+      const today = new Date().toISOString().slice(0, 10);
+      EXTRA_PACK_V43_OFFLINE_TRACKS.forEach((tr) => {
+        if (!existingTrackNames.has(mwNorm(tr.title))) {
+          maxR += 1;
+          DB.recording_list.push({
+            id: "RL-" + String(maxR).padStart(3, "0"),
+            title: tr.title,
+            artist: tr.artist,
+            dur_sec: tr.dur_sec || 0,
+            work_type: tr.work_type,
+            source_work: tr.source_work,
+            work_role: tr.work_role,
+            work_edition: "",
+            list_name: tr.list_name,
+            source_status: tr.source_status || "实体CD/外部无损",
+            target_media: tr.target_media,
+            priority: "P1-必录",
+            status: "待录制",
+            cover_url: "",
+            cover_source: "",
+            apple_music_url: "",
+            preview_url: "",
+            notes: tr.notes || "",
+            created_at: today
+          });
+          existingTrackNames.add(mwNorm(tr.title));
+        }
+      });
+      DB._mw_extra_pack_v43 = true;
       try {
         if (typeof saveDbToLocalStorage === "function") saveDbToLocalStorage(DB, { silent: true });
       } catch (e) {}
