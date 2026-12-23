@@ -43979,7 +43979,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
           </div>
           <div class="mw-pv-hud-prog-row">
             <div class="mw-pv-hud-bar" onclick="mwSeekPreview(event)" title="点击跳转试听进度">
-              <div class="mw-pv-hud-fill" id="mwPvHudFill" style="width:${pct.toFixed(1)}%"></div>
+              <div class="mw-pv-hud-fill" id="mwPvHudFill" style="clip-path:inset(0 ${(100 - pct).toFixed(3)}% 0 0)"></div>
             </div>
             <span class="mw-pv-hud-time" id="mwPvHudTime">${mwFmtSec(cur)} / ${mwFmtSec(dur)}</span>
           </div>
@@ -44024,28 +44024,173 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     const tm = document.getElementById("mwPvHudTime");
     if (fill && tm && mwPreviewAudio && mwPreviewState !== "idle") {
       const dur = (isFinite(mwPreviewAudio.duration) && mwPreviewAudio.duration > 0) ? mwPreviewAudio.duration : 30;
-      fill.style.width = `${Math.min(100, Math.max(0, (cur / dur) * 100)).toFixed(1)}%`;
+      const pct = Math.min(100, Math.max(0, (cur / dur) * 100));
+      fill.style.clipPath = `inset(0 ${(100 - pct).toFixed(3)}% 0 0)`;
       tm.textContent = `${mwFmtSec(cur)} / ${mwFmtSec(dur)}`;
     }
   }
 
-  window.mwStopPreview = function () {
-    if (mwPreviewAudio) {
-      try { mwPreviewAudio.pause(); mwPreviewAudio.currentTime = 0; } catch (e) {}
+  const MW_PREVIEW_TARGET_VOL = 0.78;
+  const MW_FADE_IN_MS = 1500;
+  const MW_FADE_RESUME_MS = 600;
+  const MW_FADE_OUT_MS = 450;
+  const MW_END_FADE_SEC = 2.2;
+  let mwFadeRafId = 0;
+  let mwProgRafId = 0;
+  let mwLastRenderedSec = -1;
+
+  function mwStopProgRaf() {
+    if (mwProgRafId) {
+      try { cancelAnimationFrame(mwProgRafId); } catch (e) {}
+      mwProgRafId = 0;
     }
+  }
+
+  function mwStartProgRaf(audio) {
+    mwStopProgRaf();
+    if (!audio || typeof requestAnimationFrame !== "function") return;
+    mwLastRenderedSec = -1;
+    function tick() {
+      if (mwPreviewAudio !== audio || mwPreviewState !== "playing") {
+        mwProgRafId = 0;
+        return;
+      }
+      const cur = audio.currentTime || 0;
+      const dur = (isFinite(audio.duration) && audio.duration > 0) ? audio.duration : 30;
+      const pct = Math.min(100, Math.max(0, (cur / dur) * 100));
+      const fill = document.getElementById("mwPvHudFill");
+      if (fill) fill.style.clipPath = `inset(0 ${(100 - pct).toFixed(3)}% 0 0)`;
+      const rem = dur - cur;
+      if (rem <= MW_END_FADE_SEC && rem >= 0) {
+        mwCancelFade();
+        const ratio = Math.min(1, Math.max(0, rem / MW_END_FADE_SEC));
+        mwSetAudioVol(audio, MW_PREVIEW_TARGET_VOL * ratio * ratio);
+      }
+      const curSec = Math.floor(cur);
+      if (curSec !== mwLastRenderedSec) {
+        mwLastRenderedSec = curSec;
+        const tm = document.getElementById("mwPvHudTime");
+        if (tm) tm.textContent = `${mwFmtSec(cur)} / ${mwFmtSec(dur)}`;
+        document.querySelectorAll(`[data-mw-pv-btn="${mwPreviewPlayingId}"] span:last-child`).forEach((sp) => {
+          sp.textContent = mwFmtSec(cur);
+        });
+      }
+      mwProgRafId = requestAnimationFrame(tick);
+    }
+    mwProgRafId = requestAnimationFrame(tick);
+  }
+
+  function mwCancelFade() {
+    if (mwFadeRafId) {
+      try { cancelAnimationFrame(mwFadeRafId); } catch (e) {}
+      mwFadeRafId = 0;
+    }
+  }
+
+  function mwSetAudioVol(audio, v) {
+    if (!audio) return;
+    try { audio.volume = Math.min(1, Math.max(0, Number(v) || 0)); } catch (e) {}
+  }
+
+  function mwRampVolume(audio, fromVol, toVol, durationMs, onDone) {
+    mwCancelFade();
+    if (!audio) {
+      if (typeof onDone === "function") onDone();
+      return;
+    }
+    const startVol = Math.min(1, Math.max(0, Number(fromVol) || 0));
+    const endVol = Math.min(1, Math.max(0, Number(toVol) || 0));
+    if (!durationMs || durationMs <= 0 || typeof requestAnimationFrame !== "function") {
+      mwSetAudioVol(audio, endVol);
+      if (typeof onDone === "function") onDone();
+      return;
+    }
+    mwSetAudioVol(audio, startVol);
+    const t0 = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
+    const isFadeIn = endVol > startVol;
+    function step(now) {
+      if (mwPreviewAudio !== audio && isFadeIn) {
+        mwFadeRafId = 0;
+        return;
+      }
+      const curNow = (typeof now === "number") ? now : ((typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now());
+      const p = Math.min(1, Math.max(0, (curNow - t0) / durationMs));
+      // Smooth perceptual curve: quadratic ease-in for fade-in, ease-out for fade-out
+      const eased = isFadeIn ? (p * p) : (1 - Math.pow(1 - p, 2));
+      mwSetAudioVol(audio, startVol + (endVol - startVol) * eased);
+      if (p < 1) {
+        mwFadeRafId = requestAnimationFrame(step);
+      } else {
+        mwFadeRafId = 0;
+        if (typeof onDone === "function") onDone();
+      }
+    }
+    mwFadeRafId = requestAnimationFrame(step);
+  }
+
+  function mwFadeOutDetached(audio, durationMs) {
+    if (!audio) return;
+    try {
+      if (audio.paused || audio.ended) return;
+    } catch (e) { return; }
+    const startVol = (typeof audio.volume === "number" && isFinite(audio.volume)) ? audio.volume : MW_PREVIEW_TARGET_VOL;
+    if (!durationMs || durationMs <= 0 || typeof requestAnimationFrame !== "function") {
+      try { audio.pause(); audio.currentTime = 0; } catch (e) {}
+      return;
+    }
+    const t0 = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
+    function step(now) {
+      const curNow = (typeof now === "number") ? now : ((typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now());
+      const p = Math.min(1, Math.max(0, (curNow - t0) / durationMs));
+      const eased = 1 - Math.pow(1 - p, 2);
+      mwSetAudioVol(audio, startVol * (1 - eased));
+      if (p < 1) {
+        requestAnimationFrame(step);
+      } else {
+        try { audio.pause(); audio.currentTime = 0; } catch (e) {}
+      }
+    }
+    requestAnimationFrame(step);
+  }
+
+  window.mwStopPreview = function (immediate) {
+    mwCancelFade();
+    mwStopProgRaf();
+    const oldAudio = mwPreviewAudio;
+    mwPreviewAudio = null;
     mwPreviewPlayingId = "";
     mwPreviewState = "idle";
     mwPreviewMeta = null;
     mwSyncPreviewBtns();
     mwRenderPreviewHud();
+    if (oldAudio) {
+      oldAudio.onplaying = oldAudio.onwaiting = oldAudio.onpause = oldAudio.ontimeupdate = oldAudio.onended = oldAudio.onerror = null;
+      if (immediate) {
+        try { oldAudio.pause(); oldAudio.currentTime = 0; } catch (e) {}
+      } else {
+        mwFadeOutDetached(oldAudio, MW_FADE_OUT_MS);
+      }
+    }
   };
 
   window.mwToggleHudPlayPause = function () {
     if (!mwPreviewAudio || mwPreviewState === "idle") return;
+    const audio = mwPreviewAudio;
     if (mwPreviewState === "playing") {
-      mwPreviewAudio.pause();
+      mwStopProgRaf();
+      mwPreviewState = "paused";
+      mwSyncPreviewBtns();
+      mwRenderPreviewHud();
+      const curVol = (typeof audio.volume === "number" && isFinite(audio.volume)) ? audio.volume : MW_PREVIEW_TARGET_VOL;
+      mwRampVolume(audio, curVol, 0, 350, () => {
+        if (mwPreviewAudio === audio && mwPreviewState === "paused") {
+          try { audio.pause(); } catch (e) {}
+        }
+      });
     } else {
-      const p = mwPreviewAudio.play();
+      mwSetAudioVol(audio, 0);
+      audio._mwFadeDuration = MW_FADE_RESUME_MS;
+      const p = audio.play();
       if (p && typeof p.catch === "function") p.catch(() => {});
     }
   };
@@ -44057,6 +44202,10 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     const ratio = Math.min(1, Math.max(0, (ev.clientX - rect.left) / rect.width));
     const dur = (isFinite(mwPreviewAudio.duration) && mwPreviewAudio.duration > 0) ? mwPreviewAudio.duration : 30;
     mwPreviewAudio.currentTime = ratio * dur;
+    if (dur - mwPreviewAudio.currentTime > MW_END_FADE_SEC && mwPreviewState === "playing") {
+      mwCancelFade();
+      mwSetAudioVol(mwPreviewAudio, MW_PREVIEW_TARGET_VOL);
+    }
     mwSyncPreviewBtns();
   };
 
@@ -44068,17 +44217,22 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     }
     if (mwPreviewAudio && mwPreviewPlayingId === trackId) {
       if (mwPreviewState === "playing" || mwPreviewState === "loading") {
-        window.mwStopPreview();
+        window.mwStopPreview(false);
         return;
       }
       if (mwPreviewState === "paused") {
+        mwSetAudioVol(mwPreviewAudio, 0);
+        mwPreviewAudio._mwFadeDuration = MW_FADE_RESUME_MS;
         const p = mwPreviewAudio.play();
         if (p && typeof p.catch === "function") p.catch(() => {});
         return;
       }
     }
     if (mwPreviewAudio) {
-      try { mwPreviewAudio.pause(); } catch (e) {}
+      mwCancelFade();
+      const prevAudio = mwPreviewAudio;
+      prevAudio.onplaying = prevAudio.onwaiting = prevAudio.onpause = prevAudio.ontimeupdate = prevAudio.onended = prevAudio.onerror = null;
+      mwFadeOutDetached(prevAudio, MW_FADE_OUT_MS);
     }
     const list = (typeof DB !== "undefined" && DB && Array.isArray(DB.recording_list)) ? DB.recording_list : [];
     const tr = list.find((x) => x.id === trackId || mwNorm(x.title) === trackId) || null;
@@ -44090,6 +44244,8 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
       track: tr
     };
     const audio = new Audio(previewUrl);
+    mwSetAudioVol(audio, 0);
+    audio._mwFadeDuration = MW_FADE_IN_MS;
     mwPreviewAudio = audio;
     mwPreviewPlayingId = trackId;
     mwPreviewState = "loading";
@@ -44099,11 +44255,21 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     audio.onplaying = function () {
       if (mwPreviewAudio !== audio) return;
       mwPreviewState = "playing";
+      const fadeMs = audio._mwFadeDuration || MW_FADE_IN_MS;
+      audio._mwFadeDuration = MW_FADE_RESUME_MS;
+      const dur = (isFinite(audio.duration) && audio.duration > 0) ? audio.duration : 30;
+      const rem = dur - (audio.currentTime || 0);
+      if (rem > MW_END_FADE_SEC) {
+        const curVol = (typeof audio.volume === "number" && isFinite(audio.volume)) ? audio.volume : 0;
+        mwRampVolume(audio, curVol, MW_PREVIEW_TARGET_VOL, fadeMs);
+      }
       mwSyncPreviewBtns();
       mwRenderPreviewHud();
+      mwStartProgRaf(audio);
     };
     audio.onwaiting = function () {
       if (mwPreviewAudio !== audio) return;
+      mwStopProgRaf();
       mwPreviewState = "loading";
       mwSyncPreviewBtns();
       mwRenderPreviewHud();
@@ -44111,27 +44277,28 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     audio.onpause = function () {
       if (mwPreviewAudio !== audio || mwPreviewState === "idle") return;
       if (audio.ended) return;
+      mwStopProgRaf();
       mwPreviewState = "paused";
       mwSyncPreviewBtns();
       mwRenderPreviewHud();
     };
     audio.ontimeupdate = function () {
       if (mwPreviewAudio !== audio || mwPreviewState !== "playing") return;
-      mwSyncPreviewBtns();
+      if (!mwProgRafId) mwStartProgRaf(audio);
     };
     audio.onended = function () {
       if (mwPreviewAudio !== audio) return;
-      window.mwStopPreview();
+      window.mwStopPreview(true);
     };
     audio.onerror = function () {
       if (mwPreviewAudio !== audio) return;
-      window.mwStopPreview();
+      window.mwStopPreview(true);
       mwToast("试听音频加载失败，请点击 Apple Music 图标跳转播放");
     };
     const p = audio.play();
     if (p && typeof p.catch === "function") {
       p.catch(() => {
-        if (mwPreviewAudio === audio) window.mwStopPreview();
+        if (mwPreviewAudio === audio) window.mwStopPreview(true);
       });
     }
   };
@@ -47965,7 +48132,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
       .mw-pv-hud-badge { margin-left:auto; flex-shrink:0; font-family:var(--font-mono); font-size:9.5px; padding:1px 5px; border:1px solid rgba(0,240,255,0.4); color:var(--cyan); background:rgba(0,240,255,0.08); }
       .mw-pv-hud-prog-row { display:flex; align-items:center; gap:8px; }
       .mw-pv-hud-bar { flex:1; height:6px; background:rgba(255,255,255,0.12); cursor:pointer; position:relative; overflow:hidden; }
-      .mw-pv-hud-fill { height:100%; background:linear-gradient(90deg, var(--cyan), var(--yellow)); transition:width .12s linear; }
+      .mw-pv-hud-fill { width:100%; height:100%; background:linear-gradient(90deg, var(--cyan), var(--yellow)); will-change:clip-path; }
       .mw-pv-hud-time { font-family:var(--font-mono); font-size:10.5px; color:var(--yellow); font-variant-numeric:tabular-nums; flex-shrink:0; }
       .mw-pv-hud-links { display:inline-flex; align-items:center; gap:4px; flex-shrink:0; }
       .mw-pv-hud-close { width:24px; padding:0; color:#8E869E; border-color:rgba(255,255,255,0.2); }
