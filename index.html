@@ -29139,6 +29139,77 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
   }
 };
 
+  const EXTRA_PACK_V45_WORKS = [
+  {
+    "id": "WRK-356",
+    "title": "韩国制造",
+    "alt_titles": "메이드 인 코리아, Made in Korea",
+    "work_type": "韩剧",
+    "year": 2025,
+    "region": "韩国",
+    "director_or_creator": "禹民镐",
+    "music_credits": "曹永沃 (Cho Young-Wuk)",
+    "curated_status": "书店常驻",
+    "poster_query": "Made in Korea 2025 Korean",
+    "album_query": "Cho Young-Wuk Made in Korea",
+    "poster_url": "https://static.tvmaze.com/uploads/images/original_untouched/607/1517771.jpg",
+    "album_cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/d1/e3/5f/d1e35f81-fe77-77af-5292-27f762272a0d/25UM2IM08196.rgb.jpg/600x600bb.jpg",
+    "editions": [
+      {
+        "id": "mik-s1",
+        "format": "S1",
+        "title": "第一季 (2025)",
+        "year": "2025",
+        "note": "2025 年底 Disney+ 上线 · 曹永沃操刀 1970 年代冷峻暗黑配乐",
+        "poster_url": "https://static.tvmaze.com/uploads/images/original_untouched/605/1513410.jpg",
+        "poster_query": "Made in Korea Season 1 2025"
+      },
+      {
+        "id": "mik-s2",
+        "format": "S2",
+        "title": "第二季 (2026)",
+        "year": "2026",
+        "note": "2026 年 9 月上线 · 玄彬 × 郑雨盛权谋对决延续篇",
+        "poster_url": "https://static.tvmaze.com/uploads/images/original_untouched/607/1517771.jpg",
+        "poster_query": "Made in Korea Season 2 2026"
+      }
+    ],
+    "scenes": "《老男孩》《小姐》配乐大师曹永沃（Cho Young-Wuk）打造 1970 年代韩国权谋暗黑管弦配乐《Inhale the Throne》《Sabotage》",
+    "notes": "2025-2026 Disney+ 韩国大制作剧集（共两季）；禹民镐执导，玄彬、郑雨盛主演。"
+  }
+];
+
+  const EXTRA_PACK_V45_TRACKS = [
+  {
+    "title": "Inhale the Throne",
+    "artist": "Cho Young-Wuk",
+    "dur_sec": 240,
+    "work_type": "韩剧",
+    "source_work": "韩国制造",
+    "work_role": "S1 核心配乐",
+    "work_edition": "第一季 (2025)",
+    "list_name": "暗黑犯罪韩剧配乐专柜",
+    "target_media": "DAT",
+    "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/d1/e3/5f/d1e35f81-fe77-77af-5292-27f762272a0d/25UM2IM08196.rgb.jpg/600x600bb.jpg",
+    "apple_music_url": "https://music.apple.com/us/album/inhale-the-throne/1862663085?i=1862663853&uo=4",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/b2/1e/d3/b21ed366-e959-6353-9d65-f26b4eb0874c/mzaf_9804098060461125271.plus.aac.p.m4a"
+  },
+  {
+    "title": "Sabotage",
+    "artist": "Cho Young-Wuk",
+    "dur_sec": 209,
+    "work_type": "韩剧",
+    "source_work": "韩国制造",
+    "work_role": "S1 核心配乐",
+    "work_edition": "第一季 (2025)",
+    "list_name": "暗黑犯罪韩剧配乐专柜",
+    "target_media": "DAT",
+    "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/d1/e3/5f/d1e35f81-fe77-77af-5292-27f762272a0d/25UM2IM08196.rgb.jpg/600x600bb.jpg",
+    "apple_music_url": "https://music.apple.com/us/album/sabotage/1862663085?i=1862663417&uo=4",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/07/37/5f/07375fc1-4701-891f-fc91-5c5f96e55873/mzaf_4151377371994983409.plus.aac.p.m4a"
+  }
+];
+
   const GUNDAM_7_EDITIONS_V44 = [
   {
     "id": "gd-uc79",
@@ -45752,6 +45823,61 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
         }
       });
       DB._mw_extra_pack_v44 = true;
+      try {
+        if (typeof saveDbToLocalStorage === "function") saveDbToLocalStorage(DB, { silent: true });
+      } catch (e) {}
+    }
+
+
+    if (!DB._mw_extra_pack_v45) {
+      const existingWorkNames = new Set(DB.media_works.map((w) => mwNorm(w.title)));
+      let maxW = 0;
+      DB.media_works.forEach((w) => {
+        const m = String(w.id || "").match(/^WRK-(\d+)$/i);
+        if (m) maxW = Math.max(maxW, parseInt(m[1], 10));
+      });
+      EXTRA_PACK_V45_WORKS.forEach((ew) => {
+        if (!existingWorkNames.has(mwNorm(ew.title))) {
+          maxW += 1;
+          DB.media_works.push({ ...JSON.parse(JSON.stringify(ew)), id: "WRK-" + String(maxW).padStart(3, "0") });
+          existingWorkNames.add(mwNorm(ew.title));
+        }
+      });
+      const existingTrackNames = new Set(DB.recording_list.map((t) => mwNorm(t.title)));
+      let maxR = 0;
+      DB.recording_list.forEach((t) => {
+        const m = String(t.id || "").match(/^RL-(\d+)$/i);
+        if (m) maxR = Math.max(maxR, parseInt(m[1], 10));
+      });
+      const today = new Date().toISOString().slice(0, 10);
+      EXTRA_PACK_V45_TRACKS.forEach((tr) => {
+        if (!existingTrackNames.has(mwNorm(tr.title))) {
+          maxR += 1;
+          DB.recording_list.push({
+            id: "RL-" + String(maxR).padStart(3, "0"),
+            title: tr.title,
+            artist: tr.artist,
+            dur_sec: tr.dur_sec || 0,
+            work_type: tr.work_type,
+            source_work: tr.source_work,
+            work_role: tr.work_role,
+            work_edition: tr.work_edition || "",
+            list_name: tr.list_name,
+            source_status: "待找无损",
+            target_media: tr.target_media,
+            priority: "P1-必录",
+            status: "待录制",
+            cover_url: tr.cover_url || "",
+            cover_source: tr.cover_url ? "track" : "",
+            apple_music_url: tr.apple_music_url || "",
+            preview_url: tr.preview_url || "",
+            notes: "",
+            created_at: today
+          });
+          existingTrackNames.add(mwNorm(tr.title));
+        }
+      });
+      DB._mw_extra_pack_v45 = true;
       try {
         if (typeof saveDbToLocalStorage === "function") saveDbToLocalStorage(DB, { silent: true });
       } catch (e) {}
