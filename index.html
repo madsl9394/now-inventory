@@ -27501,7 +27501,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
 (function () {
   "use strict";
 
-  const MW_TYPES = ["电影", "日剧", "韩剧", "美剧", "英剧", "动画", "游戏", "纪录片", "广告·综艺"];
+  const MW_TYPES = ["电影", "日剧", "韩剧", "美剧", "英剧", "国产剧", "动画", "游戏", "纪录片", "广告·综艺"];
   const MW_STATUSES = ["策展中", "待补音源", "已成专柜", "书店常驻"];
 
   const DEFAULT_MEDIA_WORKS_SEED = [
@@ -29070,6 +29070,1096 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
         "list_name": "灌篮高手 青春摇滚带",
         "target_media": "DAT"
     }
+];
+
+  const EXTRA_PACK_V35_WORKS = [
+  {
+    "id": "WRK-308",
+    "title": "绝命毒师",
+    "alt_titles": "Breaking Bad",
+    "work_type": "美剧",
+    "year": 2008,
+    "region": "美国",
+    "director_or_creator": "Vince Gilligan",
+    "music_credits": "Dave Porter / Badfinger",
+    "curated_status": "书店常驻",
+    "poster_query": "Breaking Bad",
+    "album_query": "Badfinger Baby Blue",
+    "poster_url": "https://static.tvmaze.com/uploads/images/original_untouched/501/1253519.jpg",
+    "album_cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/e7/4b/9e/e74b9e46-9f9a-049c-b29a-ce4c4588efa6/05099964244051.rgb.jpg/600x600bb.jpg",
+    "scenes": "大结局神曲 · Badfinger《Baby Blue》\\n片头配乐 · Dave Porter《Breaking Bad Main Title Theme》",
+    "notes": "2008-2013 AMC 传奇美剧；布莱恩·科兰斯顿、亚伦·保尔主演。"
+  },
+  {
+    "id": "WRK-309",
+    "title": "黄石",
+    "alt_titles": "Yellowstone",
+    "work_type": "美剧",
+    "year": 2018,
+    "region": "美国",
+    "director_or_creator": "Taylor Sheridan",
+    "music_credits": "Brian Tyler / Colter Wall / Tyler Childers",
+    "curated_status": "书店常驻",
+    "poster_query": "Yellowstone 2018",
+    "album_query": "Brian Tyler Yellowstone Theme",
+    "poster_url": "https://static.tvmaze.com/uploads/images/original_untouched/545/1362616.jpg",
+    "album_cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music118/v4/aa/b3/b4/aab3b4fe-ae24-fb9c-42eb-336fa67299bb/886447229033.jpg/600x600bb.jpg",
+    "scenes": "主题配乐 · Brian Tyler《Yellowstone Theme》\\n独立乡村名曲 · Colter Wall《Sleeping on the Blacktop》",
+    "notes": "2018-2024 Paramount 美剧；泰勒·谢里丹主创，凯文·科斯特纳主演。"
+  },
+  {
+    "id": "WRK-310",
+    "title": "爱的迫降",
+    "alt_titles": "사랑의 불시착, Crash Landing on You",
+    "work_type": "韩剧",
+    "year": 2019,
+    "region": "韩国",
+    "director_or_creator": "李政孝",
+    "music_credits": "10CM / IU / 白艺潾 / 尹美莱",
+    "curated_status": "书店常驻",
+    "poster_query": "Crash Landing on You",
+    "album_query": "Crash Landing on You OST",
+    "poster_url": "https://static.tvmaze.com/uploads/images/original_untouched/235/588087.jpg",
+    "album_cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/e7/49/aa/e749aa9e-6a18-3154-823b-c6c50624b9ee/8809704411264_Cover.jpg/600x600bb.jpg",
+    "scenes": "OST · 10CM《But It's Destiny》、IU《Give You My Heart》、白艺潾《Here I Am Again》",
+    "notes": "2019 tvN 周末剧；玄彬、孙艺珍主演现象级爱情韩剧。"
+  },
+  {
+    "id": "WRK-311",
+    "title": "寄生虫",
+    "alt_titles": "기생충, Parasite",
+    "work_type": "电影",
+    "year": 2019,
+    "region": "韩国",
+    "director_or_creator": "奉俊昊",
+    "music_credits": "郑在日 (Jung Jae-il) / 崔宇植",
+    "curated_status": "书店常驻",
+    "poster_query": "Parasite 2019",
+    "album_query": "Jung Jae-il The Belt of Faith",
+    "poster_url": "https://upload.wikimedia.org/wikipedia/en/5/53/Parasite_%282019_film%29.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+    "album_cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/19/16/34/191634db-7cc4-e8ba-4820-bbdfdc3e30a7/886447999592.jpg/600x600bb.jpg",
+    "scenes": "神配乐 · 郑在日《The Belt of Faith》巴洛克风格弦乐推进名场面\\n片尾曲 · 崔宇植《A Glass of Soju》",
+    "notes": "2019 韩国电影；奉俊昊执导，第 92 届奥斯卡最佳影片。"
+  },
+  {
+    "id": "WRK-312",
+    "title": "去有风的地方",
+    "alt_titles": "Meet Yourself",
+    "work_type": "国产剧",
+    "year": 2023,
+    "region": "中国大陆",
+    "director_or_creator": "丁梓光",
+    "music_credits": "郁可唯 / 陈粒 / 金大洲",
+    "curated_status": "书店常驻",
+    "poster_query": "Meet Yourself 2023",
+    "album_query": "郁可唯 去有风的地方",
+    "poster_url": "https://static.tvmaze.com/uploads/images/original_untouched/439/1098436.jpg",
+    "album_cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/7c/19/84/7c19844c-484f-8e1a-4de5-99ac6a444a18/cover.jpg/600x600bb.jpg",
+    "scenes": "主题曲 · 郁可唯《去有风的地方》\\n插曲 · 陈粒《日日 (Days)》大理沙溪古镇慢生活治愈旋律",
+    "notes": "2023 湖南卫视/芒果TV；刘亦菲、李现主演田园治愈剧。"
+  },
+  {
+    "id": "WRK-313",
+    "title": "极速一百米",
+    "alt_titles": "ひゃくえむ。, 100 Meters",
+    "work_type": "动画",
+    "year": 2025,
+    "region": "日本",
+    "director_or_creator": "岩井澤健治",
+    "music_credits": "堤博明 / Official髭男dism",
+    "curated_status": "书店常驻",
+    "poster_query": "100 Meters Hyakuemu 2025",
+    "album_query": "Official髭男dism らしさ",
+    "poster_url": "https://upload.wikimedia.org/wikipedia/en/0/00/Hyakuemu_volume_1_cover.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+    "album_cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/b4/6f/6a/b46f6ad1-b73c-4563-b05b-5edd2c9fbd08/PCSP_06691_A.jpg/600x600bb.jpg",
+    "scenes": "主题曲 · Official髭男dism《らしさ》为百米冲刺的狂热与执念注入疾走感",
+    "notes": "2025 剧场版动画；鱼丰出道作漫画改编，岩井泽健治执导，松坂桃李、染谷将太配音。"
+  },
+  {
+    "id": "WRK-314",
+    "title": "All You Need Is Kill",
+    "alt_titles": "ALL YOU NEED IS KILL",
+    "work_type": "动画",
+    "year": 2026,
+    "region": "日本",
+    "director_or_creator": "秋本賢一郎 (STUDIO4℃)",
+    "music_credits": "AKASAKI",
+    "curated_status": "已成专柜",
+    "poster_query": "All You Need Is Kill 2026",
+    "album_query": "AKASAKI 連れてって",
+    "poster_url": "https://upload.wikimedia.org/wikipedia/en/0/05/All_You_Need_Is_Kill.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+    "album_cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/50/13/16/5013165d-7f65-9170-688a-e8d4a42ac0de/26UMGIM49392.rgb.jpg/600x600bb.jpg",
+    "scenes": "主题曲 · AKASAKI《連れてって (Tsuretette)》",
+    "notes": "2026 STUDIO4℃ 动画电影；樱坂洋经典时间循环科幻小说再改编。"
+  },
+  {
+    "id": "WRK-315",
+    "title": "今夜，就算这份爱恋从世界上消失",
+    "alt_titles": "今夜、世界からこの恋が消えても, Even If This Love Disappears from the World Tonight",
+    "work_type": "电影",
+    "year": 2022,
+    "region": "日本",
+    "director_or_creator": "三木孝浩",
+    "music_credits": "亀田誠治 / ヨルシカ",
+    "curated_status": "书店常驻",
+    "poster_query": "Even If This Love Disappears from the World Tonight",
+    "album_query": "ヨルシカ 左右盲",
+    "poster_url": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/40/5a/42/405a42a1-1d5e-90a4-ed0f-26f85a42252b/22UMGIM58582.rgb.jpg/600x600bb.jpg",
+    "album_cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/40/5a/42/405a42a1-1d5e-90a4-ed0f-26f85a42252b/22UMGIM58582.rgb.jpg/600x600bb.jpg",
+    "scenes": "主题曲 · ヨルシカ《左右盲》每日记忆清零的夏日恋歌",
+    "notes": "2022 日本电影；三木孝浩执导，道枝骏佑、福本莉子主演。"
+  },
+  {
+    "id": "WRK-316",
+    "title": "超时空辉耀姬",
+    "alt_titles": "超かぐや姫！, Cosmic Princess Kaguya!",
+    "work_type": "动画",
+    "year": 2026,
+    "region": "日本",
+    "director_or_creator": "Netflix 动画电影",
+    "music_credits": "ryo (supercell) / 夏吉ゆうこ / 早見沙織",
+    "curated_status": "已成专柜",
+    "poster_query": "Cosmic Princess Kaguya",
+    "album_query": "Ex-Otogibanashi ryo",
+    "poster_url": "https://upload.wikimedia.org/wikipedia/en/1/1c/Cosmic_Princess_Kaguya%21_poster.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+    "album_cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/f6/87/1d/f6871da0-0d08-49da-0035-9fd891cb9682/4550752690982_cover.jpg/600x600bb.jpg",
+    "scenes": "主题曲 · ryo (supercell) 创作《Ex-Otogibanashi》与《ワールドイズマイン CPK! Remix》",
+    "notes": "2026 Netflix 音乐动画电影；ryo (supercell) 参与核心音乐创作。"
+  },
+  {
+    "id": "WRK-317",
+    "title": "余命一年的我，与可活半年的你相遇",
+    "alt_titles": "余命一年の僕が、余命半年の君と出会った話。, Drawing Closer",
+    "work_type": "电影",
+    "year": 2024,
+    "region": "日本",
+    "director_or_creator": "三木孝浩",
+    "music_credits": "亀田誠治 / suis from ヨルシカ",
+    "curated_status": "书店常驻",
+    "poster_query": "Drawing Closer 2024",
+    "album_query": "suis from ヨルシカ 若者のすべて",
+    "poster_url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/30/ec/6c/30ec6c28-cc9f-0fcb-f40d-f4a1216619d6/24UMGIM53280.rgb.jpg/600x600bb.jpg",
+    "album_cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/30/ec/6c/30ec6c28-cc9f-0fcb-f40d-f4a1216619d6/24UMGIM53280.rgb.jpg/600x600bb.jpg",
+    "scenes": "主题曲 · suis from ヨルシカ翻唱富士胶片名曲《若者のすべて》",
+    "notes": "2024 Netflix 日本电影；三木孝浩执导，永濑廉、出口夏希主演。"
+  },
+  {
+    "id": "WRK-318",
+    "title": "在世界中心呼唤爱",
+    "alt_titles": "世界の中心で、愛をさけぶ, Crying Out Love, in the Center of the World",
+    "work_type": "电影",
+    "year": 2004,
+    "region": "日本",
+    "director_or_creator": "行定勲",
+    "music_credits": "めいなCo. / 平井堅",
+    "curated_status": "书店常驻",
+    "poster_query": "Crying Out Love in the Center of the World",
+    "album_query": "平井堅 瞳をとじて",
+    "poster_url": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/1b/ad/1f/1bad1f55-771c-7e67-3fa1-38bc04f03625/jacket_DFCL01257B00Z_550.jpg/600x600bb.jpg",
+    "album_cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/1b/ad/1f/1bad1f55-771c-7e67-3fa1-38bc04f03625/jacket_DFCL01257B00Z_550.jpg/600x600bb.jpg",
+    "scenes": "主题曲 · 平井堅《瞳をとじて》平成最经典纯爱催泪金曲",
+    "notes": "2004 日本电影；行定勋执导，大泽隆夫、柴咲幸、长泽雅美、森山未来主演。"
+  },
+  {
+    "id": "WRK-319",
+    "title": "言语如苏打般涌现",
+    "alt_titles": "サイダーのように言葉が湧き上がる, Words Bubble Up Like Soda Pop",
+    "work_type": "动画",
+    "year": 2021,
+    "region": "日本",
+    "director_or_creator": "イシグロキョウヘイ (Signal.MD × Sublimation)",
+    "music_credits": "牛尾憲輔 / never young beach / 大貫妙子",
+    "curated_status": "书店常驻",
+    "poster_query": "Words Bubble Up Like Soda Pop",
+    "album_query": "never young beach サイダーのように言葉が湧き上がる",
+    "poster_url": "https://upload.wikimedia.org/wikipedia/en/0/00/Words_Bubble_Up_Like_Soda_Pop_key_visual.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+    "album_cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music113/v4/05/66/e1/0566e101-2979-536c-67df-98e3d7050618/VICL-37536.jpg/600x600bb.jpg",
+    "scenes": "主题曲 · never young beach《サイダーのように言葉が湧き上がる》\\n插曲 · 大貫妙子《YAMAZAKURA》与牛尾宪辅复古黑胶配乐",
+    "notes": "2021 日本剧场版动画；俳句少年与口罩少女的夏日购物中心物语，含寻找失落黑胶主线。"
+  },
+  {
+    "id": "WRK-320",
+    "title": "我是千寻",
+    "alt_titles": "ちひろさん, Call Me Chihiro",
+    "work_type": "电影",
+    "year": 2023,
+    "region": "日本",
+    "director_or_creator": "今泉力哉",
+    "music_credits": "岸田繁 (くるり / Quruli)",
+    "curated_status": "书店常驻",
+    "poster_query": "Call Me Chihiro 2023",
+    "album_query": "くるり 愛の太陽",
+    "poster_url": "https://upload.wikimedia.org/wikipedia/en/7/77/Call_Me_Chihiro.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+    "album_cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/24/01/dc/2401dcb3-f090-d974-c88a-4f2499e69634/VICL-65783.jpg/600x600bb.jpg",
+    "scenes": "主题曲 · くるり《愛の太陽》海边便当屋与温柔孤独的散步旋律",
+    "notes": "2023 Netflix 日本电影；今泉力哉执导，有村架纯主演。"
+  },
+  {
+    "id": "WRK-321",
+    "title": "浪客剑心 电影",
+    "alt_titles": "るろうに剣心, Rurouni Kenshin (Film Series)",
+    "work_type": "电影",
+    "year": 2012,
+    "region": "日本",
+    "director_or_creator": "大友啓史",
+    "music_credits": "佐藤直紀 / ONE OK ROCK",
+    "curated_status": "书店常驻",
+    "poster_query": "Rurouni Kenshin 2012",
+    "album_query": "ONE OK ROCK The Beginning",
+    "poster_url": "https://upload.wikimedia.org/wikipedia/en/f/f6/Rurouni_Kenshin_%282012_film%29_poster.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+    "album_cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/1d/69/70/1d697006-121e-1774-d871-31fc0cf7abfa/25UMGIM89650.rgb.jpg/600x600bb.jpg",
+    "scenes": "系列主题曲 · ONE OK ROCK《The Beginning》《Mighty Long Fall》《Renegades》燃爆银幕",
+    "notes": "2012-2021 日本漫改动作电影五部曲；大友启史执导，佐藤健主演。"
+  },
+  {
+    "id": "WRK-322",
+    "title": "浅草小子",
+    "alt_titles": "浅草キッド, Asakusa Kid",
+    "work_type": "电影",
+    "year": 2021,
+    "region": "日本",
+    "director_or_creator": "劇団ひとり",
+    "music_credits": "桑田佳祐 / ビートたけし",
+    "curated_status": "书店常驻",
+    "poster_query": "Asakusa Kid 2021",
+    "album_query": "桑田佳祐 浅草キッド",
+    "poster_url": "https://is1-ssl.mzstatic.com/image/thumb/Music/v4/ac/4e/68/ac4e6898-d18b-d029-f67d-06281aa23771/VICL-62468.jpg/600x600bb.jpg",
+    "album_cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music/v4/ac/4e/68/ac4e6898-d18b-d029-f67d-06281aa23771/VICL-62468.jpg/600x600bb.jpg",
+    "scenes": "主题曲 · 桑田佳祐翻唱北野武名曲《浅草キッド》致敬浅草法兰西座师徒岁月",
+    "notes": "2021 Netflix 日本电影；剧团一人执导，大泉洋、柳乐优弥主演。"
+  },
+  {
+    "id": "WRK-323",
+    "title": "疯了！我的女友是女性主义者",
+    "alt_titles": "僕の狂ったフェミ彼女",
+    "work_type": "电影",
+    "year": 2026,
+    "region": "日本",
+    "director_or_creator": "Netflix 日本电影",
+    "music_credits": "OST 待补",
+    "curated_status": "待补音源",
+    "poster_query": "僕の狂ったフェミ彼女 2026",
+    "album_query": "僕の狂ったフェミ彼女 OST",
+    "poster_url": "",
+    "album_cover_url": "",
+    "scenes": "2026 年 12 月 Netflix 上线日本喜剧电影，官方原声暂未上架",
+    "notes": "2026 Netflix 日本电影；改编自韩国同名小说，永野芽郁、木户大圣主演。"
+  },
+  {
+    "id": "WRK-324",
+    "title": "肆式青春",
+    "alt_titles": "詩季織々, Flavors of Youth",
+    "work_type": "动画",
+    "year": 2018,
+    "region": "日本",
+    "director_or_creator": "李豪凌 / 易小星 / 竹内良貴 (CoMix Wave Films)",
+    "music_credits": "ビッケブランカ / 境直哉",
+    "curated_status": "已成专柜",
+    "poster_query": "Flavors of Youth 2018",
+    "album_query": "ビッケブランカ WALK",
+    "poster_url": "https://upload.wikimedia.org/wikipedia/en/c/c6/Flavors_of_Youth_poster.jpeg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+    "album_cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/ad/d0/fb/add0fb03-8e94-2198-d004-9e57fa214676/ANTCD-A0000006506.jpg/600x600bb.jpg",
+    "scenes": "主题曲 · ビッケブランカ《WALK》串联北京、广州、上海三城青春记忆",
+    "notes": "2018 中日合拍动画电影；CoMix Wave Films 制作。"
+  },
+  {
+    "id": "WRK-325",
+    "title": "HIGH&LOW 热血街头",
+    "alt_titles": "HiGH&LOW",
+    "work_type": "电影",
+    "year": 2016,
+    "region": "日本",
+    "director_or_creator": "久保茂昭",
+    "music_credits": "三代目 J SOUL BROTHERS / EXILE TRIBE",
+    "curated_status": "已成专柜",
+    "poster_query": "HiGH&LOW The Movie",
+    "album_query": "三代目 J SOUL BROTHERS MUGEN ROAD",
+    "poster_url": "https://upload.wikimedia.org/wikipedia/en/f/ff/High%EF%BC%86Low_S1_poster.jpeg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+    "album_cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/87/5f/77/875f77a7-9cc1-1b74-6f69-4a9a98389317/RZCD-86120.jpg/600x600bb.jpg",
+    "scenes": "主题曲 · 三代目 J SOUL BROTHERS《MUGEN ROAD》与 EXILE TRIBE《HIGHER GROUND》",
+    "notes": "2015-2022 LDH 打造的 S.W.O.R.D. 热血街头电影与剧集宇宙。"
+  },
+  {
+    "id": "WRK-326",
+    "title": "王者天下",
+    "alt_titles": "キングダム, Kingdom",
+    "work_type": "电影",
+    "year": 2019,
+    "region": "日本",
+    "director_or_creator": "佐藤信介",
+    "music_credits": "やまだ豊 / ONE OK ROCK / Mr.Children / 宇多田ヒカル",
+    "curated_status": "书店常驻",
+    "poster_query": "Kingdom 2019 film",
+    "album_query": "ONE OK ROCK Wasted Nights",
+    "poster_url": "https://upload.wikimedia.org/wikipedia/en/a/a5/Kingdom_film_%28poster%29.jpeg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+    "album_cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/d9/1e/81/d91e81ed-de16-4171-b0ef-8c1e51ff509e/25UMGIM91897.rgb.jpg/600x600bb.jpg",
+    "scenes": "第一部主题曲 · ONE OK ROCK《Wasted Nights》\\n第三部主题曲 · 宇多田ヒカル《Gold ～また逢う日まで～》",
+    "notes": "2019-2024 日本真人电影系列；原泰久原作，山崎贤人、吉泽亮主演。"
+  },
+  {
+    "id": "WRK-327",
+    "title": "青春浪起时",
+    "alt_titles": "In Waves",
+    "work_type": "动画",
+    "year": 2026,
+    "region": "美国",
+    "director_or_creator": "Netflix 动画电影",
+    "music_credits": "OST 待补",
+    "curated_status": "待补音源",
+    "poster_query": "In Waves 2026 Netflix",
+    "album_query": "In Waves Netflix OST",
+    "poster_url": "https://upload.wikimedia.org/wikipedia/en/3/3a/In_Waves_2026_film_poster.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+    "album_cover_url": "",
+    "scenes": "2026 年 12 月 Netflix 上线冲浪主题动画电影，官方原声待上架",
+    "notes": "2026 Netflix 动画电影；以南加州阳光冲浪文化为背景的青春成长故事。"
+  },
+  {
+    "id": "WRK-328",
+    "title": "愚者的身分",
+    "alt_titles": "愚か者の身分",
+    "work_type": "电影",
+    "year": 2025,
+    "region": "日本",
+    "director_or_creator": "永田琴",
+    "music_credits": "tuki.",
+    "curated_status": "已成专柜",
+    "poster_query": "愚か者の身分 2025",
+    "album_query": "tuki. 人生讃歌",
+    "poster_url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/69/03/97/690397bd-b51c-80a2-b0bd-d32aa2b57e1c/4547366780420.jpg/600x600bb.jpg",
+    "album_cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/69/03/97/690397bd-b51c-80a2-b0bd-d32aa2b57e1c/4547366780420.jpg/600x600bb.jpg",
+    "scenes": "主题曲 · tuki.《人生讃歌》为新宿歌舞伎町边缘逃亡的三日夜谱写温柔呐喊",
+    "notes": "2025 日本电影；西尾润原作，北村匠海、林裕太、绫野刚主演。"
+  },
+  {
+    "id": "WRK-329",
+    "title": "头号玩家（挑战者 1 号）",
+    "alt_titles": "Ready Player One, 挑战者1号",
+    "work_type": "电影",
+    "year": 2018,
+    "region": "美国",
+    "director_or_creator": "Steven Spielberg",
+    "music_credits": "Alan Silvestri / Van Halen / a-ha",
+    "curated_status": "书店常驻",
+    "poster_query": "Ready Player One 2018",
+    "album_query": "Van Halen Jump",
+    "poster_url": "https://upload.wikimedia.org/wikipedia/en/7/74/Ready_Player_One_%28film%29.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+    "album_cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/79/98/f7/7998f761-20e0-aa8e-4fb2-190062af1638/603497894161.jpg/600x600bb.jpg",
+    "scenes": "开场神曲 · Van Halen《Jump》与 a-ha《Take on Me》绿洲虚拟宇宙 80 年代流行大狂欢",
+    "notes": "2018 美国科幻冒险电影；史蒂文·斯皮尔伯格执导（港译《挑战者1号》）。"
+  }
+];
+
+  const EXTRA_PACK_V35_TRACKS = [
+  {
+    "title": "Baby Blue",
+    "artist": "Badfinger",
+    "dur_sec": 217,
+    "work_type": "美剧",
+    "source_work": "绝命毒师",
+    "work_role": "主题曲/核心原声",
+    "work_edition": "",
+    "list_name": "美剧神作原声专柜",
+    "target_media": "DAT",
+    "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/e7/4b/9e/e74b9e46-9f9a-049c-b29a-ce4c4588efa6/05099964244051.rgb.jpg/600x600bb.jpg",
+    "apple_music_url": "https://music.apple.com/us/album/baby-blue/771784195?i=771784201&uo=4",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/07/d0/75/07d07553-9db7-ba4e-cc44-df6ae0e1a92a/mzaf_6514424155423171977.plus.aac.p.m4a"
+  },
+  {
+    "title": "Breaking Bad - Main Title Theme (Extended)",
+    "artist": "Dave Porter",
+    "dur_sec": 76,
+    "work_type": "美剧",
+    "source_work": "绝命毒师",
+    "work_role": "主题曲/核心原声",
+    "work_edition": "",
+    "list_name": "美剧神作原声专柜",
+    "target_media": "DAT",
+    "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/5f/e5/02/5fe50218-855a-d5c8-b982-423f459fc82a/BreakingBad-AlbumIma_601F2C.jpg/600x600bb.jpg",
+    "apple_music_url": "https://music.apple.com/us/album/breaking-bad-main-title-theme-extended/553068780?i=553068781&uo=4",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/9c/61/71/9c61717f-7a4f-bf2b-bb35-1d3242c6171a/mzaf_18044662754790952154.plus.aac.p.m4a"
+  },
+  {
+    "title": "Yellowstone Theme",
+    "artist": "Brian Tyler",
+    "dur_sec": 148,
+    "work_type": "美剧",
+    "source_work": "黄石",
+    "work_role": "主题曲/核心原声",
+    "work_edition": "",
+    "list_name": "美剧西部乡村摇滚专柜",
+    "target_media": "DAT",
+    "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music118/v4/aa/b3/b4/aab3b4fe-ae24-fb9c-42eb-336fa67299bb/886447229033.jpg/600x600bb.jpg",
+    "apple_music_url": "https://music.apple.com/us/album/yellowstone-theme/1422860790?i=1422861344&uo=4",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/54/6a/58/546a5840-78b9-1083-1488-678e27553b27/mzaf_13909123979466803695.plus.aac.p.m4a"
+  },
+  {
+    "title": "Sleeping on the Blacktop",
+    "artist": "Colter Wall",
+    "dur_sec": 192,
+    "work_type": "美剧",
+    "source_work": "黄石",
+    "work_role": "主题曲/核心原声",
+    "work_edition": "",
+    "list_name": "美剧西部乡村摇滚专柜",
+    "target_media": "DAT",
+    "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/f3/8a/47/f38a47c6-c902-a438-6d22-20ddfb69420d/196871175432.jpg/600x600bb.jpg",
+    "apple_music_url": "https://music.apple.com/us/album/sleeping-on-the-blacktop/1703146445?i=1703146447&uo=4",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/7a/6f/8f/7a6f8f4b-bada-a4b3-6e64-d869b64a6cab/mzaf_6415614526819915988.plus.aac.p.m4a"
+  },
+  {
+    "title": "But it's Destiny",
+    "artist": "10CM",
+    "dur_sec": 232,
+    "work_type": "韩剧",
+    "source_work": "爱的迫降",
+    "work_role": "主题曲/核心原声",
+    "work_edition": "",
+    "list_name": "韩剧黄金 OST 专柜",
+    "target_media": "磁带 Cassette",
+    "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/e7/49/aa/e749aa9e-6a18-3154-823b-c6c50624b9ee/8809704411264_Cover.jpg/600x600bb.jpg",
+    "apple_music_url": "https://music.apple.com/us/album/but-its-destiny/1570557540?i=1570557541&uo=4",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/37/67/83/37678314-ab9a-591a-f982-f028f68311b6/mzaf_8734063511810215457.plus.aac.p.m4a"
+  },
+  {
+    "title": "Give You My Heart",
+    "artist": "IU",
+    "dur_sec": 280,
+    "work_type": "韩剧",
+    "source_work": "爱的迫降",
+    "work_role": "主题曲/核心原声",
+    "work_edition": "",
+    "list_name": "韩剧黄金 OST 专柜",
+    "target_media": "磁带 Cassette",
+    "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/46/24/3a/46243ae1-132d-7a20-6fb1-5a08d66b3a55/cover_-_OST_Part.11.png/600x600bb.jpg",
+    "apple_music_url": "https://music.apple.com/us/album/give-you-my-heart/1499290392?i=1499290393&uo=4",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/bf/22/3e/bf223e13-5e36-8fde-f2c4-be9a7c003c09/mzaf_7696965501106007613.plus.aac.p.m4a"
+  },
+  {
+    "title": "Here I am Again",
+    "artist": "Yerin Baek",
+    "dur_sec": 235,
+    "work_type": "韩剧",
+    "source_work": "爱的迫降",
+    "work_role": "主题曲/核心原声",
+    "work_edition": "",
+    "list_name": "韩剧黄金 OST 专柜",
+    "target_media": "磁带 Cassette",
+    "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/8e/9d/67/8e9d67df-ec0b-a4e0-23b9-496918941f9c/8809704412261_Cover.jpg/600x600bb.jpg",
+    "apple_music_url": "https://music.apple.com/us/album/here-i-am-again/1603411611?i=1603411913&uo=4",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/05/cb/4e/05cb4ed3-e2d9-23d6-7fce-059fad6145c6/mzaf_16550422493827639674.plus.aac.p.m4a"
+  },
+  {
+    "title": "The Belt of Faith",
+    "artist": "Jung Jae Il",
+    "dur_sec": 436,
+    "work_type": "电影",
+    "source_work": "寄生虫",
+    "work_role": "主题曲/核心原声",
+    "work_edition": "",
+    "list_name": "奥斯卡神作配乐专柜",
+    "target_media": "DAT",
+    "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/19/16/34/191634db-7cc4-e8ba-4820-bbdfdc3e30a7/886447999592.jpg/600x600bb.jpg",
+    "apple_music_url": "https://music.apple.com/us/album/the-belt-of-faith/1482778417?i=1482778587&uo=4",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/70/39/81/703981a7-4b33-41ba-b011-6816c7b07064/mzaf_947388567304579722.plus.aac.p.m4a"
+  },
+  {
+    "title": "去有风的地方 (电视剧《去有风的地方》主题曲)",
+    "artist": "郁可唯",
+    "dur_sec": 231,
+    "work_type": "国产剧",
+    "source_work": "去有风的地方",
+    "work_role": "主题曲/核心原声",
+    "work_edition": "",
+    "list_name": "国产治愈田园原声",
+    "target_media": "磁带 Cassette",
+    "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/7c/19/84/7c19844c-484f-8e1a-4de5-99ac6a444a18/cover.jpg/600x600bb.jpg",
+    "apple_music_url": "https://music.apple.com/jp/album/%E5%8E%BB%E6%9C%89%E9%A3%8E%E7%9A%84%E5%9C%B0%E6%96%B9-%E7%94%B5%E8%A7%86%E5%89%A7-%E5%8E%BB%E6%9C%89%E9%A3%8E%E7%9A%84%E5%9C%B0%E6%96%B9-%E4%B8%BB%E9%A2%98%E6%9B%B2/6769334647?i=6769335296&uo=4",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/94/8d/44/948d4411-9910-2659-327e-1ec32668ddc7/mzaf_15550726518498934511.plus.aac.p.m4a"
+  },
+  {
+    "title": "日日 (Days) [电视剧《去有风的地方》插曲]",
+    "artist": "陈粒",
+    "dur_sec": 224,
+    "work_type": "国产剧",
+    "source_work": "去有风的地方",
+    "work_role": "主题曲/核心原声",
+    "work_edition": "",
+    "list_name": "国产治愈田园原声",
+    "target_media": "磁带 Cassette",
+    "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/7c/19/84/7c19844c-484f-8e1a-4de5-99ac6a444a18/cover.jpg/600x600bb.jpg",
+    "apple_music_url": "https://music.apple.com/jp/album/%E6%97%A5%E6%97%A5-days-%E7%94%B5%E8%A7%86%E5%89%A7-%E5%8E%BB%E6%9C%89%E9%A3%8E%E7%9A%84%E5%9C%B0%E6%96%B9-%E6%8F%92%E6%9B%B2/6769334647?i=6769335498&uo=4",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/7f/46/11/7f46116d-072e-8af0-7768-80910815a69c/mzaf_16930537882329579317.plus.aac.p.m4a"
+  },
+  {
+    "title": "らしさ",
+    "artist": "Official髭男dism",
+    "dur_sec": 303,
+    "work_type": "动画",
+    "source_work": "极速一百米",
+    "work_role": "主题曲/核心原声",
+    "work_edition": "",
+    "list_name": "热血运动动画原声",
+    "target_media": "MD",
+    "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/b4/6f/6a/b46f6ad1-b73c-4563-b05b-5edd2c9fbd08/PCSP_06691_A.jpg/600x600bb.jpg",
+    "apple_music_url": "https://music.apple.com/jp/album/%E3%82%89%E3%81%97%E3%81%95/1826940239?i=1826940240&uo=4",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/2f/7a/9f/2f7a9f5e-5f66-64bf-2da4-5d3dac516363/mzaf_5952007295907455265.plus.aac.p.m4a"
+  },
+  {
+    "title": "連れてって",
+    "artist": "AKASAKI",
+    "dur_sec": 246,
+    "work_type": "动画",
+    "source_work": "All You Need Is Kill",
+    "work_role": "主题曲/核心原声",
+    "work_edition": "",
+    "list_name": "硬核科幻动画原声",
+    "target_media": "MD",
+    "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/50/13/16/5013165d-7f65-9170-688a-e8d4a42ac0de/26UMGIM49392.rgb.jpg/600x600bb.jpg",
+    "apple_music_url": "https://music.apple.com/jp/album/%E9%80%A3%E3%82%8C%E3%81%A6%E3%81%A3%E3%81%A6/6769435232?i=6769435303&uo=4",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/5b/a8/ff/5ba8ffb8-935b-06ea-521c-aa69ac617d79/mzaf_1237413612396057732.plus.aac.p.m4a"
+  },
+  {
+    "title": "左右盲",
+    "artist": "ヨルシカ",
+    "dur_sec": 267,
+    "work_type": "电影",
+    "source_work": "今夜，就算这份爱恋从世界上消失",
+    "work_role": "主题曲/核心原声",
+    "work_edition": "",
+    "list_name": "日式纯爱电影原声",
+    "target_media": "磁带 Cassette",
+    "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/40/5a/42/405a42a1-1d5e-90a4-ed0f-26f85a42252b/22UMGIM58582.rgb.jpg/600x600bb.jpg",
+    "apple_music_url": "https://music.apple.com/jp/album/%E5%B7%A6%E5%8F%B3%E7%9B%B2/1674468308?i=1674468314&uo=4",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/a1/16/6e/a1166e98-a5c5-11c6-362f-c1c9c571f4b9/mzaf_7997328139031054305.plus.aac.p.m4a"
+  },
+  {
+    "title": "Ex-Otogibanashi",
+    "artist": "ryo (supercell), かぐや(cv.夏吉ゆうこ) & 月見ヤチヨ(cv.早見沙織)",
+    "dur_sec": 217,
+    "work_type": "动画",
+    "source_work": "超时空辉耀姬",
+    "work_role": "主题曲/核心原声",
+    "work_edition": "",
+    "list_name": "2026 音乐动画电影原声",
+    "target_media": "MD",
+    "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/f6/87/1d/f6871da0-0d08-49da-0035-9fd891cb9682/4550752690982_cover.jpg/600x600bb.jpg",
+    "apple_music_url": "https://music.apple.com/jp/album/ex-otogibanashi/1869838405?i=1869838406&uo=4",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/fd/b0/dd/fdb0dd9e-2168-539e-0fe0-17a20de8d1ca/mzaf_9769810935179570561.plus.aac.p.m4a"
+  },
+  {
+    "title": "若者のすべて",
+    "artist": "suis from ヨルシカ",
+    "dur_sec": 301,
+    "work_type": "电影",
+    "source_work": "余命一年的我，与可活半年的你相遇",
+    "work_role": "主题曲/核心原声",
+    "work_edition": "",
+    "list_name": "日式纯爱电影原声",
+    "target_media": "磁带 Cassette",
+    "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/30/ec/6c/30ec6c28-cc9f-0fcb-f40d-f4a1216619d6/24UMGIM53280.rgb.jpg/600x600bb.jpg",
+    "apple_music_url": "https://music.apple.com/jp/album/%E8%8B%A5%E8%80%85%E3%81%AE%E3%81%99%E3%81%B9%E3%81%A6/1749947647?i=1749947648&uo=4",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/3d/e4/ce/3de4ce41-531a-07e9-c033-cf564b1cae33/mzaf_17887342402151750920.plus.aac.p.m4a"
+  },
+  {
+    "title": "サイダーのように言葉が湧き上がる",
+    "artist": "never young beach",
+    "dur_sec": 207,
+    "work_type": "动画",
+    "source_work": "言语如苏打般涌现",
+    "work_role": "主题曲/核心原声",
+    "work_edition": "",
+    "list_name": "夏日清爽动画原声",
+    "target_media": "磁带 Cassette",
+    "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music113/v4/05/66/e1/0566e101-2979-536c-67df-98e3d7050618/VICL-37536.jpg/600x600bb.jpg",
+    "apple_music_url": "https://music.apple.com/jp/album/%E3%82%B5%E3%82%A4%E3%83%80%E3%83%BC%E3%81%AE%E3%82%88%E3%81%86%E3%81%AB%E8%A8%80%E8%91%89%E3%81%8C%E6%B9%A7%E3%81%8D%E4%B8%8A%E3%81%8C%E3%82%8B/1502685274?i=1502685275&uo=4",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/b2/84/df/b284dfd5-d224-3551-993b-0d7dd79596e0/mzaf_15826121949993016011.plus.aac.p.m4a"
+  },
+  {
+    "title": "YAMAZAKURA",
+    "artist": "大貫妙子",
+    "dur_sec": 291,
+    "work_type": "动画",
+    "source_work": "言语如苏打般涌现",
+    "work_role": "主题曲/核心原声",
+    "work_edition": "",
+    "list_name": "夏日清爽动画原声",
+    "target_media": "磁带 Cassette",
+    "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/20/ce/57/20ce576f-ed3d-9644-bca6-12e37b79b928/VTCL-60522.jpg/600x600bb.jpg",
+    "apple_music_url": "https://music.apple.com/jp/album/yamazakura/1575317718?i=1575317889&uo=4",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/17/e5/e5/17e5e512-7d68-9035-5627-271d2c12a2f5/mzaf_7100204435067404748.plus.aac.p.m4a"
+  },
+  {
+    "title": "愛の太陽",
+    "artist": "くるり",
+    "dur_sec": 252,
+    "work_type": "电影",
+    "source_work": "我是千寻",
+    "work_role": "主题曲/核心原声",
+    "work_edition": "",
+    "list_name": "日式治愈独立电影原声",
+    "target_media": "磁带 Cassette",
+    "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/24/01/dc/2401dcb3-f090-d974-c88a-4f2499e69634/VICL-65783.jpg/600x600bb.jpg",
+    "apple_music_url": "https://music.apple.com/jp/album/%E6%84%9B%E3%81%AE%E5%A4%AA%E9%99%BD/1670265633?i=1670265634&uo=4",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/2e/cb/b1/2ecbb115-405d-16c7-5adb-82365e7e6103/mzaf_16326486697188190527.plus.aac.p.m4a"
+  },
+  {
+    "title": "The Beginning",
+    "artist": "ONE OK ROCK",
+    "dur_sec": 293,
+    "work_type": "电影",
+    "source_work": "浪客剑心 电影",
+    "work_role": "主题曲/核心原声",
+    "work_edition": "",
+    "list_name": "漫改动作电影燃曲专柜",
+    "target_media": "MD",
+    "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/1d/69/70/1d697006-121e-1774-d871-31fc0cf7abfa/25UMGIM89650.rgb.jpg/600x600bb.jpg",
+    "apple_music_url": "https://music.apple.com/jp/album/the-beginning/1838917460?i=1838917472&uo=4",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/88/47/47/88474790-212d-735c-7144-e07696ad5012/mzaf_944057740573645905.plus.aac.p.m4a"
+  },
+  {
+    "title": "Mighty Long Fall",
+    "artist": "ONE OK ROCK",
+    "dur_sec": 243,
+    "work_type": "电影",
+    "source_work": "浪客剑心 电影",
+    "work_role": "主题曲/核心原声",
+    "work_edition": "",
+    "list_name": "漫改动作电影燃曲专柜",
+    "target_media": "MD",
+    "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/50/56/fe/5056fe71-9dae-c4f9-b4c7-e9f7515859f7/25UMGIM89651.rgb.jpg/600x600bb.jpg",
+    "apple_music_url": "https://music.apple.com/jp/album/mighty-long-fall/1839428821?i=1839428829&uo=4",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/2e/6a/d7/2e6ad75a-08d0-0db0-f1d1-6b5e2c914dcd/mzaf_4001207298150052677.plus.aac.p.m4a"
+  },
+  {
+    "title": "Renegades",
+    "artist": "ONE OK ROCK",
+    "dur_sec": 245,
+    "work_type": "电影",
+    "source_work": "浪客剑心 电影",
+    "work_role": "主题曲/核心原声",
+    "work_edition": "",
+    "list_name": "漫改动作电影燃曲专柜",
+    "target_media": "MD",
+    "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/cf/32/48/cf32481d-5341-18d9-6518-66779c98afba/075679785442.jpg/600x600bb.jpg",
+    "apple_music_url": "https://music.apple.com/jp/album/renegades/1561751238?i=1561751239&uo=4",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/4c/1e/00/4c1e00db-3649-9f09-f45f-0fa3fda78f41/mzaf_16863042858997851049.plus.aac.p.m4a"
+  },
+  {
+    "title": "WALK - long ver.",
+    "artist": "ビッケブランカ",
+    "dur_sec": 250,
+    "work_type": "动画",
+    "source_work": "肆式青春",
+    "work_role": "主题曲/核心原声",
+    "work_edition": "",
+    "list_name": "新海诚厂牌 CoMix Wave 原声",
+    "target_media": "磁带 Cassette",
+    "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/ad/d0/fb/add0fb03-8e94-2198-d004-9e57fa214676/ANTCD-A0000006506.jpg/600x600bb.jpg",
+    "apple_music_url": "https://music.apple.com/jp/album/walk-long-ver/1613468947?i=1613468963&uo=4",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview126/v4/a7/76/d8/a776d8e2-4c8d-56d5-c2d8-a2f421f1982f/mzaf_11019790945691492258.plus.aac.p.m4a"
+  },
+  {
+    "title": "MUGEN ROAD",
+    "artist": "三代目 J Soul Brothers from EXILE TRIBE",
+    "dur_sec": 188,
+    "work_type": "电影",
+    "source_work": "HIGH&LOW 热血街头",
+    "work_role": "主题曲/核心原声",
+    "work_edition": "",
+    "list_name": "日本热血动作燃曲专柜",
+    "target_media": "MD",
+    "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/87/5f/77/875f77a7-9cc1-1b74-6f69-4a9a98389317/RZCD-86120.jpg/600x600bb.jpg",
+    "apple_music_url": "https://music.apple.com/jp/album/mugen-road/1119427949?i=1119428179&uo=4",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/a0/ee/a3/a0eea397-6a50-b0f1-3338-17f9550a4183/mzaf_9159190191637037122.plus.aac.p.m4a"
+  },
+  {
+    "title": "HIGHER GROUND feat. Dimitri Vegas & Like Mike",
+    "artist": "EXILE TRIBE",
+    "dur_sec": 304,
+    "work_type": "电影",
+    "source_work": "HIGH&LOW 热血街头",
+    "work_role": "主题曲/核心原声",
+    "work_edition": "",
+    "list_name": "日本热血动作燃曲专柜",
+    "target_media": "MD",
+    "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/87/5f/77/875f77a7-9cc1-1b74-6f69-4a9a98389317/RZCD-86120.jpg/600x600bb.jpg",
+    "apple_music_url": "https://music.apple.com/jp/album/higher-ground-feat-dimitri-vegas-like-mike/1119427949?i=1119428192&uo=4",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/e9/60/da/e960da8a-c0fd-d8a4-90d6-ac32b94d45e7/mzaf_7337355514074500585.plus.aac.p.m4a"
+  },
+  {
+    "title": "Wasted Nights",
+    "artist": "ONE OK ROCK",
+    "dur_sec": 222,
+    "work_type": "电影",
+    "source_work": "王者天下",
+    "work_role": "主题曲/核心原声",
+    "work_edition": "",
+    "list_name": "史诗动作电影原声专柜",
+    "target_media": "DAT",
+    "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/d9/1e/81/d91e81ed-de16-4171-b0ef-8c1e51ff509e/25UMGIM91897.rgb.jpg/600x600bb.jpg",
+    "apple_music_url": "https://music.apple.com/jp/album/wasted-nights/1839481732?i=1839481735&uo=4",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/bc/8d/90/bc8d901c-cc34-0077-3de8-f1cc702c47d3/mzaf_4490569530787378303.plus.aac.p.m4a"
+  },
+  {
+    "title": "Gold  ～また逢う日まで～",
+    "artist": "宇多田ヒカル",
+    "dur_sec": 254,
+    "work_type": "电影",
+    "source_work": "王者天下",
+    "work_role": "主题曲/核心原声",
+    "work_edition": "",
+    "list_name": "史诗动作电影原声专柜",
+    "target_media": "DAT",
+    "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/4a/0c/33/4a0c33b2-2ed0-f4d9-df11-94987827f773/4547366629347.jpg/600x600bb.jpg",
+    "apple_music_url": "https://music.apple.com/jp/album/gold-%E3%81%BE%E3%81%9F%E9%80%A2%E3%81%86%E6%97%A5%E3%81%BE%E3%81%A7/1695839072?i=1695839266&uo=4",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/9e/da/40/9eda40b1-ddb2-7606-62b1-5216a1e02e43/mzaf_3787308049804022522.plus.aac.p.m4a"
+  },
+  {
+    "title": "人生讃歌 - Song of Life",
+    "artist": "tuki.",
+    "dur_sec": 231,
+    "work_type": "电影",
+    "source_work": "愚者的身分",
+    "work_role": "主题曲/核心原声",
+    "work_edition": "",
+    "list_name": "2025 日本悬疑电影原声",
+    "target_media": "MD",
+    "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/69/03/97/690397bd-b51c-80a2-b0bd-d32aa2b57e1c/4547366780420.jpg/600x600bb.jpg",
+    "apple_music_url": "https://music.apple.com/jp/album/%E4%BA%BA%E7%94%9F%E8%AE%83%E6%AD%8C-song-of-life/1844826723?i=1844826725&uo=4",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/f5/7b/11/f57b11d9-18c8-c6ca-e7d2-2a7187112af9/mzaf_14606022391646849893.plus.aac.p.m4a"
+  },
+  {
+    "title": "Jump",
+    "artist": "Van Halen",
+    "dur_sec": 242,
+    "work_type": "电影",
+    "source_work": "头号玩家（挑战者 1 号）",
+    "work_role": "主题曲/核心原声",
+    "work_edition": "",
+    "list_name": "80年代复古流行电影原声",
+    "target_media": "磁带 Cassette",
+    "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/79/98/f7/7998f761-20e0-aa8e-4fb2-190062af1638/603497894161.jpg/600x600bb.jpg",
+    "apple_music_url": "https://music.apple.com/us/album/jump/976831013?i=976832495&uo=4",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/89/fa/f1/89faf128-b7de-808a-6893-4fc730dcfbe4/mzaf_10903024022773138434.plus.aac.p.m4a"
+  },
+  {
+    "title": "Take On Me",
+    "artist": "a-ha",
+    "dur_sec": 229,
+    "work_type": "电影",
+    "source_work": "头号玩家（挑战者 1 号）",
+    "work_role": "主题曲/核心原声",
+    "work_edition": "",
+    "list_name": "80年代复古流行电影原声",
+    "target_media": "磁带 Cassette",
+    "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music/c6/e1/c8/mzi.ixgzfcmc.jpg/600x600bb.jpg",
+    "apple_music_url": "https://music.apple.com/us/album/take-on-me/380907762?i=380907765&uo=4",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/f2/03/4f/f2034f41-707f-7111-bc63-e5d3cf7f2240/mzaf_17215043934336702540.plus.aac.p.m4a"
+  },
+  {
+    "title": "瞳をとじて",
+    "artist": "平井 堅",
+    "dur_sec": 343,
+    "work_type": "电影",
+    "source_work": "在世界中心呼唤爱",
+    "work_role": "主题曲",
+    "work_edition": "",
+    "list_name": "平成纯爱电影原声",
+    "target_media": "磁带 Cassette",
+    "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/1b/ad/1f/1bad1f55-771c-7e67-3fa1-38bc04f03625/jacket_DFCL01257B00Z_550.jpg/600x600bb.jpg",
+    "apple_music_url": "https://music.apple.com/jp/album/%E7%9E%B3%E3%82%92%E3%81%A8%E3%81%98%E3%81%A6/1536102682?i=1536102683&uo=4",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/70/b0/2e/70b02e7f-5e84-75ab-ee1f-ef150fff714d/mzaf_13181787413814318765.plus.aac.p.m4a"
+  },
+  {
+    "title": "かたちあるもの",
+    "artist": "柴咲コウ",
+    "dur_sec": 256,
+    "work_type": "电影",
+    "source_work": "在世界中心呼唤爱",
+    "work_role": "主题曲",
+    "work_edition": "",
+    "list_name": "平成纯爱电影原声",
+    "target_media": "磁带 Cassette",
+    "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/41/61/aa/4161aa40-c111-56c2-2347-5cec7233efc2/08UMGIM02300.rgb.jpg/600x600bb.jpg",
+    "apple_music_url": "https://music.apple.com/jp/album/%E3%81%8B%E3%81%9F%E3%81%A1%E3%81%82%E3%82%8B%E3%82%82%E3%81%AE/1440793521?i=1440793964&uo=4",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/90/60/f7/9060f758-7f55-d1cd-ae66-18472e87a50a/mzaf_5022915958074407999.plus.aac.p.m4a"
+  },
+  {
+    "title": "浅草キッド",
+    "artist": "ビートたけし",
+    "dur_sec": 245,
+    "work_type": "电影",
+    "source_work": "浅草小子",
+    "work_role": "主题曲",
+    "work_edition": "",
+    "list_name": "昭和怀旧电影原声",
+    "target_media": "磁带 Cassette",
+    "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music/v4/ac/4e/68/ac4e6898-d18b-d029-f67d-06281aa23771/VICL-62468.jpg/600x600bb.jpg",
+    "apple_music_url": "https://music.apple.com/jp/album/%E6%B5%85%E8%8D%89%E3%82%AD%E3%83%83%E3%83%89/685927825?i=685928402&uo=4",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/9c/0e/68/9c0e6820-195e-4e26-99e9-ba429942e149/mzaf_10850663540038923185.plus.aac.p.m4a"
+  }
+];
+
+  const EXTRA_PACK_V34_WORKS = [
+  {
+    "id": "WRK-302",
+    "title": "石油天王",
+    "alt_titles": "Landman",
+    "work_type": "美剧",
+    "year": 2024,
+    "region": "美国",
+    "director_or_creator": "Taylor Sheridan",
+    "music_credits": "Andrew Lockington / Turnpike Troubadours / Treaty Oak Revival",
+    "curated_status": "书店常驻",
+    "poster_query": "Landman 2024",
+    "album_query": "Landman Andrew Lockington",
+    "poster_url": "https://static.tvmaze.com/uploads/images/original_untouched/598/1495770.jpg",
+    "album_cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/c1/2f/04/c12f049d-2586-9d66-7d7f-782979aff1cc/25UMGIM40771.rgb.jpg/600x600bb.jpg",
+    "scenes": "主题配乐 · Andrew Lockington《Landman Main Title》\\n德州油田独立乡村金曲 · Treaty Oak Revival《No Vacancy》与 Turnpike Troubadours《Gin, Smoke, Lies》",
+    "notes": "2024 Paramount+ 美剧；《黄石》主创泰勒·谢里丹新作，比利·鲍伯·松顿主演。"
+  },
+  {
+    "id": "WRK-303",
+    "title": "玻璃之心",
+    "alt_titles": "グラスハート, Glass Heart",
+    "work_type": "日剧",
+    "year": 2025,
+    "region": "日本",
+    "director_or_creator": "柿本ケンサク / 後藤孝太郎",
+    "music_credits": "TENBLANK / 野田洋次郎 (RADWIMPS) / Yaffle",
+    "curated_status": "书店常驻",
+    "poster_query": "Glass Heart Netflix 2025",
+    "album_query": "TENBLANK Glass Heart",
+    "poster_url": "https://static.tvmaze.com/uploads/images/original_untouched/569/1424742.jpg",
+    "album_cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/fb/92/bd/fb92bdf8-7be8-cf28-140c-ee6497395681/5021732848093.jpg/600x600bb.jpg",
+    "scenes": "剧中乐队 TENBLANK 同名主打《Glass Heart》（野田洋次郎作词作曲）与《君とうたう歌》（Yaffle 操刀）",
+    "notes": "2025 Netflix 日本乐队青春剧；佐藤健企划兼主演，町田启太、志尊淳、宫崎优、菅田将晖共演。"
+  },
+  {
+    "id": "WRK-304",
+    "title": "沙滩小子",
+    "alt_titles": "ビーチボーイズ, Beach Boys",
+    "work_type": "日剧",
+    "year": 1997,
+    "region": "日本",
+    "director_or_creator": "石坂理江子 / 澤田鎌作",
+    "music_credits": "武部聡志 / 反町隆史 with Richie Sambora / 山口由子",
+    "curated_status": "书店常驻",
+    "poster_query": "Beach Boys 1997 Japanese drama",
+    "album_query": "反町隆史 FOREVER",
+    "poster_url": "https://is1-ssl.mzstatic.com/image/thumb/Music118/v4/b8/c2/3d/b8c23d97-6a30-3315-7973-5e2a12c21c9d/00044002462756.rgb.jpg/600x600bb.jpg",
+    "album_cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music118/v4/b8/c2/3d/b8c23d97-6a30-3315-7973-5e2a12c21c9d/00044002462756.rgb.jpg/600x600bb.jpg",
+    "scenes": "主题曲 · 反町隆史《Forever》盛夏海边民宿与自由灵魂的永恒象征",
+    "notes": "1997 富士台月9；冈田惠和编剧，反町隆史、竹野内丰、广末凉子主演。"
+  },
+  {
+    "id": "WRK-305",
+    "title": "纸房子",
+    "alt_titles": "La Casa de Papel, Money Heist",
+    "work_type": "美剧",
+    "year": 2017,
+    "region": "西班牙",
+    "director_or_creator": "Álex Pina",
+    "music_credits": "Cecilia Krull / Manu Pilas / Ivan M. Lacámara",
+    "curated_status": "书店常驻",
+    "poster_query": "Money Heist La Casa de Papel",
+    "album_query": "Cecilia Krull My Life Is Going On",
+    "poster_url": "https://static.tvmaze.com/uploads/images/original_untouched/376/940830.jpg",
+    "album_cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/c0/82/bc/c082bc76-5275-98fb-8842-3e1b8d3c2026/8429006035908.jpg/600x600bb.jpg",
+    "scenes": "主题曲 · Cecilia Krull《My Life Is Going On》\\n名场面插曲 · Manu Pilas《Bella Ciao》红色连体服与达利面具",
+    "notes": "2017-2021 西班牙现象级犯罪神剧（Netflix 全球发行；分类归入欧美/美剧区）。"
+  },
+  {
+    "id": "WRK-306",
+    "title": "宁静海",
+    "alt_titles": "고요의 바다, The Silent Sea",
+    "work_type": "韩剧",
+    "year": 2021,
+    "region": "韩国",
+    "director_or_creator": "崔项勇",
+    "music_credits": "Kim Tae-seong (김태성)",
+    "curated_status": "待补音源",
+    "poster_query": "The Silent Sea 2021",
+    "album_query": "The Silent Sea Netflix OST",
+    "poster_url": "https://static.tvmaze.com/uploads/images/original_untouched/378/946511.jpg",
+    "album_cover_url": "",
+    "scenes": "月球渤海基地失联探险的冷峻太空科幻氛围配乐",
+    "notes": "2021 Netflix 韩国科幻悬疑剧；郑雨盛制片，孔刘、裴斗娜、李准主演。"
+  },
+  {
+    "id": "WRK-307",
+    "title": "自杀特工队",
+    "alt_titles": "Suicide Squad, 自杀小队, X特遣队",
+    "work_type": "电影",
+    "year": 2016,
+    "region": "美国",
+    "director_or_creator": "David Ayer",
+    "music_credits": "Twenty One Pilots / Skrillex & Rick Ross / Lil Wayne / Steven Price",
+    "curated_status": "书店常驻",
+    "poster_query": "Suicide Squad 2016",
+    "album_query": "Suicide Squad The Album",
+    "poster_url": "https://upload.wikimedia.org/wikipedia/en/5/5c/Suicide_Squad_%282016_film%29_poster.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+    "album_cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/2f/76/c0/2f76c0c7-5aaf-eb97-2002-f40c9ecde722/075679910486.jpg/600x600bb.jpg",
+    "scenes": "片尾神曲 · Twenty One Pilots《Heathens》\\n全明星插曲 ·《Sucker for Pain》与 Skrillex《Purple Lamborghini》",
+    "notes": "2016 DC 电影；原声大碟《Suicide Squad: The Album》斩获 Billboard 冠军并获格莱美多项提名。"
+  }
+];
+
+  const EXTRA_PACK_V34_TRACKS = [
+  {
+    "title": "Landman Main Title",
+    "artist": "Andrew Lockington",
+    "dur_sec": 189,
+    "work_type": "美剧",
+    "source_work": "石油天王",
+    "work_role": "主题曲/核心原声",
+    "work_edition": "",
+    "list_name": "美剧西部乡村摇滚专柜",
+    "target_media": "DAT",
+    "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/c1/2f/04/c12f049d-2586-9d66-7d7f-782979aff1cc/25UMGIM40771.rgb.jpg/600x600bb.jpg",
+    "apple_music_url": "https://music.apple.com/us/album/landman-main-title/1800016874?i=1800016877&uo=4",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/df/a9/ba/dfa9ba3c-cf0c-9747-90f7-eac2064a1968/mzaf_3690039552682433464.plus.aac.p.m4a"
+  },
+  {
+    "title": "No Vacancy",
+    "artist": "Treaty Oak Revival",
+    "dur_sec": 244,
+    "work_type": "美剧",
+    "source_work": "石油天王",
+    "work_role": "主题曲/核心原声",
+    "work_edition": "",
+    "list_name": "美剧西部乡村摇滚专柜",
+    "target_media": "DAT",
+    "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/7f/9e/af/7f9eaf77-a1c2-3f3a-363a-c6a69f088b26/artwork.jpg/600x600bb.jpg",
+    "apple_music_url": "https://music.apple.com/us/album/no-vacancy/1548999837?i=1548999938&uo=4",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/19/e7/c2/19e7c276-ded6-c323-99df-3285dc261473/mzaf_11309020618431340682.plus.aac.p.m4a"
+  },
+  {
+    "title": "Gin, Smoke, Lies",
+    "artist": "Turnpike Troubadours",
+    "dur_sec": 278,
+    "work_type": "美剧",
+    "source_work": "石油天王",
+    "work_role": "主题曲/核心原声",
+    "work_edition": "",
+    "list_name": "美剧西部乡村摇滚专柜",
+    "target_media": "DAT",
+    "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/85/ff/ba/85ffbab3-54c6-58fd-1420-ec2bdcf8d006/Cover.jpg/600x600bb.jpg",
+    "apple_music_url": "https://music.apple.com/us/album/gin-smoke-lies/517897304?i=517897323&uo=4",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/1f/6d/ad/1f6dada0-0171-5760-cde9-7542fde4dc45/mzaf_3357084759637075986.plus.aac.p.m4a"
+  },
+  {
+    "title": "Glass Heart",
+    "artist": "TENBLANK",
+    "dur_sec": 318,
+    "work_type": "日剧",
+    "source_work": "玻璃之心",
+    "work_role": "主题曲/核心原声",
+    "work_edition": "",
+    "list_name": "日剧乐队专柜",
+    "target_media": "磁带 Cassette",
+    "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/fb/92/bd/fb92bdf8-7be8-cf28-140c-ee6497395681/5021732848093.jpg/600x600bb.jpg",
+    "apple_music_url": "https://music.apple.com/jp/album/glass-heart/1822249986?i=1822249999&uo=4",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/c6/a8/a9/c6a8a97e-6217-130a-e9e8-6f3b9273edb7/mzaf_2560589274023704217.plus.aac.p.m4a"
+  },
+  {
+    "title": "君とうたう歌 (feat. 櫻井ユキノ)",
+    "artist": "TENBLANK",
+    "dur_sec": 288,
+    "work_type": "日剧",
+    "source_work": "玻璃之心",
+    "work_role": "主题曲/核心原声",
+    "work_edition": "",
+    "list_name": "日剧乐队专柜",
+    "target_media": "磁带 Cassette",
+    "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/fb/92/bd/fb92bdf8-7be8-cf28-140c-ee6497395681/5021732848093.jpg/600x600bb.jpg",
+    "apple_music_url": "https://music.apple.com/jp/album/%E5%90%9B%E3%81%A8%E3%81%86%E3%81%9F%E3%81%86%E6%AD%8C-feat-%E6%AB%BB%E4%BA%95%E3%83%A6%E3%82%AD%E3%83%8E/1822249986?i=1822249996&uo=4",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/24/ec/09/24ec091f-440a-786c-0c25-7312c1d880ca/mzaf_17999599111465718460.plus.aac.p.m4a"
+  },
+  {
+    "title": "Forever",
+    "artist": "反町隆史",
+    "dur_sec": 313,
+    "work_type": "日剧",
+    "source_work": "沙滩小子",
+    "work_role": "主题曲/核心原声",
+    "work_edition": "",
+    "list_name": "90年代夏日日剧金曲专柜",
+    "target_media": "磁带 Cassette",
+    "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music118/v4/b8/c2/3d/b8c23d97-6a30-3315-7973-5e2a12c21c9d/00044002462756.rgb.jpg/600x600bb.jpg",
+    "apple_music_url": "https://music.apple.com/jp/album/forever/1444865056?i=1444865058&uo=4",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/d9/a9/ce/d9a9ce5f-29a3-cb9b-5743-69d71e2cc30f/mzaf_1568789355423676321.plus.aac.p.m4a"
+  },
+  {
+    "title": "My Life Is Going On (Música Original de la Serie de TV \"La Casa de Papel\")",
+    "artist": "Cecilia Krull",
+    "dur_sec": 214,
+    "work_type": "美剧",
+    "source_work": "纸房子",
+    "work_role": "主题曲/核心原声",
+    "work_edition": "",
+    "list_name": "全球现象级剧集原声",
+    "target_media": "MD",
+    "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/c0/82/bc/c082bc76-5275-98fb-8842-3e1b8d3c2026/8429006035908.jpg/600x600bb.jpg",
+    "apple_music_url": "https://music.apple.com/us/album/my-life-is-going-on-m%C3%BAsica-original-de-la-serie-de/1246764791?i=1246764809&uo=4",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/e2/6e/05/e26e0594-3ab3-e068-d81b-c2be00c1a308/mzaf_3692129303798161724.plus.aac.p.m4a"
+  },
+  {
+    "title": "Bella Ciao (Música Original de la Serie La Casa de Papel / Money Heist)",
+    "artist": "Manu Pilas",
+    "dur_sec": 140,
+    "work_type": "美剧",
+    "source_work": "纸房子",
+    "work_role": "主题曲/核心原声",
+    "work_edition": "",
+    "list_name": "全球现象级剧集原声",
+    "target_media": "MD",
+    "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/65/05/7c/65057c7b-21cf-3078-3ccc-ef9ab12cf499/8429006207701.jpg/600x600bb.jpg",
+    "apple_music_url": "https://music.apple.com/us/album/bella-ciao-m%C3%BAsica-original-de-la-serie-la-casa-de/1375773395?i=1375774180&uo=4",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/ca/47/9b/ca479b14-5c55-22e1-4afe-c5497735df66/mzaf_18311470039273782382.plus.aac.p.m4a"
+  },
+  {
+    "title": "Heathens",
+    "artist": "twenty one pilots",
+    "dur_sec": 196,
+    "work_type": "电影",
+    "source_work": "自杀特工队",
+    "work_role": "主题曲/核心原声",
+    "work_edition": "",
+    "list_name": "好莱坞爆款原声大碟专柜",
+    "target_media": "MD",
+    "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/2f/76/c0/2f76c0c7-5aaf-eb97-2002-f40c9ecde722/075679910486.jpg/600x600bb.jpg",
+    "apple_music_url": "https://music.apple.com/us/album/heathens/1125281254?i=1125281487&uo=4",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/85/cb/b1/85cbb14b-149c-8344-fbc9-432c623fda47/mzaf_5195826988206544126.plus.aac.p.m4a"
+  },
+  {
+    "title": "Sucker For Pain (with Logic, Ty Dolla $ign & X Ambassadors)",
+    "artist": "Lil Wayne, Wiz Khalifa & Imagine Dragons",
+    "dur_sec": 244,
+    "work_type": "电影",
+    "source_work": "自杀特工队",
+    "work_role": "主题曲/核心原声",
+    "work_edition": "",
+    "list_name": "好莱坞爆款原声大碟专柜",
+    "target_media": "MD",
+    "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/ea/7b/3a/ea7b3a69-b589-603a-037c-b161f328afb1/075679910462.jpg/600x600bb.jpg",
+    "apple_music_url": "https://music.apple.com/us/album/sucker-for-pain-with-logic-ty-dolla-%24ign-x-ambassadors/1125268524?i=1125270047&uo=4",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/f7/5b/3b/f75b3b87-dffa-7401-7cf2-7e599d232ae7/mzaf_3446054766661894606.plus.aac.p.m4a"
+  },
+  {
+    "title": "Purple Lamborghini",
+    "artist": "Skrillex & Rick Ross",
+    "dur_sec": 216,
+    "work_type": "电影",
+    "source_work": "自杀特工队",
+    "work_role": "主题曲/核心原声",
+    "work_edition": "",
+    "list_name": "好莱坞爆款原声大碟专柜",
+    "target_media": "MD",
+    "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/ea/7b/3a/ea7b3a69-b589-603a-037c-b161f328afb1/075679910462.jpg/600x600bb.jpg",
+    "apple_music_url": "https://music.apple.com/us/album/purple-lamborghini/1125268524?i=1125270043&uo=4",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/1c/04/5a/1c045a3a-50b6-01ff-a096-f6e2617798d7/mzaf_8971150483421961161.plus.aac.p.m4a"
+  }
 ];
 
   const EXTRA_PACK_V33_WORKS = [
@@ -42525,6 +43615,116 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
         }
       });
       DB._mw_extra_pack_v33 = true;
+      try {
+        if (typeof saveDbToLocalStorage === "function") saveDbToLocalStorage(DB, { silent: true });
+      } catch (e) {}
+    }
+
+
+    if (!DB._mw_extra_pack_v34) {
+      const existingWorkNames = new Set(DB.media_works.map((w) => mwNorm(w.title)));
+      let maxW = 0;
+      DB.media_works.forEach((w) => {
+        const m = String(w.id || "").match(/^WRK-(\d+)$/i);
+        if (m) maxW = Math.max(maxW, parseInt(m[1], 10));
+      });
+      EXTRA_PACK_V34_WORKS.forEach((ew) => {
+        if (!existingWorkNames.has(mwNorm(ew.title))) {
+          maxW += 1;
+          DB.media_works.push({ ...JSON.parse(JSON.stringify(ew)), id: "WRK-" + String(maxW).padStart(3, "0") });
+          existingWorkNames.add(mwNorm(ew.title));
+        }
+      });
+      const existingTrackNames = new Set(DB.recording_list.map((t) => mwNorm(t.title)));
+      let maxR = 0;
+      DB.recording_list.forEach((t) => {
+        const m = String(t.id || "").match(/^RL-(\d+)$/i);
+        if (m) maxR = Math.max(maxR, parseInt(m[1], 10));
+      });
+      const today = new Date().toISOString().slice(0, 10);
+      EXTRA_PACK_V34_TRACKS.forEach((tr) => {
+        if (!existingTrackNames.has(mwNorm(tr.title))) {
+          maxR += 1;
+          DB.recording_list.push({
+            id: "RL-" + String(maxR).padStart(3, "0"),
+            title: tr.title,
+            artist: tr.artist,
+            dur_sec: tr.dur_sec || 0,
+            work_type: tr.work_type,
+            source_work: tr.source_work,
+            work_role: tr.work_role,
+            work_edition: tr.work_edition || "",
+            list_name: tr.list_name,
+            source_status: "待找无损",
+            target_media: tr.target_media,
+            priority: "P1-必录",
+            status: "待录制",
+            cover_url: tr.cover_url || "",
+            cover_source: tr.cover_url ? "track" : "",
+            apple_music_url: tr.apple_music_url || "",
+            preview_url: tr.preview_url || "",
+            notes: "",
+            created_at: today
+          });
+          existingTrackNames.add(mwNorm(tr.title));
+        }
+      });
+      DB._mw_extra_pack_v34 = true;
+      try {
+        if (typeof saveDbToLocalStorage === "function") saveDbToLocalStorage(DB, { silent: true });
+      } catch (e) {}
+    }
+
+
+    if (!DB._mw_extra_pack_v35) {
+      const existingWorkNames = new Set(DB.media_works.map((w) => mwNorm(w.title)));
+      let maxW = 0;
+      DB.media_works.forEach((w) => {
+        const m = String(w.id || "").match(/^WRK-(\d+)$/i);
+        if (m) maxW = Math.max(maxW, parseInt(m[1], 10));
+      });
+      EXTRA_PACK_V35_WORKS.forEach((ew) => {
+        if (!existingWorkNames.has(mwNorm(ew.title))) {
+          maxW += 1;
+          DB.media_works.push({ ...JSON.parse(JSON.stringify(ew)), id: "WRK-" + String(maxW).padStart(3, "0") });
+          existingWorkNames.add(mwNorm(ew.title));
+        }
+      });
+      const existingTrackNames = new Set(DB.recording_list.map((t) => mwNorm(t.title)));
+      let maxR = 0;
+      DB.recording_list.forEach((t) => {
+        const m = String(t.id || "").match(/^RL-(\d+)$/i);
+        if (m) maxR = Math.max(maxR, parseInt(m[1], 10));
+      });
+      const today = new Date().toISOString().slice(0, 10);
+      EXTRA_PACK_V35_TRACKS.forEach((tr) => {
+        if (!existingTrackNames.has(mwNorm(tr.title))) {
+          maxR += 1;
+          DB.recording_list.push({
+            id: "RL-" + String(maxR).padStart(3, "0"),
+            title: tr.title,
+            artist: tr.artist,
+            dur_sec: tr.dur_sec || 0,
+            work_type: tr.work_type,
+            source_work: tr.source_work,
+            work_role: tr.work_role,
+            work_edition: tr.work_edition || "",
+            list_name: tr.list_name,
+            source_status: "待找无损",
+            target_media: tr.target_media,
+            priority: "P1-必录",
+            status: "待录制",
+            cover_url: tr.cover_url || "",
+            cover_source: tr.cover_url ? "track" : "",
+            apple_music_url: tr.apple_music_url || "",
+            preview_url: tr.preview_url || "",
+            notes: "",
+            created_at: today
+          });
+          existingTrackNames.add(mwNorm(tr.title));
+        }
+      });
+      DB._mw_extra_pack_v35 = true;
       try {
         if (typeof saveDbToLocalStorage === "function") saveDbToLocalStorage(DB, { silent: true });
       } catch (e) {}
