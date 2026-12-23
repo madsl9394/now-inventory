@@ -29139,6 +29139,71 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
   }
 };
 
+  const EXTRA_PACK_V47_WORKS = [
+  {
+    "id": "WRK-359",
+    "title": "协商的技术",
+    "alt_titles": "협상의 기술, The Art of Negotiation",
+    "work_type": "韩剧",
+    "year": 2025,
+    "region": "韩国",
+    "director_or_creator": "安畔锡",
+    "music_credits": "이남연 / Kevin Salem / Yul Lovett",
+    "curated_status": "书店常驻",
+    "poster_query": "The Art of Negotiation 2025 Korean",
+    "album_query": "The Art of Negotiation OST",
+    "poster_url": "https://static.tvmaze.com/uploads/images/original_untouched/577/1443425.jpg",
+    "album_cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/1a/6c/44/1a6c44d9-1d0c-eada-8df0-ca1e86c751ba/5034644547756.jpg/600x600bb.jpg",
+    "scenes": "安畔锡导演 × 李帝勋银发并购谈判专家（M&A）硬核商战韩剧，兼具英伦民谣与冷峻爵士氛围",
+    "notes": "2025 JTBC 周末剧；安畔锡执导，李帝勋、金大明、成东镒主演。"
+  }
+];
+
+  const EXTRA_PACK_V47_TRACKS = [
+  {
+    "title": "Money Takes the Heart (from \"The Art of Negotiation, Original Television Soundtrack, Pt. 1\")",
+    "artist": "Kevin Salem",
+    "dur_sec": 298,
+    "work_type": "韩剧",
+    "source_work": "协商的技术",
+    "work_role": "OST",
+    "work_edition": "",
+    "list_name": "安畔锡与职场商战韩剧原声",
+    "target_media": "DAT",
+    "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/1a/6c/44/1a6c44d9-1d0c-eada-8df0-ca1e86c751ba/5034644547756.jpg/600x600bb.jpg",
+    "apple_music_url": "https://music.apple.com/us/album/money-takes-the-heart-from-the-art-of/1802189301?i=1802189497&uo=4",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/45/c7/65/45c765b3-0cc4-3678-8246-afecdd9e1a9a/mzaf_6915194454761447011.plus.aac.p.m4a"
+  },
+  {
+    "title": "God Against All (from \"The Art of Negotiation, Original Television Soundtrack, Pt. 2\")",
+    "artist": "Yul Lovett",
+    "dur_sec": 280,
+    "work_type": "韩剧",
+    "source_work": "协商的技术",
+    "work_role": "OST",
+    "work_edition": "",
+    "list_name": "安畔锡与职场商战韩剧原声",
+    "target_media": "DAT",
+    "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/1f/0f/73/1f0f7307-659c-ef68-f6c3-9052c8c98f75/5034644547671.jpg/600x600bb.jpg",
+    "apple_music_url": "https://music.apple.com/us/album/god-against-all-from-the-art-of-negotiation/1802190530?i=1802190696&uo=4",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/6c/f8/6c/6cf86c18-0e32-cb20-9dcf-c040ef889da8/mzaf_355431342160843973.plus.aac.p.m4a"
+  },
+  {
+    "title": "Edge of the World (from \"The Art of Negotiation, Original Television Soundtrack, Pt. 3\")",
+    "artist": "Kevin Salem",
+    "dur_sec": 259,
+    "work_type": "韩剧",
+    "source_work": "协商的技术",
+    "work_role": "OST",
+    "work_edition": "",
+    "list_name": "安畔锡与职场商战韩剧原声",
+    "target_media": "DAT",
+    "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/67/ae/74/67ae74a6-d55d-893d-8ae1-401740756cd9/5034644600345.jpg/600x600bb.jpg",
+    "apple_music_url": "https://music.apple.com/us/album/edge-of-the-world-from-the-art/1807066956?i=1807066966&uo=4",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/cd/0c/ab/cd0cab2a-6014-1e6d-f393-5c640ac62220/mzaf_6221140823439205421.plus.aac.p.m4a"
+  }
+];
+
   const EXTRA_PACK_V46_WORKS = [
   {
     "id": "WRK-357",
@@ -46049,6 +46114,61 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
         }
       });
       DB._mw_extra_pack_v46 = true;
+      try {
+        if (typeof saveDbToLocalStorage === "function") saveDbToLocalStorage(DB, { silent: true });
+      } catch (e) {}
+    }
+
+
+    if (!DB._mw_extra_pack_v47) {
+      const existingWorkNames = new Set(DB.media_works.map((w) => mwNorm(w.title)));
+      let maxW = 0;
+      DB.media_works.forEach((w) => {
+        const m = String(w.id || "").match(/^WRK-(\d+)$/i);
+        if (m) maxW = Math.max(maxW, parseInt(m[1], 10));
+      });
+      EXTRA_PACK_V47_WORKS.forEach((ew) => {
+        if (!existingWorkNames.has(mwNorm(ew.title))) {
+          maxW += 1;
+          DB.media_works.push({ ...JSON.parse(JSON.stringify(ew)), id: "WRK-" + String(maxW).padStart(3, "0") });
+          existingWorkNames.add(mwNorm(ew.title));
+        }
+      });
+      const existingTrackNames = new Set(DB.recording_list.map((t) => mwNorm(t.title)));
+      let maxR = 0;
+      DB.recording_list.forEach((t) => {
+        const m = String(t.id || "").match(/^RL-(\d+)$/i);
+        if (m) maxR = Math.max(maxR, parseInt(m[1], 10));
+      });
+      const today = new Date().toISOString().slice(0, 10);
+      EXTRA_PACK_V47_TRACKS.forEach((tr) => {
+        if (!existingTrackNames.has(mwNorm(tr.title))) {
+          maxR += 1;
+          DB.recording_list.push({
+            id: "RL-" + String(maxR).padStart(3, "0"),
+            title: tr.title,
+            artist: tr.artist,
+            dur_sec: tr.dur_sec || 0,
+            work_type: tr.work_type,
+            source_work: tr.source_work,
+            work_role: tr.work_role,
+            work_edition: tr.work_edition || "",
+            list_name: tr.list_name,
+            source_status: "待找无损",
+            target_media: tr.target_media,
+            priority: "P1-必录",
+            status: "待录制",
+            cover_url: tr.cover_url || "",
+            cover_source: tr.cover_url ? "track" : "",
+            apple_music_url: tr.apple_music_url || "",
+            preview_url: tr.preview_url || "",
+            notes: "",
+            created_at: today
+          });
+          existingTrackNames.add(mwNorm(tr.title));
+        }
+      });
+      DB._mw_extra_pack_v47 = true;
       try {
         if (typeof saveDbToLocalStorage === "function") saveDbToLocalStorage(DB, { silent: true });
       } catch (e) {}
