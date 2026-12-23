@@ -38452,7 +38452,9 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
   let mwSortBy = "default"; // default | tracks | year_desc | year_asc | title
   let mwFacetDrawer = ""; // "" | "mood" | "decade" | "asset" | "creator"
   let mwQuery = "";
-  let mwViewMode = "grid"; // grid | table
+  let mwViewMode = "grid"; // grid | table | hot
+  let mwMobFilterOpen = false;
+  let mwMobToolsOpen = false;
 
   const MW_MOOD_RULES = [
     { key: "深夜氛围", re: /深夜|夜色|凌晨|雨夜|失眠|克制|暧昧|孤独|孤寂|夜归|花街|暗黑|霓虹|夜行/i },
@@ -41805,17 +41807,22 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
       @keyframes mwSpin { from { transform:rotate(0deg); } to { transform:rotate(360deg); } }
       .mw-spin { animation:mwSpin 0.85s linear infinite; }
 
-      @media (max-width: 768px) {
-        .mw-cmd-row { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:6px; }
-        .mw-search-box { grid-column:1 / -1; max-width:none; height:36px; }
-        .mw-sel { width:100% !important; min-width:0; height:36px; }
-        .mw-vswitch { grid-column:1 / -1; height:34px; }
-        .mw-vbtn { flex:1; justify-content:center; }
-        .mw-actions { grid-column:1 / -1; margin-left:0; width:100%; }
-        .mw-actions .btn { flex:1 1 auto; justify-content:center; height:34px; min-height:34px; }
-        .mw-type-row { gap:6px; }
-        .mw-type-tab { padding:6px 8px; font-size:11px; }
-      }
+      .mw-mob-only { display:none; }
+      .mw-vbtn-short { display:none; }
+      .mw-mob-list { display:none; }
+      .mw-sheet-backdrop { position:fixed; inset:0; z-index:9460; background:rgba(3,6,12,0.8); display:flex; align-items:flex-end; justify-content:center; }
+      .mw-sheet { width:100%; max-width:560px; max-height:86dvh; background:#0b101b; border-top:2px solid var(--cyan); box-shadow:0 -10px 36px rgba(0,0,0,0.85); display:flex; flex-direction:column; overflow:hidden; }
+      .mw-sheet-hd { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:12px 14px; border-bottom:1px solid rgba(0,240,255,0.24); background:#0d1320; flex-shrink:0; }
+      .mw-sheet-title { font-family:var(--font-hud); font-size:13.5px; font-weight:700; color:var(--yellow); letter-spacing:0.8px; }
+      .mw-sheet-body { flex:1; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; padding:12px 14px; display:flex; flex-direction:column; gap:14px; }
+      .mw-sheet-sec { display:flex; flex-direction:column; gap:7px; }
+      .mw-sheet-sec + .mw-sheet-sec { padding-top:12px; border-top:1px dashed rgba(255,255,255,0.08); }
+      .mw-sheet-lbl { font-family:var(--font-mono); font-size:11px; font-weight:700; color:var(--cyan); letter-spacing:0.6px; }
+      .mw-sheet-chips { display:flex; flex-wrap:wrap; gap:6px; }
+      .mw-sheet-chips .mw-chip { min-height:34px; height:auto; padding:6px 11px; font-size:12px; }
+      .mw-sheet-ft { display:flex; align-items:center; gap:8px; padding:10px 14px calc(12px + env(safe-area-inset-bottom, 0px)); border-top:1px solid rgba(0,240,255,0.24); background:#0d1320; flex-shrink:0; }
+      .mw-sheet-ft .btn { height:40px; min-height:40px; font-size:12.5px; justify-content:center; }
+      .mw-sheet-ft .mw-sheet-apply { flex:1; }
 
       .mw-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(350px, 1fr)); gap:12px; }
       .mw-card { background:rgba(13,18,28,0.9); border:1px solid rgba(0,240,255,0.22); display:flex; gap:12px; padding:12px; cursor:pointer; transition:border-color .15s, transform .15s; position:relative; }
@@ -41954,6 +41961,140 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
       .mw-pv-hud-close { width:24px; padding:0; color:#8E869E; border-color:rgba(255,255,255,0.2); }
       .mw-pv-hud-close:hover { border-color:#ff3b5c; color:#ff3b5c; background:rgba(255,59,92,0.12); }
       @media (max-width: 640px) { .mw-pv-hud-badge, .mw-pv-hud-artist { display:none; } }
+
+      /* ========== iPhone / Mobile Targeted Optimization (<= 768px) ========== */
+      @media (max-width: 768px) {
+        .mw-shell { gap:8px; }
+        .mw-kpi-grid { display:none !important; }
+        .mw-desk-only { display:none !important; }
+        .mw-mob-only { display:inline-flex; }
+        .mw-mob-tools-bar.mw-mob-only { display:grid; }
+        .mw-mob-subrow.mw-mob-only { display:flex; }
+
+        .mw-toolbar { padding:8px 10px; gap:7px; border-left-width:2px; }
+        .mw-cmd-row { display:flex; flex-wrap:nowrap; align-items:center; gap:5px; }
+        .mw-search-box { flex:1 1 auto; min-width:0; max-width:none; height:38px; }
+        .mw-search-box input { font-size:16px !important; padding:0 32px 0 28px !important; }
+        .mw-search-kbd { display:none !important; }
+        .mw-search-clear { width:30px; height:30px; right:2px; font-size:17px; }
+
+        .mw-mob-btn { height:38px; min-height:38px; padding:0 9px; background:#090B12; border:1px solid rgba(0,240,255,0.34); color:var(--ink, #F2F4F8); font-family:var(--font-mono); font-size:11.5px; font-weight:600; display:inline-flex; align-items:center; justify-content:center; gap:4px; cursor:pointer; border-radius:0; flex-shrink:0; white-space:nowrap; box-sizing:border-box; }
+        .mw-mob-btn svg { width:13px; height:13px; color:var(--cyan); flex-shrink:0; }
+        .mw-mob-btn.is-icon { width:38px; padding:0; }
+        .mw-mob-btn.is-open { border-color:var(--cyan); background:rgba(0,240,255,0.14); color:var(--cyan); }
+        .mw-mob-btn.has-active { border-color:var(--yellow); background:rgba(252,238,10,0.12); color:var(--yellow); }
+        .mw-mob-btn.has-active svg { color:var(--yellow); }
+        .mw-mob-add { height:38px !important; min-height:38px !important; padding:0 10px !important; font-size:12px !important; flex-shrink:0; white-space:nowrap; }
+
+        .mw-mob-tools-bar { grid-template-columns:repeat(2, minmax(0, 1fr)); gap:6px; padding:8px; background:rgba(7,9,15,0.92); border:1px solid rgba(0,240,255,0.24); }
+        .mw-mob-tools-bar .btn { width:100%; height:36px; min-height:36px; justify-content:center; font-size:11.5px; padding:0 8px; }
+        .mw-mob-tools-bar .mw-mob-tool-full { grid-column:1 / -1; }
+
+        .mw-mob-subrow { align-items:center; justify-content:space-between; gap:8px; }
+        .mw-vswitch { height:30px; flex:1 1 auto; }
+        .mw-vbtn { flex:1; justify-content:center; padding:0 6px; font-size:11px; gap:4px; }
+        .mw-vbtn-full { display:none; }
+        .mw-vbtn-short { display:inline; }
+        .mw-mob-hit { flex-shrink:0; font-family:var(--font-mono); font-size:11px; color:var(--muted, #8E869E); font-variant-numeric:tabular-nums; white-space:nowrap; }
+        .mw-mob-hit strong { color:var(--cyan); font-weight:700; }
+
+        .mw-type-row { gap:0; padding-top:2px; border-bottom:1px solid rgba(255,255,255,0.08); }
+        .mw-type-tabs { width:100%; gap:0; touch-action:pan-x; }
+        .mw-type-tab { padding:7px 10px; font-size:12px; min-height:32px; }
+        .mw-type-right, .mw-quick-bar, .mw-facet-matrix { display:none !important; }
+
+        .mw-active-bar { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; -webkit-overflow-scrolling:touch; touch-action:pan-x; padding:5px 7px; gap:5px; }
+        .mw-active-bar::-webkit-scrollbar { display:none; }
+        .mw-active-lbl { display:none; }
+        .mw-active-tag { flex:0 0 auto; height:26px; padding:0 8px; font-size:11px; }
+        .mw-active-clear { flex:0 0 auto; height:26px; padding:0 8px; border:1px solid rgba(252,238,10,0.4); background:rgba(252,238,10,0.08); }
+
+        .mw-grid { grid-template-columns:minmax(0, 1fr); gap:9px; }
+        .mw-card { padding:10px; gap:10px; }
+        .mw-card:hover { transform:none; }
+        .mw-card:active { transform:scale(0.99); border-color:var(--yellow); background:rgba(20,26,40,0.96); }
+        .mw-poster { width:78px; min-width:78px; height:112px; padding:5px; }
+        .mw-album-mini { width:28px; height:28px; right:3px; bottom:3px; }
+        .mw-poster-badge { font-size:9px; padding:1px 4px; }
+        .mw-poster-title { font-size:11.5px; }
+        .mw-poster-yr { font-size:9px; }
+        .mw-card-body { gap:4px; }
+        .mw-card-title { font-size:14px; line-height:1.28; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+        .mw-card-alt { font-size:10.5px; }
+        .mw-card-meta { display:block; font-size:11px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        .mw-card-meta span + span::before { content:" · "; opacity:0.55; }
+        .mw-card-note { font-size:11.5px; line-height:1.4; -webkit-line-clamp:2; }
+        .mw-stat-row { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; gap:4px; padding-top:2px; }
+        .mw-stat-row::-webkit-scrollbar { display:none; }
+        .mw-stat-tag { flex:0 0 auto; font-size:10px; padding:2px 6px; white-space:nowrap; }
+        .mw-status-pill { font-size:9.5px; padding:2px 5px; }
+
+        /* Mobile Compact List replaces 9-column table */
+        .mw-table-wrap { border:none; background:transparent; overflow:visible; }
+        .mw-table { display:none !important; }
+        .mw-mob-list { display:flex; flex-direction:column; gap:6px; }
+        .mw-mob-row { display:flex; align-items:center; gap:9px; padding:8px 9px; background:rgba(13,18,28,0.92); border:1px solid rgba(0,240,255,0.2); cursor:pointer; }
+        .mw-mob-row:active { border-color:var(--yellow); background:rgba(20,26,40,0.96); }
+        .mw-mob-row-thumb { width:34px; height:48px; object-fit:cover; border:1px solid rgba(0,240,255,0.35); flex-shrink:0; background:#090D16; }
+        .mw-mob-row-ph { width:34px; height:48px; border:1px solid rgba(0,240,255,0.25); background:#0d1322; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-family:var(--font-hud); font-size:9px; color:var(--cyan); }
+        .mw-mob-row-main { flex:1; min-width:0; display:flex; flex-direction:column; gap:3px; }
+        .mw-mob-row-top { display:flex; align-items:center; gap:6px; min-width:0; }
+        .mw-mob-row-title { font-size:13.5px; font-weight:700; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        .mw-mob-row-sub { font-family:var(--font-mono); font-size:10.5px; color:var(--text-dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        .mw-mob-row-right { display:flex; flex-direction:column; align-items:flex-end; gap:4px; flex-shrink:0; }
+        .mw-mob-row-cnt { font-family:var(--font-hud); font-size:11px; color:var(--cyan); white-space:nowrap; }
+
+        /* Hot feed mobile polish */
+        .mw-hot-head { padding:8px 10px; gap:8px; }
+        .mw-hot-tabs { width:100%; flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; -webkit-overflow-scrolling:touch; touch-action:pan-x; }
+        .mw-hot-tabs::-webkit-scrollbar { display:none; }
+        .mw-hot-tab { flex:0 0 auto; height:32px; padding:0 11px; font-size:11.5px; }
+        .mw-hot-meta-right { width:100%; justify-content:space-between; }
+        .mw-hot-grid { grid-template-columns:minmax(0, 1fr); gap:9px; }
+        .mw-hot-card { padding:10px; gap:10px; }
+        .mw-hot-card:hover { transform:none; }
+        .mw-hot-poster { width:78px; min-width:78px; height:114px; padding:5px; }
+        .mw-hot-title { font-size:14px; }
+        .mw-hot-foot .btn { min-height:32px; height:32px; padding:0 10px; font-size:11.5px; }
+
+        /* iOS Bottom-Sheet Modals */
+        .mw-modal-backdrop { padding:0; align-items:flex-end; }
+        .mw-modal { width:100%; max-height:92dvh; border-left:none; border-right:none; border-bottom:none; border-top:2px solid var(--cyan); padding:0 12px calc(14px + env(safe-area-inset-bottom, 0px)); gap:12px; }
+        .mw-modal-hd { margin:0 -12px; padding:11px 12px; }
+        .mw-modal-title { font-size:13.5px; letter-spacing:0.5px; }
+        .mw-modal-hd-actions { gap:6px; }
+        .mw-modal-hd-actions .btn { min-height:34px; height:34px; padding:0 10px; font-size:11.5px; }
+        .mw-modal-ft { margin:0 -12px calc(-14px - env(safe-area-inset-bottom, 0px)); padding:10px 12px calc(10px + env(safe-area-inset-bottom, 0px)); }
+        .mw-modal-ft .btn { min-height:38px; height:38px; font-size:12px; }
+        .mw-field input, .mw-field select, .mw-field textarea { font-size:16px !important; padding:9px 10px; }
+
+        /* Detail Modal Mobile Ergonomics */
+        .mw-detail-hero { flex-direction:column; gap:10px; }
+        .mw-detail-art-col { gap:10px; align-items:flex-end; }
+        .mw-detail-poster { width:96px; min-width:96px; height:138px; padding:6px; }
+        .mw-detail-album { width:96px; min-width:96px; height:96px; padding:5px; }
+        .mw-sec-box { padding:9px 10px; }
+        .mw-sec-hd { flex-direction:column; align-items:stretch; gap:7px; }
+        .mw-sec-hd > div { display:flex; flex-wrap:wrap; gap:6px; }
+        .mw-sec-hd .btn { flex:1 1 auto; min-height:34px; height:34px; justify-content:center; font-size:11.5px; }
+        .mw-link-row.mw-track-row { flex-direction:column; align-items:stretch; gap:8px; padding:9px; }
+        .mw-track-actions { width:100%; justify-content:flex-start !important; padding-top:6px; border-top:1px dashed rgba(255,255,255,0.08); gap:6px !important; }
+        .mw-track-actions .mw-st-btn { height:30px; font-size:11px; }
+        .mw-track-actions .mw-st-btn.is-icon { width:32px; }
+        .mw-track-actions .mw-st-btn.is-pv { min-width:64px; padding:0 10px; }
+        .mw-track-actions .btn { height:30px; min-height:30px; padding:0 9px; font-size:11px; }
+        .mw-ed-cards { touch-action:pan-x; -webkit-overflow-scrolling:touch; }
+        .mw-ed-card { width:92px; min-width:92px; }
+        .mw-ed-poster { height:126px; }
+
+        /* Floating Audio Preview HUD Mobile Safe Area */
+        .mw-pv-hud { bottom:calc(10px + env(safe-area-inset-bottom, 0px)); width:calc(100vw - 16px); }
+        .mw-pv-hud-in { padding:8px 10px; gap:8px; }
+        .mw-pv-hud-play { width:36px; height:36px; }
+        .mw-pv-hud-bar { height:8px; }
+        .mw-pv-hud-links .mw-st-btn { height:30px; width:30px; }
+        .mw-pv-hud-close { width:30px; height:30px; }
+      }
     `;
     document.head.appendChild(style);
   }
@@ -42202,10 +42343,18 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
       }
     });
     const advFilterCount = [mwMoodFilter !== "ALL", mwDecadeFilter !== "ALL", mwCreatorFilter !== "ALL"].filter(Boolean).length;
+    const mobFilterCount = [mwStatusFilter !== "ALL", mwAssetFilter !== "ALL", mwMoodFilter !== "ALL", mwDecadeFilter !== "ALL", mwCreatorFilter !== "ALL", mwSortBy !== "default"].filter(Boolean).length;
     const isAdvOpen = Boolean(mwFacetDrawer);
     const visibleTypes = MW_TYPES.filter((t) => (typeCounts[t] || 0) > 0 || mwTypeFilter === t);
     const visibleStatuses = MW_STATUSES.filter((s) => (statusCounts[s] || 0) > 0 || mwStatusFilter === s);
     const visibleAssets = ASSET_LABELS.filter(([k]) => (assetCounts[k] || 0) > 0 || mwAssetFilter === k);
+    const SORT_OPTIONS = [
+      ["default", "策展权重"],
+      ["tracks", "关联曲数 ↓"],
+      ["year_desc", "年份 新→旧"],
+      ["year_asc", "年份 旧→新"],
+      ["title", "片名 A-Z"]
+    ];
 
     const facetPanelHtml = isAdvOpen ? `
       <div class="mw-facet-matrix">
@@ -42266,28 +42415,48 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
           <div class="mw-cmd-row">
             <div class="mw-search-box ${q ? "is-active" : ""}">
               <svg class="mw-search-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="7" cy="7" r="4.8"/><path d="M10.8 10.8L14 14"/></svg>
-              <input id="mwSearchInput" type="text" value="${mwEsc(mwQuery)}" oncompositionstart="mwOnCompStart()" oncompositionend="mwOnCompEnd(this)" oninput="mwOnSearchInput(this)" placeholder="搜索片名 / 英文原名 / 导演配乐 / 氛围短评..." autocomplete="off">
+              <input id="mwSearchInput" type="text" value="${mwEsc(mwQuery)}" oncompositionstart="mwOnCompStart()" oncompositionend="mwOnCompEnd(this)" oninput="mwOnSearchInput(this)" placeholder="搜索片名 / 英文原名 / 导演配乐..." autocomplete="off">
               <span class="mw-search-kbd">/</span>
               <button type="button" class="mw-search-clear" onclick="mwClearQuery()" title="清空搜索 (Esc)">×</button>
             </div>
-            <select class="mw-sel ${mwSortBy !== "default" ? "is-active" : ""}" onchange="mwSetSortBy(this.value)" title="排序方式">
+            ${mwViewMode !== "hot" ? `<button type="button" class="mw-mob-only mw-mob-btn ${mobFilterCount > 0 ? "has-active" : (mwMobFilterOpen ? "is-open" : "")}" onclick="mwToggleMobFilterSheet()" aria-label="筛选与排序"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 3.5h12L9.5 8.5v4l-3 1.5V8.5L2 3.5z"/></svg><span>筛选</span>${mobFilterCount > 0 ? `<span class="mw-ft-badge">${mobFilterCount}</span>` : ""}</button>` : ""}
+            <button type="button" class="mw-mob-only mw-mob-btn is-icon ${mwMobToolsOpen ? "is-open" : ""}" onclick="mwToggleMobTools()" aria-label="批量工具" title="海报/封面与归档工具"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="3.5" cy="8" r="1" fill="currentColor"/><circle cx="8" cy="8" r="1" fill="currentColor"/><circle cx="12.5" cy="8" r="1" fill="currentColor"/></svg></button>
+            <button type="button" class="mw-mob-only btn btn-sm btn-primary mw-mob-add" onclick="mwOpenEditModal(null)">+ 新增</button>
+            <select class="mw-sel mw-desk-only ${mwSortBy !== "default" ? "is-active" : ""}" onchange="mwSetSortBy(this.value)" title="排序方式">
               <option value="default" ${mwSortBy === "default" ? "selected" : ""}>排序：策展权重</option>
               <option value="tracks" ${mwSortBy === "tracks" ? "selected" : ""}>排序：关联曲数 ↓</option>
               <option value="year_desc" ${mwSortBy === "year_desc" ? "selected" : ""}>排序：年份 新→旧</option>
               <option value="year_asc" ${mwSortBy === "year_asc" ? "selected" : ""}>排序：年份 旧→新</option>
               <option value="title" ${mwSortBy === "title" ? "selected" : ""}>排序：片名 A-Z</option>
             </select>
-            <div class="mw-vswitch" role="group" aria-label="视图切换">
+            <div class="mw-vswitch mw-desk-only" role="group" aria-label="视图切换">
               <button type="button" class="mw-vbtn ${mwViewMode === "grid" ? "active" : ""}" onclick="mwSetViewMode('grid')" title="专柜卡片视图"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="2" width="5" height="5"/><rect x="9" y="2" width="5" height="5"/><rect x="2" y="9" width="5" height="5"/><rect x="9" y="9" width="5" height="5"/></svg>专柜卡片</button>
               <button type="button" class="mw-vbtn ${mwViewMode === "table" ? "active" : ""}" onclick="mwSetViewMode('table')" title="紧凑列表视图"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2.5 4h11M2.5 8h11M2.5 12h11"/></svg>紧凑列表</button>
               <button type="button" class="mw-vbtn mw-vbtn-hot ${mwViewMode === "hot" ? "active" : ""}" onclick="mwSetViewMode('hot')" title="新鲜热播 // 当季热播、即将上线与流媒新剧"><span class="mw-hot-dot"></span>新鲜热播</button>
             </div>
-            <div class="mw-actions">
+            <div class="mw-actions mw-desk-only">
               <button type="button" class="btn btn-sm btn-cyan" ${mwFetchState.running ? "disabled" : ""} onclick="mwEnrichMissingArtwork(false)" title="自动联网匹配官方影视海报与作品代表封面">${mwFetchState.running ? `<svg class="hud-ico mw-spin" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 2a6 6 0 1 0 6 6"/></svg><span>匹配中 ${mwFetchState.done}/${mwFetchState.total}</span>` : `<svg class="hud-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="2.5" width="12" height="11"/><circle cx="5.5" cy="6" r="1.1"/><path d="M2.5 11.5l3.2-3.2 2.4 2.4 2-2 3.4 2.8"/></svg><span>${missingArtCount > 0 ? "匹配海报" : "重检海报"}</span>${missingArtCount > 0 ? `<span class="mw-art-cnt">[${missingArtCount}]</span>` : ""}`}</button>
               <button type="button" class="btn btn-sm btn-yellow" ${mwFetchState.running ? "disabled" : ""} onclick="mwEnrichTrackCovers(false)" title="按每首歌曲的歌名与歌手独立匹配各自单曲/专辑封面（不混用作品封面）"><svg class="hud-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="5.5"/><circle cx="8" cy="8" r="1.8"/></svg><span>${missingTrackArtCount > 0 ? "匹配单曲封面" : "重检单曲封面"}</span>${missingTrackArtCount > 0 ? `<span class="mw-art-cnt">[${missingTrackArtCount}]</span>` : ""}</button>
               ${totalAuto > 0 ? `<button type="button" class="btn btn-sm" onclick="mwPromoteAllAuto()" title="将待录清单自动汇聚的作品一键转为正式档案">归档汇聚 [${totalAuto}]</button>` : ""}
               <button type="button" class="btn btn-sm btn-primary" onclick="mwOpenEditModal(null)">+ 新增影视作品</button>
             </div>
+          </div>
+
+          ${mwMobToolsOpen ? `
+            <div class="mw-mob-only mw-mob-tools-bar">
+              <button type="button" class="btn btn-sm btn-cyan" ${mwFetchState.running ? "disabled" : ""} onclick="mwEnrichMissingArtwork(false)">${mwFetchState.running ? `匹配中 ${mwFetchState.done}/${mwFetchState.total}` : `${missingArtCount > 0 ? "匹配海报" : "重检海报"}${missingArtCount > 0 ? ` [${missingArtCount}]` : ""}`}</button>
+              <button type="button" class="btn btn-sm btn-yellow" ${mwFetchState.running ? "disabled" : ""} onclick="mwEnrichTrackCovers(false)">${missingTrackArtCount > 0 ? "匹配单曲封面" : "重检单曲封面"}${missingTrackArtCount > 0 ? ` [${missingTrackArtCount}]` : ""}</button>
+              ${totalAuto > 0 ? `<button type="button" class="btn btn-sm mw-mob-tool-full" onclick="mwPromoteAllAuto()">归档汇聚 [${totalAuto}]</button>` : ""}
+            </div>
+          ` : ""}
+
+          <div class="mw-mob-only mw-mob-subrow">
+            <div class="mw-vswitch" role="group" aria-label="视图切换">
+              <button type="button" class="mw-vbtn ${mwViewMode === "grid" ? "active" : ""}" onclick="mwSetViewMode('grid')"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="2" width="5" height="5"/><rect x="9" y="2" width="5" height="5"/><rect x="2" y="9" width="5" height="5"/><rect x="9" y="9" width="5" height="5"/></svg><span class="mw-vbtn-short">专柜</span></button>
+              <button type="button" class="mw-vbtn ${mwViewMode === "table" ? "active" : ""}" onclick="mwSetViewMode('table')"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2.5 4h11M2.5 8h11M2.5 12h11"/></svg><span class="mw-vbtn-short">列表</span></button>
+              <button type="button" class="mw-vbtn mw-vbtn-hot ${mwViewMode === "hot" ? "active" : ""}" onclick="mwSetViewMode('hot')"><span class="mw-hot-dot"></span><span class="mw-vbtn-short">热播</span></button>
+            </div>
+            ${mwViewMode !== "hot" ? `<div class="mw-mob-hit"><strong>${filtered.length}</strong> / ${works.length}</div>` : ""}
           </div>
 
           ${mwViewMode !== "hot" ? `
@@ -42373,6 +42542,63 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
             : (mwViewMode === "grid" ? renderGridView(filtered) : renderTableView(filtered)))
         }
       </div>
+      ${mwMobFilterOpen ? `
+        <div class="mw-sheet-backdrop" onclick="mwCloseMobFilterSheet()">
+          <div class="mw-sheet" onclick="event.stopPropagation()">
+            <div class="mw-sheet-hd">
+              <span class="mw-sheet-title">FILTER // 筛选与排序 (${filtered.length}/${works.length})</span>
+              <button type="button" class="btn btn-sm" onclick="mwCloseMobFilterSheet()">关闭</button>
+            </div>
+            <div class="mw-sheet-body">
+              <div class="mw-sheet-sec">
+                <span class="mw-sheet-lbl">SORT // 排序方式</span>
+                <div class="mw-sheet-chips">
+                  ${SORT_OPTIONS.map(([val, lbl]) => `<button type="button" class="mw-chip ${mwSortBy === val ? "active" : ""}" onclick="mwSetSortBy('${val}')">${lbl}</button>`).join("")}
+                </div>
+              </div>
+              <div class="mw-sheet-sec">
+                <span class="mw-sheet-lbl">STATUS // 策展状态</span>
+                <div class="mw-sheet-chips">
+                  ${visibleStatuses.map((s) => `<button type="button" class="mw-chip ${mwStatusFilter === s ? "active-y" : ""}" onclick="mwSetStatusFilter('${s}')">${s} <span class="mw-chip-cnt">${statusCounts[s] || 0}</span></button>`).join("")}
+                  ${totalAuto > 0 ? `<button type="button" class="mw-chip ${mwStatusFilter === "AUTO" ? "active-y" : ""}" onclick="mwSetStatusFilter('AUTO')">待录汇聚 <span class="mw-chip-cnt">${totalAuto}</span></button>` : ""}
+                </div>
+              </div>
+              ${visibleAssets.length ? `
+                <div class="mw-sheet-sec">
+                  <span class="mw-sheet-lbl">QUICK // 快捷筛选</span>
+                  <div class="mw-sheet-chips">
+                    ${visibleAssets.map(([k, lbl]) => `<button type="button" class="mw-chip ${mwAssetFilter === k ? "active" : ""}" onclick="mwSetAssetFilter('${k}')">${lbl} <span class="mw-chip-cnt">${assetCounts[k] || 0}</span></button>`).join("")}
+                  </div>
+                </div>
+              ` : ""}
+              <div class="mw-sheet-sec">
+                <span class="mw-sheet-lbl">MOOD // 氛围场景</span>
+                <div class="mw-sheet-chips">
+                  ${MW_MOOD_RULES.filter((r) => (moodCounts[r.key] || 0) > 0 || mwMoodFilter === r.key).map((r) => `<button type="button" class="mw-chip ${mwMoodFilter === r.key ? "active-y" : ""}" onclick="mwSetMoodFilter('${r.key}')">${r.key} <span class="mw-chip-cnt">${moodCounts[r.key] || 0}</span></button>`).join("")}
+                </div>
+              </div>
+              <div class="mw-sheet-sec">
+                <span class="mw-sheet-lbl">ERA // 年代切片</span>
+                <div class="mw-sheet-chips">
+                  ${DECADE_ORDER.filter((d) => decadeCounts[d] || mwDecadeFilter === d).map((d) => `<button type="button" class="mw-chip ${mwDecadeFilter === d ? "active-y" : ""}" onclick="mwSetDecadeFilter('${d}')">${d} <span class="mw-chip-cnt">${decadeCounts[d] || 0}</span></button>`).join("")}
+                </div>
+              </div>
+              ${topCreators.length ? `
+                <div class="mw-sheet-sec">
+                  <span class="mw-sheet-lbl">CREATOR // 大师音乐人</span>
+                  <div class="mw-sheet-chips">
+                    ${topCreators.map(([name, cnt]) => `<button type="button" class="mw-chip ${mwCreatorFilter === name ? "active-y" : ""}" onclick="mwSetCreatorFilter('${mwEsc(name)}')">${mwEsc(name)} <span class="mw-chip-cnt">${cnt}</span></button>`).join("")}
+                  </div>
+                </div>
+              ` : ""}
+            </div>
+            <div class="mw-sheet-ft">
+              <button type="button" class="btn btn-sm" onclick="mwResetAllFilters()">重置全部</button>
+              <button type="button" class="btn btn-sm btn-primary mw-sheet-apply" onclick="mwCloseMobFilterSheet()">查看结果 (${filtered.length} 部)</button>
+            </div>
+          </div>
+        </div>
+      ` : ""}
     `;
 
     if (!mwDetailRestored) {
@@ -42590,6 +42816,27 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
             `).join("")}
           </tbody>
         </table>
+        <div class="mw-mob-list">
+          ${list.map((w) => `
+            <div class="mw-mob-row" onclick="mwOpenDetail('${mwEsc(w._key)}')">
+              ${(w.poster_url || w.album_cover_url)
+                ? `<img class="mw-mob-row-thumb" src="${mwEsc(w.poster_url || w.album_cover_url)}" alt="${mwEsc(w.title)}" loading="lazy" onerror="this.style.display='none'">`
+                : `<div class="mw-mob-row-ph">${mwEsc((w.work_type || "影").slice(0, 2))}</div>`
+              }
+              <div class="mw-mob-row-main">
+                <div class="mw-mob-row-top">
+                  <span class="mw-mob-row-title">${mwEsc(w.title)}</span>
+                  <span class="mw-status-pill ${statusClass(w)}">${w._isAuto ? "AUTO" : mwEsc(w.curated_status || "策展中")}</span>
+                </div>
+                <div class="mw-mob-row-sub">${mwEsc([w.work_type || "电影", w.year, w.region, w.director].filter(Boolean).join(" · "))}</div>
+              </div>
+              <div class="mw-mob-row-right">
+                <span class="mw-mob-row-cnt">${w._reclist.length} 曲</span>
+                <button type="button" class="btn btn-sm" style="height:26px;min-height:26px;padding:0 7px;font-size:10.5px;" onclick="event.stopPropagation();mwOpenEditFromKey('${mwEsc(w._key)}')">${w._isAuto ? "补全" : "编辑"}</button>
+              </div>
+            </div>
+          `).join("")}
+        </div>
       </div>
     `;
   }
@@ -42732,11 +42979,11 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
               const safeKey = mwEsc(w._key);
               return `
                 <div style="display:flex;flex-direction:column;gap:4px;">
-                  <div class="mw-link-row">
-                    <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+                  <div class="mw-link-row mw-track-row">
+                    <div class="mw-track-main" style="display:flex;align-items:center;gap:8px;min-width:0;">
                       ${tCov
-                        ? `<img src="${mwEsc(tCov)}" title="点击更换此曲独立专辑封面" onclick="mwSearchTrackArtInline('${safeTid}','${safeKey}')" style="width:30px;height:30px;object-fit:cover;border:1px solid rgba(0,240,255,0.45);flex-shrink:0;cursor:pointer;" onerror="this.style.display='none'">`
-                        : `<div title="暂无独立单曲封面 · 点击检索" onclick="mwSearchTrackArtInline('${safeTid}','${safeKey}')" style="width:30px;height:30px;display:flex;align-items:center;justify-content:center;border:1px dashed rgba(0,240,255,0.35);background:rgba(0,240,255,0.04);color:var(--text-dim);flex-shrink:0;cursor:pointer;"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="5.5"/><circle cx="8" cy="8" r="1.6"/></svg></div>`
+                        ? `<img src="${mwEsc(tCov)}" title="点击更换此曲独立专辑封面" onclick="mwSearchTrackArtInline('${safeTid}','${safeKey}')" style="width:34px;height:34px;object-fit:cover;border:1px solid rgba(0,240,255,0.45);flex-shrink:0;cursor:pointer;" onerror="this.style.display='none'">`
+                        : `<div title="暂无独立单曲封面 · 点击检索" onclick="mwSearchTrackArtInline('${safeTid}','${safeKey}')" style="width:34px;height:34px;display:flex;align-items:center;justify-content:center;border:1px dashed rgba(0,240,255,0.35);background:rgba(0,240,255,0.04);color:var(--text-dim);flex-shrink:0;cursor:pointer;"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="5.5"/><circle cx="8" cy="8" r="1.6"/></svg></div>`
                       }
                       <div style="min-width:0;">
                         <span style="font-weight:700;color:var(--text);">${mwEsc(t.title)}</span>
@@ -42745,7 +42992,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
                         ${t.work_edition ? `<span class="mw-ed-tag">${mwEsc(t.work_edition)}</span>` : ""}
                       </div>
                     </div>
-                    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
+                    <div class="mw-track-actions" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
                       ${window.mwRenderStreamActions(t)}
                       <span style="font-size:11px;color:var(--yellow);">${mwEsc(t.source_status || "待找无损")}</span>
                       <button type="button" class="btn btn-sm" onclick="mwSearchTrackArtInline('${safeTid}','${safeKey}')" title="为这首歌单独搜索/更换单曲封面">换封面</button>
@@ -42831,6 +43078,9 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
   window.mwSetCreatorFilter = function (c) { mwCreatorFilter = (mwCreatorFilter === c && c !== "ALL") ? "ALL" : c; window.renderMediaWorksModule(); };
   window.mwSetSortBy = function (s) { mwSortBy = s; window.renderMediaWorksModule(); };
   window.mwToggleFacetDrawer = function (name) { mwFacetDrawer = (mwFacetDrawer === name ? "" : name); window.renderMediaWorksModule(); };
+  window.mwToggleMobFilterSheet = function () { mwMobFilterOpen = !mwMobFilterOpen; if (mwMobFilterOpen) mwMobToolsOpen = false; window.renderMediaWorksModule(); };
+  window.mwCloseMobFilterSheet = function () { if (!mwMobFilterOpen) return; mwMobFilterOpen = false; window.renderMediaWorksModule(); };
+  window.mwToggleMobTools = function () { mwMobToolsOpen = !mwMobToolsOpen; if (mwMobToolsOpen) mwMobFilterOpen = false; window.renderMediaWorksModule(); };
   window.mwResetAllFilters = function () {
     mwTypeFilter = "ALL";
     mwStatusFilter = "ALL";
@@ -42841,6 +43091,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     mwQuery = "";
     mwSortBy = "default";
     mwFacetDrawer = "";
+    mwMobFilterOpen = false;
     window.renderMediaWorksModule();
   };
   window.mwSetQuery = function (q) { mwQuery = q; window.renderMediaWorksModule(); };
@@ -43068,6 +43319,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
         const detM = document.getElementById("mwDetailModal");
         if (editM && editM.classList.contains("open")) { window.mwCloseEditModal(); return; }
         if (detM && detM.classList.contains("open")) { window.mwCloseDetailModal(); return; }
+        if (mwMobFilterOpen) { mwMobFilterOpen = false; window.renderMediaWorksModule(); return; }
         const inp = document.getElementById("mwSearchInput");
         if (inp && document.activeElement === inp && mwQuery) { window.mwClearQuery(); return; }
         if (mwFacetDrawer) { mwFacetDrawer = ""; window.renderMediaWorksModule(); }
