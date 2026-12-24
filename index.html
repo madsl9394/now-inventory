@@ -3041,6 +3041,8 @@
         <span class="domain-sub-prefix">MUSIC //</span>
         <button class="domain-sub-btn" data-tab="reclist"><svg class="hud-ico" viewBox="0 0 16 16"><path d="M3 4h10M3 8h7M3 12h5"/><circle cx="12.5" cy="11.5" r="2"/><path d="M12.5 9.5V6.5l2 .6"/></svg>待录清单 <span class="cnt" id="cntRecList">0</span></button>
         <button class="domain-sub-btn" data-tab="works"><svg class="hud-ico" viewBox="0 0 16 16"><path d="M2.2 5.2L13.8 5.2 13.8 13 2.2 13z"/><path d="M2.2 5.2L13.2 2.4M5 4.5L4.1 2.8M8.8 3.5L7.9 1.9M12.3 2.6L11.6 1.5"/><path d="M6.8 7.5L10.3 9.2L6.8 10.9z"/></svg>影视作品库 <span class="cnt" id="cntWorks">0</span></button>
+        <button class="domain-sub-btn" data-tab="albums"><svg class="hud-ico" viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12"/><circle cx="8" cy="8" r="3.2"/><circle cx="8" cy="8" r="1"/></svg>专辑库 <span class="cnt" id="cntAlbums">0</span></button>
+        <button class="domain-sub-btn" data-tab="people"><svg class="hud-ico" viewBox="0 0 16 16"><circle cx="6.2" cy="5.5" r="2.5"/><path d="M2 13c0-2.4 2-3.8 4.2-3.8s4.2 1.4 4.2 3.8"/><circle cx="11.8" cy="6.2" r="1.8"/><path d="M11.2 9.8c1.6.2 2.8 1.2 2.8 3.2"/></svg>人物图鉴 <span class="cnt" id="cntPeople">0</span></button>
         <button class="domain-sub-btn" data-tab="music"><svg class="hud-ico" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><circle cx="8" cy="8" r="2"/><path d="M8 2v2M14 8h-2"/></svg>实体音乐库 <span class="cnt" id="cntMusic">0</span></button>
         <button class="domain-sub-btn" data-tab="recording"><svg class="hud-ico" viewBox="0 0 16 16"><rect x="1.5" y="3.5" width="13" height="9"/><circle cx="5.2" cy="8" r="1.5"/><circle cx="10.8" cy="8" r="1.5"/><path d="M5.2 9.5h5.6"/></svg>录音工坊 <span class="cnt" id="cntRec">0</span></button>
       </div>
@@ -3081,6 +3083,8 @@
         <div class="side-group-hd">MUSIC // 音乐书店</div>
         <button class="side-btn" data-tab="reclist" style="display:flex;align-items:center;gap:8px;white-space:nowrap;"><svg class="hud-ico" viewBox="0 0 16 16"><path d="M3 4h10M3 8h7M3 12h5"/><circle cx="12.5" cy="11.5" r="2"/><path d="M12.5 9.5V6.5l2 .6"/></svg>REC LIST // 待录清单</button>
         <button class="side-btn" data-tab="works" style="display:flex;align-items:center;gap:8px;white-space:nowrap;"><svg class="hud-ico" viewBox="0 0 16 16"><path d="M2.2 5.2L13.8 5.2 13.8 13 2.2 13z"/><path d="M2.2 5.2L13.2 2.4M5 4.5L4.1 2.8M8.8 3.5L7.9 1.9M12.3 2.6L11.6 1.5"/><path d="M6.8 7.5L10.3 9.2L6.8 10.9z"/></svg>MEDIA WORKS // 影视作品库</button>
+        <button class="side-btn" data-tab="albums" style="display:flex;align-items:center;gap:8px;white-space:nowrap;"><svg class="hud-ico" viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12"/><circle cx="8" cy="8" r="3.2"/><circle cx="8" cy="8" r="1"/></svg>ALBUMS // 专辑库</button>
+        <button class="side-btn" data-tab="people" style="display:flex;align-items:center;gap:8px;white-space:nowrap;"><svg class="hud-ico" viewBox="0 0 16 16"><circle cx="6.2" cy="5.5" r="2.5"/><path d="M2 13c0-2.4 2-3.8 4.2-3.8s4.2 1.4 4.2 3.8"/><circle cx="11.8" cy="6.2" r="1.8"/><path d="M11.2 9.8c1.6.2 2.8 1.2 2.8 3.2"/></svg>PEOPLE // 人物图鉴</button>
         <button class="side-btn" data-tab="music" style="display:flex;align-items:center;gap:8px;white-space:nowrap;"><svg class="hud-ico" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><circle cx="8" cy="8" r="2"/><path d="M8 2v2M14 8h-2"/></svg>MUSIC LIB // 实体音乐库</button>
         <button class="side-btn" data-tab="recording" style="display:flex;align-items:center;gap:8px;white-space:nowrap;"><svg class="hud-ico" viewBox="0 0 16 16"><rect x="1.5" y="3.5" width="13" height="9"/><circle cx="5.2" cy="8" r="1.5"/><circle cx="10.8" cy="8" r="1.5"/><path d="M5.2 9.5h5.6"/></svg>RECORDING // 录音工坊</button>
 
@@ -3439,6 +3443,10 @@
     <section id="view-reclist" class="view"></section>
     <!-- MEDIA WORKS LIBRARY VIEW -->
     <section id="view-works" class="view"></section>
+    <!-- STANDALONE ALBUMS LIBRARY VIEW -->
+    <section id="view-albums" class="view"></section>
+    <!-- STANDALONE PEOPLE ROSTER VIEW -->
+    <section id="view-people" class="view"></section>
     <!-- RECORDING STUDIO & MEMORY BOOKSTORE VIEW -->
     <section id="view-recording" class="view"></section>
     <!-- STORE DISPLAY PROPS VIEW -->
@@ -50138,7 +50146,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
       <div class="mw-detail-hero">
         <div class="mw-detail-art-col">
           ${renderPosterBox(heroWork, "mw-detail-poster", false)}
-          <div class="mw-detail-album" title="原声专辑 / 主题曲封面">
+          <div class="mw-detail-album" style="cursor:pointer;" onclick="if(typeof mwJumpToAlbumFromWork==='function')mwJumpToAlbumFromWork('${mwJsArg(w._key)}')" title="点击前往「专辑库」查看此原声专辑">
             ${w.album_cover_url ? `<img src="${mwEsc(w.album_cover_url)}" alt="OST Cover" onerror="this.style.display='none'">` : `<div style="font-size:11px;color:var(--text-dim);margin:auto;text-align:center;">暂无专辑封面<br>点击编辑检索</div>`}
             <span class="mw-detail-album-lbl">OST COVER</span>
           </div>
@@ -51731,9 +51739,60 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     }, 60);
   };
 
-  // ---- Person / Band / Cast Portrait Auto-Fetch & Cache Engine ----
+  // ---- High-Aesthetic Person / Band / Cast Portrait Engine + "换一换" Pagination ----
   const mwPersonPhotoAttempted = new Set();
   const mwPersonBatchState = { running: false, cancel: false, kind: "", done: 0, total: 0, matched: 0, current: "" };
+  const mwPersonCycleCache = new Map(); // name -> { pool: [], idx: 0 }
+
+  const MW_KNOWN_BANDS = new Set([
+    "King Gnu", "RADWIMPS", "ヨルシカ (Yorushika)", "Yorushika", "Spitz", "Mr.Children",
+    "EGO-WRAPPIN'", "羊文学", "Official髭男dism", "Mrs. GREEN APPLE", "BUMP OF CHICKEN",
+    "the pillows", "ASIAN KUNG-FU GENERATION", "亚细亚功夫世代", "落日飞车", "Sunset Rollercoaster",
+    "Homecomings", "MONO NO AWARE", "LUCY", "TXT", "BTS", "NewJeans", "SEVENTEEN", "IVE",
+    "BLACKPINK", "EXO", "BIGBANG", "SHINee", "DAY6", "HYUKOH", "NELL", "Jannabi",
+    "银杏BOYZ", "NUMBER GIRL", "くるり", "Quruli", "Fishmans", "サカナクション", "Sakanaction",
+    "Superfly", "いきものがかり", "生物股长", "Perfume", "YOASOBI", "ZUTOMAYO", "ずっと真夜中でいいのに。",
+    "Creepy Nuts", "SEKAI NO OWARI", "ONE OK ROCK", "UVERworld", "MAN WITH A MISSION",
+    "FLOW", "Porno Graffitti", "L'Arc-en-Ciel", "GLAY", "X JAPAN", "B'z", "Southern All Stars",
+    "南方之星", "安全地带", "YMO", "Yellow Magic Orchestra", "The Rolling Stones", "The Beatles",
+    "Pink Floyd", "Radiohead", "Coldplay", "Oasis", "Blur", "Daft Punk", "The Restless Age",
+    "艺能山城组", "Seatbelts", "KOH+", "GReeeeN", "RADWIMPS feat. 十明", "シド", "SID",
+    "SCANDAL", "CHiCO with HoneyWorks", "Linked Horizon", "MY FIRST STORY", "back number",
+    "五月天", "草东没有派对", "告五人", "新裤子", "万能青年旅店", "痛仰", "逃跑计划", "苏打绿", "鱼丁糸",
+    "Beyond", "达明一派", "草蜢", "F.I.R.", "S.H.E", "动力火车", "纵贯线", "纵贯线 SuperBand"
+  ]);
+
+  function mwIsBandName(name) {
+    const s = String(name || "").trim();
+    if (!s) return false;
+    if (MW_KNOWN_BANDS.has(s)) return true;
+    if (/(乐队|乐团|组合|男团|女团|合唱团|交响乐团|管弦乐团|重奏|Band|Orchestra|Quartet|Trio|Ensemble|Boys|Girls|Club|Project|Group|Brothers|Sisters|Collective|Crew|Unit|Squad|SuperBand|BOYZ|MAN WITH|NO AWARE|ALL STARS|GREEN APPLE|KUNG-FU|Children|Pillows|Rolling|Beatles|Floyd)/i.test(s)) return true;
+    if (/^[A-Z0-9\s&'.!-]{4,}$/.test(s) && !/^(IU|RM|V|J-HOPE|SUGA|JIN|CL|GD|BI|B\.I|ZICO|DEAN|CRUSH|LOCO|GRAY|AOMG|ADO|YUI|AIMER|LISA|MILI|EVE|VAU?NDY)$/i.test(s)) return true;
+    return false;
+  }
+
+  function mwGetTmdbKey() {
+    try { return (localStorage.getItem("now_tmdb_api_key") || "").trim(); } catch (e) { return ""; }
+  }
+
+  window.mwConfigTmdbKey = function () {
+    const cur = mwGetTmdbKey();
+    const val = prompt(
+      "输入免费 TMDB API Key 或 Read Access Token（仅存本机浏览器 localStorage，不会上传云端；留空可清除）：\n申请地址：themoviedb.org/settings/api",
+      cur
+    );
+    if (val === null) return;
+    const clean = val.trim();
+    try {
+      if (clean) localStorage.setItem("now_tmdb_api_key", clean);
+      else localStorage.removeItem("now_tmdb_api_key");
+    } catch (e) {}
+    if (typeof showToast === "function") {
+      showToast(clean ? "已保存 TMDB 高清图源 Key（主演写真画质已升级）" : "已清除 TMDB Key");
+    }
+    if (typeof window.renderPeopleModule === "function") window.renderPeopleModule();
+    if (mwPersonModalState) renderPersonModalContent();
+  };
 
   function ensurePersonProfiles() {
     if (typeof DB === "undefined" || !DB) return {};
@@ -51771,18 +51830,18 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     } else {
       mwSave(url ? `已更新「${k}」人物肖像` : `已清除「${k}」人物肖像`);
     }
+    if (typeof window.renderPeopleModule === "function") window.renderPeopleModule();
+    if (typeof window.renderAlbumsModule === "function") window.renderAlbumsModule();
   }
 
   function mwGetSearchTermsForPerson(name) {
     const raw = String(name || "").trim();
     const out = [raw];
-    // Strip parenthetical sub-name e.g. "ヨルシカ (Yorushika)" -> add both parts
     const m = raw.match(/^(.+?)\s*[（(]([^）)]+)[）)]$/);
     if (m) {
       if (m[1].trim()) out.push(m[1].trim());
       if (m[2].trim()) out.push(m[2].trim());
     }
-    // Pull canonical aliases (JP/EN variants) from MW_SINGER_ALIAS_MAP
     Object.keys(MW_SINGER_ALIAS_MAP).forEach((alias) => {
       if (MW_SINGER_ALIAS_MAP[alias] === raw && alias.length >= 2) {
         out.push(alias);
@@ -51797,6 +51856,80 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     }).slice(0, 4);
   }
 
+  // Source 1 (Singers/Bands): TheAudioDB Official Studio Press Photos (Keyless, CORS)
+  async function mwFetchTheAudioDBPhotos(term) {
+    if (!term) return [];
+    const data = await mwFetchJson(`https://www.theaudiodb.com/api/v1/json/2/search.php?s=${encodeURIComponent(term)}`, 5500);
+    const artists = data && Array.isArray(data.artists) ? data.artists : [];
+    const out = [];
+    artists.slice(0, 2).forEach((a) => {
+      if (!a) return;
+      const fields = [
+        ["strArtistThumb", "AudioDB·硬照"],
+        ["strArtistFanart", "AudioDB·宣传1"],
+        ["strArtistFanart2", "AudioDB·宣传2"],
+        ["strArtistFanart3", "AudioDB·宣传3"],
+        ["strArtistFanart4", "AudioDB·宣传4"],
+        ["strArtistWideThumb", "AudioDB·横幅"]
+      ];
+      fields.forEach(([f, tag]) => {
+        if (a[f] && /^https?:\/\//i.test(a[f])) {
+          out.push({ url: a[f], source: tag, label: a.strArtist || term });
+        }
+      });
+    });
+    return out;
+  }
+
+  // Source 2 (Cast / Dual-role): TMDB Studio Portraits (up to 24 high-res photos when user sets free key)
+  async function mwFetchTmdbPersonPhotos(term) {
+    const key = mwGetTmdbKey();
+    if (!key || !term) return [];
+    const isBearer = key.length > 40 || key.includes(".");
+    const headers = isBearer ? { Authorization: `Bearer ${key}`, Accept: "application/json" } : { Accept: "application/json" };
+    const qs = isBearer ? "" : `&api_key=${encodeURIComponent(key)}`;
+    let searchData = await mwFetchJson(`https://api.themoviedb.org/3/search/person?query=${encodeURIComponent(term)}&language=zh-CN${qs}`, 5500, { headers });
+    let hit = searchData && Array.isArray(searchData.results) && searchData.results[0];
+    if (!hit) {
+      searchData = await mwFetchJson(`https://api.themoviedb.org/3/search/person?query=${encodeURIComponent(term)}&language=en-US${qs}`, 5500, { headers });
+      hit = searchData && Array.isArray(searchData.results) && searchData.results[0];
+    }
+    if (!hit || !hit.id) return [];
+    const out = [];
+    if (hit.profile_path) {
+      out.push({ url: `https://image.tmdb.org/t/p/w500${hit.profile_path}`, source: "TMDB·主写真", label: hit.name || term });
+    }
+    const imgData = await mwFetchJson(`https://api.themoviedb.org/3/person/${hit.id}/images${isBearer ? "" : `?api_key=${encodeURIComponent(key)}`}`, 5500, { headers });
+    const profiles = imgData && Array.isArray(imgData.profiles) ? imgData.profiles : [];
+    profiles
+      .slice()
+      .sort((a, b) => (b.vote_average || 0) - (a.vote_average || 0) || (b.vote_count || 0) - (a.vote_count || 0))
+      .slice(0, 20)
+      .forEach((p, idx) => {
+        if (p && p.file_path) {
+          out.push({ url: `https://image.tmdb.org/t/p/w500${p.file_path}`, source: `TMDB·#${idx + 1}`, label: hit.name || term });
+        }
+      });
+    return out;
+  }
+
+  // Source 3 (Singers/Bands): Apple Music / iTunes High-Res Visuals (JP/KR/US 600x600)
+  async function mwFetchItunesArtistVisuals(term, country) {
+    if (!term) return [];
+    const c = country || "jp";
+    const data = await mwFetchJson(`https://itunes.apple.com/search?term=${encodeURIComponent(term)}&country=${c}&entity=album&limit=6`, 5000);
+    const list = data && Array.isArray(data.results) ? data.results : [];
+    return list
+      .filter((x) => x && x.artworkUrl100)
+      .map((x) => ({
+        url: x.artworkUrl100.replace(/100x100bb/i, "600x600bb"),
+        source: `iTunes(${c.toUpperCase()})`,
+        label: [x.artistName, x.collectionName].filter(Boolean).join(" · ")
+      }))
+      .slice(0, 5);
+  }
+
+  // Source 4 (Singers/Bands): Deezer Artist JSONP (1000x1000, file:// friendly)
   function mwFetchDeezerArtistPhotos(term) {
     return new Promise((resolve) => {
       if (!term || typeof document === "undefined" || !document.head) { resolve([]); return; }
@@ -51818,20 +51951,39 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
           .filter((a) => a && (a.picture_xl || a.picture_big || a.picture_medium))
           .map((a) => ({
             url: a.picture_xl || a.picture_big || a.picture_medium,
-            source: "Deezer",
+            source: "Deezer·艺人",
             label: a.name || term
           }))
           .filter((c) => c.url && !/\/images\/artist\/\/|default_artist/i.test(c.url));
-        resolve(out.slice(0, 4));
+        resolve(out.slice(0, 5));
       };
       script.onerror = function () {
         clearTimeout(timer);
         cleanup();
         resolve([]);
       };
-      script.src = `https://api.deezer.com/search/artist?q=${encodeURIComponent(term)}&limit=5&output=jsonp&callback=${cbName}`;
+      script.src = `https://api.deezer.com/search/artist?q=${encodeURIComponent(term)}&limit=6&output=jsonp&callback=${cbName}`;
       document.head.appendChild(script);
     });
+  }
+
+  // Source 5 (Multi-page deeper pool): Wikimedia Commons File Search (supports offset pagination!)
+  async function mwFetchCommonsPersonPhotos(term, offset) {
+    if (!term) return [];
+    const off = offset || 0;
+    const url = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrsearch=${encodeURIComponent(term)}&gsrlimit=8&gsroffset=${off}&prop=imageinfo&iiprop=url|mime&iiurlwidth=500&format=json&origin=*`;
+    const data = await mwFetchJson(url, 5500);
+    const pages = data && data.query && data.query.pages ? Object.values(data.query.pages) : [];
+    pages.sort((a, b) => (a.index || 99) - (b.index || 99));
+    return pages
+      .filter((p) => p && Array.isArray(p.imageinfo) && p.imageinfo[0] && /^image\/(jpeg|png|webp)/i.test(p.imageinfo[0].mime || ""))
+      .map((p) => ({
+        url: p.imageinfo[0].thumburl || p.imageinfo[0].url,
+        source: "Commons·图库",
+        label: String(p.title || term).replace(/^File:/i, "").slice(0, 32)
+      }))
+      .filter((c) => c.url && !/flag_of|logo|signature|autograph|icon|map|chart/i.test(c.url + " " + c.label))
+      .slice(0, 6);
   }
 
   async function mwFetchWikiPersonPhotos(term, lang) {
@@ -51853,7 +52005,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
 
   async function mwFetchAniListStaffPhotos(term) {
     if (!term) return [];
-    const gql = `query ($q: String) { Page(page: 1, perPage: 4) { staff(search: $q) { name { full native } image { large medium } } } }`;
+    const gql = `query ($q: String) { Page(page: 1, perPage: 5) { staff(search: $q) { name { full native } image { large medium } } } }`;
     const data = await mwFetchJson("https://graphql.anilist.co", 5500, {
       method: "POST",
       headers: { "Content-Type": "application/json", "Accept": "application/json" },
@@ -51867,7 +52019,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
         source: "AniList",
         label: (s.name && (s.name.native || s.name.full)) || term
       }))
-      .slice(0, 3);
+      .slice(0, 4);
   }
 
   async function mwFetchTvMazePersonPhotos(term) {
@@ -51881,10 +52033,10 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
         source: "TVMaze",
         label: x.person.name || term
       }))
-      .slice(0, 3);
+      .slice(0, 4);
   }
 
-  async function mwFetchPersonPhotoCandidates(name, role, stopOnFirst) {
+  async function mwFetchPersonPhotoCandidates(name, role, stopOnFirst, deeperOffset) {
     const terms = mwGetSearchTermsForPerson(name);
     const primary = terms[0] || name;
     const altTerm = terms.find((t) => /^[a-z0-9\s.'&-]+$/i.test(t)) || terms[1] || primary;
@@ -51899,23 +52051,50 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     };
 
     const isCastOnly = role === "cast";
+    if (deeperOffset > 0) {
+      // Deeper "换一换" expansion: Commons offset pages + additional iTunes regions
+      pushAll(await mwFetchCommonsPersonPhotos(altTerm, deeperOffset));
+      if (primary !== altTerm) pushAll(await mwFetchCommonsPersonPhotos(primary, deeperOffset));
+      if (!isCastOnly) {
+        pushAll(await mwFetchItunesArtistVisuals(primary, "us"));
+        pushAll(await mwFetchItunesArtistVisuals(primary, "kr"));
+      }
+      return results;
+    }
+
     if (!isCastOnly) {
-      // Singer / Band priority: Deezer -> Wiki(zh) -> Wiki(ja) -> Wiki(en) -> AniList
+      // Singer / Band High-Aesthetic Priority: TheAudioDB -> Deezer -> iTunes(JP/KR) -> TMDB -> AniList -> Commons -> Wiki
+      pushAll(await mwFetchTheAudioDBPhotos(altTerm));
+      if (stopOnFirst && results.length) return results;
       pushAll(await mwFetchDeezerArtistPhotos(altTerm));
       if (stopOnFirst && results.length) return results;
       if (primary !== altTerm) {
         pushAll(await mwFetchDeezerArtistPhotos(primary));
         if (stopOnFirst && results.length) return results;
       }
+      pushAll(await mwFetchItunesArtistVisuals(primary, "jp"));
+      if (stopOnFirst && results.length) return results;
+      pushAll(await mwFetchTmdbPersonPhotos(primary));
+      if (stopOnFirst && results.length) return results;
+      pushAll(await mwFetchAniListStaffPhotos(altTerm));
+      if (stopOnFirst && results.length) return results;
+      pushAll(await mwFetchCommonsPersonPhotos(altTerm, 0));
+      if (stopOnFirst && results.length) return results;
       pushAll(await mwFetchWikiPersonPhotos(primary, "zh"));
       if (stopOnFirst && results.length) return results;
       pushAll(await mwFetchWikiPersonPhotos(primary, "ja"));
-      if (stopOnFirst && results.length) return results;
-      pushAll(await mwFetchWikiPersonPhotos(altTerm, "en"));
-      if (stopOnFirst && results.length) return results;
-      pushAll(await mwFetchAniListStaffPhotos(altTerm));
     } else {
-      // Cast priority: Wiki(zh) -> Wiki(ja) -> Wiki(ko) -> Wiki(en) -> TVMaze
+      // Lead Cast High-Aesthetic Priority: TMDB (up to 20 studio portraits!) -> Commons -> TVMaze -> Wiki(zh/ja/ko/en)
+      pushAll(await mwFetchTmdbPersonPhotos(primary));
+      if (stopOnFirst && results.length) return results;
+      if (primary !== altTerm) {
+        pushAll(await mwFetchTmdbPersonPhotos(altTerm));
+        if (stopOnFirst && results.length) return results;
+      }
+      pushAll(await mwFetchCommonsPersonPhotos(primary, 0));
+      if (stopOnFirst && results.length) return results;
+      pushAll(await mwFetchTvMazePersonPhotos(altTerm));
+      if (stopOnFirst && results.length) return results;
       pushAll(await mwFetchWikiPersonPhotos(primary, "zh"));
       if (stopOnFirst && results.length) return results;
       pushAll(await mwFetchWikiPersonPhotos(primary, "ja"));
@@ -51923,16 +52102,14 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
       pushAll(await mwFetchWikiPersonPhotos(primary, "ko"));
       if (stopOnFirst && results.length) return results;
       pushAll(await mwFetchWikiPersonPhotos(altTerm, "en"));
-      if (stopOnFirst && results.length) return results;
-      pushAll(await mwFetchTvMazePersonPhotos(altTerm));
     }
-    return results.slice(0, 8);
+    return results;
   }
 
   async function mwAutoFetchPersonPhoto(name, role) {
     mwPersonPhotoAttempted.add(name);
     try {
-      const cands = await mwFetchPersonPhotoCandidates(name, role, true);
+      const cands = await mwFetchPersonPhotoCandidates(name, role, true, 0);
       if (cands.length > 0) {
         mwSetPersonPhoto(name, cands[0].url, cands[0].source, true);
       }
@@ -51944,10 +52121,53 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     if (mwFacetDrawer) window.renderMediaWorksModule();
   }
 
+  // One-click "换一换" directly on a person card in People Roster
+  window.mwQuickCyclePersonPhoto = async function (role, name, btnEl) {
+    const clean = String(name || "").trim();
+    if (!clean) return;
+    if (btnEl) { btnEl.disabled = true; btnEl.textContent = "检索中..."; }
+    try {
+      let entry = mwPersonCycleCache.get(clean);
+      if (!entry || !entry.pool.length) {
+        const pool = await mwFetchPersonPhotoCandidates(clean, role, false, 0);
+        entry = { pool, idx: 0, deepOffset: 0 };
+        mwPersonCycleCache.set(clean, entry);
+      }
+      const curUrl = mwGetPersonPhoto(clean);
+      let nextCand = null;
+      for (let step = 0; step < entry.pool.length; step++) {
+        const pos = (entry.idx + step) % entry.pool.length;
+        if (entry.pool[pos] && entry.pool[pos].url !== curUrl) {
+          nextCand = entry.pool[pos];
+          entry.idx = (pos + 1) % entry.pool.length;
+          break;
+        }
+      }
+      if (!nextCand) {
+        entry.deepOffset = (entry.deepOffset || 0) + 8;
+        const more = await mwFetchPersonPhotoCandidates(clean, role, false, entry.deepOffset);
+        const existing = new Set(entry.pool.map((x) => x.url));
+        more.forEach((x) => { if (!existing.has(x.url)) { existing.add(x.url); entry.pool.push(x); } });
+        nextCand = entry.pool.find((x) => x.url !== curUrl) || entry.pool[0] || null;
+      }
+      if (nextCand) {
+        mwSetPersonPhoto(clean, nextCand.url, nextCand.source, false);
+      } else if (typeof showToast === "function") {
+        showToast(`未找到「${clean}」的更多候选图，可点开档案手动搜图或配置 TMDB Key`);
+      }
+    } catch (e) {
+      if (typeof showToast === "function") showToast("换图请求超时，请稍后再试");
+    } finally {
+      if (btnEl) { btnEl.disabled = false; btnEl.textContent = "换一换"; }
+    }
+  };
+
   window.mwOpenPersonPhotoPicker = function (role, name) {
     if (!mwPersonModalState || mwPersonModalState.name !== name) return;
     mwPersonModalState.pickerOpen = true;
     mwPersonModalState.pickerQuery = mwPersonModalState.pickerQuery || name;
+    mwPersonModalState.pickerPage = 0;
+    mwPersonModalState.pickerDeepOffset = 0;
     renderPersonModalContent();
     window.mwSearchPersonPhotoInModal(role, name);
   };
@@ -51964,14 +52184,59 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     const q = (inp ? inp.value : (mwPersonModalState.pickerQuery || name)).trim() || name;
     mwPersonModalState.pickerQuery = q;
     mwPersonModalState.pickerLoading = true;
+    mwPersonModalState.pickerPage = 0;
+    mwPersonModalState.pickerDeepOffset = 0;
     renderPersonModalContent();
     let cands = [];
     try {
-      cands = await mwFetchPersonPhotoCandidates(q, role, false);
+      cands = await mwFetchPersonPhotoCandidates(q, role, false, 0);
     } catch (e) {}
     if (mwPersonModalState && mwPersonModalState.name === name) {
       mwPersonModalState.pickerLoading = false;
-      mwPersonModalState.pickerCandidates = cands;
+      mwPersonModalState.pickerPool = cands;
+      mwPersonModalState.pickerCandidates = cands.slice(0, 8);
+      renderPersonModalContent();
+    }
+  };
+
+  // Real "换一换" inside Person Modal Picker (pages through unseen pool + fetches deeper pages)
+  window.mwNextPersonPhotoBatch = async function (role, name) {
+    if (!mwPersonModalState || mwPersonModalState.name !== name) return;
+    const pool = Array.isArray(mwPersonModalState.pickerPool) ? mwPersonModalState.pickerPool : [];
+    const batchSize = 8;
+    const nextPage = (mwPersonModalState.pickerPage || 0) + 1;
+    const start = nextPage * batchSize;
+
+    if (start < pool.length) {
+      mwPersonModalState.pickerPage = nextPage;
+      mwPersonModalState.pickerCandidates = pool.slice(start, start + batchSize);
+      renderPersonModalContent();
+      return;
+    }
+
+    // Fetch deeper page from Commons / additional iTunes regions
+    const nextOffset = (mwPersonModalState.pickerDeepOffset || 0) + 8;
+    mwPersonModalState.pickerDeepOffset = nextOffset;
+    mwPersonModalState.pickerLoading = true;
+    renderPersonModalContent();
+    try {
+      const q = mwPersonModalState.pickerQuery || name;
+      const more = await mwFetchPersonPhotoCandidates(q, role, false, nextOffset);
+      const seen = new Set(pool.map((x) => x.url));
+      const added = [];
+      more.forEach((x) => { if (x && x.url && !seen.has(x.url)) { seen.add(x.url); pool.push(x); added.push(x); } });
+      mwPersonModalState.pickerPool = pool;
+      if (added.length > 0) {
+        mwPersonModalState.pickerPage = nextPage;
+        mwPersonModalState.pickerCandidates = pool.slice(start, start + batchSize);
+      } else {
+        mwPersonModalState.pickerPage = 0;
+        mwPersonModalState.pickerCandidates = pool.slice(0, batchSize);
+        if (typeof showToast === "function") showToast("已看完当前图源全部批次，已回到第 1 批（可改关键词或点右侧外部搜图）");
+      }
+    } catch (e) {}
+    if (mwPersonModalState && mwPersonModalState.name === name) {
+      mwPersonModalState.pickerLoading = false;
       renderPersonModalContent();
     }
   };
@@ -52066,7 +52331,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
       mwPersonBatchState.current = personName;
       window.renderMediaWorksModule();
       try {
-        const cands = await mwFetchPersonPhotoCandidates(personName, kind, true);
+        const cands = await mwFetchPersonPhotoCandidates(personName, kind, true, 0);
         if (cands.length > 0) {
           mwSetPersonPhoto(personName, cands[0].url, cands[0].source, true);
           mwPersonBatchState.matched++;
@@ -52087,6 +52352,79 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     mwPersonBatchState.cancel = false;
     mwSave(`人物头像补全完成：扫描 ${done} 位，新增命中 ${hit} 位`);
     window.renderMediaWorksModule();
+  };
+
+  // Unified Person Roster Snapshot for Standalone People Page (people_module.js)
+  window.mwGetPersonRosterSnapshot = function () {
+    const works = buildUnifiedWorks();
+    const map = new Map();
+    const ensure = (name) => {
+      if (!map.has(name)) {
+        const prof = mwGetPersonProfile(name);
+        map.set(name, {
+          name,
+          isSinger: false,
+          isBand: mwIsBandName(name),
+          isCast: false,
+          isDual: false,
+          workKeys: new Set(),
+          topWorks: [],
+          trackCount: 0,
+          albumCount: 0,
+          photoUrl: prof ? prof.photo_url : "",
+          photoSource: prof ? (prof.source || "") : ""
+        });
+      }
+      return map.get(name);
+    };
+
+    works.forEach((w) => {
+      const hasAlbum = Boolean((w.album_cover_url && w.album_cover_url.trim()) || (w._reclist && w._reclist.length));
+      (w._singers || []).forEach((s) => {
+        const p = ensure(s);
+        p.isSinger = true;
+        if (!p.workKeys.has(w._key)) {
+          p.workKeys.add(w._key);
+          p.topWorks.push(w.title);
+          if (hasAlbum) p.albumCount++;
+        }
+      });
+      (w._cast || []).forEach((c) => {
+        const p = ensure(c);
+        p.isCast = true;
+        if (!p.workKeys.has(w._key)) {
+          p.workKeys.add(w._key);
+          p.topWorks.push(w.title);
+        }
+      });
+      (w._reclist || []).forEach((t) => {
+        mwSplitArtistString(t.artist || "").forEach((s) => {
+          if (map.has(s)) map.get(s).trackCount++;
+        });
+      });
+    });
+
+    // Include physical music library artists as well
+    const physList = (typeof window.getMusicLibraryList === "function")
+      ? (window.getMusicLibraryList() || [])
+      : ((typeof window.EMBEDDED_MUSIC_LIBRARY !== "undefined" && window.EMBEDDED_MUSIC_LIBRARY && Array.isArray(window.EMBEDDED_MUSIC_LIBRARY.cds)) ? window.EMBEDDED_MUSIC_LIBRARY.cds : []);
+    physList.forEach((cd) => {
+      if (!cd || !cd.artist) return;
+      mwSplitArtistString(cd.artist).forEach((s) => {
+        const p = ensure(s);
+        p.isSinger = true;
+        p.albumCount++;
+        if (cd.album && !p.topWorks.includes(cd.album)) p.topWorks.push(cd.album);
+      });
+    });
+
+    const out = [];
+    map.forEach((p) => {
+      p.isDual = p.isSinger && p.isCast;
+      p.workCount = p.workKeys.size;
+      out.push(p);
+    });
+    return out;
   };
 
   function mwCollectPersonDossier(name) {
@@ -52243,11 +52581,15 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
         <div class="mw-person-picker">
           <div class="mw-person-picker-bar">
             <input id="mwPersonPhotoQ" class="mw-person-picker-inp" type="text" value="${mwEsc(pickerQ)}" placeholder="输入中文/英文/日文原名搜图（如 Hikaru Utada、Takuya Kimura）..." onkeydown="if(event.key==='Enter')mwSearchPersonPhotoInModal('${filterRole}','${safeName}')">
-            <button type="button" class="btn btn-sm btn-cyan" onclick="mwSearchPersonPhotoInModal('${filterRole}','${safeName}')">${pickerBusy ? "检索中..." : "多源搜图"}</button>
+            <button type="button" class="btn btn-sm btn-cyan" onclick="mwSearchPersonPhotoInModal('${filterRole}','${safeName}')">${pickerBusy ? "检索中..." : "搜图"}</button>
+            <button type="button" class="btn btn-sm btn-yellow" onclick="mwNextPersonPhotoBatch('${filterRole}','${safeName}')" title="查看下一批未显示的其他候选图">换一换 (${(mwPersonModalState.pickerPage || 0) + 1})</button>
+            <button type="button" class="btn btn-sm" onclick="mwConfigTmdbKey()" title="配置免费 TMDB Key 可获 10-30 张高清电影写真">${mwGetTmdbKey() ? "TMDB ✓" : "配 TMDB"}</button>
+            <a class="btn btn-sm" href="https://www.themoviedb.org/search/person?query=${encodeURIComponent(pickerQ || name)}" target="_blank" rel="noopener">TMDB ↗</a>
+            <a class="btn btn-sm" href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent((pickerQ || name) + (filterRole === "cast" ? " actor portrait" : " musician portrait"))}" target="_blank" rel="noopener">Google 图 ↗</a>
             <button type="button" class="btn btn-sm" onclick="mwClosePersonPhotoPicker()">收起</button>
           </div>
           ${pickerBusy
-            ? `<div style="font-family:var(--font-hud);font-size:11px;color:var(--cyan);padding:8px 0;">QUERYING DEEZER / WIKIPEDIA / ANILIST / TVMAZE...</div>`
+            ? `<div style="font-family:var(--font-hud);font-size:11px;color:var(--cyan);padding:8px 0;">QUERYING THEAUDIODB / TMDB / ITUNES / DEEZER / COMMONS...</div>`
             : (pickerCands.length
               ? `<div class="mw-person-picker-grid">${pickerCands.map((c) => `
                   <button type="button" class="mw-person-cand" onclick="mwPickPersonPhoto('${safeName}','${mwJsArg(c.url)}','${mwJsArg(c.source)}')">
@@ -52385,6 +52727,15 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
       ` : ""}
     `;
   }
+
+  // Cross-module bridges for Albums Library (albums_module.js)
+  window.mwGetUnifiedWorksSnapshot = function () { return buildUnifiedWorks(); };
+  window.mwGetMoodSystem = function () { return { groups: MW_MOOD_GROUPS, rules: MW_MOOD_RULES, getWorkMoods: getWorkMoods }; };
+  window.mwGetPersonPhotoPublic = function (name) { return mwGetPersonPhoto(name); };
+  window.mwOpenWorkFromExternal = function (workKey) {
+    if (typeof switchTab === "function") switchTab("works");
+    setTimeout(function () { if (typeof window.mwOpenDetail === "function") window.mwOpenDetail(workKey); }, 60);
+  };
 
   window.mwOpenPersonModal = function (role, name) {
     ensureModals();
@@ -52593,6 +52944,1494 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     window.mwClosePersonModal();
     window.mwCloseDetailModal();
     if (typeof switchTab === "function") switchTab("recording");
+  };
+})();
+
+</script>
+<script>
+/* ============================================================================
+ * NOW Music Bookstore - Standalone Albums Library Module (albums_module.js)
+ * ----------------------------------------------------------------------------
+ * - 1:1 Square Record Wall unifying:
+ *   1) OST Albums aggregated from DB.media_works + DB.recording_list
+ *   2) Physical Albums aggregated from DB.music_library / EMBEDDED_MUSIC_LIBRARY
+ *   3) Standalone Curated Albums stored in DB.albums
+ * - 4-Way Linkage:
+ *   Albums <-> Media Works (view-works)
+ *   Albums <-> Person Dossier & Auto Portrait (mwOpenPersonModal)
+ *   Albums <-> Physical Music Library (view-music) & Recording List (view-reclist)
+ *   Albums <-> Recording Studio (view-recording, one-click A/B side tape plan)
+ * ============================================================================ */
+(function () {
+  "use strict";
+
+  let albSourceFilter = "ALL"; // ALL | ost | physical | dual | custom
+  let albMoodFilter = "ALL";
+  let albDecadeFilter = "ALL";
+  let albArtistFilter = "ALL";
+  let albQuery = "";
+  let albSortBy = "default"; // default | tracks | year_desc | year_asc | title
+  let albDrawerOpen = false;
+  let albViewMode = "grid"; // grid | list
+  let albCoverPickerState = { open: false, key: "", loading: false, query: "", pool: [], page: 0 };
+  let albDetailKey = "";
+  let albEditingId = "";
+
+  function albEsc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function albJsArg(s) {
+    return albEsc(String(s || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'"));
+  }
+
+  function albNorm(s) {
+    return String(s || "")
+      .toLowerCase()
+      .replace(/[《》「」『』【】()（）\[\]'".,:;!?·\-_/\\]+/g, "")
+      .replace(/\s+/g, "")
+      .trim();
+  }
+
+  function ensureCustomAlbums() {
+    if (typeof DB === "undefined" || !DB) return [];
+    if (!Array.isArray(DB.albums)) DB.albums = [];
+    return DB.albums;
+  }
+
+  function ensureAlbumOverrides() {
+    if (typeof DB === "undefined" || !DB) return {};
+    if (!DB.album_overrides || typeof DB.album_overrides !== "object" || Array.isArray(DB.album_overrides)) {
+      DB.album_overrides = {};
+    }
+    return DB.album_overrides;
+  }
+
+  function albSave(toastMsg) {
+    if (typeof saveDB === "function") saveDB();
+    if (toastMsg && typeof showToast === "function") showToast(toastMsg);
+    if (typeof window.renderAlbumsModule === "function") window.renderAlbumsModule();
+  }
+
+  function getMoodSystem() {
+    if (typeof window.mwGetMoodSystem === "function") {
+      return window.mwGetMoodSystem();
+    }
+    return { groups: [], rules: [], getWorkMoods: function () { return []; } };
+  }
+
+  function getPersonPhoto(name) {
+    if (typeof window.mwGetPersonPhotoPublic === "function") {
+      return window.mwGetPersonPhotoPublic(name) || "";
+    }
+    if (typeof DB !== "undefined" && DB && DB.person_profiles && DB.person_profiles[name]) {
+      return DB.person_profiles[name].photo_url || "";
+    }
+    return "";
+  }
+
+  function getDecade(year) {
+    const m = String(year || "").match(/(\d{4})/);
+    if (!m) return "";
+    const y = parseInt(m[1], 10);
+    if (y >= 2020) return "20s新作";
+    if (y >= 2010) return "10s";
+    if (y >= 2000) return "00s";
+    if (y >= 1990) return "90s";
+    if (y >= 1980) return "80s";
+    return "更早";
+  }
+
+  function getPhysicalMusicList() {
+    if (typeof window.getMusicLibraryList === "function") {
+      return window.getMusicLibraryList() || [];
+    }
+    if (typeof DB !== "undefined" && DB && Array.isArray(DB.music_library) && DB.music_library.length) {
+      return DB.music_library;
+    }
+    if (typeof window.EMBEDDED_MUSIC_LIBRARY !== "undefined" && window.EMBEDDED_MUSIC_LIBRARY && Array.isArray(window.EMBEDDED_MUSIC_LIBRARY.cds)) {
+      return window.EMBEDDED_MUSIC_LIBRARY.cds;
+    }
+    return [];
+  }
+
+  function buildUnifiedAlbums() {
+    const works = (typeof window.mwGetUnifiedWorksSnapshot === "function") ? window.mwGetUnifiedWorksSnapshot() : [];
+    const physList = getPhysicalMusicList();
+    const customList = ensureCustomAlbums();
+    const overrides = ensureAlbumOverrides();
+    const moodSys = getMoodSystem();
+    const recSessions = (typeof DB !== "undefined" && DB && Array.isArray(DB.recording_sessions)) ? DB.recording_sessions : [];
+
+    const albums = [];
+    const usedPhysIds = new Set();
+
+    // 1. Custom curated standalone albums (top priority)
+    customList.forEach((a) => {
+      if (!a || !a.title) return;
+      const key = a.id || ("ALB-C-" + albNorm(a.title));
+      const artists = String(a.artist || "").split(/[,，、/&]+/).map((s) => s.trim()).filter(Boolean);
+      const tracks = Array.isArray(a.tracks) ? a.tracks : [];
+      const moods = Array.isArray(a.mood_tags) ? a.mood_tags : [];
+      const matchedPhys = physList.filter((cd) => {
+        const hay = albNorm(`${cd.album || cd.title || ""} ${cd.artist || ""}`);
+        const tNorm = albNorm(a.title);
+        return tNorm.length >= 2 && hay.includes(tNorm);
+      });
+      matchedPhys.forEach((cd) => { if (cd.id) usedPhysIds.add(cd.id); });
+      albums.push({
+        _key: key,
+        id: a.id || key,
+        title: a.title,
+        subtitle: a.subtitle || "",
+        artists,
+        artistText: artists.join(" / ") || a.artist || "群星 / VA",
+        year: a.year || "",
+        decade: getDecade(a.year),
+        cover_url: a.cover_url || "",
+        sourceType: "custom",
+        format: a.format || "独立策展",
+        moods,
+        notes: a.notes || "",
+        workKey: a.work_key || "",
+        workTitle: a.work_title || "",
+        workType: "",
+        tracks,
+        physicalMatches: matchedPhys,
+        hasPhysical: matchedPhys.length > 0,
+        sessionMatches: recSessions.filter((s) => albNorm(`${s.title || ""} ${s.ip_source || ""}`).includes(albNorm(a.title))),
+        _rawCustom: a
+      });
+    });
+
+    // 2. OST albums aggregated from Media Works
+    works.forEach((w) => {
+      if (!w) return;
+      const tracks = Array.isArray(w._reclist) ? w._reclist : [];
+      const hasCover = Boolean(w.album_cover_url && w.album_cover_url.trim());
+      if (!hasCover && tracks.length === 0) return;
+
+      const key = "ALB-OST-" + w._key;
+      const ov = overrides[key] || {};
+      const matchedPhys = Array.isArray(w._music) ? w._music.slice() : [];
+      if (!matchedPhys.length) {
+        const wNorm = albNorm(w.title);
+        physList.forEach((cd) => {
+          const hay = albNorm(`${cd.album || cd.title || ""} ${cd.source_work || ""} ${cd.notes || ""}`);
+          if (wNorm.length >= 2 && hay.includes(wNorm)) matchedPhys.push(cd);
+        });
+      }
+      matchedPhys.forEach((cd) => { if (cd.id) usedPhysIds.add(cd.id); });
+
+      const artists = Array.isArray(w._singers) && w._singers.length
+        ? w._singers.slice()
+        : (w.director ? [w.director] : []);
+      const moods = moodSys.getWorkMoods ? moodSys.getWorkMoods(w) : [];
+
+      albums.push({
+        _key: key,
+        id: key,
+        title: ov.title || `《${w.title}》原声带 OST`,
+        subtitle: w.alt_titles || "",
+        artists,
+        artistText: artists.slice(0, 3).join(" / ") || "Original Soundtrack",
+        year: w.year || "",
+        decade: getDecade(w.year),
+        cover_url: ov.cover_url || w.album_cover_url || w.poster_url || "",
+        sourceType: "ost",
+        format: w.work_type ? `${w.work_type} OST` : "影视原声",
+        moods,
+        notes: ov.notes || w.memory_note || "",
+        workKey: w._key,
+        workTitle: w.title,
+        workType: w.work_type || "",
+        tracks,
+        physicalMatches: matchedPhys,
+        hasPhysical: matchedPhys.length > 0,
+        sessionMatches: Array.isArray(w._sessions) ? w._sessions : []
+      });
+    });
+
+    // 3. Standalone Physical Albums from Music Library (not already linked to an OST)
+    physList.forEach((cd, idx) => {
+      if (!cd) return;
+      if (cd.id && usedPhysIds.has(cd.id)) return;
+      const title = String(cd.album || cd.title || cd.name || "").trim();
+      if (!title) return;
+      const key = "ALB-PHY-" + (cd.id || idx);
+      const ov = overrides[key] || {};
+      const artists = String(cd.artist || "").split(/[,，、/&]+/).map((s) => s.trim()).filter(Boolean);
+      const pseudoWork = {
+        title,
+        alt_titles: cd.source_work || "",
+        director: cd.artist || "",
+        memory_note: `${cd.genre || ""} ${cd.notes || ""} ${cd.format || "CD"} 实体唱片`,
+        physical_video: cd.format || "CD",
+        year: cd.year || ""
+      };
+      const moods = moodSys.getWorkMoods ? moodSys.getWorkMoods(pseudoWork) : [];
+
+      albums.push({
+        _key: key,
+        id: cd.id || key,
+        title: ov.title || title,
+        subtitle: cd.edition || cd.catalog_no || "",
+        artists,
+        artistText: artists.join(" / ") || cd.artist || "未知艺人",
+        year: String(cd.year || ""),
+        decade: getDecade(cd.year),
+        cover_url: ov.cover_url || cd.cover_url || cd.artwork_url || "",
+        sourceType: "physical",
+        format: cd.format || "实体 CD",
+        moods,
+        notes: ov.notes || cd.notes || "",
+        workKey: "",
+        workTitle: cd.source_work || "",
+        workType: "",
+        tracks: [],
+        physicalMatches: [cd],
+        hasPhysical: true,
+        sessionMatches: recSessions.filter((s) => albNorm(`${s.title || ""} ${s.ip_source || ""}`).includes(albNorm(title))),
+        _rawPhysical: cd
+      });
+    });
+
+    return albums;
+  }
+
+  function injectAlbumStyles() {
+    if (document.getElementById("albModuleStyles")) return;
+    const st = document.createElement("style");
+    st.id = "albModuleStyles";
+    st.textContent = `
+      .alb-shell { display:flex; flex-direction:column; gap:14px; }
+      .alb-kpi-grid { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:10px; }
+      .alb-kpi { background:rgba(12,18,28,0.82); border:1px solid var(--border); border-left:3px solid var(--cyan); padding:10px 12px; }
+      .alb-kpi.y { border-left-color:var(--yellow); }
+      .alb-kpi.m { border-left-color:#ff2a6d; }
+      .alb-kpi-k { font-family:var(--font-hud); font-size:10px; color:var(--text-dim); letter-spacing:0.8px; }
+      .alb-kpi-v { font-family:var(--font-hud); font-size:22px; font-weight:700; color:var(--text); line-height:1.2; margin:2px 0; }
+      .alb-kpi-sub { font-size:11px; color:var(--text-dim); }
+      .alb-toolbar { display:flex; flex-direction:column; gap:10px; padding:12px; background:rgba(10,15,24,0.85); border:1px solid var(--border); }
+      .alb-bar-row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+      .alb-search { flex:1; min-width:200px; padding:7px 10px; background:rgba(0,0,0,0.45); border:1px solid var(--border); color:var(--text); font-size:12.5px; }
+      .alb-search:focus { outline:none; border-color:var(--cyan); }
+      .alb-select { padding:6px 9px; background:rgba(0,0,0,0.45); border:1px solid var(--border); color:var(--text); font-size:12px; }
+      .alb-chip { display:inline-flex; align-items:center; gap:5px; padding:4px 9px; font-size:11.5px; background:rgba(255,255,255,0.03); border:1px solid var(--border); color:var(--text-dim); cursor:pointer; transition:all 0.12s; }
+      .alb-chip:hover { border-color:var(--cyan); color:var(--text); }
+      .alb-chip.active { background:rgba(0,240,255,0.14); border-color:var(--cyan); color:var(--cyan); font-weight:600; }
+      .alb-chip.active-y { background:rgba(252,238,10,0.14); border-color:var(--yellow); color:var(--yellow); font-weight:600; }
+      .alb-chip-cnt { font-family:var(--font-hud); font-size:10px; opacity:0.75; }
+      .alb-chip.g-rx { border-left:2px solid rgba(0,240,255,0.5); }
+      .alb-chip.g-issue { border-left:2px solid rgba(255,42,109,0.55); }
+      .alb-chip.g-slice { border-left:2px solid rgba(252,238,10,0.5); }
+      .alb-drawer { display:flex; flex-direction:column; gap:10px; padding-top:10px; border-top:1px dashed rgba(255,255,255,0.12); }
+      .alb-facet-row { display:flex; align-items:flex-start; gap:10px; }
+      .alb-facet-lbl { font-family:var(--font-hud); font-size:10.5px; color:var(--text-dim); min-width:64px; padding-top:5px; letter-spacing:0.5px; }
+      .alb-chip-wrap { display:flex; flex-wrap:wrap; gap:6px; flex:1; }
+      .alb-grid { display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); gap:14px; }
+      .alb-card { background:rgba(12,18,28,0.85); border:1px solid var(--border); display:flex; flex-direction:column; overflow:hidden; transition:all 0.16s; position:relative; }
+      .alb-card:hover { border-color:var(--cyan); transform:translateY(-2px); box-shadow:0 6px 20px rgba(0,240,255,0.12); }
+      .alb-cover-wrap { position:relative; width:100%; aspect-ratio:1/1; background:#090d14; overflow:hidden; cursor:pointer; }
+      .alb-cover-wrap img { width:100%; height:100%; object-fit:cover; display:block; transition:transform 0.25s; }
+      .alb-card:hover .alb-cover-wrap img { transform:scale(1.03); }
+      .alb-cover-ph { width:100%; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:12px; text-align:center; background:linear-gradient(135deg, rgba(0,240,255,0.09), rgba(255,42,109,0.08)); color:var(--text-dim); font-family:var(--font-hud); font-size:12px; gap:6px; }
+      .alb-cover-top { position:absolute; top:6px; left:6px; right:6px; display:flex; justify-content:space-between; gap:4px; pointer-events:none; }
+      .alb-badge { padding:2px 6px; font-family:var(--font-hud); font-size:9.5px; font-weight:700; letter-spacing:0.4px; background:rgba(5,9,15,0.84); border:1px solid rgba(0,240,255,0.5); color:var(--cyan); }
+      .alb-badge.phy { border-color:rgba(252,238,10,0.65); color:var(--yellow); }
+      .alb-badge.dual { border-color:rgba(255,42,109,0.75); color:#ff7aa2; }
+      .alb-badge.custom { border-color:rgba(0,255,157,0.65); color:#5bffb8; }
+      .alb-cover-bot { position:absolute; left:0; right:0; bottom:0; padding:18px 8px 6px; background:linear-gradient(transparent, rgba(4,8,14,0.92)); display:flex; justify-content:space-between; align-items:flex-end; font-family:var(--font-hud); font-size:10px; color:rgba(255,255,255,0.88); pointer-events:none; }
+      .alb-body { padding:9px 10px 10px; display:flex; flex-direction:column; gap:5px; flex:1; }
+      .alb-title { font-size:13px; font-weight:700; color:var(--text); line-height:1.3; cursor:pointer; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+      .alb-title:hover { color:var(--cyan); }
+      .alb-people { display:flex; flex-wrap:wrap; gap:4px; margin-top:auto; padding-top:2px; }
+      .alb-ptag { padding:1px 6px; font-size:10.5px; background:rgba(0,240,255,0.06); border:1px solid rgba(0,240,255,0.28); color:#9ef6ff; cursor:pointer; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+      .alb-ptag:hover { background:rgba(0,240,255,0.18); border-color:var(--cyan); color:#fff; }
+      .alb-work-link { font-size:10.5px; font-family:var(--font-hud); color:var(--yellow); background:none; border:none; padding:0; cursor:pointer; text-align:left; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      .alb-work-link:hover { text-decoration:underline; }
+      .alb-modal-bg { position:fixed; inset:0; background:rgba(3,7,14,0.82); backdrop-filter:blur(4px); z-index:9950; display:none; align-items:center; justify-content:center; padding:18px; }
+      .alb-modal-bg.open { display:flex; }
+      .alb-modal { width:min(920px, 100%); max-height:90vh; overflow-y:auto; background:#0b111c; border:1px solid var(--cyan); box-shadow:0 0 32px rgba(0,240,255,0.18); padding:18px; display:flex; flex-direction:column; gap:14px; }
+      .alb-det-top { display:flex; gap:18px; flex-wrap:wrap; }
+      .alb-det-cover { width:210px; height:210px; flex-shrink:0; background:#070b12; border:1px solid var(--border); overflow:hidden; position:relative; }
+      .alb-det-cover img { width:100%; height:100%; object-fit:cover; display:block; }
+      .alb-det-info { flex:1; min-width:240px; display:flex; flex-direction:column; gap:9px; }
+      .alb-track-list { display:flex; flex-direction:column; gap:6px; }
+      .alb-track-row { display:flex; align-items:center; gap:10px; padding:7px 10px; background:rgba(255,255,255,0.025); border:1px solid rgba(255,255,255,0.07); }
+      .alb-track-no { font-family:var(--font-hud); font-size:11px; color:var(--text-dim); width:24px; text-align:center; flex-shrink:0; }
+      .alb-track-main { flex:1; min-width:0; }
+      .alb-track-title { font-size:13px; font-weight:600; color:var(--text); }
+      .alb-track-sub { font-size:11px; color:var(--text-dim); display:flex; flex-wrap:wrap; gap:8px; margin-top:2px; align-items:center; }
+      .alb-form-grid { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px; }
+      .alb-field { display:flex; flex-direction:column; gap:4px; }
+      .alb-field.full { grid-column:1 / -1; }
+      .alb-field label { font-size:11.5px; color:var(--text-dim); font-family:var(--font-hud); }
+      .alb-field input, .alb-field textarea, .alb-field select { padding:7px 9px; background:rgba(0,0,0,0.45); border:1px solid var(--border); color:var(--text); font-size:12.5px; }
+      @media (max-width:1180px) { .alb-grid { grid-template-columns:repeat(4, minmax(0, 1fr)); } }
+      @media (max-width:900px) { .alb-grid { grid-template-columns:repeat(3, minmax(0, 1fr)); } .alb-kpi-grid { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
+      @media (max-width:600px) { .alb-grid { grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px; } .alb-det-cover { width:140px; height:140px; } .alb-form-grid { grid-template-columns:1fr; } }
+    `;
+    document.head.appendChild(st);
+  }
+
+  function ensureAlbumModals() {
+    if (!document.getElementById("albDetailModal")) {
+      const d = document.createElement("div");
+      d.id = "albDetailModal";
+      d.className = "alb-modal-bg";
+      d.onclick = function (e) { if (e.target === d) window.albCloseDetail(); };
+      d.innerHTML = `<div class="alb-modal" id="albDetailBody"></div>`;
+      document.body.appendChild(d);
+    }
+    if (!document.getElementById("albEditModal")) {
+      const m = document.createElement("div");
+      m.id = "albEditModal";
+      m.className = "alb-modal-bg";
+      m.onclick = function (e) { if (e.target === m) window.albCloseEdit(); };
+      const moodSys = getMoodSystem();
+      m.innerHTML = `
+        <div class="alb-modal">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--border);padding-bottom:10px;">
+            <div style="font-family:var(--font-hud);font-size:15px;font-weight:700;color:var(--cyan);" id="albEditTitle">NEW_ALBUM // 新增独立策展专辑</div>
+            <button type="button" class="btn btn-sm" onclick="albCloseEdit()">ESC 关闭</button>
+          </div>
+          <div class="alb-form-grid">
+            <div class="alb-field">
+              <label>专辑名称 *</label>
+              <input id="albFTitle" placeholder="如：FOR YOU / HELP EVER HURT NEVER / Soulboy">
+            </div>
+            <div class="alb-field">
+              <label>歌手 / 乐队（多人用顿号分隔）</label>
+              <input id="albFArtist" placeholder="如：山下达郎 / 藤井风 / 方大同">
+            </div>
+            <div class="alb-field">
+              <label>发行年份</label>
+              <input id="albFYear" placeholder="如：1982">
+            </div>
+            <div class="alb-field">
+              <label>推荐载体 / 类型</label>
+              <input id="albFFormat" placeholder="如：LP 黑胶 / CD / 磁带企划 / MD">
+            </div>
+            <div class="alb-field full">
+              <label>方形专辑封面 URL（1:1）</label>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <input id="albFCover" style="flex:1;min-width:200px;" placeholder="https://... 或点击右侧自动联网抓取封面与曲目">
+                <button type="button" class="btn btn-sm btn-yellow" onclick="albAutoFetchItunesInModal()">联网抓封面 + 曲目 (iTunes)</button>
+              </div>
+            </div>
+            <div class="alb-field full">
+              <label>当代策展标签（可点击多选）</label>
+              <input type="hidden" id="albFMoods" value="">
+              <div id="albFMoodsPicker" style="display:flex;flex-wrap:wrap;gap:6px;padding:8px;background:rgba(0,0,0,0.3);border:1px solid var(--border);">
+                ${(moodSys.rules || []).map((r) => {
+                  const g = (moodSys.groups || []).find((x) => x.id === r.group);
+                  return `<button type="button" class="alb-chip ${g ? g.cls : ""}" data-mood="${albEsc(r.key)}" onclick="albToggleEditMood(this)">${albEsc(r.key)}</button>`;
+                }).join("")}
+              </div>
+            </div>
+            <div class="alb-field full">
+              <label>书店策展短评</label>
+              <textarea id="albFNotes" rows="2" placeholder="记录这张专辑的听感、适配机器或适合的书店时段..."></textarea>
+            </div>
+            <div class="alb-field full">
+              <label>曲目表（每行一首：曲名 | 歌手 | 时长，可由 iTunes 自动填充）</label>
+              <textarea id="albFTracks" rows="5" placeholder="SPARKLE | 山下达郎 | 04:13&#10;MUSIC BOOK | 山下达郎 | 05:08"></textarea>
+            </div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:8px;border-top:1px solid var(--border);">
+            <button type="button" id="albBtnDelete" class="btn btn-sm" style="display:none;border-color:#ff3b5c;color:#ff3b5c;" onclick="albDeleteCustom()">删除此专辑</button>
+            <div style="display:flex;gap:8px;margin-left:auto;">
+              <button type="button" class="btn btn-sm" onclick="albCloseEdit()">取消</button>
+              <button type="button" class="btn btn-sm btn-yellow" onclick="albSubmitEdit()">保存专辑</button>
+            </div>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(m);
+    }
+  }
+
+  window.renderAlbumsModule = function () {
+    injectAlbumStyles();
+    ensureAlbumModals();
+    const root = document.getElementById("view-albums");
+    const albums = buildUnifiedAlbums();
+
+    const cntEl = document.getElementById("cntAlbums");
+    if (cntEl) cntEl.textContent = String(albums.length);
+    if (!root) return;
+
+    const totalOst = albums.filter((a) => a.sourceType === "ost").length;
+    const totalPhy = albums.filter((a) => a.hasPhysical).length;
+    const totalDual = albums.filter((a) => a.sourceType === "ost" && a.hasPhysical).length;
+    const totalCustom = albums.filter((a) => a.sourceType === "custom").length;
+
+    const moodCounts = {};
+    const decadeCounts = {};
+    const artistCounts = {};
+    albums.forEach((a) => {
+      (a.moods || []).forEach((m) => { moodCounts[m] = (moodCounts[m] || 0) + 1; });
+      if (a.decade) decadeCounts[a.decade] = (decadeCounts[a.decade] || 0) + 1;
+      (a.artists || []).forEach((ar) => { artistCounts[ar] = (artistCounts[ar] || 0) + 1; });
+    });
+
+    const topArtists = Object.entries(artistCounts).sort((a, b) => b[1] - a[1]).slice(0, 24);
+    const q = albQuery.trim().toLowerCase();
+
+    const filtered = albums.filter((a) => {
+      if (albSourceFilter === "ost" && a.sourceType !== "ost") return false;
+      if (albSourceFilter === "physical" && !a.hasPhysical) return false;
+      if (albSourceFilter === "dual" && !(a.sourceType === "ost" && a.hasPhysical)) return false;
+      if (albSourceFilter === "custom" && a.sourceType !== "custom") return false;
+      if (albMoodFilter !== "ALL" && !(a.moods || []).includes(albMoodFilter)) return false;
+      if (albDecadeFilter !== "ALL" && a.decade !== albDecadeFilter) return false;
+      if (albArtistFilter !== "ALL" && !(a.artists || []).includes(albArtistFilter)) return false;
+      if (q) {
+        const tBlob = (a.tracks || []).map((t) => `${t.title || ""} ${t.artist || ""}`).join(" ");
+        const hay = `${a.title} ${a.subtitle} ${a.artistText} ${a.workTitle} ${a.format} ${a.notes} ${(a.moods || []).join(" ")} ${tBlob}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    if (albSortBy === "tracks") {
+      filtered.sort((a, b) => (b.tracks.length || 0) - (a.tracks.length || 0));
+    } else if (albSortBy === "year_desc") {
+      filtered.sort((a, b) => (parseInt(b.year, 10) || 0) - (parseInt(a.year, 10) || 0));
+    } else if (albSortBy === "year_asc") {
+      filtered.sort((a, b) => (parseInt(a.year, 10) || 9999) - (parseInt(b.year, 10) || 9999));
+    } else if (albSortBy === "title") {
+      filtered.sort((a, b) => String(a.title || "").localeCompare(String(b.title || ""), "zh-Hans-CN"));
+    }
+
+    const moodSys = getMoodSystem();
+    const DECADE_ORDER = ["80s", "90s", "00s", "10s", "20s新作", "更早"];
+    const activeCount = [albSourceFilter !== "ALL", albMoodFilter !== "ALL", albDecadeFilter !== "ALL", albArtistFilter !== "ALL", !!q].filter(Boolean).length;
+
+    root.innerHTML = `
+      <div class="alb-shell">
+        <div class="alb-kpi-grid">
+          <div class="alb-kpi">
+            <div class="alb-kpi-k">ALBUMS // 专辑总档</div>
+            <div class="alb-kpi-v">${albums.length}</div>
+            <div class="alb-kpi-sub">三源汇聚 · 1:1 唱片封面墙</div>
+          </div>
+          <div class="alb-kpi y">
+            <div class="alb-kpi-k">OST // 影视原声专辑</div>
+            <div class="alb-kpi-v">${totalOst}</div>
+            <div class="alb-kpi-sub">含 OST×实体双持 ${totalDual} 张</div>
+          </div>
+          <div class="alb-kpi m">
+            <div class="alb-kpi-k">PHYSICAL // 实体馆藏</div>
+            <div class="alb-kpi-v">${totalPhy}</div>
+            <div class="alb-kpi-sub">已联动实体音乐库 CD/LP/MD</div>
+          </div>
+          <div class="alb-kpi">
+            <div class="alb-kpi-k">CUSTOM // 独立策展</div>
+            <div class="alb-kpi-v">${totalCustom}</div>
+            <div class="alb-kpi-sub">非影视纯音乐专辑与自建企划</div>
+          </div>
+        </div>
+
+        <div class="alb-toolbar">
+          <div class="alb-bar-row">
+            <input id="albSearchInp" class="alb-search" type="text" value="${albEsc(albQuery)}" oninput="albOnSearch(this)" placeholder="搜索专辑名、歌手/乐队、关联影视、曲目或载体...">
+            <select class="alb-select" onchange="albSetSort(this.value)">
+              <option value="default" ${albSortBy === "default" ? "selected" : ""}>排序：策展默认</option>
+              <option value="tracks" ${albSortBy === "tracks" ? "selected" : ""}>排序：曲目数 ↓</option>
+              <option value="year_desc" ${albSortBy === "year_desc" ? "selected" : ""}>排序：年份最新</option>
+              <option value="year_asc" ${albSortBy === "year_asc" ? "selected" : ""}>排序：年份最早</option>
+              <option value="title" ${albSortBy === "title" ? "selected" : ""}>排序：专辑名 A-Z</option>
+            </select>
+            <div style="display:inline-flex;gap:4px;">
+              <button type="button" class="btn btn-sm ${albViewMode === "grid" ? "btn-cyan" : ""}" onclick="albSetView('grid')">封面墙</button>
+              <button type="button" class="btn btn-sm ${albViewMode === "list" ? "btn-cyan" : ""}" onclick="albSetView('list')">清单列表</button>
+            </div>
+            <button type="button" class="btn btn-sm ${albDrawerOpen ? "btn-cyan" : ""}" onclick="albToggleDrawer()">${albDrawerOpen ? "收起主题/歌手筛选" : "当代主题 & 歌手筛选"}</button>
+            <button type="button" class="btn btn-sm btn-yellow" onclick="albOpenEdit()">+ 新增独立专辑</button>
+          </div>
+
+          <div class="alb-bar-row">
+            <button type="button" class="alb-chip ${albSourceFilter === "ALL" ? "active" : ""}" onclick="albSetSource('ALL')">全部专辑 <span class="alb-chip-cnt">${albums.length}</span></button>
+            <button type="button" class="alb-chip ${albSourceFilter === "ost" ? "active" : ""}" onclick="albSetSource('ost')">影视原声 OST <span class="alb-chip-cnt">${totalOst}</span></button>
+            <button type="button" class="alb-chip ${albSourceFilter === "physical" ? "active-y" : ""}" onclick="albSetSource('physical')">实体馆藏 <span class="alb-chip-cnt">${totalPhy}</span></button>
+            <button type="button" class="alb-chip ${albSourceFilter === "dual" ? "active" : ""}" onclick="albSetSource('dual')">OST × 实体双持 <span class="alb-chip-cnt">${totalDual}</span></button>
+            <button type="button" class="alb-chip ${albSourceFilter === "custom" ? "active" : ""}" onclick="albSetSource('custom')">独立策展 <span class="alb-chip-cnt">${totalCustom}</span></button>
+            ${activeCount > 0 ? `<button type="button" class="alb-chip" style="margin-left:auto;border-color:#ff3b5c;color:#ff6b81;" onclick="albResetFilters()">重置筛选 (${activeCount})</button>` : ""}
+          </div>
+
+          ${albDrawerOpen ? `
+            <div class="alb-drawer">
+              ${(moodSys.groups || []).map((g) => {
+                const rules = (moodSys.rules || []).filter((r) => r.group === g.id && ((moodCounts[r.key] || 0) > 0 || albMoodFilter === r.key));
+                if (!rules.length) return "";
+                return `
+                  <div class="alb-facet-row">
+                    <span class="alb-facet-lbl">${albEsc(g.label)}</span>
+                    <div class="alb-chip-wrap">
+                      ${rules.map((r) => `<button type="button" class="alb-chip ${g.cls} ${albMoodFilter === r.key ? "active-y" : ""}" onclick="albSetMood('${albJsArg(r.key)}')">${albEsc(r.key)} <span class="alb-chip-cnt">${moodCounts[r.key] || 0}</span></button>`).join("")}
+                    </div>
+                  </div>`;
+              }).join("")}
+              <div class="alb-facet-row">
+                <span class="alb-facet-lbl">年代切片</span>
+                <div class="alb-chip-wrap">
+                  ${DECADE_ORDER.filter((d) => decadeCounts[d] || albDecadeFilter === d).map((d) => `<button type="button" class="alb-chip ${albDecadeFilter === d ? "active-y" : ""}" onclick="albSetDecade('${d}')">${d} <span class="alb-chip-cnt">${decadeCounts[d] || 0}</span></button>`).join("")}
+                </div>
+              </div>
+              ${topArtists.length ? `
+                <div class="alb-facet-row">
+                  <span class="alb-facet-lbl">高频艺人</span>
+                  <div class="alb-chip-wrap">
+                    ${topArtists.map(([name, cnt]) => {
+                      const ava = getPersonPhoto(name);
+                      return `<button type="button" class="alb-chip ${albArtistFilter === name ? "active" : ""}" onclick="albSetArtist('${albJsArg(name)}')">${ava ? `<img class="mw-chip-ava" src="${albEsc(ava)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none'">` : ""}${albEsc(name)} <span class="alb-chip-cnt">${cnt}</span></button>`;
+                    }).join("")}
+                  </div>
+                </div>
+              ` : ""}
+            </div>
+          ` : ""}
+        </div>
+
+        <div style="font-family:var(--font-hud);font-size:11px;color:var(--text-dim);display:flex;justify-content:space-between;align-items:center;">
+          <span>SHOWING // ${filtered.length} / ${albums.length} ALBUMS</span>
+          <span>点击专辑封面查看详情 · 点击艺人名直达人物档案</span>
+        </div>
+
+        ${filtered.length ? (albViewMode === "list" ? `
+          <div style="overflow-x:auto;">
+            <table class="ppl-list-table" style="width:100%;border-collapse:collapse;background:rgba(12,18,28,0.84);border:1px solid var(--border);">
+              <thead>
+                <tr>
+                  <th style="width:48px;">封面</th>
+                  <th>专辑名称</th>
+                  <th>歌手 / 乐队</th>
+                  <th style="width:100px;">类型 / 载体</th>
+                  <th style="width:68px;">年份</th>
+                  <th style="width:64px;">曲目</th>
+                  <th style="width:180px;">联动操作</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${filtered.map((a) => `
+                  <tr>
+                    <td>${a.cover_url ? `<img src="${albEsc(a.cover_url)}" alt="" loading="lazy" referrerpolicy="no-referrer" style="width:36px;height:36px;object-fit:cover;border:1px solid var(--border);display:block;" onerror="this.style.display='none'">` : `<span style="display:inline-flex;width:36px;height:36px;align-items:center;justify-content:center;border:1px solid var(--border);font-size:10px;color:var(--cyan);">DISC</span>`}</td>
+                    <td><button type="button" style="background:none;border:none;color:var(--text);font-weight:700;cursor:pointer;padding:0;text-align:left;" onclick="albOpenDetail('${albJsArg(a._key)}')">${albEsc(a.title)}</button></td>
+                    <td>${(a.artists || []).slice(0, 2).map((ar) => `<button type="button" class="alb-ptag" onclick="albOpenArtistDossier('${albJsArg(ar)}')">${albEsc(ar)}</button>`).join(" ")}</td>
+                    <td style="font-family:var(--font-hud);font-size:11px;color:var(--cyan);">${albEsc(a.format)}</td>
+                    <td style="font-family:var(--font-hud);font-size:11px;">${albEsc(a.year || "-")}</td>
+                    <td style="font-family:var(--font-hud);font-size:11px;">${a.tracks.length}</td>
+                    <td>
+                      <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                        <button type="button" class="btn btn-sm btn-cyan" style="padding:2px 7px;font-size:10.5px;" onclick="albOpenDetail('${albJsArg(a._key)}')">详情</button>
+                        ${a.workKey ? `<button type="button" class="btn btn-sm" style="padding:2px 7px;font-size:10.5px;border-color:var(--yellow);color:var(--yellow);" onclick="albJumpToWork('${albJsArg(a.workKey)}')">影视</button>` : ""}
+                        ${a.tracks.length ? `<button type="button" class="btn btn-sm" style="padding:2px 7px;font-size:10.5px;" onclick="albSendToStudio('${albJsArg(a._key)}')">排轨</button>` : ""}
+                      </div>
+                    </td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        ` : `
+          <div class="alb-grid">
+            ${filtered.map((a) => {
+              const badgeHtml = a.sourceType === "custom"
+                ? `<span class="alb-badge custom">独立策展</span>`
+                : (a.sourceType === "ost" && a.hasPhysical
+                  ? `<span class="alb-badge dual">OST × 实体</span>`
+                  : (a.sourceType === "physical"
+                    ? `<span class="alb-badge phy">${albEsc(a.format)}</span>`
+                    : `<span class="alb-badge">OST</span>`));
+              return `
+                <div class="alb-card">
+                  <div class="alb-cover-wrap" onclick="albOpenDetail('${albJsArg(a._key)}')">
+                    ${a.cover_url
+                      ? `<img src="${albEsc(a.cover_url)}" alt="${albEsc(a.title)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none'">`
+                      : `<div class="alb-cover-ph"><span style="font-size:18px;color:var(--cyan);">DISC</span><span>${albEsc(a.title)}</span></div>`
+                    }
+                    <div class="alb-cover-top">
+                      ${badgeHtml}
+                      ${a.year ? `<span class="alb-badge" style="border-color:rgba(255,255,255,0.22);color:#ddd;">${albEsc(a.year)}</span>` : ""}
+                    </div>
+                    <div class="alb-cover-bot">
+                      <span>${albEsc(a.format)}</span>
+                      <span>${a.tracks.length ? `${a.tracks.length} 首` : (a.hasPhysical ? "实体在库" : "")}</span>
+                    </div>
+                  </div>
+                  <div class="alb-body">
+                    <div class="alb-title" onclick="albOpenDetail('${albJsArg(a._key)}')" title="${albEsc(a.title)}">${albEsc(a.title)}</div>
+                    ${a.workKey ? `<button type="button" class="alb-work-link" onclick="albJumpToWork('${albJsArg(a.workKey)}')" title="跳转至影视作品库">FILM // ${albEsc(a.workTitle)} →</button>` : ""}
+                    <div class="alb-people">
+                      ${(a.artists || []).slice(0, 2).map((ar) => `<button type="button" class="alb-ptag" onclick="albOpenArtistDossier('${albJsArg(ar)}')">${albEsc(ar)}</button>`).join("")}
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        `) : `<div style="padding:40px;text-align:center;color:var(--text-dim);border:1px dashed var(--border);">暂无匹配的专辑，试试清空筛选或点击「+ 新增独立专辑」。</div>`}
+      </div>
+    `;
+  };
+
+  function renderAlbumDetail() {
+    const body = document.getElementById("albDetailBody");
+    if (!body || !albDetailKey) return;
+    const albums = buildUnifiedAlbums();
+    const a = albums.find((x) => x._key === albDetailKey);
+    if (!a) { window.albCloseDetail(); return; }
+
+    const moodSys = getMoodSystem();
+    const safeKey = albJsArg(a._key);
+
+    body.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--border);padding-bottom:10px;flex-wrap:wrap;">
+        <div style="font-family:var(--font-hud);font-size:14px;font-weight:700;color:var(--cyan);">ALBUM_DOSSIER // ${albEsc(a.title)}</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          ${a.tracks.length ? `<button type="button" class="btn btn-sm btn-yellow" onclick="albSendToStudio('${safeKey}')">整张送去录音工坊排轨</button>` : ""}
+          ${a.sourceType === "custom" ? `<button type="button" class="btn btn-sm btn-cyan" onclick="albOpenEdit('${albJsArg(a.id)}')">编辑专辑</button>` : `<button type="button" class="btn btn-sm" onclick="albFetchSingleCover('${safeKey}')">联网搜/换封面</button>`}
+          <button type="button" class="btn btn-sm" onclick="albCloseDetail()">ESC 关闭</button>
+        </div>
+      </div>
+
+      ${(albCoverPickerState.open && albCoverPickerState.key === a._key) ? `
+        <div style="padding:10px;background:rgba(0,0,0,0.35);border:1px solid rgba(0,240,255,0.4);">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px;">
+            <input id="albCoverQ" class="alb-search" style="padding:5px 8px;" value="${albEsc(albCoverPickerState.query)}" placeholder="输入专辑名/原名搜索多版封面..." onkeydown="if(event.key==='Enter')albSearchCoverPool('${safeKey}')">
+            <button type="button" class="btn btn-sm btn-cyan" onclick="albSearchCoverPool('${safeKey}')">${albCoverPickerState.loading ? "检索中..." : "搜封面"}</button>
+            <button type="button" class="btn btn-sm btn-yellow" onclick="albNextCoverBatch('${safeKey}')">换一换 (${(albCoverPickerState.page || 0) + 1})</button>
+            <button type="button" class="btn btn-sm" onclick="albCloseCoverPicker()">收起</button>
+          </div>
+          ${albCoverPickerState.loading
+            ? `<div style="font-family:var(--font-hud);font-size:11px;color:var(--cyan);">QUERYING ITUNES (JP / US / KR)...</div>`
+            : (albCoverPickerState.pool.length
+              ? `<div style="display:grid;grid-template-columns:repeat(auto-fill, minmax(96px, 1fr));gap:8px;">${albCoverPickerState.pool.slice((albCoverPickerState.page || 0) * 6, (albCoverPickerState.page || 0) * 6 + 6).map((c) => `
+                  <button type="button" style="background:rgba(255,255,255,0.03);border:1px solid var(--border);padding:4px;cursor:pointer;text-align:left;" onclick="albPickCover('${safeKey}','${albJsArg(c.url)}')">
+                    <img src="${albEsc(c.url)}" alt="" style="width:100%;aspect-ratio:1/1;object-fit:cover;display:block;" referrerpolicy="no-referrer">
+                    <div style="font-size:9.5px;color:var(--text-dim);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${albEsc(c.label)}</div>
+                  </button>`).join("")}</div>`
+              : `<div style="font-size:11.5px;color:var(--text-dim);">未找到封面，可尝试输入英文或日文原名。</div>`
+            )
+          }
+        </div>
+      ` : ""}
+
+      <div class="alb-det-top">
+        <div class="alb-det-cover">
+          ${a.cover_url
+            ? `<img src="${albEsc(a.cover_url)}" alt="${albEsc(a.title)}" referrerpolicy="no-referrer" onerror="this.style.display='none'">`
+            : `<div class="alb-cover-ph"><span style="font-size:20px;color:var(--cyan);">DISC</span><span>暂无封面</span></div>`
+          }
+        </div>
+        <div class="alb-det-info">
+          <div style="font-size:20px;font-weight:700;color:var(--text);">${albEsc(a.title)}</div>
+          ${a.subtitle ? `<div style="font-size:12px;color:var(--text-dim);">${albEsc(a.subtitle)}</div>` : ""}
+          <div style="display:flex;flex-wrap:wrap;gap:8px;font-family:var(--font-hud);font-size:11.5px;color:var(--cyan);">
+            <span>格式：${albEsc(a.format)}</span>
+            ${a.year ? `<span>年份：${albEsc(a.year)}</span>` : ""}
+            <span>曲目：${a.tracks.length} 首</span>
+            ${a.hasPhysical ? `<span style="color:var(--yellow);">实体馆藏：${a.physicalMatches.length} 项</span>` : `<span style="color:var(--text-dim);">实体馆藏：未入库</span>`}
+          </div>
+
+          ${(a.artists && a.artists.length) ? `
+            <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+              <span style="font-family:var(--font-hud);font-size:10.5px;color:var(--text-dim);">ARTIST //</span>
+              ${a.artists.map((ar) => {
+                const ava = getPersonPhoto(ar);
+                return `<button type="button" class="alb-ptag" style="display:inline-flex;align-items:center;gap:4px;padding:3px 8px;font-size:11.5px;" onclick="albOpenArtistDossier('${albJsArg(ar)}')">${ava ? `<img class="mw-chip-ava" src="${albEsc(ava)}" alt="" referrerpolicy="no-referrer" onerror="this.style.display='none'">` : ""}${albEsc(ar)} →</button>`;
+              }).join("")}
+            </div>
+          ` : ""}
+
+          ${(a.moods && a.moods.length) ? `
+            <div style="display:flex;flex-wrap:wrap;gap:6px;">
+              ${a.moods.map((m) => {
+                const rule = (moodSys.rules || []).find((r) => r.key === m);
+                const g = rule ? (moodSys.groups || []).find((x) => x.id === rule.group) : null;
+                return `<button type="button" class="alb-chip ${g ? g.cls : ""}" onclick="albApplyMoodFromDetail('${albJsArg(m)}')"># ${albEsc(m)}</button>`;
+              }).join("")}
+            </div>
+          ` : ""}
+
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:2px;">
+            ${a.workKey ? `<button type="button" class="btn btn-sm btn-cyan" onclick="albJumpToWork('${albJsArg(a.workKey)}')">前往影视作品：《${albEsc(a.workTitle)}》→</button>` : ""}
+            <button type="button" class="btn btn-sm" style="border-color:var(--yellow);color:var(--yellow);" onclick="albJumpToMusicLib('${albJsArg(a.workTitle || a.title)}')">${a.hasPhysical ? "去实体音乐库定位 →" : "去实体音乐库检索 →"}</button>
+            <button type="button" class="btn btn-sm" onclick="albJumpToReclist('${albJsArg(a.workTitle || a.title)}')">去待录清单筛选 →</button>
+          </div>
+
+          ${a.notes ? `<div style="font-size:12.5px;line-height:1.55;color:var(--text);background:rgba(255,255,255,0.03);border-left:2px solid var(--cyan);padding:8px 10px;">${albEsc(a.notes).replace(/\n/g, "<br>")}</div>` : ""}
+        </div>
+      </div>
+
+      ${a.hasPhysical ? `
+        <div style="padding:10px 12px;background:rgba(252,238,10,0.05);border:1px solid rgba(252,238,10,0.28);">
+          <div style="font-family:var(--font-hud);font-size:11px;color:var(--yellow);margin-bottom:6px;">PHYSICAL_SHELF // 实体音乐库馆藏匹配 (${a.physicalMatches.length})</div>
+          ${a.physicalMatches.map((cd) => `<div style="font-size:12px;color:var(--text);padding:3px 0;">· <b>${albEsc(cd.album || cd.title || a.title)}</b> — ${albEsc(cd.artist || "")} [${albEsc(cd.format || "CD")}] ${cd.location ? `· 库位 ${albEsc(cd.location)}` : ""}</div>`).join("")}
+        </div>
+      ` : ""}
+
+      <div>
+        <div style="font-family:var(--font-hud);font-size:11.5px;color:var(--cyan);margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;">
+          <span>TRACKLIST // 收录曲目 (${a.tracks.length})</span>
+          ${a.tracks.length ? `<span style="font-size:11px;color:var(--text-dim);">点击歌手直达人物档案</span>` : ""}
+        </div>
+        ${a.tracks.length ? `
+          <div class="alb-track-list">
+            ${a.tracks.map((t, idx) => `
+              <div class="alb-track-row">
+                <span class="alb-track-no">${String(idx + 1).padStart(2, "0")}</span>
+                <div class="alb-track-main">
+                  <div class="alb-track-title">${albEsc(t.title || "")}</div>
+                  <div class="alb-track-sub">
+                    ${t.artist ? `<button type="button" class="alb-ptag" onclick="albOpenArtistDossier('${albJsArg(t.artist)}')">${albEsc(t.artist)}</button>` : ""}
+                    ${t.work_role ? `<span>${albEsc(t.work_role)}</span>` : ""}
+                    ${t.duration ? `<span>${albEsc(t.duration)}</span>` : ""}
+                  </div>
+                </div>
+                <div>${typeof window.mwRenderStreamActions === "function" ? window.mwRenderStreamActions(t) : ""}</div>
+              </div>
+            `).join("")}
+          </div>
+        ` : `<div style="font-size:12px;color:var(--text-dim);padding:12px;border:1px dashed var(--border);">暂无明细曲目。${a.sourceType === "custom" ? "点击右上角「编辑专辑」可用 iTunes 自动抓取曲目表。" : "可在「待录清单」补充该专辑曲目后自动同步显示。"}</div>`}
+      </div>
+    `;
+  }
+
+  // ---- Interactive Handlers ----
+  window.albOnSearch = function (inp) {
+    const pos = inp ? inp.selectionStart : null;
+    albQuery = inp ? inp.value : "";
+    window.renderAlbumsModule();
+    const next = document.getElementById("albSearchInp");
+    if (next) {
+      next.focus();
+      if (pos !== null) try { next.setSelectionRange(pos, pos); } catch (e) {}
+    }
+  };
+  window.albSetSource = function (v) { albSourceFilter = v || "ALL"; window.renderAlbumsModule(); };
+  window.albSetSort = function (v) { albSortBy = v || "default"; window.renderAlbumsModule(); };
+  window.albSetView = function (v) { albViewMode = v === "list" ? "list" : "grid"; window.renderAlbumsModule(); };
+  window.albToggleDrawer = function () { albDrawerOpen = !albDrawerOpen; window.renderAlbumsModule(); };
+  window.albSetMood = function (m) { albMoodFilter = (albMoodFilter === m ? "ALL" : m); window.renderAlbumsModule(); };
+  window.albSetDecade = function (d) { albDecadeFilter = (albDecadeFilter === d ? "ALL" : d); window.renderAlbumsModule(); };
+  window.albSetArtist = function (a) { albArtistFilter = (albArtistFilter === a ? "ALL" : a); window.renderAlbumsModule(); };
+  window.albResetFilters = function () {
+    albSourceFilter = "ALL"; albMoodFilter = "ALL"; albDecadeFilter = "ALL"; albArtistFilter = "ALL"; albQuery = "";
+    window.renderAlbumsModule();
+  };
+
+  window.albOpenDetail = function (key) {
+    ensureAlbumModals();
+    albDetailKey = key;
+    renderAlbumDetail();
+    const el = document.getElementById("albDetailModal");
+    if (el) el.classList.add("open");
+  };
+  window.albCloseDetail = function () {
+    document.getElementById("albDetailModal")?.classList.remove("open");
+  };
+  window.albApplyMoodFromDetail = function (m) {
+    window.albCloseDetail();
+    albMoodFilter = m;
+    albDrawerOpen = true;
+    window.renderAlbumsModule();
+  };
+
+  // Cross-module linkage hooks
+  window.albJumpToWork = function (workKey) {
+    window.albCloseDetail();
+    if (typeof window.mwOpenWorkFromExternal === "function") {
+      window.mwOpenWorkFromExternal(workKey);
+    } else if (typeof switchTab === "function") {
+      switchTab("works");
+      setTimeout(function () { if (typeof window.mwOpenDetail === "function") window.mwOpenDetail(workKey); }, 60);
+    }
+  };
+
+  window.albOpenArtistDossier = function (artistName) {
+    if (typeof window.mwOpenPersonModal === "function") {
+      window.mwOpenPersonModal("singer", artistName);
+    } else if (typeof showToast === "function") {
+      showToast("人物档案模块未就绪");
+    }
+  };
+
+  window.albJumpToMusicLib = function (kw) {
+    window.albCloseDetail();
+    if (typeof switchTab === "function") switchTab("music");
+    setTimeout(function () {
+      if (typeof window.mlJumpSearch === "function") window.mlJumpSearch(kw);
+    }, 60);
+  };
+
+  window.albJumpToReclist = function (kw) {
+    window.albCloseDetail();
+    if (typeof switchTab === "function") switchTab("reclist");
+    setTimeout(function () {
+      if (typeof window.rlResetFilters === "function") window.rlResetFilters();
+      if (typeof window.rlOnFilter === "function") window.rlOnFilter("search", kw);
+    }, 60);
+  };
+
+  window.mwJumpToAlbumFromWork = function (workKey) {
+    if (typeof window.mwCloseDetailModal === "function") window.mwCloseDetailModal();
+    if (typeof switchTab === "function") switchTab("albums");
+    setTimeout(function () {
+      window.albOpenDetail("ALB-OST-" + workKey);
+    }, 60);
+  };
+
+  window.albSendToStudio = function (key) {
+    const albums = buildUnifiedAlbums();
+    const a = albums.find((x) => x._key === key);
+    if (!a || !a.tracks.length) {
+      if (typeof showToast === "function") showToast("该专辑暂无可排轨曲目");
+      return;
+    }
+    if (!Array.isArray(DB.recording_sessions)) DB.recording_sessions = [];
+    let maxN = 0;
+    DB.recording_sessions.forEach((s) => {
+      const m = String(s.id || "").match(/^REC-(\d+)$/i);
+      if (m) maxN = Math.max(maxN, parseInt(m[1], 10));
+    });
+    const newId = "REC-" + String(maxN + 1).padStart(3, "0");
+    const half = Math.ceil(a.tracks.length / 2);
+    const tracks = a.tracks.map((t, i) => ({
+      side: i < half ? "A" : "B",
+      track_no: i < half ? i + 1 : i - half + 1,
+      title: t.title || "",
+      artist: t.artist || a.artistText || "",
+      duration: t.duration || "04:00",
+      source: a.title,
+      notes: t.work_role || ""
+    }));
+    DB.recording_sessions.unshift({
+      id: newId,
+      title: `${a.title} · 整专复刻母带`,
+      status: "选曲规划中",
+      media_type: "Cassette",
+      media_spec: "90min 铬带 / MD 80min",
+      recorder_device: "",
+      source_device: "",
+      mood_tags: [a.format, ...(a.moods || []).slice(0, 2)].filter(Boolean).join(", "),
+      notes: `由专辑库「${a.title}」一键排轨生成（共 ${tracks.length} 首）`,
+      tracks,
+      created_at: new Date().toISOString().slice(0, 10)
+    });
+    albSave(`已将专辑「${a.title}」送入录音工坊 (${newId})`);
+    window.albCloseDetail();
+    if (typeof switchTab === "function") switchTab("recording");
+  };
+
+  // iTunes album cover & tracklist fetcher
+  async function fetchItunesAlbum(term) {
+    const url = `https://itunes.apple.com/search?term=${encodeURIComponent(term)}&entity=album&limit=5`;
+    const resp = await fetch(url);
+    if (!resp.ok) return null;
+    const data = await resp.json();
+    const hit = data && Array.isArray(data.results) && data.results[0];
+    if (!hit) return null;
+    const cover = hit.artworkUrl100 ? hit.artworkUrl100.replace(/100x100bb/i, "600x600bb") : "";
+    let tracks = [];
+    if (hit.collectionId) {
+      try {
+        const tResp = await fetch(`https://itunes.apple.com/lookup?id=${hit.collectionId}&entity=song`);
+        if (tResp.ok) {
+          const tData = await tResp.json();
+          tracks = (tData.results || [])
+            .filter((x) => x.wrapperType === "track")
+            .map((x) => {
+              const sec = Math.round((x.trackTimeMillis || 0) / 1000);
+              const mm = String(Math.floor(sec / 60)).padStart(2, "0");
+              const ss = String(sec % 60).padStart(2, "0");
+              return { title: x.trackName || "", artist: x.artistName || hit.artistName || "", duration: sec ? `${mm}:${ss}` : "" };
+            });
+        }
+      } catch (e) {}
+    }
+    return {
+      title: hit.collectionName || term,
+      artist: hit.artistName || "",
+      year: hit.releaseDate ? String(hit.releaseDate).slice(0, 4) : "",
+      cover,
+      tracks
+    };
+  }
+
+  window.albFetchSingleCover = function (key) {
+    const albums = buildUnifiedAlbums();
+    const a = albums.find((x) => x._key === key);
+    if (!a) return;
+    albCoverPickerState = {
+      open: true,
+      key,
+      loading: false,
+      query: `${a.title.replace(/《|》|原声带|OST/g, "").trim()} ${a.artists[0] || ""}`.trim(),
+      pool: [],
+      page: 0
+    };
+    renderAlbumDetail();
+    window.albSearchCoverPool(key);
+  };
+
+  window.albCloseCoverPicker = function () {
+    albCoverPickerState.open = false;
+    renderAlbumDetail();
+  };
+
+  window.albSearchCoverPool = async function (key) {
+    const inp = document.getElementById("albCoverQ");
+    const q = (inp ? inp.value : albCoverPickerState.query || "").trim();
+    if (!q) return;
+    albCoverPickerState.query = q;
+    albCoverPickerState.loading = true;
+    albCoverPickerState.page = 0;
+    renderAlbumDetail();
+    const pool = [];
+    const seen = new Set();
+    for (const country of ["jp", "us", "kr"]) {
+      try {
+        const resp = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(q)}&country=${country}&entity=album&limit=8`);
+        if (!resp.ok) continue;
+        const data = await resp.json();
+        (data.results || []).forEach((x) => {
+          if (!x || !x.artworkUrl100) return;
+          const u = x.artworkUrl100.replace(/100x100bb/i, "600x600bb");
+          if (seen.has(u)) return;
+          seen.add(u);
+          pool.push({ url: u, label: `${country.toUpperCase()} · ${x.collectionName || ""}` });
+        });
+      } catch (e) {}
+    }
+    albCoverPickerState.loading = false;
+    albCoverPickerState.pool = pool;
+    renderAlbumDetail();
+  };
+
+  window.albNextCoverBatch = function (key) {
+    const total = albCoverPickerState.pool.length;
+    if (!total) { window.albSearchCoverPool(key); return; }
+    const nextPage = (albCoverPickerState.page || 0) + 1;
+    albCoverPickerState.page = (nextPage * 6 < total) ? nextPage : 0;
+    renderAlbumDetail();
+  };
+
+  window.albPickCover = function (key, url) {
+    const ov = ensureAlbumOverrides();
+    ov[key] = { ...(ov[key] || {}), cover_url: url };
+    albCoverPickerState.open = false;
+    albSave("已更新专辑封面");
+    renderAlbumDetail();
+  };
+
+  window._albFetchSingleCoverLegacy = async function (key) {
+    const albums = buildUnifiedAlbums();
+    const a = albums.find((x) => x._key === key);
+    if (!a) return;
+    const q = prompt("输入搜索词（专辑名 + 歌手，建议英文/日文原名）：", `${a.title.replace(/《|》|原声带|OST/g, "").trim()} ${a.artists[0] || ""}`.trim());
+    if (!q) return;
+    try {
+      const hit = await fetchItunesAlbum(q);
+      if (hit && hit.cover) {
+        const ov = ensureAlbumOverrides();
+        ov[key] = { ...(ov[key] || {}), cover_url: hit.cover };
+        albSave(`已更新「${a.title}」专辑封面`);
+        renderAlbumDetail();
+      } else if (typeof showToast === "function") {
+        showToast("未在 iTunes 匹配到该专辑封面，可尝试英文/日文原名");
+      }
+    } catch (e) {
+      if (typeof showToast === "function") showToast("封面检索超时，请稍后重试");
+    }
+  };
+
+  window.albAutoFetchItunesInModal = async function () {
+    const title = (document.getElementById("albFTitle")?.value || "").trim();
+    const artist = (document.getElementById("albFArtist")?.value || "").trim();
+    const q = `${title} ${artist}`.trim();
+    if (!q) {
+      if (typeof showToast === "function") showToast("请先输入专辑名或歌手名");
+      return;
+    }
+    if (typeof showToast === "function") showToast("正在从 iTunes 检索专辑封面与曲目...");
+    try {
+      const hit = await fetchItunesAlbum(q);
+      if (!hit) {
+        if (typeof showToast === "function") showToast("未检索到匹配专辑");
+        return;
+      }
+      if (!title && hit.title) document.getElementById("albFTitle").value = hit.title;
+      if (!artist && hit.artist) document.getElementById("albFArtist").value = hit.artist;
+      if (!document.getElementById("albFYear").value && hit.year) document.getElementById("albFYear").value = hit.year;
+      if (hit.cover) document.getElementById("albFCover").value = hit.cover;
+      if (hit.tracks.length && !document.getElementById("albFTracks").value.trim()) {
+        document.getElementById("albFTracks").value = hit.tracks.map((t) => `${t.title} | ${t.artist} | ${t.duration}`).join("\n");
+      }
+      if (typeof showToast === "function") showToast(`已抓取封面与 ${hit.tracks.length} 首曲目`);
+    } catch (e) {
+      if (typeof showToast === "function") showToast("iTunes 检索失败，请检查网络");
+    }
+  };
+
+  // Custom Album Create / Edit / Delete
+  window.albToggleEditMood = function (btn) {
+    if (!btn) return;
+    btn.classList.toggle("active-y");
+    const picker = document.getElementById("albFMoodsPicker");
+    const inp = document.getElementById("albFMoods");
+    if (picker && inp) {
+      const arr = [];
+      picker.querySelectorAll(".alb-chip.active-y").forEach((el) => {
+        const k = el.getAttribute("data-mood");
+        if (k) arr.push(k);
+      });
+      inp.value = arr.join("|");
+    }
+  };
+
+  window.albOpenEdit = function (id) {
+    ensureAlbumModals();
+    albEditingId = id || "";
+    const list = ensureCustomAlbums();
+    const obj = albEditingId ? list.find((x) => x.id === albEditingId) : null;
+    document.getElementById("albEditTitle").textContent = obj ? `EDIT_ALBUM // 编辑「${obj.title}」` : "NEW_ALBUM // 新增独立策展专辑";
+    document.getElementById("albFTitle").value = obj ? (obj.title || "") : "";
+    document.getElementById("albFArtist").value = obj ? (obj.artist || "") : "";
+    document.getElementById("albFYear").value = obj ? (obj.year || "") : "";
+    document.getElementById("albFFormat").value = obj ? (obj.format || "") : "LP / CD";
+    document.getElementById("albFCover").value = obj ? (obj.cover_url || "") : "";
+    document.getElementById("albFNotes").value = obj ? (obj.notes || "") : "";
+    document.getElementById("albFTracks").value = obj && Array.isArray(obj.tracks)
+      ? obj.tracks.map((t) => [t.title, t.artist, t.duration].filter(Boolean).join(" | ")).join("\n")
+      : "";
+    const moods = obj && Array.isArray(obj.mood_tags) ? obj.mood_tags : [];
+    document.getElementById("albFMoods").value = moods.join("|");
+    const picker = document.getElementById("albFMoodsPicker");
+    if (picker) {
+      picker.querySelectorAll(".alb-chip").forEach((btn) => {
+        btn.classList.toggle("active-y", moods.includes(btn.getAttribute("data-mood")));
+      });
+    }
+    const delBtn = document.getElementById("albBtnDelete");
+    if (delBtn) delBtn.style.display = obj ? "inline-flex" : "none";
+    document.getElementById("albEditModal")?.classList.add("open");
+  };
+
+  window.albCloseEdit = function () {
+    document.getElementById("albEditModal")?.classList.remove("open");
+  };
+
+  window.albSubmitEdit = function () {
+    const title = (document.getElementById("albFTitle")?.value || "").trim();
+    if (!title) {
+      if (typeof showToast === "function") showToast("请输入专辑名称");
+      return;
+    }
+    const rawTracks = (document.getElementById("albFTracks")?.value || "").split(/\n+/).map((l) => l.trim()).filter(Boolean);
+    const artist = (document.getElementById("albFArtist")?.value || "").trim();
+    const tracks = rawTracks.map((line) => {
+      const parts = line.split("|").map((s) => s.trim());
+      return { title: parts[0] || "", artist: parts[1] || artist, duration: parts[2] || "" };
+    }).filter((t) => t.title);
+
+    const payload = {
+      title,
+      artist,
+      year: (document.getElementById("albFYear")?.value || "").trim(),
+      format: (document.getElementById("albFFormat")?.value || "").trim() || "独立策展",
+      cover_url: (document.getElementById("albFCover")?.value || "").trim(),
+      mood_tags: (document.getElementById("albFMoods")?.value || "").split("|").map((s) => s.trim()).filter(Boolean),
+      notes: (document.getElementById("albFNotes")?.value || "").trim(),
+      tracks,
+      updated_at: new Date().toISOString().slice(0, 10)
+    };
+
+    const list = ensureCustomAlbums();
+    if (albEditingId) {
+      const idx = list.findIndex((x) => x.id === albEditingId);
+      if (idx >= 0) list[idx] = { ...list[idx], ...payload };
+      albSave(`已更新独立专辑：${title}`);
+    } else {
+      let maxN = 0;
+      list.forEach((x) => {
+        const m = String(x.id || "").match(/^ALB-(\d+)$/i);
+        if (m) maxN = Math.max(maxN, parseInt(m[1], 10));
+      });
+      const newId = "ALB-" + String(maxN + 1).padStart(3, "0");
+      list.unshift({ id: newId, ...payload });
+      albSave(`已新增独立专辑：${title}`);
+    }
+    window.albCloseEdit();
+    if (document.getElementById("albDetailModal")?.classList.contains("open")) renderAlbumDetail();
+  };
+
+  window.albDeleteCustom = function () {
+    if (!albEditingId) return;
+    const list = ensureCustomAlbums();
+    const idx = list.findIndex((x) => x.id === albEditingId);
+    if (idx >= 0) {
+      const t = list[idx].title;
+      list.splice(idx, 1);
+      window.albCloseEdit();
+      window.albCloseDetail();
+      albSave(`已删除独立专辑：${t}`);
+    }
+  };
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") {
+      if (document.getElementById("albEditModal")?.classList.contains("open")) window.albCloseEdit();
+      else if (document.getElementById("albDetailModal")?.classList.contains("open")) window.albCloseDetail();
+    }
+  });
+})();
+
+</script>
+<script>
+/* ============================================================================
+ * NOW Music Bookstore - Standalone People Roster Module (people_module.js)
+ * ----------------------------------------------------------------------------
+ * - Dedicated directory page with 5 distinct sub-entrances:
+ *   ALL (全部人物) | SINGER (独立歌手) | BAND (乐队·组合) | CAST (影视主演) | DUAL (双栖艺人)
+ * - Dual View Mode: Portrait Grid Wall <-> Compact Scannable List View
+ * - Direct one-click "换一换" portrait cycling on every card/row
+ * - Optional TMDB API Key configuration (localStorage only, never synced publicly)
+ * - Deep 4-Way Linkage: People <-> Media Works <-> Albums <-> Recording Studio
+ * ============================================================================ */
+(function () {
+  "use strict";
+
+  let pplRoleTab = "ALL"; // ALL | singer | band | cast | dual
+  let pplViewMode = "grid"; // grid | list
+  let pplPhotoFilter = "ALL"; // ALL | has | missing
+  let pplSortBy = "works"; // works | tracks | albums | name | photo
+  let pplQuery = "";
+
+  function pplEsc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function pplJsArg(s) {
+    return pplEsc(String(s || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'"));
+  }
+
+  function injectPeopleStyles() {
+    if (document.getElementById("pplModuleStyles")) return;
+    const st = document.createElement("style");
+    st.id = "pplModuleStyles";
+    st.textContent = `
+      .ppl-shell { display:flex; flex-direction:column; gap:14px; }
+      .ppl-kpi-grid { display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); gap:10px; }
+      .ppl-kpi { background:rgba(12,18,28,0.82); border:1px solid var(--border); border-left:3px solid var(--cyan); padding:9px 12px; cursor:pointer; transition:all 0.14s; }
+      .ppl-kpi:hover { border-color:var(--cyan); background:rgba(0,240,255,0.06); }
+      .ppl-kpi.is-active { background:rgba(0,240,255,0.12); border-color:var(--cyan); }
+      .ppl-kpi.y { border-left-color:var(--yellow); }
+      .ppl-kpi.y.is-active { background:rgba(252,238,10,0.11); border-color:var(--yellow); }
+      .ppl-kpi.m { border-left-color:#ff2a6d; }
+      .ppl-kpi.m.is-active { background:rgba(255,42,109,0.12); border-color:#ff2a6d; }
+      .ppl-kpi.g { border-left-color:#5bffb8; }
+      .ppl-kpi.g.is-active { background:rgba(91,255,184,0.11); border-color:#5bffb8; }
+      .ppl-kpi-k { font-family:var(--font-hud); font-size:9.5px; color:var(--text-dim); letter-spacing:0.6px; }
+      .ppl-kpi-v { font-family:var(--font-hud); font-size:21px; font-weight:700; color:var(--text); line-height:1.2; margin:2px 0; }
+      .ppl-kpi-sub { font-size:10.5px; color:var(--text-dim); }
+      .ppl-toolbar { display:flex; flex-direction:column; gap:10px; padding:12px; background:rgba(10,15,24,0.85); border:1px solid var(--border); }
+      .ppl-bar-row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+      .ppl-search { flex:1; min-width:200px; padding:7px 10px; background:rgba(0,0,0,0.45); border:1px solid var(--border); color:var(--text); font-size:12.5px; }
+      .ppl-search:focus { outline:none; border-color:var(--cyan); }
+      .ppl-select { padding:6px 9px; background:rgba(0,0,0,0.45); border:1px solid var(--border); color:var(--text); font-size:12px; }
+      .ppl-chip { display:inline-flex; align-items:center; gap:5px; padding:4px 9px; font-size:11.5px; background:rgba(255,255,255,0.03); border:1px solid var(--border); color:var(--text-dim); cursor:pointer; transition:all 0.12s; }
+      .ppl-chip:hover { border-color:var(--cyan); color:var(--text); }
+      .ppl-chip.active { background:rgba(0,240,255,0.14); border-color:var(--cyan); color:var(--cyan); font-weight:600; }
+      .ppl-chip.active-y { background:rgba(252,238,10,0.14); border-color:var(--yellow); color:var(--yellow); font-weight:600; }
+      .ppl-grid { display:grid; grid-template-columns:repeat(6, minmax(0, 1fr)); gap:12px; }
+      .ppl-card { background:rgba(12,18,28,0.86); border:1px solid var(--border); display:flex; flex-direction:column; overflow:hidden; transition:all 0.16s; }
+      .ppl-card:hover { border-color:var(--cyan); transform:translateY(-2px); box-shadow:0 6px 18px rgba(0,240,255,0.11); }
+      .ppl-ava-wrap { position:relative; width:100%; aspect-ratio:1/1; background:#090d14; overflow:hidden; cursor:pointer; }
+      .ppl-ava-wrap img { width:100%; height:100%; object-fit:cover; object-position:top center; display:block; transition:transform 0.25s; }
+      .ppl-card:hover .ppl-ava-wrap img { transform:scale(1.03); }
+      .ppl-ava-ph { width:100%; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; background:linear-gradient(135deg, rgba(0,240,255,0.08), rgba(252,238,10,0.05)); font-family:var(--font-hud); color:var(--cyan); gap:4px; }
+      .ppl-ava-ph.is-cast { color:var(--yellow); }
+      .ppl-ava-ph.is-band { color:#5bffb8; }
+      .ppl-ava-mono { font-size:28px; font-weight:700; letter-spacing:1px; }
+      .ppl-ava-top { position:absolute; top:5px; left:5px; right:5px; display:flex; justify-content:space-between; gap:4px; pointer-events:none; }
+      .ppl-rbadge { padding:1px 5px; font-family:var(--font-hud); font-size:9px; font-weight:700; background:rgba(5,9,15,0.85); border:1px solid rgba(0,240,255,0.55); color:var(--cyan); }
+      .ppl-rbadge.band { border-color:rgba(91,255,184,0.65); color:#5bffb8; }
+      .ppl-rbadge.cast { border-color:rgba(252,238,10,0.65); color:var(--yellow); }
+      .ppl-rbadge.dual { border-color:rgba(255,42,109,0.75); color:#ff7aa2; }
+      .ppl-swap-btn { position:absolute; right:5px; bottom:5px; padding:2px 6px; font-family:var(--font-hud); font-size:9.5px; background:rgba(5,9,15,0.86); border:1px solid rgba(0,240,255,0.45); color:var(--cyan); cursor:pointer; z-index:2; transition:all 0.12s; }
+      .ppl-swap-btn:hover { background:rgba(0,240,255,0.22); border-color:var(--cyan); color:#fff; }
+      .ppl-src-tag { position:absolute; left:5px; bottom:5px; padding:1px 4px; font-family:var(--font-hud); font-size:8.5px; background:rgba(5,9,15,0.78); color:rgba(255,255,255,0.68); pointer-events:none; }
+      .ppl-body { padding:8px 9px 9px; display:flex; flex-direction:column; gap:4px; flex:1; }
+      .ppl-name { font-size:13px; font-weight:700; color:var(--text); cursor:pointer; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      .ppl-name:hover { color:var(--cyan); }
+      .ppl-stats { font-family:var(--font-hud); font-size:10px; color:var(--text-dim); display:flex; gap:6px; flex-wrap:wrap; }
+      .ppl-works-preview { font-size:10.5px; color:rgba(255,255,255,0.62); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      .ppl-list-table { width:100%; border-collapse:collapse; background:rgba(12,18,28,0.84); border:1px solid var(--border); }
+      .ppl-list-table th { text-align:left; padding:8px 10px; font-family:var(--font-hud); font-size:10.5px; color:var(--cyan); border-bottom:1px solid var(--border); background:rgba(0,240,255,0.04); }
+      .ppl-list-table td { padding:7px 10px; border-bottom:1px solid rgba(255,255,255,0.06); font-size:12px; color:var(--text); vertical-align:middle; }
+      .ppl-list-table tr:hover td { background:rgba(0,240,255,0.04); }
+      .ppl-row-ava { width:34px; height:34px; object-fit:cover; object-position:top center; border:1px solid var(--border); display:inline-block; vertical-align:middle; background:#090d14; }
+      .ppl-row-ava-ph { width:34px; height:34px; display:inline-flex; align-items:center; justify-content:center; border:1px solid var(--border); background:rgba(0,240,255,0.08); font-family:var(--font-hud); font-size:12px; color:var(--cyan); vertical-align:middle; }
+      @media (max-width:1280px) { .ppl-grid { grid-template-columns:repeat(5, minmax(0, 1fr)); } }
+      @media (max-width:980px) { .ppl-grid { grid-template-columns:repeat(4, minmax(0, 1fr)); } .ppl-kpi-grid { grid-template-columns:repeat(3, minmax(0, 1fr)); } }
+      @media (max-width:640px) { .ppl-grid { grid-template-columns:repeat(2, minmax(0, 1fr)); gap:9px; } .ppl-kpi-grid { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
+    `;
+    document.head.appendChild(st);
+  }
+
+  function getRoster() {
+    if (typeof window.mwGetPersonRosterSnapshot === "function") {
+      return window.mwGetPersonRosterSnapshot();
+    }
+    return [];
+  }
+
+  function hasTmdbKey() {
+    try {
+      return Boolean((localStorage.getItem("now_tmdb_api_key") || "").trim());
+    } catch (e) { return false; }
+  }
+
+  window.renderPeopleModule = function () {
+    injectPeopleStyles();
+    const root = document.getElementById("view-people");
+    const roster = getRoster();
+
+    const cntEl = document.getElementById("cntPeople");
+    if (cntEl) cntEl.textContent = String(roster.length);
+    if (!root) return;
+
+    const totalAll = roster.length;
+    const totalSingers = roster.filter((p) => p.isSinger && !p.isBand).length;
+    const totalBands = roster.filter((p) => p.isBand).length;
+    const totalCast = roster.filter((p) => p.isCast).length;
+    const totalDual = roster.filter((p) => p.isDual).length;
+    const totalWithPhoto = roster.filter((p) => Boolean(p.photoUrl)).length;
+
+    const q = pplQuery.trim().toLowerCase();
+    const filtered = roster.filter((p) => {
+      if (pplRoleTab === "singer" && !(p.isSinger && !p.isBand)) return false;
+      if (pplRoleTab === "band" && !p.isBand) return false;
+      if (pplRoleTab === "cast" && !p.isCast) return false;
+      if (pplRoleTab === "dual" && !p.isDual) return false;
+      if (pplPhotoFilter === "has" && !p.photoUrl) return false;
+      if (pplPhotoFilter === "missing" && p.photoUrl) return false;
+      if (q) {
+        const hay = `${p.name} ${(p.topWorks || []).join(" ")} ${p.photoSource || ""}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    if (pplSortBy === "tracks") {
+      filtered.sort((a, b) => (b.trackCount - a.trackCount) || (b.workCount - a.workCount));
+    } else if (pplSortBy === "albums") {
+      filtered.sort((a, b) => (b.albumCount - a.albumCount) || (b.workCount - a.workCount));
+    } else if (pplSortBy === "name") {
+      filtered.sort((a, b) => String(a.name).localeCompare(String(b.name), "zh-Hans-CN"));
+    } else if (pplSortBy === "photo") {
+      filtered.sort((a, b) => (Number(Boolean(b.photoUrl)) - Number(Boolean(a.photoUrl))) || (b.workCount - a.workCount));
+    } else {
+      filtered.sort((a, b) => (b.workCount - a.workCount) || (b.trackCount - a.trackCount));
+    }
+
+    const tmdbReady = hasTmdbKey();
+    const batchKind = pplRoleTab === "cast" ? "cast" : "singer";
+    const batchLbl = pplRoleTab === "cast" ? "批量补全主演写真" : (pplRoleTab === "band" ? "批量补全乐队硬照" : "批量补全热门肖像");
+
+    root.innerHTML = `
+      <div class="ppl-shell">
+        <div class="ppl-kpi-grid">
+          <div class="ppl-kpi ${pplRoleTab === "ALL" ? "is-active" : ""}" onclick="pplSetRoleTab('ALL')">
+            <div class="ppl-kpi-k">ALL_PEOPLE // 全部人物</div>
+            <div class="ppl-kpi-v">${totalAll}</div>
+            <div class="ppl-kpi-sub">已有肖像 ${totalWithPhoto} 位</div>
+          </div>
+          <div class="ppl-kpi ${pplRoleTab === "singer" ? "is-active" : ""}" onclick="pplSetRoleTab('singer')">
+            <div class="ppl-kpi-k">SOLO_SINGER // 独立歌手</div>
+            <div class="ppl-kpi-v">${totalSingers}</div>
+            <div class="ppl-kpi-sub">歌手 · 配乐大师</div>
+          </div>
+          <div class="ppl-kpi g ${pplRoleTab === "band" ? "is-active" : ""}" onclick="pplSetRoleTab('band')">
+            <div class="ppl-kpi-k">BAND_GROUP // 乐队·组合</div>
+            <div class="ppl-kpi-v">${totalBands}</div>
+            <div class="ppl-kpi-sub">摇滚乐队 · 企划组合</div>
+          </div>
+          <div class="ppl-kpi y ${pplRoleTab === "cast" ? "is-active" : ""}" onclick="pplSetRoleTab('cast')">
+            <div class="ppl-kpi-k">LEAD_CAST // 影视主演</div>
+            <div class="ppl-kpi-v">${totalCast}</div>
+            <div class="ppl-kpi-sub">日剧 · 韩剧 · 电影主演</div>
+          </div>
+          <div class="ppl-kpi m ${pplRoleTab === "dual" ? "is-active" : ""}" onclick="pplSetRoleTab('dual')">
+            <div class="ppl-kpi-k">DUAL_ROLE // 双栖艺人</div>
+            <div class="ppl-kpi-v">${totalDual}</div>
+            <div class="ppl-kpi-sub">演而优则唱 · 跨界</div>
+          </div>
+        </div>
+
+        <div class="ppl-toolbar">
+          <div class="ppl-bar-row">
+            <input id="pplSearchInp" class="ppl-search" type="text" value="${pplEsc(pplQuery)}" oninput="pplOnSearch(this)" placeholder="搜索歌手、乐队、主演姓名或代表影视作品...">
+            <select class="ppl-select" onchange="pplSetSort(this.value)">
+              <option value="works" ${pplSortBy === "works" ? "selected" : ""}>排序：关联影视 ↓</option>
+              <option value="tracks" ${pplSortBy === "tracks" ? "selected" : ""}>排序：原声曲数 ↓</option>
+              <option value="albums" ${pplSortBy === "albums" ? "selected" : ""}>排序：关联专辑 ↓</option>
+              <option value="photo" ${pplSortBy === "photo" ? "selected" : ""}>排序：有肖像优先</option>
+              <option value="name" ${pplSortBy === "name" ? "selected" : ""}>排序：姓名 A-Z</option>
+            </select>
+            <div style="display:inline-flex;gap:4px;">
+              <button type="button" class="btn btn-sm ${pplViewMode === "grid" ? "btn-cyan" : ""}" onclick="pplSetView('grid')">肖像墙</button>
+              <button type="button" class="btn btn-sm ${pplViewMode === "list" ? "btn-cyan" : ""}" onclick="pplSetView('list')">清单列表</button>
+            </div>
+            <button type="button" class="btn btn-sm ${tmdbReady ? "btn-cyan" : "btn-yellow"}" onclick="mwConfigTmdbKey()" title="配置免费 TMDB API Key，主演可获 10-30 张高清电影写真">${tmdbReady ? "TMDB 高清源 ✓" : "配置 TMDB 高清源"}</button>
+            <button type="button" class="btn btn-sm btn-cyan" onclick="mwBatchFetchPersonPhotos('${batchKind}')">${batchLbl}</button>
+          </div>
+
+          <div class="ppl-bar-row">
+            <button type="button" class="ppl-chip ${pplRoleTab === "ALL" ? "active" : ""}" onclick="pplSetRoleTab('ALL')">全部 (${totalAll})</button>
+            <button type="button" class="ppl-chip ${pplRoleTab === "singer" ? "active" : ""}" onclick="pplSetRoleTab('singer')">独立歌手 (${totalSingers})</button>
+            <button type="button" class="ppl-chip ${pplRoleTab === "band" ? "active" : ""}" onclick="pplSetRoleTab('band')">乐队 · 组合 (${totalBands})</button>
+            <button type="button" class="ppl-chip ${pplRoleTab === "cast" ? "active-y" : ""}" onclick="pplSetRoleTab('cast')">影视主演 (${totalCast})</button>
+            <button type="button" class="ppl-chip ${pplRoleTab === "dual" ? "active" : ""}" onclick="pplSetRoleTab('dual')">双栖 (${totalDual})</button>
+            <span style="width:1px;height:14px;background:var(--border);margin:0 2px;"></span>
+            <button type="button" class="ppl-chip ${pplPhotoFilter === "ALL" ? "active" : ""}" onclick="pplSetPhotoFilter('ALL')">全部状态</button>
+            <button type="button" class="ppl-chip ${pplPhotoFilter === "has" ? "active" : ""}" onclick="pplSetPhotoFilter('has')">已有肖像 (${totalWithPhoto})</button>
+            <button type="button" class="ppl-chip ${pplPhotoFilter === "missing" ? "active-y" : ""}" onclick="pplSetPhotoFilter('missing')">待补肖像 (${totalAll - totalWithPhoto})</button>
+          </div>
+        </div>
+
+        <div style="font-family:var(--font-hud);font-size:11px;color:var(--text-dim);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+          <span>SHOWING // ${filtered.length} / ${totalAll} PROFILES</span>
+          <span>点击卡片进入完整个人档案 · 右下角「换一换」直接切换下一张高清硬照</span>
+        </div>
+
+        ${filtered.length ? (pplViewMode === "grid" ? `
+          <div class="ppl-grid">
+            ${filtered.slice(0, 180).map((p) => {
+              const roleArg = p.isCast && !p.isSinger ? "cast" : "singer";
+              const rBadge = p.isDual
+                ? `<span class="ppl-rbadge dual">双栖</span>`
+                : (p.isBand
+                  ? `<span class="ppl-rbadge band">乐队</span>`
+                  : (p.isCast
+                    ? `<span class="ppl-rbadge cast">主演</span>`
+                    : `<span class="ppl-rbadge">歌手</span>`));
+              const phCls = p.isBand ? "is-band" : (p.isCast && !p.isSinger ? "is-cast" : "");
+              const safeName = pplJsArg(p.name);
+              return `
+                <div class="ppl-card">
+                  <div class="ppl-ava-wrap" onclick="mwOpenPersonModal('${roleArg}','${safeName}')">
+                    ${p.photoUrl
+                      ? `<img src="${pplEsc(p.photoUrl)}" alt="${pplEsc(p.name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none'">`
+                      : `<div class="ppl-ava-ph ${phCls}"><span class="ppl-ava-mono">${pplEsc(p.name.slice(0, 2))}</span><span style="font-size:9.5px;opacity:0.75;">点击抓图</span></div>`
+                    }
+                    <div class="ppl-ava-top">
+                      ${rBadge}
+                    </div>
+                    ${p.photoSource ? `<span class="ppl-src-tag">${pplEsc(p.photoSource)}</span>` : ""}
+                    <button type="button" class="ppl-swap-btn" onclick="event.stopPropagation();mwQuickCyclePersonPhoto('${roleArg}','${safeName}',this)" title="换一张未显示过的高清硬照">换一换</button>
+                  </div>
+                  <div class="ppl-body">
+                    <div class="ppl-name" onclick="mwOpenPersonModal('${roleArg}','${safeName}')" title="${pplEsc(p.name)}">${pplEsc(p.name)}</div>
+                    <div class="ppl-stats">
+                      <span>影视 ${p.workCount}</span>
+                      ${p.trackCount ? `<span>原声 ${p.trackCount}</span>` : ""}
+                      ${p.albumCount ? `<span>专辑 ${p.albumCount}</span>` : ""}
+                    </div>
+                    <div class="ppl-works-preview" title="${pplEsc((p.topWorks || []).join(' · '))}">${pplEsc((p.topWorks || []).slice(0, 2).join(" · "))}</div>
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+          ${filtered.length > 180 ? `<div style="text-align:center;font-size:11.5px;color:var(--text-dim);padding:8px;">当前已渲染前 180 位，输入关键词或切换「清单列表」查看全部 ${filtered.length} 位。</div>` : ""}
+        ` : `
+          <div style="overflow-x:auto;">
+            <table class="ppl-list-table">
+              <thead>
+                <tr>
+                  <th style="width:46px;">肖像</th>
+                  <th>姓名 / 乐队</th>
+                  <th style="width:86px;">身份</th>
+                  <th style="width:76px;">影视</th>
+                  <th style="width:76px;">原声</th>
+                  <th style="width:76px;">专辑</th>
+                  <th>代表作品</th>
+                  <th style="width:220px;">联动操作</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${filtered.map((p) => {
+                  const roleArg = p.isCast && !p.isSinger ? "cast" : "singer";
+                  const safeName = pplJsArg(p.name);
+                  const rTxt = p.isDual ? "双栖" : (p.isBand ? "乐队·组合" : (p.isCast ? "主演" : "独立歌手"));
+                  return `
+                    <tr>
+                      <td>
+                        ${p.photoUrl
+                          ? `<img class="ppl-row-ava" src="${pplEsc(p.photoUrl)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none'">`
+                          : `<span class="ppl-row-ava-ph">${pplEsc(p.name.slice(0, 1))}</span>`
+                        }
+                      </td>
+                      <td>
+                        <button type="button" style="background:none;border:none;color:var(--text);font-weight:700;cursor:pointer;padding:0;text-align:left;" onclick="mwOpenPersonModal('${roleArg}','${safeName}')">${pplEsc(p.name)}</button>
+                      </td>
+                      <td><span style="font-family:var(--font-hud);font-size:10.5px;color:var(--cyan);">${rTxt}</span></td>
+                      <td style="font-family:var(--font-hud);">${p.workCount}</td>
+                      <td style="font-family:var(--font-hud);">${p.trackCount}</td>
+                      <td style="font-family:var(--font-hud);">${p.albumCount}</td>
+                      <td style="color:var(--text-dim);max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${pplEsc((p.topWorks || []).slice(0, 3).join(" · "))}</td>
+                      <td>
+                        <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                          <button type="button" class="btn btn-sm btn-cyan" style="padding:2px 7px;font-size:10.5px;" onclick="mwOpenPersonModal('${roleArg}','${safeName}')">档案</button>
+                          <button type="button" class="btn btn-sm" style="padding:2px 7px;font-size:10.5px;" onclick="mwQuickCyclePersonPhoto('${roleArg}','${safeName}',this)">换一换</button>
+                          <button type="button" class="btn btn-sm" style="padding:2px 7px;font-size:10.5px;border-color:var(--yellow);color:var(--yellow);" onclick="pplJumpAlbums('${safeName}')">专辑</button>
+                        </div>
+                      </td>
+                    </tr>
+                  `;
+                }).join("")}
+              </tbody>
+            </table>
+          </div>
+        `) : `<div style="padding:40px;text-align:center;color:var(--text-dim);border:1px dashed var(--border);">暂无匹配的人物记录。</div>`}
+      </div>
+    `;
+  };
+
+  window.pplSetRoleTab = function (t) { pplRoleTab = t || "ALL"; window.renderPeopleModule(); };
+  window.pplSetView = function (v) { pplViewMode = v === "list" ? "list" : "grid"; window.renderPeopleModule(); };
+  window.pplSetPhotoFilter = function (f) { pplPhotoFilter = f || "ALL"; window.renderPeopleModule(); };
+  window.pplSetSort = function (s) { pplSortBy = s || "works"; window.renderPeopleModule(); };
+  window.pplOnSearch = function (inp) {
+    const pos = inp ? inp.selectionStart : null;
+    pplQuery = inp ? inp.value : "";
+    window.renderPeopleModule();
+    const next = document.getElementById("pplSearchInp");
+    if (next) {
+      next.focus();
+      if (pos !== null) try { next.setSelectionRange(pos, pos); } catch (e) {}
+    }
+  };
+  window.pplJumpAlbums = function (artistName) {
+    if (typeof switchTab === "function") switchTab("albums");
+    setTimeout(function () {
+      if (typeof window.albResetFilters === "function") window.albResetFilters();
+      if (typeof window.albSetArtist === "function") window.albSetArtist(artistName);
+    }, 60);
   };
 })();
 
@@ -58722,7 +60561,7 @@ const NAV_DOMAIN_GROUPS = {
   jppackages: ["jppackages"],
   vault: ["inventory", "storage", "packing", "display"],
   workbench: ["tickets", "parts", "systems"],
-  studio: ["reclist", "works", "music", "recording"],
+  studio: ["reclist", "works", "albums", "people", "music", "recording"],
   plan: ["wishlist", "finance"]
 };
 const navDomainLastTab = {
@@ -58990,6 +60829,8 @@ function renderAll() {
   if (typeof renderMusicLibraryModule === "function") renderMusicLibraryModule();
   if (typeof renderRecordingListModule === "function") renderRecordingListModule();
   if (typeof renderMediaWorksModule === "function") renderMediaWorksModule();
+  if (typeof renderAlbumsModule === "function") renderAlbumsModule();
+  if (typeof renderPeopleModule === "function") renderPeopleModule();
   if (typeof renderRecordingStudioModule === "function") renderRecordingStudioModule();
   if (typeof renderDisplayPropsModule === "function") renderDisplayPropsModule();
   if (typeof renderPackingAdvisorModule === "function") renderPackingAdvisorModule();
