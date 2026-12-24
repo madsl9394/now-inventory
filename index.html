@@ -43331,13 +43331,30 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
   let mwMobFilterOpen = false;
   let mwMobToolsOpen = false;
 
+  const MW_MOOD_GROUPS = [
+    { id: "rx", label: "情绪处方", en: "PRESCRIPTION", cls: "g-rx" },
+    { id: "issue", label: "当代议题", en: "ISSUES", cls: "g-issue" },
+    { id: "slice", label: "生活切片", en: "LIFE SLICE", cls: "g-slice" }
+  ];
+
   const MW_MOOD_RULES = [
-    { key: "深夜氛围", re: /深夜|夜色|凌晨|雨夜|失眠|克制|暧昧|孤独|孤寂|夜归|花街|暗黑|霓虹|夜行/i },
-    { key: "赛博/机能", re: /赛博|机械|蒸汽|太空|未来|虚拟|义体|EVA|攻壳|阿基拉|遗迹|机器人|高动态|电子/i },
-    { key: "温暖治愈", re: /治愈|温暖|温柔|午后|夏风|稻田|家庭|海风|冲绳|疗愈|济州|纯真|亲子|钢琴|木吉他/i },
-    { key: "爵士/律动", re: /爵士|放克|Funk|Jazz|House|律动|蓝调|Blues|Hip-Hop|Lo-Fi|欺诈|小偷|浅草|铜管/i },
-    { key: "摇滚/热血", re: /摇滚|热血|高燃|燃|Live|失真|吉他|对决|贝斯|拳|动作|少年|音墙|青春摇滚/i },
-    { key: "怀旧青春", re: /怀旧|青春|1988|90 年代|90s|80s|昭和|初恋|回忆|长假|毕业|盛夏|胡同|雪夜|夏末/i }
+    // 1. 情绪处方（面向当代人的精神状态）
+    { key: "暂停键 / 反内耗", group: "rx", re: /悠长假期|长假|慢下来|放慢|夏目友人帐|龙猫|重启人生|海街日记|小森林|日常系|日常|不急|停一停|发呆|喘息|散步|治愈|疗愈|舒缓|平静|田园|稻田|夏风|轻快|从容|逃避虽可耻|深夜食堂|孤独的美食家|昨日的美食|凪的新生活|四重奏|宽松世代/i },
+    { key: "自我和解 / 情绪修复", group: "rx", re: /和解|自卑|自我怀疑|我的大叔|声之形|请回答1988|苦尽柑来|不要担心|拥抱|修复|创伤|告别|失去|思念|原谅|眼泪|温柔|救赎|泪目|成长|治愈系|温暖|东京教父|怪物之子|未闻花名|紫罗兰永恒花园|四月是你的谎言|葬送的芙莉莲|排球少年|强风吹拂|蓝色时期|比宇宙更远|机智的医生生活|我的解放日志|未知的首尔|没关系，是爱情啊/i },
+    { key: "体面孤独 / 深夜留白", group: "rx", re: /孤独|孤寂|独处|深夜|凌晨|失眠|夜色|雨夜|夜归|克制|留白|花样年华|大川端侦探社|空中杀手|人狼|漂流少年|瑞草洞|暗黑|宿命|冷峻|低沉|忧伤|清冷|沉静|无声|独白|一个人|寂寞|边缘|流浪|黑夜|月色/i },
+    { key: "短暂出走 / 松弛感", group: "rx", re: /海边|冲绳|海风|海岸|海浪|冲浪|济州|盛夏|夏日|夏天|假期|旅行|出走|松弛|轻盈|微风|蝉鸣|晴空|蓝天|离岛|海边的异邦人|夏日大作战|若能与你共乘|言叶之庭|言语如苏打|SPY×FAMILY|间谍过家家|摇曳露营|轻音少女|魔女宅急便|红猪|悬崖上的金鱼姬|侧耳倾听|千与千寻|哈尔的移动城堡|天空之城|热带|阳光|度假|漫步/i },
+
+    // 2. 当代议题（高关注度的人文与社会切面）
+    { key: "都市生存 / 职场暗流", group: "issue", re: /职场|律所|律师|医生|外科|侦探|警|刑侦|犯罪|悬疑|商业|权力|阶级|博弈|竞争|内卷|打工人|都市|城市|新宿|涩谷|首尔|东京|瑞草洞|狂医魔徒|半泽直树|重版出来|非自然死亡|MIU404|胜者即是正义|Legal High|白色巨塔|未麻的部屋|黑金丑岛君|黑暗荣耀|秘密森林|信号|模范出租车|白夜行|弗里斯科之王|绝命毒师|风骚律师|继承之战|纸牌屋|新闻编辑室|东京爱情故事|东京女子图鉴/i },
+    { key: "亲密关系 / 暧昧拉扯", group: "issue", re: /恋爱|初恋|暧昧|心动|爱|爱情|情书|重逢|错过|恋人|婚|情侣|告白|思念|吻|心事|First Love|花样年华|冬日的什么呀|恋爱博士|我们的浪漫电影|你的名字|天气之子|秒速|云之彼端|星之声|穿越时空的少女|铃芽之旅|爱在黎明|花束般的恋爱|四重奏|逃避虽可耻|东京爱情故事|魔女的条件|爱的迫降|鬼怪|经常请吃饭的漂亮姐姐|春夜|那年，我们的夏天|背着善宰跑|眼泪女王|二十五，二十一|浪漫医生|请回答/i },
+    { key: "自我觉醒 / 独立叙事", group: "issue", re: /觉醒|独立|女性|自我|追寻|奔跑|突破|反抗|梦想|宿命|史诗|人生|选择|千年女优|龙和雀斑公主|苦尽柑来|千与千寻|幽灵公主|风之谷|你想活出怎样的人生|起风了|NANA|矢泽爱|少女革命|冰菓|孤独摇滚|蓝色巨星|平家物语|犬王|黑暗荣耀|非常律师禹英禑|安娜|二十五，二十一|重启人生|凪的新生活|东京女子图鉴|律政俏佳人|穿普拉达的女王|傲骨贤妻|致命女人/i },
+    { key: "AI 时代 / 边界失控", group: "issue", re: /\bAI\b|人工智能|虚拟|义体|赛博|近未来|机械|合成器|末世|崩塌|梦境|精神|幻觉|监控|算法|网络|科技|轮回|穿越时空|攻壳机动队|Carole & Tuesday|红辣椒|未麻的部屋|新世纪福音战士|\bEVA\b|阿基拉|蒸汽男孩|遗迹守护者|机器人嘉年华|回忆三部曲|黑客帝国|苹果核战记|日本三国|赛博朋克|边缘行者|心理测量者|命运石之门|串行实验|\bLain\b|黑镜|西部世界|人生切割术|瑞克和莫蒂|攻壳/i },
+
+    // 3. 生活切片（书店空间与日常听觉时刻）
+    { key: "城市夜行 / 通勤律动", group: "slice", re: /爵士|放克|Funk|Jazz|House|City Pop|律动|蓝调|Blues|Hip-Hop|Lo-Fi|R&B|Groove|贝斯|铜管|萨克斯|霓虹|夜行|兜风|公路|地铁|通勤|节拍|星际牛仔|混沌武士|大川端侦探社|咒术回战|东京教父|血界战线|永生之酒|无头骑士异闻录|鲁邦三世|城市猎人|猫眼三姐妹|亚特兰大|双峰|罪恶之城|银翼杀手|落日飞车|山下达郎|竹内玛莉亚|EGO-WRAPPIN|King Gnu|Vaundy|藤井风|米津玄师/i },
+    { key: "书店午后 / 慢读背景", group: "slice", re: /书店|午后|白昼|钢琴|木吉他|弦乐|纯音乐|器乐|独奏|室内乐|民谣|Folk|Acoustic|手风琴|小提琴|大提琴|咖啡|雨声|安静|轻柔|透明感|原声配乐|久石让|坂本龙一|吉森信|牛尾宪辅|岩井俊二|是枝裕和|新海诚|未来的未来|言叶之庭|起风了|夏目友人帐|海街日记|情书|花与爱丽丝|关于莉莉周|入殓师|菊次郎的夏天|海上钢琴师|天堂电影院|绿皮书|爱乐之城/i },
+    { key: "模拟回声 / 实体温度", group: "slice", re: /磁带|卡带|铬带|MD|DAT|随身听|Walkman|黑胶|CD|胶片|录像带|VHS|LD|80s|90s|80 年代|90 年代|昭和|平成|复古|模拟|怀旧|1988|1995|1996|1997|1998|1999|经典|灌篮高手|请回答1988|First Love|悠长假期|新世纪福音战士|花样年华|机器人嘉年华|天空之城|风之谷|阿基拉|攻壳机动队|星际牛仔|幽游白书|美少女战士|名侦探柯南|龙珠|高达|数码宝贝|头文字D|古惑仔|重庆森林|堕落天使|春光乍泄/i },
+    { key: "情绪宣泄 / 肾上腺素", group: "slice", re: /摇滚|热血|高燃|燃|Live|Livehouse|失真|音墙|朋克|Punk|金属|爆发|张力|对决|打斗|动作|炸裂|狂躁|嘶吼|乐队|吉他|鼓点|高速|FLCL|BECK|鬼灭之刃|咒术回战|进击的巨人|钢之炼金术师|电锯人|孤独摇滚|蓝色巨星|普罗米亚|天元突破|斩服少女|一拳超人|我的英雄学院|排球少年|灌篮高手|火影忍者|海贼王|航海王|银魂|学习小组|新乌托邦|狂医魔徒|甜蜜家园|鱿鱼游戏|怪奇物语|极盗车神|爆裂鼓手|疯狂的麦克斯/i }
   ];
 
   // Canonical Singer / Musician Alias Normalization (merges CN / JP / KR / EN variants)
@@ -43758,13 +43775,30 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     return mwEsc(String(s || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'"));
   }
 
-  function getWorkMoods(w) {
-    const blob = `${w.title || ""} ${w.alt_titles || ""} ${w.director || ""} ${w.memory_note || ""} ${w.physical_video || ""}`;
+  function getWorkMoodsAuto(w) {
+    const trackBlob = Array.isArray(w._reclist)
+      ? w._reclist.map((t) => `${t.artist || ""} ${t.notes || ""} ${t.mood || ""} ${t.title || ""}`).join(" ")
+      : "";
+    const blob = `${w.title || ""} ${w.alt_titles || ""} ${w.director || ""} ${w.memory_note || ""} ${w.physical_video || ""} ${w.year || ""} ${trackBlob}`;
     const moods = [];
     MW_MOOD_RULES.forEach((r) => {
       if (r.re.test(blob)) moods.push(r.key);
     });
     return moods;
+  }
+
+  function getWorkMoods(w) {
+    if (w && Array.isArray(w.mood_tags) && w.mood_tags.length > 0) {
+      const valid = new Set(MW_MOOD_RULES.map((r) => r.key));
+      const custom = w.mood_tags.filter((k) => valid.has(k));
+      if (custom.length > 0) return custom;
+    }
+    if (w && typeof w.mood_tags === "string" && w.mood_tags.trim()) {
+      const valid = new Set(MW_MOOD_RULES.map((r) => r.key));
+      const custom = w.mood_tags.split(/[,，、|]+/).map((s) => s.trim()).filter((k) => valid.has(k));
+      if (custom.length > 0) return custom;
+    }
+    return getWorkMoodsAuto(w);
   }
 
   function getWorkDecade(w) {
@@ -49096,6 +49130,61 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
         .mw-pv-hud-close { width:30px; height:30px; }
       }
 
+      /* Contemporary Curatorial Mood Tags (3-Group HUD) */
+      .mw-chip.g-rx { border-left:2px solid rgba(0,240,255,0.45); }
+      .mw-chip.g-rx.active-y, .mw-chip.g-rx:hover { border-color:var(--cyan); color:var(--cyan); background:rgba(0,240,255,0.12); }
+      .mw-chip.g-issue { border-left:2px solid rgba(255,42,109,0.5); }
+      .mw-chip.g-issue.active-y, .mw-chip.g-issue:hover { border-color:#ff2a6d; color:#ff6b98; background:rgba(255,42,109,0.12); }
+      .mw-chip.g-slice { border-left:2px solid rgba(252,238,10,0.45); }
+      .mw-chip.g-slice.active-y, .mw-chip.g-slice:hover { border-color:var(--yellow); color:var(--yellow); background:rgba(252,238,10,0.12); }
+      .mw-det-moods { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+      .mw-det-mood-pill { display:inline-flex; align-items:center; gap:4px; padding:3px 8px; font-size:11px; font-family:var(--font-hud); background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.12); color:var(--text-dim); cursor:pointer; transition:all 0.14s; }
+      .mw-det-mood-pill.g-rx { border-left:2px solid var(--cyan); color:#8ff7ff; }
+      .mw-det-mood-pill.g-rx:hover { background:rgba(0,240,255,0.16); border-color:var(--cyan); color:#fff; }
+      .mw-det-mood-pill.g-issue { border-left:2px solid #ff2a6d; color:#ff9bb8; }
+      .mw-det-mood-pill.g-issue:hover { background:rgba(255,42,109,0.16); border-color:#ff2a6d; color:#fff; }
+      .mw-det-mood-pill.g-slice { border-left:2px solid var(--yellow); color:#fff48c; }
+      .mw-det-mood-pill.g-slice:hover { background:rgba(252,238,10,0.16); border-color:var(--yellow); color:#fff; }
+      .mw-edit-mood-groups { display:flex; flex-direction:column; gap:8px; padding:10px; background:rgba(0,0,0,0.28); border:1px solid var(--border); }
+      .mw-edit-mood-row { display:flex; align-items:flex-start; gap:8px; flex-wrap:wrap; }
+      .mw-edit-mood-glbl { font-family:var(--font-hud); font-size:10.5px; color:var(--text-dim); min-width:58px; padding-top:4px; letter-spacing:0.5px; }
+      .mw-edit-mood-chips { display:flex; flex-wrap:wrap; gap:5px; flex:1; }
+      .mw-edit-mchip { padding:3px 8px; font-size:11.5px; background:rgba(255,255,255,0.03); border:1px solid var(--border); color:var(--text-dim); cursor:pointer; transition:all 0.12s; }
+      .mw-edit-mchip:hover { border-color:var(--cyan); color:var(--text); }
+      .mw-edit-mchip.is-on.g-rx { background:rgba(0,240,255,0.18); border-color:var(--cyan); color:var(--cyan); font-weight:600; }
+      .mw-edit-mchip.is-on.g-issue { background:rgba(255,42,109,0.18); border-color:#ff2a6d; color:#ff6b98; font-weight:600; }
+      .mw-edit-mchip.is-on.g-slice { background:rgba(252,238,10,0.18); border-color:var(--yellow); color:var(--yellow); font-weight:600; }
+      .mw-active-dossier-btn.is-mood { border-color:rgba(252,238,10,0.55); color:var(--yellow); background:rgba(252,238,10,0.08); }
+      .mw-active-dossier-btn.is-mood:hover { background:rgba(252,238,10,0.2); border-color:var(--yellow); }
+
+      /* Person Portrait HUD Frame, Picker & Mini Avatars */
+      .mw-person-hd-main { display:flex; align-items:center; gap:14px; min-width:0; }
+      .mw-person-ava-box { position:relative; width:76px; height:76px; flex-shrink:0; background:rgba(0,0,0,0.45); border:1px solid var(--cyan); overflow:hidden; display:flex; align-items:center; justify-content:center; cursor:pointer; }
+      .mw-person-ava-box.is-cast { border-color:var(--yellow); }
+      .mw-person-ava-box.is-dual { border-color:#ff2a6d; }
+      .mw-person-ava-box img { width:100%; height:100%; object-fit:cover; object-position:top center; display:block; }
+      .mw-person-ava-ph { font-family:var(--font-hud); font-size:24px; font-weight:700; color:var(--cyan); text-align:center; line-height:1.1; }
+      .mw-person-ava-box.is-cast .mw-person-ava-ph { color:var(--yellow); }
+      .mw-person-ava-scan { position:absolute; inset:0; background:rgba(0,12,20,0.72); display:flex; align-items:center; justify-content:center; font-family:var(--font-hud); font-size:9.5px; color:var(--cyan); letter-spacing:0.6px; text-align:center; padding:4px; }
+      .mw-person-ava-src { position:absolute; right:0; bottom:0; background:rgba(0,0,0,0.78); color:var(--text-dim); font-family:var(--font-hud); font-size:8.5px; padding:1px 4px; border-top:1px solid rgba(255,255,255,0.12); border-left:1px solid rgba(255,255,255,0.12); }
+      .mw-person-ava-tools { display:flex; flex-wrap:wrap; gap:5px; margin-top:6px; align-items:center; }
+      .mw-ava-tool-btn { padding:2px 7px; font-size:10.5px; font-family:var(--font-hud); background:rgba(255,255,255,0.03); border:1px solid var(--border); color:var(--text-dim); cursor:pointer; transition:all 0.12s; display:inline-flex; align-items:center; gap:3px; }
+      .mw-ava-tool-btn:hover { border-color:var(--cyan); color:var(--cyan); background:rgba(0,240,255,0.08); }
+      .mw-person-picker { margin:10px 0 12px; padding:10px; background:rgba(0,0,0,0.34); border:1px solid rgba(0,240,255,0.35); }
+      .mw-person-picker-bar { display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-bottom:8px; }
+      .mw-person-picker-inp { flex:1; min-width:160px; padding:5px 8px; background:rgba(0,0,0,0.45); border:1px solid var(--border); color:var(--text); font-size:12px; }
+      .mw-person-picker-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(92px, 1fr)); gap:8px; }
+      .mw-person-cand { background:rgba(255,255,255,0.02); border:1px solid var(--border); padding:4px; cursor:pointer; text-align:left; transition:all 0.14s; }
+      .mw-person-cand:hover { border-color:var(--cyan); background:rgba(0,240,255,0.09); transform:translateY(-1px); }
+      .mw-person-cand img { width:100%; aspect-ratio:1/1; object-fit:cover; object-position:top center; display:block; background:#090d14; }
+      .mw-person-cand-lbl { margin-top:4px; font-size:10px; color:var(--text-dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-family:var(--font-hud); }
+      .mw-chip-ava { width:16px; height:16px; object-fit:cover; object-position:top center; border:1px solid rgba(255,255,255,0.22); flex-shrink:0; display:inline-block; vertical-align:middle; margin-right:3px; }
+      .mw-facet-batch-btn { padding:3px 8px; font-size:10.5px; font-family:var(--font-hud); background:rgba(0,240,255,0.06); border:1px solid rgba(0,240,255,0.35); color:var(--cyan); cursor:pointer; white-space:nowrap; }
+      .mw-facet-batch-btn:hover { background:rgba(0,240,255,0.18); border-color:var(--cyan); }
+      .mw-facet-batch-btn.is-cast { background:rgba(252,238,10,0.06); border-color:rgba(252,238,10,0.38); color:var(--yellow); }
+      .mw-facet-batch-btn.is-cast:hover { background:rgba(252,238,10,0.18); border-color:var(--yellow); }
+      @media (max-width:640px) { .mw-person-ava-box { width:62px; height:62px; } }
+
       /* Singer & Cast Interactive Tags + Person Dossier HUD */
       .mw-facet-subbar { display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:4px; }
       .mw-facet-mini-inp { height:24px; padding:0 8px; font-size:11px; background:rgba(0,0,0,0.45); border:1px solid rgba(0,240,255,0.28); color:var(--text); font-family:var(--font-hud); width:148px; border-radius:0; outline:none; }
@@ -49232,6 +49321,23 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
                 <label class="btn btn-sm btn-cyan" style="cursor:pointer;display:inline-flex;align-items:center;">上传专辑图<input type="file" accept="image/*" style="display:none" onchange="mwHandleImgFile(event, 'mwFAlbumCover')"></label>
               </div>
               <div id="mwAlbumPicker" style="display:none;"></div>
+            </div>
+            <div class="mw-field full">
+              <label style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                <span>当代策展标签（可点击多选微调；留空则按作品与曲目自动识别）</span>
+                <button type="button" class="btn btn-sm" style="padding:2px 8px;font-size:10.5px;" onclick="mwResetEditMoods()">恢复自动识别</button>
+              </label>
+              <input type="hidden" id="mwFMoods" value="">
+              <div id="mwFMoodsPicker" class="mw-edit-mood-groups">
+                ${MW_MOOD_GROUPS.map((g) => `
+                  <div class="mw-edit-mood-row">
+                    <span class="mw-edit-mood-glbl">${g.label}</span>
+                    <div class="mw-edit-mood-chips">
+                      ${MW_MOOD_RULES.filter((r) => r.group === g.id).map((r) => `<button type="button" class="mw-edit-mchip ${g.cls}" data-mood="${mwEsc(r.key)}" onclick="mwToggleEditMoodChip(this)">${mwEsc(r.key)}</button>`).join("")}
+                    </div>
+                  </div>
+                `).join("")}
+              </div>
             </div>
             <div class="mw-field full">
               <label>书店策展短评 / 声音记忆</label>
@@ -49458,12 +49564,17 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
 
     const facetPanelHtml = isAdvOpen ? `
       <div class="mw-facet-matrix">
+        ${MW_MOOD_GROUPS.map((g) => {
+          const rules = MW_MOOD_RULES.filter((r) => r.group === g.id && ((moodCounts[r.key] || 0) > 0 || mwMoodFilter === r.key));
+          if (!rules.length) return "";
+          return `
         <div class="mw-facet-row">
-          <span class="mw-facet-row-lbl">氛围场景</span>
+          <span class="mw-facet-row-lbl">${g.label}</span>
           <div class="mw-chip-row">
-            ${MW_MOOD_RULES.filter((r) => (moodCounts[r.key] || 0) > 0 || mwMoodFilter === r.key).map((r) => `<button type="button" class="mw-chip ${mwMoodFilter === r.key ? "active-y" : ""}" onclick="mwSetMoodFilter('${r.key}')">${r.key} <span class="mw-chip-cnt">${moodCounts[r.key] || 0}</span></button>`).join("")}
+            ${rules.map((r) => `<button type="button" class="mw-chip ${g.cls} ${mwMoodFilter === r.key ? "active-y" : ""}" onclick="mwSetMoodFilter('${mwJsArg(r.key)}')">${mwEsc(r.key)} <span class="mw-chip-cnt">${moodCounts[r.key] || 0}</span></button>`).join("")}
           </div>
-        </div>
+        </div>`;
+        }).join("")}
         <div class="mw-facet-row">
           <span class="mw-facet-row-lbl">年代切片</span>
           <div class="mw-chip-row">
@@ -49476,10 +49587,14 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
             <div style="flex:1;min-width:0;">
               <div class="mw-facet-subbar">
                 <input id="mwSingerSearchInp" class="mw-facet-mini-inp" type="text" value="${mwEsc(mwSingerSearch)}" oninput="mwOnFacetSearch('singer', this)" placeholder="筛歌手 (${allSingers.length}位)...">
+                <button type="button" class="mw-facet-batch-btn" ${mwPersonBatchState.running ? "disabled" : ""} onclick="mwBatchFetchPersonPhotos('singer')" title="为高频歌手/乐队自动补全头像并永久缓存">${mwPersonBatchState.running && mwPersonBatchState.kind === "singer" ? `补全中 ${mwPersonBatchState.done}/${mwPersonBatchState.total}` : "补全热门歌手头像"}</button>
                 ${mwSingerFilter !== "ALL" ? `<button type="button" class="mw-active-dossier-btn" onclick="mwOpenPersonModal('singer','${mwJsArg(mwSingerFilter)}')">打开「${mwEsc(mwSingerFilter)}」档案 →</button>` : ""}
               </div>
               <div class="mw-chip-row">
-                ${visibleSingers.map(([name, cnt]) => `<button type="button" class="mw-chip is-singer ${mwSingerFilter === name ? "active" : ""}" onclick="mwSetSingerFilter('${mwJsArg(name)}')">${mwEsc(name)}${dualRoleSet.has(name) ? `<span class="mw-dual-dot" title="演而优则唱：同时为歌手与主演">双栖</span>` : ""} <span class="mw-chip-cnt">${cnt}</span></button>`).join("")}
+                ${visibleSingers.map(([name, cnt]) => {
+                  const ava = mwGetPersonPhoto(name);
+                  return `<button type="button" class="mw-chip is-singer ${mwSingerFilter === name ? "active" : ""}" onclick="mwSetSingerFilter('${mwJsArg(name)}')">${ava ? `<img class="mw-chip-ava" src="${mwEsc(ava)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none'">` : ""}${mwEsc(name)}${dualRoleSet.has(name) ? `<span class="mw-dual-dot" title="演而优则唱：同时为歌手与主演">双栖</span>` : ""} <span class="mw-chip-cnt">${cnt}</span></button>`;
+                }).join("")}
                 ${!singerQ && matchedSingers.length > SINGER_PREVIEW_LIMIT ? `<button type="button" class="mw-chip mw-chip-more" onclick="mwToggleFacetExpand('singer')">${mwSingerExpanded ? "收起" : `+ 展开全部 (${matchedSingers.length})`}</button>` : ""}
               </div>
             </div>
@@ -49491,10 +49606,14 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
             <div style="flex:1;min-width:0;">
               <div class="mw-facet-subbar">
                 <input id="mwCastSearchInp" class="mw-facet-mini-inp" type="text" value="${mwEsc(mwCastSearch)}" oninput="mwOnFacetSearch('cast', this)" placeholder="筛主演 (${allCast.length}位)...">
+                <button type="button" class="mw-facet-batch-btn is-cast" ${mwPersonBatchState.running ? "disabled" : ""} onclick="mwBatchFetchPersonPhotos('cast')" title="为高频主演自动补全头像并永久缓存">${mwPersonBatchState.running && mwPersonBatchState.kind === "cast" ? `补全中 ${mwPersonBatchState.done}/${mwPersonBatchState.total}` : "补全热门主演头像"}</button>
                 ${mwCastFilter !== "ALL" ? `<button type="button" class="mw-active-dossier-btn is-cast" onclick="mwOpenPersonModal('cast','${mwJsArg(mwCastFilter)}')">打开「${mwEsc(mwCastFilter)}」档案 →</button>` : ""}
               </div>
               <div class="mw-chip-row">
-                ${visibleCast.map(([name, cnt]) => `<button type="button" class="mw-chip is-cast ${mwCastFilter === name ? "active-y" : ""}" onclick="mwSetCastFilter('${mwJsArg(name)}')">${mwEsc(name)}${dualRoleSet.has(name) ? `<span class="mw-dual-dot" title="演而优则唱：同时为主演与歌手">双栖</span>` : ""} <span class="mw-chip-cnt">${cnt}</span></button>`).join("")}
+                ${visibleCast.map(([name, cnt]) => {
+                  const ava = mwGetPersonPhoto(name);
+                  return `<button type="button" class="mw-chip is-cast ${mwCastFilter === name ? "active-y" : ""}" onclick="mwSetCastFilter('${mwJsArg(name)}')">${ava ? `<img class="mw-chip-ava" src="${mwEsc(ava)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none'">` : ""}${mwEsc(name)}${dualRoleSet.has(name) ? `<span class="mw-dual-dot" title="演而优则唱：同时为主演与歌手">双栖</span>` : ""} <span class="mw-chip-cnt">${cnt}</span></button>`;
+                }).join("")}
                 ${!castQ && matchedCast.length > CAST_PREVIEW_LIMIT ? `<button type="button" class="mw-chip mw-chip-more" onclick="mwToggleFacetExpand('cast')">${mwCastExpanded ? "收起" : `+ 展开全部 (${matchedCast.length})`}</button>` : ""}
               </div>
             </div>
@@ -49622,7 +49741,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
               ${mwTypeFilter !== "ALL" ? `<button type="button" class="mw-active-tag" onclick="mwSetTypeFilter('ALL')"><b>分类:</b>${mwEsc(mwTypeFilter)} <span>×</span></button>` : ""}
               ${mwStatusFilter !== "ALL" ? `<button type="button" class="mw-active-tag" onclick="mwSetStatusFilter('ALL')"><b>状态:</b>${mwEsc(mwStatusFilter === "AUTO" ? "待录汇聚" : mwStatusFilter)} <span>×</span></button>` : ""}
               ${mwAssetFilter !== "ALL" ? `<button type="button" class="mw-active-tag" onclick="mwSetAssetFilter('ALL')"><b>快捷:</b>${mwEsc((ASSET_LABELS.find(([k]) => k === mwAssetFilter) || ["", ""])[1])} <span>×</span></button>` : ""}
-              ${mwMoodFilter !== "ALL" ? `<button type="button" class="mw-active-tag" onclick="mwSetMoodFilter('ALL')"><b>氛围:</b>${mwEsc(mwMoodFilter)} <span>×</span></button>` : ""}
+              ${mwMoodFilter !== "ALL" ? `<button type="button" class="mw-active-tag" onclick="mwSetMoodFilter('ALL')"><b>主题:</b>${mwEsc(mwMoodFilter)} <span>×</span></button><button type="button" class="mw-active-dossier-btn is-mood" onclick="mwSendMoodToStudio('${mwJsArg(mwMoodFilter)}')">主题企划排轨 →</button>` : ""}
               ${mwDecadeFilter !== "ALL" ? `<button type="button" class="mw-active-tag" onclick="mwSetDecadeFilter('ALL')"><b>年代:</b>${mwEsc(mwDecadeFilter)} <span>×</span></button>` : ""}
               ${mwSingerFilter !== "ALL" ? `<button type="button" class="mw-active-tag" onclick="mwSetSingerFilter('ALL')"><b>歌手:</b>${mwEsc(mwSingerFilter)} <span>×</span></button><button type="button" class="mw-active-dossier-btn" onclick="mwOpenPersonModal('singer','${mwJsArg(mwSingerFilter)}')">档案 / 排轨 →</button>` : ""}
               ${mwCastFilter !== "ALL" ? `<button type="button" class="mw-active-tag" onclick="mwSetCastFilter('ALL')"><b>主演:</b>${mwEsc(mwCastFilter)} <span>×</span></button><button type="button" class="mw-active-dossier-btn is-cast" onclick="mwOpenPersonModal('cast','${mwJsArg(mwCastFilter)}')">档案 / 排轨 →</button>` : ""}
@@ -49632,6 +49751,15 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
           ` : ""}
         </div>
 
+        ${mwPersonBatchState.running ? `
+          <div class="mw-fetch-bar" style="border-left-color:var(--cyan);">
+            <div style="flex:1;min-width:220px;">
+              <div>SCANNING PORTRAITS // ${mwPersonBatchState.kind === "cast" ? "主演阵容" : "歌手·乐队"} · ${mwPersonBatchState.done}/${mwPersonBatchState.total} · 已命中 ${mwPersonBatchState.matched} 位 · ${mwEsc(mwPersonBatchState.current)}</div>
+              <div class="mw-fetch-track"><div class="mw-fetch-fill" style="width:${mwPersonBatchState.total ? Math.round((mwPersonBatchState.done / mwPersonBatchState.total) * 100) : 0}%"></div></div>
+            </div>
+            <button type="button" class="btn btn-sm btn-danger" onclick="mwCancelPersonBatchFetch()">停止</button>
+          </div>
+        ` : ""}
         ${mwFetchState.running ? `
           <div class="mw-fetch-bar">
             <div style="flex:1;min-width:220px;">
@@ -49694,12 +49822,17 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
                   </div>
                 </div>
               ` : ""}
+              ${MW_MOOD_GROUPS.map((g) => {
+                const rules = MW_MOOD_RULES.filter((r) => r.group === g.id && ((moodCounts[r.key] || 0) > 0 || mwMoodFilter === r.key));
+                if (!rules.length) return "";
+                return `
               <div class="mw-sheet-sec">
-                <span class="mw-sheet-lbl">MOOD // 氛围场景</span>
+                <span class="mw-sheet-lbl">${g.en} // ${g.label}</span>
                 <div class="mw-sheet-chips">
-                  ${MW_MOOD_RULES.filter((r) => (moodCounts[r.key] || 0) > 0 || mwMoodFilter === r.key).map((r) => `<button type="button" class="mw-chip ${mwMoodFilter === r.key ? "active-y" : ""}" onclick="mwSetMoodFilter('${r.key}')">${r.key} <span class="mw-chip-cnt">${moodCounts[r.key] || 0}</span></button>`).join("")}
+                  ${rules.map((r) => `<button type="button" class="mw-chip ${g.cls} ${mwMoodFilter === r.key ? "active-y" : ""}" onclick="mwSetMoodFilter('${mwJsArg(r.key)}')">${mwEsc(r.key)} <span class="mw-chip-cnt">${moodCounts[r.key] || 0}</span></button>`).join("")}
                 </div>
-              </div>
+              </div>`;
+              }).join("")}
               <div class="mw-sheet-sec">
                 <span class="mw-sheet-lbl">ERA // 年代切片</span>
                 <div class="mw-sheet-chips">
@@ -50043,6 +50176,19 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
               ` : ""}
             </div>
           ` : ""}
+          ${(function () {
+            const detMoods = (w._moods && w._moods.length) ? w._moods : getWorkMoods(w);
+            if (!detMoods.length) return "";
+            return `
+            <div class="mw-det-moods">
+              ${detMoods.map((m) => {
+                const rule = MW_MOOD_RULES.find((r) => r.key === m);
+                const gObj = rule ? MW_MOOD_GROUPS.find((g) => g.id === rule.group) : null;
+                const cls = gObj ? gObj.cls : "g-rx";
+                return `<button type="button" class="mw-det-mood-pill ${cls}" onclick="mwApplyMoodFromDetail('${mwJsArg(m)}')" title="点击筛选全部「${mwEsc(m)}」作品"># ${mwEsc(m)}</button>`;
+              }).join("")}
+            </div>`;
+          })()}
           ${w.physical_video ? `<div style="font-size:12.5px;color:var(--yellow);">实体影像收藏：${mwEsc(w.physical_video)}</div>` : ""}
           <div style="font-size:13px;color:var(--text);line-height:1.55;background:rgba(255,255,255,0.03);border-left:2px solid var(--cyan);padding:8px 10px;">
             ${w.memory_note ? mwEsc(w.memory_note).replace(/\n/g, "<br>") : "<span style='color:var(--text-dim);'>暂无策展短评，点击右上角「编辑档案」补充这部作品的声音记忆。</span>"}
@@ -51324,6 +51470,17 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     document.getElementById("mwFVideo").value = workObj ? (workObj.physical_video || "") : "";
     document.getElementById("mwFPoster").value = workObj ? (workObj.poster_url || "") : "";
     document.getElementById("mwFAlbumCover").value = workObj ? (workObj.album_cover_url || "") : "";
+    const moodInp = document.getElementById("mwFMoods");
+    const moodPicker = document.getElementById("mwFMoodsPicker");
+    const initMoods = workObj ? getWorkMoods(workObj) : [];
+    const hasExplicitMoods = Boolean(workObj && ((Array.isArray(workObj.mood_tags) && workObj.mood_tags.length) || (typeof workObj.mood_tags === "string" && workObj.mood_tags.trim())));
+    if (moodInp) moodInp.value = hasExplicitMoods ? initMoods.join("|") : "";
+    if (moodPicker) {
+      moodPicker.querySelectorAll(".mw-edit-mchip").forEach((btn) => {
+        const k = btn.getAttribute("data-mood") || "";
+        btn.classList.toggle("is-on", initMoods.includes(k));
+      });
+    }
     document.getElementById("mwFNote").value = workObj ? (workObj.memory_note || "") : "";
     document.getElementById("mwFScenes").value = workObj ? (workObj.scenes || "") : "";
     const edEl = document.getElementById("mwFEditions"); if (edEl) edEl.value = workObj ? formatEditionsText(workObj.editions) : "";
@@ -51391,6 +51548,10 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
       physical_video: (document.getElementById("mwFVideo")?.value || "").trim(),
       poster_url: (document.getElementById("mwFPoster")?.value || "").trim(),
       album_cover_url: (document.getElementById("mwFAlbumCover")?.value || "").trim(),
+      mood_tags: (function () {
+        const raw = (document.getElementById("mwFMoods")?.value || "").trim();
+        return raw ? raw.split("|").map((s) => s.trim()).filter(Boolean) : [];
+      })(),
       memory_note: (document.getElementById("mwFNote")?.value || "").trim(),
       scenes: (document.getElementById("mwFScenes")?.value || "").trim(),
       editions: (function () {
@@ -51570,6 +51731,364 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     }, 60);
   };
 
+  // ---- Person / Band / Cast Portrait Auto-Fetch & Cache Engine ----
+  const mwPersonPhotoAttempted = new Set();
+  const mwPersonBatchState = { running: false, cancel: false, kind: "", done: 0, total: 0, matched: 0, current: "" };
+
+  function ensurePersonProfiles() {
+    if (typeof DB === "undefined" || !DB) return {};
+    if (!DB.person_profiles || typeof DB.person_profiles !== "object" || Array.isArray(DB.person_profiles)) {
+      DB.person_profiles = {};
+    }
+    return DB.person_profiles;
+  }
+
+  function mwGetPersonProfile(name) {
+    const map = ensurePersonProfiles();
+    return map[String(name || "").trim()] || null;
+  }
+
+  function mwGetPersonPhoto(name) {
+    const p = mwGetPersonProfile(name);
+    return (p && p.photo_url) ? String(p.photo_url) : "";
+  }
+
+  function mwSetPersonPhoto(name, url, source, silent) {
+    const k = String(name || "").trim();
+    if (!k) return;
+    const map = ensurePersonProfiles();
+    if (!url) {
+      delete map[k];
+    } else {
+      map[k] = {
+        photo_url: String(url).trim(),
+        source: source || "Manual",
+        updated_at: new Date().toISOString().slice(0, 10)
+      };
+    }
+    if (silent) {
+      if (typeof saveDB === "function") saveDB();
+    } else {
+      mwSave(url ? `已更新「${k}」人物肖像` : `已清除「${k}」人物肖像`);
+    }
+  }
+
+  function mwGetSearchTermsForPerson(name) {
+    const raw = String(name || "").trim();
+    const out = [raw];
+    // Strip parenthetical sub-name e.g. "ヨルシカ (Yorushika)" -> add both parts
+    const m = raw.match(/^(.+?)\s*[（(]([^）)]+)[）)]$/);
+    if (m) {
+      if (m[1].trim()) out.push(m[1].trim());
+      if (m[2].trim()) out.push(m[2].trim());
+    }
+    // Pull canonical aliases (JP/EN variants) from MW_SINGER_ALIAS_MAP
+    Object.keys(MW_SINGER_ALIAS_MAP).forEach((alias) => {
+      if (MW_SINGER_ALIAS_MAP[alias] === raw && alias.length >= 2) {
+        out.push(alias);
+      }
+    });
+    const seen = new Set();
+    return out.filter((x) => {
+      const k = x.toLowerCase();
+      if (!k || seen.has(k)) return false;
+      seen.add(k);
+      return true;
+    }).slice(0, 4);
+  }
+
+  function mwFetchDeezerArtistPhotos(term) {
+    return new Promise((resolve) => {
+      if (!term || typeof document === "undefined" || !document.head) { resolve([]); return; }
+      const cbName = "__mwDzCb_" + Date.now() + "_" + Math.floor(Math.random() * 100000);
+      let done = false;
+      const script = document.createElement("script");
+      const cleanup = () => {
+        if (done) return;
+        done = true;
+        try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+        try { if (script && script.parentNode) script.parentNode.removeChild(script); } catch (e) {}
+      };
+      const timer = setTimeout(() => { cleanup(); resolve([]); }, 5000);
+      window[cbName] = function (resp) {
+        clearTimeout(timer);
+        cleanup();
+        const list = (resp && Array.isArray(resp.data)) ? resp.data : [];
+        const out = list
+          .filter((a) => a && (a.picture_xl || a.picture_big || a.picture_medium))
+          .map((a) => ({
+            url: a.picture_xl || a.picture_big || a.picture_medium,
+            source: "Deezer",
+            label: a.name || term
+          }))
+          .filter((c) => c.url && !/\/images\/artist\/\/|default_artist/i.test(c.url));
+        resolve(out.slice(0, 4));
+      };
+      script.onerror = function () {
+        clearTimeout(timer);
+        cleanup();
+        resolve([]);
+      };
+      script.src = `https://api.deezer.com/search/artist?q=${encodeURIComponent(term)}&limit=5&output=jsonp&callback=${cbName}`;
+      document.head.appendChild(script);
+    });
+  }
+
+  async function mwFetchWikiPersonPhotos(term, lang) {
+    if (!term) return [];
+    const url = `https://${lang}.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(term)}&gsrlimit=4&prop=pageimages&piprop=thumbnail&pithumbsize=500&format=json&origin=*`;
+    const data = await mwFetchJson(url, 5500);
+    const pages = data && data.query && data.query.pages ? Object.values(data.query.pages) : [];
+    pages.sort((a, b) => (a.index || 99) - (b.index || 99));
+    return pages
+      .filter((p) => p && p.thumbnail && p.thumbnail.source)
+      .map((p) => ({
+        url: p.thumbnail.source,
+        source: `Wiki(${lang})`,
+        label: p.title || term
+      }))
+      .filter((c) => !/\.svg(\?|$)|flag_of|commons-logo|disambig|question_book|no_image/i.test(c.url))
+      .slice(0, 3);
+  }
+
+  async function mwFetchAniListStaffPhotos(term) {
+    if (!term) return [];
+    const gql = `query ($q: String) { Page(page: 1, perPage: 4) { staff(search: $q) { name { full native } image { large medium } } } }`;
+    const data = await mwFetchJson("https://graphql.anilist.co", 5500, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify({ query: gql, variables: { q: term } })
+    });
+    const list = data && data.data && data.data.Page && Array.isArray(data.data.Page.staff) ? data.data.Page.staff : [];
+    return list
+      .filter((s) => s && s.image && (s.image.large || s.image.medium) && !/default\.jpg/i.test(s.image.large || s.image.medium))
+      .map((s) => ({
+        url: s.image.large || s.image.medium,
+        source: "AniList",
+        label: (s.name && (s.name.native || s.name.full)) || term
+      }))
+      .slice(0, 3);
+  }
+
+  async function mwFetchTvMazePersonPhotos(term) {
+    if (!term) return [];
+    const data = await mwFetchJson(`https://api.tvmaze.com/search/people?q=${encodeURIComponent(term)}`, 5000);
+    if (!Array.isArray(data)) return [];
+    return data
+      .filter((x) => x && x.person && x.person.image && (x.person.image.original || x.person.image.medium))
+      .map((x) => ({
+        url: x.person.image.original || x.person.image.medium,
+        source: "TVMaze",
+        label: x.person.name || term
+      }))
+      .slice(0, 3);
+  }
+
+  async function mwFetchPersonPhotoCandidates(name, role, stopOnFirst) {
+    const terms = mwGetSearchTermsForPerson(name);
+    const primary = terms[0] || name;
+    const altTerm = terms.find((t) => /^[a-z0-9\s.'&-]+$/i.test(t)) || terms[1] || primary;
+    const results = [];
+    const seen = new Set();
+    const pushAll = (arr) => {
+      (arr || []).forEach((item) => {
+        if (!item || !item.url || seen.has(item.url)) return;
+        seen.add(item.url);
+        results.push(item);
+      });
+    };
+
+    const isCastOnly = role === "cast";
+    if (!isCastOnly) {
+      // Singer / Band priority: Deezer -> Wiki(zh) -> Wiki(ja) -> Wiki(en) -> AniList
+      pushAll(await mwFetchDeezerArtistPhotos(altTerm));
+      if (stopOnFirst && results.length) return results;
+      if (primary !== altTerm) {
+        pushAll(await mwFetchDeezerArtistPhotos(primary));
+        if (stopOnFirst && results.length) return results;
+      }
+      pushAll(await mwFetchWikiPersonPhotos(primary, "zh"));
+      if (stopOnFirst && results.length) return results;
+      pushAll(await mwFetchWikiPersonPhotos(primary, "ja"));
+      if (stopOnFirst && results.length) return results;
+      pushAll(await mwFetchWikiPersonPhotos(altTerm, "en"));
+      if (stopOnFirst && results.length) return results;
+      pushAll(await mwFetchAniListStaffPhotos(altTerm));
+    } else {
+      // Cast priority: Wiki(zh) -> Wiki(ja) -> Wiki(ko) -> Wiki(en) -> TVMaze
+      pushAll(await mwFetchWikiPersonPhotos(primary, "zh"));
+      if (stopOnFirst && results.length) return results;
+      pushAll(await mwFetchWikiPersonPhotos(primary, "ja"));
+      if (stopOnFirst && results.length) return results;
+      pushAll(await mwFetchWikiPersonPhotos(primary, "ko"));
+      if (stopOnFirst && results.length) return results;
+      pushAll(await mwFetchWikiPersonPhotos(altTerm, "en"));
+      if (stopOnFirst && results.length) return results;
+      pushAll(await mwFetchTvMazePersonPhotos(altTerm));
+    }
+    return results.slice(0, 8);
+  }
+
+  async function mwAutoFetchPersonPhoto(name, role) {
+    mwPersonPhotoAttempted.add(name);
+    try {
+      const cands = await mwFetchPersonPhotoCandidates(name, role, true);
+      if (cands.length > 0) {
+        mwSetPersonPhoto(name, cands[0].url, cands[0].source, true);
+      }
+    } catch (e) {}
+    if (mwPersonModalState && mwPersonModalState.name === name) {
+      mwPersonModalState.photoLoading = false;
+      renderPersonModalContent();
+    }
+    if (mwFacetDrawer) window.renderMediaWorksModule();
+  }
+
+  window.mwOpenPersonPhotoPicker = function (role, name) {
+    if (!mwPersonModalState || mwPersonModalState.name !== name) return;
+    mwPersonModalState.pickerOpen = true;
+    mwPersonModalState.pickerQuery = mwPersonModalState.pickerQuery || name;
+    renderPersonModalContent();
+    window.mwSearchPersonPhotoInModal(role, name);
+  };
+
+  window.mwClosePersonPhotoPicker = function () {
+    if (!mwPersonModalState) return;
+    mwPersonModalState.pickerOpen = false;
+    renderPersonModalContent();
+  };
+
+  window.mwSearchPersonPhotoInModal = async function (role, name) {
+    if (!mwPersonModalState || mwPersonModalState.name !== name) return;
+    const inp = document.getElementById("mwPersonPhotoQ");
+    const q = (inp ? inp.value : (mwPersonModalState.pickerQuery || name)).trim() || name;
+    mwPersonModalState.pickerQuery = q;
+    mwPersonModalState.pickerLoading = true;
+    renderPersonModalContent();
+    let cands = [];
+    try {
+      cands = await mwFetchPersonPhotoCandidates(q, role, false);
+    } catch (e) {}
+    if (mwPersonModalState && mwPersonModalState.name === name) {
+      mwPersonModalState.pickerLoading = false;
+      mwPersonModalState.pickerCandidates = cands;
+      renderPersonModalContent();
+    }
+  };
+
+  window.mwPickPersonPhoto = function (name, url, source) {
+    mwSetPersonPhoto(name, url, source || "Web", false);
+    if (mwPersonModalState && mwPersonModalState.name === name) {
+      mwPersonModalState.pickerOpen = false;
+      renderPersonModalContent();
+    }
+    window.renderMediaWorksModule();
+  };
+
+  window.mwPromptPersonPhotoUrl = function (name) {
+    const cur = mwGetPersonPhoto(name);
+    const val = prompt(`输入「${name}」的图片链接 (https://...)：`, cur || "");
+    if (val === null) return;
+    const url = val.trim();
+    if (!url) return;
+    mwSetPersonPhoto(name, url, "URL", false);
+    if (mwPersonModalState && mwPersonModalState.name === name) renderPersonModalContent();
+    window.renderMediaWorksModule();
+  };
+
+  window.mwClearPersonPhoto = function (name) {
+    mwSetPersonPhoto(name, "", "", false);
+    mwPersonPhotoAttempted.add(name);
+    if (mwPersonModalState && mwPersonModalState.name === name) renderPersonModalContent();
+    window.renderMediaWorksModule();
+  };
+
+  window.mwHandlePersonPhotoFile = function (ev, name) {
+    const file = ev && ev.target && ev.target.files && ev.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function (e) {
+      const img = new Image();
+      img.onload = function () {
+        const maxSide = 320;
+        const scale = Math.min(1, maxSide / Math.max(img.width || 1, img.height || 1));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(img.width * scale));
+        canvas.height = Math.max(1, Math.round(img.height * scale));
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        const dataUrl = canvas.toDataURL("image/jpeg", 0.84);
+        mwSetPersonPhoto(name, dataUrl, "Upload", false);
+        if (mwPersonModalState && mwPersonModalState.name === name) renderPersonModalContent();
+        window.renderMediaWorksModule();
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  };
+
+  window.mwCancelPersonBatchFetch = function () {
+    mwPersonBatchState.cancel = true;
+  };
+
+  window.mwBatchFetchPersonPhotos = async function (kind) {
+    if (mwPersonBatchState.running) return;
+    const works = buildUnifiedWorks();
+    const counts = {};
+    works.forEach((w) => {
+      const arr = kind === "cast" ? (w._cast || []) : (w._singers || []);
+      arr.forEach((p) => { counts[p] = (counts[p] || 0) + 1; });
+    });
+    const targets = Object.entries(counts)
+      .sort((a, b) => b[1] - a[1])
+      .map(([n]) => n)
+      .filter((n) => !mwGetPersonPhoto(n))
+      .slice(0, 30);
+
+    if (!targets.length) {
+      if (typeof showToast === "function") showToast(`热门${kind === "cast" ? "主演" : "歌手"}头像均已补全`);
+      return;
+    }
+
+    mwPersonBatchState.running = true;
+    mwPersonBatchState.cancel = false;
+    mwPersonBatchState.kind = kind;
+    mwPersonBatchState.done = 0;
+    mwPersonBatchState.total = targets.length;
+    mwPersonBatchState.matched = 0;
+    mwPersonBatchState.current = targets[0];
+    window.renderMediaWorksModule();
+
+    let unsaved = 0;
+    for (let i = 0; i < targets.length; i++) {
+      if (mwPersonBatchState.cancel) break;
+      const personName = targets[i];
+      mwPersonBatchState.current = personName;
+      window.renderMediaWorksModule();
+      try {
+        const cands = await mwFetchPersonPhotoCandidates(personName, kind, true);
+        if (cands.length > 0) {
+          mwSetPersonPhoto(personName, cands[0].url, cands[0].source, true);
+          mwPersonBatchState.matched++;
+          unsaved++;
+        }
+      } catch (e) {}
+      mwPersonBatchState.done = i + 1;
+      if (unsaved >= 5) {
+        if (typeof saveDB === "function") saveDB();
+        unsaved = 0;
+      }
+      await new Promise((r) => setTimeout(r, 320));
+    }
+
+    const hit = mwPersonBatchState.matched;
+    const done = mwPersonBatchState.done;
+    mwPersonBatchState.running = false;
+    mwPersonBatchState.cancel = false;
+    mwSave(`人物头像补全完成：扫描 ${done} 位，新增命中 ${hit} 位`);
+    window.renderMediaWorksModule();
+  };
+
   function mwCollectPersonDossier(name) {
     const works = buildUnifiedWorks();
     const aliases = mwGetPersonAliases(name);
@@ -51677,14 +52196,41 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     const safeName = mwJsArg(name);
     const filterRole = (activeTab === "cast" || (!d.isSinger && d.isCast)) ? "cast" : "singer";
 
+    const prof = mwGetPersonProfile(name);
+    const photoUrl = prof ? prof.photo_url : "";
+    const photoSrc = prof ? (prof.source || "") : "";
+    const isScanning = Boolean(mwPersonModalState && mwPersonModalState.photoLoading);
+    const pickerOpen = Boolean(mwPersonModalState && mwPersonModalState.pickerOpen);
+    const pickerCands = (mwPersonModalState && Array.isArray(mwPersonModalState.pickerCandidates)) ? mwPersonModalState.pickerCandidates : [];
+    const pickerBusy = Boolean(mwPersonModalState && mwPersonModalState.pickerLoading);
+    const pickerQ = (mwPersonModalState && mwPersonModalState.pickerQuery !== undefined) ? mwPersonModalState.pickerQuery : name;
+    const avaRoleCls = d.isDual ? "is-dual" : (d.isCast && !d.isSinger ? "is-cast" : "");
+    const monogram = String(name || "?").trim().slice(0, 2);
+
     body.innerHTML = `
       <div class="mw-modal-hd">
-        <div>
-          <div class="mw-modal-title">PERSON_DOSSIER // ${mwEsc(name)}</div>
-          <div class="mw-person-hd-badges">
-            ${d.isSinger ? `<span class="mw-pbadge singer">SINGER // 歌手·配乐</span>` : ""}
-            ${d.isCast ? `<span class="mw-pbadge cast">CAST // 主演</span>` : ""}
-            ${d.isDual ? `<span class="mw-pbadge dual">DUAL-ROLE // 演而优则唱</span>` : ""}
+        <div class="mw-person-hd-main">
+          <div class="mw-person-ava-box ${avaRoleCls}" onclick="mwOpenPersonPhotoPicker('${filterRole}','${safeName}')" title="点击更换 / 搜索人物肖像">
+            ${photoUrl
+              ? `<img src="${mwEsc(photoUrl)}" alt="${mwEsc(name)}" referrerpolicy="no-referrer" onerror="this.style.display='none'">`
+              : `<div class="mw-person-ava-ph">${mwEsc(monogram)}</div>`
+            }
+            ${isScanning ? `<div class="mw-person-ava-scan">SCANNING<br>PORTRAIT...</div>` : ""}
+            ${photoUrl && photoSrc ? `<span class="mw-person-ava-src">${mwEsc(photoSrc)}</span>` : ""}
+          </div>
+          <div style="min-width:0;">
+            <div class="mw-modal-title">PERSON_DOSSIER // ${mwEsc(name)}</div>
+            <div class="mw-person-hd-badges">
+              ${d.isSinger ? `<span class="mw-pbadge singer">SINGER // 歌手·配乐</span>` : ""}
+              ${d.isCast ? `<span class="mw-pbadge cast">CAST // 主演</span>` : ""}
+              ${d.isDual ? `<span class="mw-pbadge dual">DUAL-ROLE // 演而优则唱</span>` : ""}
+            </div>
+            <div class="mw-person-ava-tools">
+              <button type="button" class="mw-ava-tool-btn" onclick="mwOpenPersonPhotoPicker('${filterRole}','${safeName}')">${photoUrl ? "换一张 / 搜图" : "联网抓图"}</button>
+              <label class="mw-ava-tool-btn" style="cursor:pointer;">上传照片<input type="file" accept="image/*" style="display:none" onchange="mwHandlePersonPhotoFile(event,'${safeName}')"></label>
+              <button type="button" class="mw-ava-tool-btn" onclick="mwPromptPersonPhotoUrl('${safeName}')">粘贴链接</button>
+              ${photoUrl ? `<button type="button" class="mw-ava-tool-btn" style="color:#ff6b81;" onclick="mwClearPersonPhoto('${safeName}')">清除</button>` : ""}
+            </div>
           </div>
         </div>
         <div class="mw-modal-hd-actions">
@@ -51692,6 +52238,27 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
           <button type="button" class="btn btn-sm" onclick="mwClosePersonModal()">ESC 关闭</button>
         </div>
       </div>
+
+      ${pickerOpen ? `
+        <div class="mw-person-picker">
+          <div class="mw-person-picker-bar">
+            <input id="mwPersonPhotoQ" class="mw-person-picker-inp" type="text" value="${mwEsc(pickerQ)}" placeholder="输入中文/英文/日文原名搜图（如 Hikaru Utada、Takuya Kimura）..." onkeydown="if(event.key==='Enter')mwSearchPersonPhotoInModal('${filterRole}','${safeName}')">
+            <button type="button" class="btn btn-sm btn-cyan" onclick="mwSearchPersonPhotoInModal('${filterRole}','${safeName}')">${pickerBusy ? "检索中..." : "多源搜图"}</button>
+            <button type="button" class="btn btn-sm" onclick="mwClosePersonPhotoPicker()">收起</button>
+          </div>
+          ${pickerBusy
+            ? `<div style="font-family:var(--font-hud);font-size:11px;color:var(--cyan);padding:8px 0;">QUERYING DEEZER / WIKIPEDIA / ANILIST / TVMAZE...</div>`
+            : (pickerCands.length
+              ? `<div class="mw-person-picker-grid">${pickerCands.map((c) => `
+                  <button type="button" class="mw-person-cand" onclick="mwPickPersonPhoto('${safeName}','${mwJsArg(c.url)}','${mwJsArg(c.source)}')">
+                    <img src="${mwEsc(c.url)}" alt="${mwEsc(c.label)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentElement.style.display='none'">
+                    <div class="mw-person-cand-lbl" title="${mwEsc(c.label)}">${mwEsc(c.source)} · ${mwEsc(c.label)}</div>
+                  </button>`).join("")}</div>`
+              : `<div style="font-size:11.5px;color:var(--text-dim);padding:4px 0;">未匹配到候选图，可尝试输入英文/日文原名重新搜图，或直接点击「上传照片 / 粘贴链接」。</div>`
+            )
+          }
+        </div>
+      ` : ""}
 
       <div class="mw-person-kpis">
         <div class="mw-person-kpi">
@@ -51821,8 +52388,23 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
 
   window.mwOpenPersonModal = function (role, name) {
     ensureModals();
-    mwPersonModalState = { role: role || "singer", name: String(name || "").trim(), tab: "all" };
+    const cleanName = String(name || "").trim();
+    const hasPhoto = Boolean(mwGetPersonPhoto(cleanName));
+    const shouldAuto = !hasPhoto && cleanName && !mwPersonPhotoAttempted.has(cleanName);
+    mwPersonModalState = {
+      role: role || "singer",
+      name: cleanName,
+      tab: "all",
+      photoLoading: shouldAuto,
+      pickerOpen: false,
+      pickerLoading: false,
+      pickerQuery: cleanName,
+      pickerCandidates: []
+    };
     renderPersonModalContent();
+    if (shouldAuto) {
+      mwAutoFetchPersonPhoto(cleanName, role || "singer");
+    }
     const el = document.getElementById("mwPersonModal");
     if (el) {
       const box = el.querySelector(".mw-modal");
@@ -51860,6 +52442,101 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     }
     window.renderMediaWorksModule();
     mwToast(`已按${role === "cast" ? "主演" : "歌手"}筛选：${name}`);
+  };
+
+  window.mwToggleEditMoodChip = function (btn) {
+    if (!btn) return;
+    btn.classList.toggle("is-on");
+    const picker = document.getElementById("mwFMoodsPicker");
+    const inp = document.getElementById("mwFMoods");
+    if (picker && inp) {
+      const selected = [];
+      picker.querySelectorAll(".mw-edit-mchip.is-on").forEach((el) => {
+        const k = el.getAttribute("data-mood");
+        if (k) selected.push(k);
+      });
+      inp.value = selected.join("|");
+    }
+  };
+
+  window.mwResetEditMoods = function () {
+    const inp = document.getElementById("mwFMoods");
+    if (inp) inp.value = "";
+    const works = buildUnifiedWorks();
+    const w = mwEditingId ? works.find((x) => x.id === mwEditingId) : null;
+    const autoMoods = w ? getWorkMoodsAuto(w) : [];
+    const picker = document.getElementById("mwFMoodsPicker");
+    if (picker) {
+      picker.querySelectorAll(".mw-edit-mchip").forEach((el) => {
+        const k = el.getAttribute("data-mood") || "";
+        el.classList.toggle("is-on", autoMoods.includes(k));
+      });
+    }
+    if (typeof showToast === "function") showToast("已切换为自动语义识别（保存后生效）");
+  };
+
+  window.mwApplyMoodFromDetail = function (moodKey) {
+    window.mwCloseDetailModal();
+    mwMoodFilter = moodKey || "ALL";
+    window.renderMediaWorksModule();
+  };
+
+  window.mwSendMoodToStudio = function (moodKey) {
+    const works = buildUnifiedWorks().filter((w) => getWorkMoods(w).includes(moodKey));
+    if (!works.length) {
+      if (typeof showToast === "function") showToast("当前主题下暂无可排轨作品");
+      return;
+    }
+    const seen = new Set();
+    const items = [];
+    // First pass: take top 2 representative tracks per work for balanced curation
+    works.forEach((w) => {
+      let taken = 0;
+      (w._reclist || []).forEach((t) => {
+        if (taken >= 2 || items.length >= 24) return;
+        const sig = `${mwNorm(t.title)}|${mwNorm(t.artist)}`;
+        if (seen.has(sig)) return;
+        seen.add(sig);
+        items.push({ t, w });
+        taken++;
+      });
+    });
+    if (!items.length) {
+      if (typeof showToast === "function") showToast("当前主题作品下暂无关联曲目");
+      return;
+    }
+    if (!Array.isArray(DB.recording_sessions)) DB.recording_sessions = [];
+    let maxN = 0;
+    DB.recording_sessions.forEach((s) => {
+      const m = String(s.id || "").match(/^REC-(\d+)$/i);
+      if (m) maxN = Math.max(maxN, parseInt(m[1], 10));
+    });
+    const newId = "REC-" + String(maxN + 1).padStart(3, "0");
+    const half = Math.ceil(items.length / 2);
+    const tracks = items.map(({ t, w }, i) => ({
+      side: i < half ? "A" : "B",
+      track_no: i < half ? i + 1 : i - half + 1,
+      title: t.title || "",
+      artist: t.artist || "",
+      duration: t.duration || "04:00",
+      source: t.source_album || w.title || "",
+      notes: [w.title, t.work_role, t.notes].filter(Boolean).join(" · ")
+    }));
+    DB.recording_sessions.unshift({
+      id: newId,
+      title: `《${moodKey}》书店主题母带企划`,
+      status: "选曲规划中",
+      media_type: "Cassette",
+      media_spec: "90min 铬带 / MD 80min",
+      recorder_device: "",
+      source_device: "",
+      mood_tags: [moodKey, `${works.length}部影视`, `${items.length}首`].join(", "),
+      notes: `由影视作品库当代策展标签「${moodKey}」一键生成（精选自 ${works.length} 部关联作品）`,
+      tracks,
+      created_at: new Date().toISOString().slice(0, 10)
+    });
+    mwSave(`已为「${moodKey}」创建书店主题母带企划 ${newId}（精选 ${tracks.length} 首）`);
+    if (typeof switchTab === "function") switchTab("recording");
   };
 
   window.mwSendPersonToStudio = function (mode, name) {
