@@ -43317,8 +43317,15 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
   let mwDecadeFilter = "ALL";
   let mwAssetFilter = "ALL";
   let mwCreatorFilter = "ALL";
+  let mwSingerFilter = "ALL";
+  let mwCastFilter = "ALL";
+  let mwSingerSearch = "";
+  let mwCastSearch = "";
+  let mwSingerExpanded = false;
+  let mwCastExpanded = false;
+  let mwPersonModalState = null; // { role: 'singer'|'cast', name: string, tab: 'all'|'singer'|'cast' }
   let mwSortBy = "default"; // default | tracks | year_desc | year_asc | title
-  let mwFacetDrawer = ""; // "" | "mood" | "decade" | "asset" | "creator"
+  let mwFacetDrawer = ""; // "" | "all"
   let mwQuery = "";
   let mwViewMode = "grid"; // grid | table | hot
   let mwMobFilterOpen = false;
@@ -43333,11 +43340,423 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     { key: "怀旧青春", re: /怀旧|青春|1988|90 年代|90s|80s|昭和|初恋|回忆|长假|毕业|盛夏|胡同|雪夜|夏末/i }
   ];
 
-  const MW_CREATOR_LIST = [
-    "宫崎骏", "久石让", "大友克洋", "今敏", "平沢进", "细田守", "押井守", "川井宪次",
-    "新海诚", "RADWIMPS", "渡边信一郎", "菅野洋子", "牛尾宪辅", "山下达郎", "宇多田光",
-    "Aimer", "Eve", "Vaundy", "キタニタツヤ", "Ado", "高木正胜", "蚂蚁", "Creepy Nuts"
+  // Canonical Singer / Musician Alias Normalization (merges CN / JP / KR / EN variants)
+  const MW_SINGER_ALIAS_MAP = {
+    "宇多田ヒカル": "宇多田光", "hikaru utada": "宇多田光", "宇多田光 (hikaru utada)": "宇多田光",
+    "米津玄師": "米津玄师", "kenshi yonezu": "米津玄师",
+    "平沢進": "平沢进", "susumu hirasawa": "平沢进", "平沢进 (susumu hirasawa)": "平沢进",
+    "久石譲": "久石让", "joe hisaishi": "久石让", "久石让 (joe hisaishi)": "久石让",
+    "菅野よう子": "菅野洋子", "yoko kanno": "菅野洋子", "菅野洋子 (yoko kanno)": "菅野洋子", "seatbelts (菅野洋子)": "菅野洋子", "seatbelts": "菅野洋子",
+    "川井宪次 (kenji kawai)": "川井宪次", "kenji kawai": "川井宪次", "川井憲次": "川井宪次",
+    "澤野弘之": "泽野弘之", "hiroyuki sawano": "泽野弘之", "sawanohiroyuki[nzk]": "泽野弘之",
+    "牛尾憲輔": "牛尾宪辅", "kensuke ushio": "牛尾宪辅", "牛尾宪辅 (kensuke ushio)": "牛尾宪辅",
+    "山下達郎": "山下达郎", "tatsuro yamashita": "山下达郎", "山下达郎 (tatsuro yamashita)": "山下达郎",
+    "スピッツ": "Spitz", "spitz": "Spitz",
+    "浜崎あゆみ": "滨崎步", "ayumi hamasaki": "滨崎步",
+    "平井 堅": "平井坚", "平井堅": "平井坚", "ken hirai": "平井坚",
+    "柴咲コウ": "柴咲幸", "柴崎幸": "柴咲幸", "kou shibasaki": "柴咲幸", "koh+": "KOH+",
+    "藤井 風": "藤井风", "藤井風": "藤井风", "fujii kaze": "藤井风",
+    "ヨルシカ": "ヨルシカ (Yorushika)", "yorushika": "ヨルシカ (Yorushika)", "suis from ヨルシカ": "ヨルシカ (Yorushika)",
+    "キタニタツヤ (tatsuya kitani)": "キタニタツヤ", "tatsuya kitani": "キタニタツヤ",
+    "羊文学 (hitsujibungaku)": "羊文学", "hitsujibungaku": "羊文学",
+    "あいみょん": "Aimyon", "aimyon": "Aimyon",
+    "奥華子": "奥华子", "hanako oku": "奥华子", "奥华子 (hanako oku)": "奥华子",
+    "高橋洋子": "高桥洋子", "yoko takahashi": "高桥洋子", "高桥洋子 (yoko takahashi)": "高桥洋子",
+    "荒井由実": "松任谷由实", "荒井由实": "松任谷由实", "荒井由实 (yumi arai)": "松任谷由实", "yumi arai": "松任谷由实",
+    "艺能山城组 (geinoh yamashirogumi)": "艺能山城组", "geinoh yamashirogumi": "艺能山城组",
+    "jung jae il": "郑在日", "jung jae-il": "郑在日", "郑在日 (jung jae-il)": "郑在日", "정재일": "郑在日",
+    "ohhyuk": "吴赫", "oh hyuk": "吴赫", "吴赫 (ohhyuk)": "吴赫", "hyukoh": "吴赫",
+    "jung hae in": "丁海寅", "丁海寅": "丁海寅",
+    "suzy": "裴秀智", "秀智": "裴秀智", "bae suzy": "裴秀智",
+    "jeong eun ji": "郑恩地", "eunji": "郑恩地",
+    "lee sun bin": "李先彬",
+    "ha sung woon": "河成云", "河成云 (ha sung woon)": "河成云",
+    "taeyeon": "太妍", "太妍 (taeyeon)": "太妍",
+    "yerin baek": "白艺潾", "baek yerin": "白艺潾",
+    "cha ji yeon": "车智妍",
+    "ha hyun woo": "河铉雨",
+    "kim feel": "金必", "金必 (kim feel)": "金必",
+    "lee juck": "李笛", "李笛 (lee juck)": "李笛",
+    "park bo ram": "朴宝蓝", "朴宝蓝 (park bo ram)": "朴宝蓝",
+    "jung seung hwan": "郑承焕",
+    "sung si kyung": "成始璄",
+    "kwon jin ah": "权珍雅",
+    "xueran chen": "陈雪燃",
+    "jinyoung": "朴珍荣",
+    "takanori nishikawa": "西川贵教", "西川貴教": "西川贵教",
+    "日向敏文 (toshifumi hinata)": "日向敏文", "toshifumi hinata": "日向敏文",
+    "cagnet (日向大介)": "日向大介 (CAGNET)", "cagnet": "日向大介 (CAGNET)",
+    "cho young-wuk": "曹永沃", "曹永沃 (cho young-wuk)": "曹永沃",
+    "dalpalan (달파란)": "Dalpalan", "dalpalan": "Dalpalan",
+    "shigeru umebayashi (梅林茂)": "梅林茂", "shigeru umebayashi": "梅林茂",
+    "doko (도코)": "DOKO", "郑仁 (jung in)": "郑仁", "雄山 (woongsan)": "雄山",
+    "金玟硕 (melomance)": "金玟硕 (MeloMance)", "金珉硕": "金玟硕 (MeloMance)",
+    "lucy (崔庠烨)": "LUCY",
+    "belle (中村佳穗)": "中村佳穗",
+    "ryo (supercell)": "supercell",
+    "bigbang": "BIGBANG",
+    "twenty one pilots": "Twenty One Pilots",
+    "lee mujin": "李茂珍",
+    "gummy": "Gummy",
+    "wendy": "WENDY",
+    "henry": "Henry",
+    "tearliner": "Tearliner",
+    "sunwoojunga": "鲜于贞娥",
+    "大黑摩季 (maki ohguro)": "大黑摩季",
+    "井上杏美 (azumi inoue)": "井上杏美",
+    "木村弓 (youmi kimura)": "木村弓",
+    "米良美一 (yoshikazu mera)": "米良美一",
+    "铃木庆一 (keiichi suzuki)": "铃木庆一", "鈴木慶一": "铃木庆一",
+    "沟口肇 (hajime mizoguchi)": "沟口肇",
+    "配岛邦明 (kuniaki haishima)": "配岛邦明",
+    "松本晃彦 (akihiko matsumoto)": "松本晃彦",
+    "久保田利伸 with naomi campbell": "久保田利伸",
+    "ゲイリー芦屋 (gary ashiya)": "ゲイリー芦屋",
+    "ザ・クロマニヨンズ (the cro-magnons)": "The Cro-Magnons",
+    "三代目 j soul brothers from exile tribe": "三代目 J Soul Brothers",
+    "carole & tuesday (nai br.xx & celeina ann)": "Carole & Tuesday",
+    "ビートたけし": "北野武",
+    "桑田佳祐": "桑田佳祐",
+    "高橋優": "高桥优",
+    "大貫妙子": "大贯妙子",
+    "鈴木常吉": "铃木常吉",
+    "小比類巻かほる": "小比类卷香穗留",
+    "bang yedam (方艺潭)": "方艺潭",
+    "seok matthew, park gun wook (zerobaseone)": "ZEROBASEONE",
+    "kang asol": "姜雅率",
+    "shin seung hun": "申升勋",
+    "lee sora": "Lee Sora"
+  };
+
+  const MW_SINGER_IGNORE_RE = /^(various artists|ost|ost 待补|original soundtrack|soundtrack|hyper knife ost|kpop demon hunters cast|tokyo joshi zukan|東京女子図鑑|netflix.*|disney\+.*|tvn|jtbc|sbs|mbc|kbs2?|tving|tbs|ntv|富士.*|欧美动作片|韩国传记电影|音乐总监.*)$/i;
+
+  const MW_PROTECTED_ARTISTS = [
+    "Car, the garden",
+    "Nick Cave & The Bad Seeds",
+    "Earth, Wind & Fire",
+    "Simon & Garfunkel",
+    "Carole & Tuesday (Nai Br.XX & Celeina Ann)",
+    "Carole & Tuesday",
+    "HUNTR/X",
+    "CHiCO with HoneyWorks",
+    "Mido and Falasol",
+    "Nai Br.XX & Celeina Ann",
+    "Tyler Bates & Joel J. Richard",
+    "Danny Bensi & Saunder Jurriaans",
+    "久保田利伸 with Naomi Campbell",
+    "Seok Matthew, Park Gun Wook (ZEROBASEONE)",
+    "millennium parade"
   ];
+
+  function mwNormalizeSingerName(raw) {
+    let s = String(raw || "").trim();
+    if (!s) return "";
+    s = s.replace(/^["'「《]+|["'」》]+$/g, "").trim();
+    // Strip CV / role annotations like "かぐや(cv.夏吉ゆうこ)"
+    s = s.replace(/\s*\(cv\.[^)]*\)/ig, "").trim();
+    if (!s || MW_SINGER_IGNORE_RE.test(s)) return "";
+    const low = s.toLowerCase();
+    if (MW_SINGER_ALIAS_MAP[low]) return MW_SINGER_ALIAS_MAP[low];
+    if (MW_SINGER_ALIAS_MAP[s]) return MW_SINGER_ALIAS_MAP[s];
+    // Try stripping trailing parenthetical English/alias if main part matches
+    const mPar = s.match(/^(.+?)\s*\(([^)]+)\)$/);
+    if (mPar) {
+      const mainPart = mPar[1].trim();
+      const subPart = mPar[2].trim();
+      if (MW_SINGER_ALIAS_MAP[mainPart.toLowerCase()]) return MW_SINGER_ALIAS_MAP[mainPart.toLowerCase()];
+      if (MW_SINGER_ALIAS_MAP[subPart.toLowerCase()]) return MW_SINGER_ALIAS_MAP[subPart.toLowerCase()];
+    }
+    return s;
+  }
+
+  function mwSplitArtistString(raw) {
+    const str = String(raw || "").trim();
+    if (!str) return [];
+    const low = str.toLowerCase();
+    if (MW_SINGER_ALIAS_MAP[low]) return [MW_SINGER_ALIAS_MAP[low]];
+    const found = [];
+    let rest = str;
+    MW_PROTECTED_ARTISTS.forEach((pa) => {
+      const idx = rest.toLowerCase().indexOf(pa.toLowerCase());
+      if (idx !== -1) {
+        const norm = mwNormalizeSingerName(pa);
+        if (norm) found.push(norm);
+        rest = (rest.slice(0, idx) + " | " + rest.slice(idx + pa.length)).trim();
+      }
+    });
+    const parts = rest
+      .split(/\s*(?:\||\/|×|\bfeat\.?\b|\bft\.?\b|\bwith\b|\s+&\s+|、|，|,)\s*/i)
+      .map((p) => mwNormalizeSingerName(p))
+      .filter(Boolean);
+    const out = [];
+    const seen = new Set();
+    found.concat(parts).forEach((name) => {
+      if (!seen.has(name)) { seen.add(name); out.push(name); }
+    });
+    return out;
+  }
+
+  function getWorkSingers(w) {
+    const out = [];
+    const seen = new Set();
+    (w._reclist || []).forEach((t) => {
+      mwSplitArtistString(t.artist || "").forEach((name) => {
+        if (!seen.has(name)) { seen.add(name); out.push(name); }
+      });
+    });
+    return out;
+  }
+
+  // Canonical Cast Normalization
+  const MW_CAST_ALIAS_MAP = {
+    "柴崎幸": "柴咲幸",
+    "瑛太": "永山瑛太",
+    "秀智": "裴秀智",
+    "李知恩 (IU)": "IU",
+    "李知恩": "IU",
+    "JISOO": "金智秀 (JISOO)",
+    "N.Flying 李承协": "李承协"
+  };
+
+  function mwNormalizeCastName(raw) {
+    let s = String(raw || "").trim();
+    if (!s) return "";
+    s = s.replace(/^(主演|共演|领衔|配音)\s*[:：]?\s*/g, "").trim();
+    s = s.replace(/(主演|共演|领衔|一人分饰.*)$/g, "").trim();
+    if (!s || s.length > 24) return "";
+    if (MW_CAST_ALIAS_MAP[s]) return MW_CAST_ALIAS_MAP[s];
+    return s;
+  }
+
+  // Curated Cast Seed for Live-Action Works (overridable by user's w.cast field)
+  const MW_CAST_SEED_BY_TITLE = {
+    "花样年华": ["梁朝伟", "张曼玉"],
+    "悠长假期": ["木村拓哉", "山口智子", "竹野内丰", "松隆子"],
+    "First Love 初恋": ["满岛光", "佐藤健"],
+    "沉默的舰队 北极海大海战": ["大泽隆夫", "上户彩", "玉木宏"],
+    "狂医魔徒": ["朴恩斌", "薛景求"],
+    "新乌托邦": ["朴正民", "金智秀 (JISOO)"],
+    "苦尽柑来遇到你": ["IU", "朴宝剑"],
+    "学习小组": ["黄旼炫"],
+    "我们的浪漫电影": ["崔宇植", "朴宝英"],
+    "请回答1988": ["李惠利", "朴宝剑", "柳俊烈", "高庚杓", "李东辉"],
+    "恋爱博士": ["秋英宇", "金素贤"],
+    "努力克服自卑的我们": ["具教焕", "高允贞"],
+    "冬日的什么呀，春日的什么呢": ["杉咲花"],
+    "弗里斯科之王": ["塞缪尔·杰克逊"],
+    "瑞草洞": ["李钟硕", "文佳煐"],
+    "大川端侦探社": ["小田切让", "石桥莲司", "小泉麻耶"],
+    "东京爱情故事": ["织田裕二", "铃木保奈美"],
+    "四重奏": ["松隆子", "满岛光", "高桥一生", "松田龙平"],
+    "浴血黑帮": ["基里安·墨菲"],
+    "气体人第一号": ["小栗旬", "苍井优"],
+    "鬼怪": ["孔刘", "金高银", "李栋旭", "刘仁娜"],
+    "小小姐们": ["金高银", "南志铉", "朴持厚"],
+    "后来的我们": ["具教焕", "文佳煐"],
+    "爱情怎么翻译": ["金宣虎", "高允贞"],
+    "爱情的理解": ["柳演锡", "文佳煐"],
+    "我的解放日志": ["李民基", "金智媛", "孙锡求", "李艾"],
+    "飞行旅行团": ["姜河那", "金英光", "车银优", "姜泳锡", "韩善伙"],
+    "我的大叔": ["李善均", "IU"],
+    "等待京道": ["朴叙俊", "元志安"],
+    "九尾狐传": ["李栋旭", "曹宝儿", "金汎"],
+    "梦响年代": ["宋慧乔", "孔刘"],
+    "恋爱充电中": ["金英光", "蔡秀彬"],
+    "百日谎言": ["金裕贞", "朴珍荣"],
+    "朝5晚9～帅气和尚爱上我～": ["石原里美", "山下智久"],
+    "明天，我要和昨天的你约会": ["福士苍汰", "小松菜奈"],
+    "跨越 8 年的新娘": ["佐藤健", "土屋太凤"],
+    "大恋爱～和忘记我的你": ["户田惠梨香", "室毅"],
+    "海的开始": ["目黑莲", "有村架纯"],
+    "行骗天下JP": ["长泽雅美", "东出昌大", "小日向文世"],
+    "恋爱可以持续到天长地久": ["上白石萌音", "佐藤健"],
+    "silent": ["川口春奈", "目黑莲"],
+    "青春无悔": ["萩原圣人", "木村拓哉"],
+    "西洋骨董洋果子店": ["泷泽秀明", "椎名桔平", "藤木直人", "阿部宽"],
+    "Orange Days": ["妻夫木聪", "柴咲幸"],
+    "14 岁的妈妈": ["志田未来", "三浦春马"],
+    "Code Blue 紧急救命": ["山下智久", "新垣结衣", "户田惠梨香"],
+    "信长协奏曲": ["小栗旬", "柴咲幸"],
+    "我想吃掉你的胰脏": ["滨边美波", "北村匠海"],
+    "求婚大作战": ["山下智久", "长泽雅美"],
+    "Love Alarm": ["金所泫", "郑家蓝", "宋江"],
+    "白线流": ["长濑智也", "酒井美纪"],
+    "蜂蜜与四叶草": ["樱井翔", "苍井优"],
+    "我与明星的99日": ["西岛秀俊", "金泰熙"],
+    "夏空": ["广濑铃"],
+    "Doctor-X 第7季": ["米仓凉子"],
+    "Billion×School": ["山田凉介"],
+    "狮子的藏身处": ["柳乐优弥", "坂东龙汰"],
+    "非自然死亡": ["石原里美", "井浦新", "洼田正孝"],
+    "MIU404": ["绫野刚", "星野源"],
+    "新·奥特曼": ["斋藤工", "长泽雅美", "西岛秀俊"],
+    "如虎添翼": ["伊藤沙莉"],
+    "最后的里程": ["满岛光", "冈田将生"],
+    "虹色病历簿": ["高畑充希", "井浦新", "北村匠海"],
+    "最喜欢的花": ["多部未华子", "松下洸平"],
+    "四月女友": ["佐藤健", "长泽雅美", "森七菜"],
+    "银翼杀手": ["哈里森·福特"],
+    "黑客帝国": ["基努·里维斯"],
+    "创：战纪": ["加内特·赫德兰", "杰夫·布里吉斯"],
+    "她": ["华金·菲尼克斯", "斯嘉丽·约翰逊"],
+    "银翼杀手 2049": ["瑞恩·高斯林", "哈里森·福特"],
+    "家族计划": ["裴斗娜", "柳承范", "白润植"],
+    "告白": ["松隆子", "冈田将生"],
+    "余命一年买男人": ["柴咲幸", "赤楚卫二"],
+    "最完美的离婚": ["永山瑛太", "尾野真千子", "真木阳子", "绫野刚"],
+    "20 世纪的少女": ["金裕贞", "边佑锡"],
+    "卷卷初恋": ["孔明", "申银秀"],
+    "机智医生生活": ["曹政奭", "柳演锡", "郑敬淏", "金大明", "田美都"],
+    "如蝶翩翩": ["朴仁焕", "宋江"],
+    "火花": ["菅田将晖", "桐谷健太"],
+    "倒数第二次恋爱": ["小泉今日子", "中井贵一"],
+    "坡道上的家": ["柴咲幸", "坂井真纪"],
+    "人间失格": ["小栗旬", "宫泽理惠", "泽尻英龙华"],
+    "大豆田永久子与三名前夫": ["松隆子", "松田龙平", "冈田将生", "角田晃广"],
+    "龙樱": ["阿部宽", "长谷川京子", "山下智久", "长泽雅美"],
+    "3年A班": ["菅田将晖", "永野芽郁"],
+    "人生删除事务所 dele": ["山田孝之", "菅田将晖"],
+    "中学圣日记": ["有村架纯", "冈田健史"],
+    "宽松世代又如何": ["冈田将生", "松坂桃李", "柳乐优弥"],
+    "逃避虽可耻但有用": ["新垣结衣", "星野源"],
+    "我存在的时间": ["三浦春马", "多部未华子"],
+    "胜者即是正义": ["堺雅人", "新垣结衣"],
+    "半泽直树": ["堺雅人", "上户彩", "香川照之"],
+    "神探伽利略": ["福山雅治", "柴咲幸"],
+    "海女 あまちゃん": ["能年玲奈", "小泉今日子"],
+    "我是大哥大": ["贺来贤人", "伊藤健太郎"],
+    "深夜食堂": ["小林薰"],
+    "我的事说来话长": ["生田斗真"],
+    "短剧开始啦": ["菅田将晖", "有村架纯", "仲野太贺", "神木隆之介"],
+    "律政英雄 HERO": ["木村拓哉", "松隆子"],
+    "麻辣教师": ["反町隆史", "松岛菜菜子"],
+    "同一屋檐下": ["江口洋介", "福山雅治", "酒井法子"],
+    "东京女子图鉴": ["水川麻美"],
+    "为了 N": ["荣仓奈奈", "洼田正孝", "贺来贤人", "小出惠介"],
+    "最后的朋友": ["长泽雅美", "上野树里", "永山瑛太", "锦户亮"],
+    "白夜行": ["山田孝之", "绫濑遥"],
+    "流星之绊": ["二宫和也", "锦户亮", "户田惠梨香"],
+    "野猪大改造": ["龟梨和也", "山下智久", "堀北真希"],
+    "掟上今日子的备忘录": ["新垣结衣", "冈田将生"],
+    "无法成为野兽的我们": ["新垣结衣", "松田龙平"],
+    "地狱占星师": ["户田惠梨香", "伊藤沙莉", "生田斗真"],
+    "小森林": ["桥本爱"],
+    "太阳的后裔": ["宋仲基", "宋慧乔"],
+    "铁拳教育": ["金武烈", "李星民", "秦基周"],
+    "柔美的细胞小将": ["金高银", "安普贤", "朴珍荣"],
+    "猎犬": ["禹棹奂", "李相二", "许峻豪"],
+    "亲爱的X": ["金裕贞", "金永大"],
+    "你和其余的一切": ["金高银", "朴智贤"],
+    "未知的首尔": ["朴宝英"],
+    "背着善宰跑": ["边佑锡", "金惠奫"],
+    "秘密森林": ["曹承佑", "裴斗娜"],
+    "浪漫体质": ["千玗嬉", "全余赟", "韩智恩", "安宰弘"],
+    "未生": ["任时完", "李星民", "姜素拉", "姜河那"],
+    "黑暗荣耀": ["宋慧乔", "李到晛"],
+    "阳光先生": ["李秉宪", "金泰梨"],
+    "啊！因为是男高，所以很幸福": ["李承协", "金宰铉"],
+    "我们的蓝调": ["李秉宪", "申敏儿", "车胜元", "韩志旼", "金宇彬"],
+    "那年，我们的夏天": ["崔宇植", "金多美"],
+    "Move to Heaven": ["李帝勋", "陈俊翔"],
+    "轮到你了": ["田中圭", "原田知世", "西野七濑"],
+    "擅长捉弄的高木同学（真人电影）": ["永野芽郁", "高桥文哉"],
+    "石油天王": ["比利·鲍伯·松顿"],
+    "玻璃之心": ["佐藤健", "町田启太", "志尊淳", "宫崎优", "菅田将晖"],
+    "沙滩小子": ["反町隆史", "竹野内丰", "广末凉子"],
+    "纸房子": ["乌苏拉·科尔维罗", "阿尔瓦罗·莫奇"],
+    "宁静海": ["孔刘", "裴斗娜", "李准"],
+    "自杀特工队": ["玛格特·罗比", "威尔·史密斯"],
+    "绝命毒师": ["布莱恩·科兰斯顿", "亚伦·保尔"],
+    "黄石": ["凯文·科斯特纳"],
+    "爱的迫降": ["玄彬", "孙艺珍"],
+    "寄生虫": ["宋康昊", "李善均", "崔宇植", "朴素丹"],
+    "去有风的地方": ["刘亦菲", "李现"],
+    "今夜，就算这份爱恋从世界上消失": ["道枝骏佑", "福本莉子"],
+    "余命一年的我，与可活半年的你相遇": ["永濑廉", "出口夏希"],
+    "在世界中心呼唤爱": ["大泽隆夫", "柴咲幸", "长泽雅美", "森山未来"],
+    "我是千寻": ["有村架纯"],
+    "浪客剑心 电影": ["佐藤健", "武井咲"],
+    "浅草小子": ["大泉洋", "柳乐优弥"],
+    "疯了！我的女友是女性主义者": ["永野芽郁", "木户大圣"],
+    "王者天下": ["山崎贤人", "吉泽亮", "长泽雅美"],
+    "愚者的身分": ["北村匠海", "林裕太", "绫野刚"],
+    "头号玩家（挑战者 1 号）": ["泰伊·谢里丹", "奥利维亚·库克"],
+    "杀神 JOHN WICK（疾速追杀 1–4）": ["基努·里维斯"],
+    "明星伙伴": ["赵震雄", "徐康俊", "李光洙", "朴正民"],
+    "坏爸爸": ["张赫", "孙汝恩", "申银秀"],
+    "超能路人甲": ["朴恩斌", "车银优", "崔大勋"],
+    "路基完": ["宋仲基", "崔圣恩"],
+    "终极博弈 THE MATCH": ["李秉宪", "刘亚仁"],
+    "妈妈朋友的儿子": ["丁海寅", "郑素敏"],
+    "经常请吃饭的漂亮姐姐": ["孙艺珍", "丁海寅"],
+    "当你沉睡时": ["李钟硕", "裴秀智", "丁海寅"],
+    "春夜": ["韩志旼", "丁海寅"],
+    "我的荒糖恋爱": ["丁海寅", "夏英"],
+    "柳烈的音乐专辑": ["金高银", "丁海寅"],
+    "D.P：逃兵追缉令": ["丁海寅", "具教焕"],
+    "罪蓝之路": ["孙锡求", "永山瑛太", "郑在咏"],
+    "鱿鱼游戏": ["李政宰"],
+    "黑钱胜地": ["杰森·贝特曼", "劳拉·琳妮"],
+    "无耻之徒": ["威廉·H·梅西", "埃米·罗森"],
+    "金装律师": ["盖布瑞·马赫特", "帕特里克·J·亚当斯"],
+    "金特务：本色回归": ["苏志燮", "崔大勋"],
+    "梦境 WONDERLAND": ["汤唯", "朴宝剑", "裴秀智", "郑裕美", "崔宇植", "孔刘"],
+    "挑情丑闻（桃情丑闻）": ["孙艺珍", "池昌旭", "林珍娜"],
+    "三十九": ["孙艺珍", "田美都", "金智贤"],
+    "我脑海中的橡皮擦": ["郑雨盛", "孙艺珍"],
+    "韩国制造": ["玄彬", "郑雨盛"],
+    "超异能族": ["柳承龙", "韩孝周", "赵寅成", "高允贞"],
+    "酒鬼都市女人们": ["李先彬", "韩善伙", "郑恩地", "崔始源"],
+    "协商的技术": ["李帝勋", "金大明", "成东镒"],
+    "三体（3体）": ["张鲁一", "于和伟"],
+    "模范出租车": ["李帝勋", "表艺珍"],
+    "内在美": ["徐玄振", "李民基"]
+  };
+
+  function getWorkCast(w) {
+    const out = [];
+    const seen = new Set();
+    const pushName = (raw) => {
+      const n = mwNormalizeCastName(raw);
+      if (n && !seen.has(n)) { seen.add(n); out.push(n); }
+    };
+    if (Array.isArray(w.cast) && w.cast.length) {
+      w.cast.forEach(pushName);
+      return out;
+    }
+    if (typeof w.cast === "string" && w.cast.trim()) {
+      w.cast.split(/[、,，\/·\n]+/).forEach(pushName);
+      if (out.length) return out;
+    }
+    const seed = MW_CAST_SEED_BY_TITLE[w.title];
+    if (Array.isArray(seed) && seed.length) {
+      seed.forEach(pushName);
+      return out;
+    }
+    // Auto-extract fallback for future live-action entries
+    if (mwIsAnimeType(w.work_type) || w.work_type === "游戏") return [];
+    const blob = `${w.director || ""} ${w.notes || ""} ${w.memory_note || ""} ${w.scenes || ""}`;
+    const m1 = blob.match(/主演\s*[:：]?\s*([^\s·。；;（(]+(?:\s*[\/、,，]\s*[^\s·。；;（(]+)*)/);
+    if (m1) m1[1].split(/[\/、,，]/).forEach(pushName);
+    const m2 = blob.match(/([一-龥A-Za-z·]{2,12}(?:[、,，\/][一-龥A-Za-z·]{2,12}){0,4})\s*主演/);
+    if (m2) m2[1].split(/[\/、,，]/).forEach(pushName);
+    return out;
+  }
+
+  function mwGetPersonAliases(name) {
+    const set = new Set([String(name || "").toLowerCase()]);
+    Object.keys(MW_SINGER_ALIAS_MAP).forEach((k) => {
+      if (MW_SINGER_ALIAS_MAP[k] === name) set.add(k.toLowerCase());
+    });
+    Object.keys(MW_CAST_ALIAS_MAP).forEach((k) => {
+      if (MW_CAST_ALIAS_MAP[k] === name) set.add(k.toLowerCase());
+    });
+    return Array.from(set).filter((x) => x.length >= 2);
+  }
+
+  function mwJsArg(s) {
+    return mwEsc(String(s || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'"));
+  }
 
   function getWorkMoods(w) {
     const blob = `${w.title || ""} ${w.alt_titles || ""} ${w.director || ""} ${w.memory_note || ""} ${w.physical_video || ""}`;
@@ -43361,9 +43780,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
   }
 
   function getWorkCreators(w) {
-    const trackArtists = (w._reclist || []).map((t) => t.artist || "").join(" ");
-    const blob = `${w.director || ""} ${trackArtists} ${w.memory_note || ""}`;
-    return MW_CREATOR_LIST.filter((c) => blob.includes(c));
+    return getWorkSingers(w);
   }
 
   function matchesAssetFilter(w, key) {
@@ -48239,6 +48656,11 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
       return String(a.title || "").localeCompare(String(b.title || ""), "zh-Hans-CN");
     });
 
+    unified.forEach((w) => {
+      w._singers = getWorkSingers(w);
+      w._cast = getWorkCast(w);
+    });
+
     return unified;
   }
 
@@ -48673,6 +49095,71 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
         .mw-pv-hud-links .mw-st-btn { height:30px; width:30px; }
         .mw-pv-hud-close { width:30px; height:30px; }
       }
+
+      /* Singer & Cast Interactive Tags + Person Dossier HUD */
+      .mw-facet-subbar { display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:4px; }
+      .mw-facet-mini-inp { height:24px; padding:0 8px; font-size:11px; background:rgba(0,0,0,0.45); border:1px solid rgba(0,240,255,0.28); color:var(--text); font-family:var(--font-hud); width:148px; border-radius:0; outline:none; }
+      .mw-facet-mini-inp:focus { border-color:var(--cyan); box-shadow:0 0 0 1px rgba(0,240,255,0.22); }
+      .mw-chip.is-cast { border-color:rgba(252,238,10,0.26); color:#d8d2a0; }
+      .mw-chip.is-cast:hover { border-color:var(--yellow); color:var(--yellow); }
+      .mw-chip.is-cast.active-y { background:rgba(252,238,10,0.16); border-color:var(--yellow); color:var(--yellow); }
+      .mw-chip.is-singer { border-color:rgba(0,240,255,0.26); color:#a9dfe8; }
+      .mw-chip.is-singer:hover { border-color:var(--cyan); color:var(--cyan); }
+      .mw-chip.is-singer.active { background:rgba(0,240,255,0.16); border-color:var(--cyan); color:var(--cyan); }
+      .mw-dual-dot { display:inline-block; font-size:9px; padding:0 3px; margin-left:3px; border:1px solid rgba(255,42,109,0.65); color:#ff6b98; font-family:var(--font-hud); line-height:1.2; vertical-align:1px; }
+      .mw-chip-more { border-style:dashed !important; color:var(--text-dim) !important; font-family:var(--font-hud); }
+      .mw-active-dossier-btn { height:24px; padding:0 9px; font-size:11px; font-family:var(--font-hud); background:rgba(0,240,255,0.12); border:1px solid var(--cyan); color:var(--cyan); cursor:pointer; display:inline-flex; align-items:center; gap:4px; }
+      .mw-active-dossier-btn:hover { background:var(--cyan); color:#05080f; }
+      .mw-active-dossier-btn.is-cast { background:rgba(252,238,10,0.12); border-color:var(--yellow); color:var(--yellow); }
+      .mw-active-dossier-btn.is-cast:hover { background:var(--yellow); color:#05080f; }
+
+      .mw-card-people { display:flex; flex-wrap:wrap; gap:4px; margin-top:2px; }
+      .mw-ptag { display:inline-flex; align-items:center; gap:3px; padding:1px 6px; font-size:10.5px; line-height:1.4; border-radius:0; cursor:pointer; transition:all .15s; font-family:var(--font-hud); max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+      .mw-ptag.is-singer { background:rgba(0,240,255,0.08); border:1px solid rgba(0,240,255,0.32); color:var(--cyan); }
+      .mw-ptag.is-singer:hover { background:rgba(0,240,255,0.22); border-color:var(--cyan); }
+      .mw-ptag.is-cast { background:rgba(252,238,10,0.08); border:1px solid rgba(252,238,10,0.34); color:var(--yellow); }
+      .mw-ptag.is-cast:hover { background:rgba(252,238,10,0.22); border-color:var(--yellow); }
+      .mw-ptag-k { font-size:9px; opacity:0.75; }
+
+      .mw-det-people-rows { display:flex; flex-direction:column; gap:6px; margin-top:2px; }
+      .mw-det-people-row { display:flex; align-items:flex-start; gap:8px; flex-wrap:wrap; }
+      .mw-det-people-lbl { font-family:var(--font-hud); font-size:11px; color:var(--text-dim); min-width:62px; padding-top:3px; letter-spacing:.04em; }
+      .mw-det-people-chips { display:flex; flex-wrap:wrap; gap:5px; flex:1; min-width:0; }
+      .mw-track-artist-link { color:var(--cyan); margin-left:6px; cursor:pointer; border-bottom:1px dashed rgba(0,240,255,0.45); }
+      .mw-track-artist-link:hover { color:var(--yellow); border-bottom-color:var(--yellow); }
+
+      /* Person Dossier Modal */
+      #mwPersonModal .mw-modal { max-width:940px; }
+      .mw-person-hd-badges { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-top:4px; }
+      .mw-pbadge { font-family:var(--font-hud); font-size:10.5px; padding:2px 7px; border:1px solid; letter-spacing:.05em; }
+      .mw-pbadge.singer { border-color:var(--cyan); color:var(--cyan); background:rgba(0,240,255,0.1); }
+      .mw-pbadge.cast { border-color:var(--yellow); color:var(--yellow); background:rgba(252,238,10,0.1); }
+      .mw-pbadge.dual { border-color:#ff2a6d; color:#ff6b98; background:rgba(255,42,109,0.14); }
+      .mw-person-kpis { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:8px; margin-bottom:14px; }
+      .mw-person-kpi { background:rgba(255,255,255,0.025); border:1px solid rgba(0,240,255,0.22); border-left:2px solid var(--cyan); padding:8px 10px; }
+      .mw-person-kpi.y { border-left-color:var(--yellow); }
+      .mw-person-kpi-k { font-family:var(--font-hud); font-size:10px; color:var(--text-dim); letter-spacing:.06em; }
+      .mw-person-kpi-v { font-family:var(--font-hud); font-size:20px; font-weight:700; color:var(--text); margin-top:2px; }
+      .mw-person-tabs { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px; }
+      .mw-person-works-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(124px, 1fr)); gap:10px; }
+      .mw-pw-card { background:rgba(255,255,255,0.025); border:1px solid rgba(0,240,255,0.22); cursor:pointer; transition:all .15s; overflow:hidden; display:flex; flex-direction:column; text-align:left; padding:0; }
+      .mw-pw-card:hover { border-color:var(--cyan); transform:translateY(-2px); box-shadow:0 4px 14px rgba(0,240,255,0.16); }
+      .mw-pw-poster { position:relative; width:100%; aspect-ratio:2/3; background:#090d16; overflow:hidden; }
+      .mw-pw-poster img { width:100%; height:100%; object-fit:cover; display:block; }
+      .mw-pw-poster-ph { width:100%; height:100%; display:flex; align-items:center; justify-content:center; padding:8px; text-align:center; font-size:11px; color:var(--text-dim); font-family:var(--font-hud); }
+      .mw-pw-badges { position:absolute; top:4px; left:4px; right:4px; display:flex; justify-content:space-between; gap:4px; pointer-events:none; }
+      .mw-pw-role { font-size:9.5px; padding:1px 4px; font-family:var(--font-hud); background:rgba(5,8,15,0.86); border:1px solid var(--cyan); color:var(--cyan); }
+      .mw-pw-role.cast { border-color:var(--yellow); color:var(--yellow); }
+      .mw-pw-role.dual { border-color:#ff2a6d; color:#ff6b98; }
+      .mw-pw-ft { padding:6px 7px; }
+      .mw-pw-title { font-size:12px; font-weight:700; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      .mw-pw-sub { font-size:10.5px; color:var(--text-dim); font-family:var(--font-hud); margin-top:2px; }
+      .mw-pwork-link { color:var(--yellow); cursor:pointer; font-size:11px; margin-left:6px; border-bottom:1px dashed rgba(252,238,10,0.45); }
+      .mw-pwork-link:hover { color:var(--cyan); border-bottom-color:var(--cyan); }
+      @media (max-width: 720px) {
+        .mw-person-kpis { grid-template-columns:repeat(2, minmax(0, 1fr)); }
+        .mw-person-works-grid { grid-template-columns:repeat(auto-fill, minmax(100px, 1fr)); gap:8px; }
+      }
     `;
     document.head.appendChild(style);
   }
@@ -48719,6 +49206,10 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
             <div class="mw-field">
               <label>导演 / 监督 / 配乐大师</label>
               <input id="mwFDirector" placeholder="如：王家卫 · 梅林茂 / 渡边信一郎 · 菅野洋子">
+            </div>
+            <div class="mw-field full">
+              <label>主演阵容（顿号或逗号分隔，用于主演标签筛选与人物档案联动）</label>
+              <input id="mwFCast" placeholder="如：孙艺珍、丁海寅 / 木村拓哉、山口智子（留空将自动匹配内置主演库）">
             </div>
             <div class="mw-field">
               <label>实体影像载体备注（VHS / Beta / LD / DVD）</label>
@@ -48775,6 +49266,15 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
       detWrap.innerHTML = `<div class="mw-modal" id="mwDetailModalBody" onclick="event.stopPropagation()"></div>`;
       document.body.appendChild(detWrap);
     }
+
+    if (!document.getElementById("mwPersonModal")) {
+      const perWrap = document.createElement("div");
+      perWrap.id = "mwPersonModal";
+      perWrap.className = "mw-modal-backdrop";
+      perWrap.onclick = function () { window.mwClosePersonModal(); };
+      perWrap.innerHTML = `<div class="mw-modal" id="mwPersonModalBody" onclick="event.stopPropagation()"></div>`;
+      document.body.appendChild(perWrap);
+    }
   }
 
   function statusClass(w) {
@@ -48829,10 +49329,11 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     const allRecList = (typeof DB !== "undefined" && DB && Array.isArray(DB.recording_list)) ? DB.recording_list : [];
     const missingTrackArtCount = allRecList.filter((t) => !t.cover_url).length;
 
-    // Precompute facet metadata once
+    // Precompute facet metadata once (including dynamic Singers, Cast & Dual-Role)
     const moodCounts = {};
     const decadeCounts = {};
-    const creatorCounts = {};
+    const singerCounts = {};
+    const castCounts = {};
     const assetCounts = {
       missing_art: 0,
       has_cd: 0,
@@ -48848,18 +49349,37 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
       typeCounts[w.work_type || "电影"] = (typeCounts[w.work_type || "电影"] || 0) + 1;
       w._moods = getWorkMoods(w);
       w._decade = getWorkDecade(w);
-      w._creators = getWorkCreators(w);
+      w._singers = getWorkSingers(w);
+      w._cast = getWorkCast(w);
+      w._creators = w._singers;
       w._moods.forEach((m) => { moodCounts[m] = (moodCounts[m] || 0) + 1; });
       if (w._decade) decadeCounts[w._decade] = (decadeCounts[w._decade] || 0) + 1;
-      w._creators.forEach((c) => { creatorCounts[c] = (creatorCounts[c] || 0) + 1; });
+      w._singers.forEach((s) => { singerCounts[s] = (singerCounts[s] || 0) + 1; });
+      w._cast.forEach((a) => { castCounts[a] = (castCounts[a] || 0) + 1; });
       Object.keys(assetCounts).forEach((ak) => {
         if (matchesAssetFilter(w, ak)) assetCounts[ak]++;
       });
     });
 
-    const topCreators = Object.entries(creatorCounts)
-      .filter(([, cnt]) => cnt >= 2)
-      .sort((a, b) => b[1] - a[1]);
+    const dualRoleSet = new Set(Object.keys(singerCounts).filter((n) => castCounts[n] > 0));
+    window.__mwDualRoleSet = dualRoleSet;
+
+    const allSingers = Object.entries(singerCounts).sort((a, b) => (b[1] - a[1]) || a[0].localeCompare(b[0], "zh-Hans-CN"));
+    const allCast = Object.entries(castCounts).sort((a, b) => (b[1] - a[1]) || a[0].localeCompare(b[0], "zh-Hans-CN"));
+    const singerQ = mwSingerSearch.trim().toLowerCase();
+    const castQ = mwCastSearch.trim().toLowerCase();
+    const matchedSingers = singerQ ? allSingers.filter(([n]) => n.toLowerCase().includes(singerQ)) : allSingers;
+    const matchedCast = castQ ? allCast.filter(([n]) => n.toLowerCase().includes(castQ)) : allCast;
+    const SINGER_PREVIEW_LIMIT = 24;
+    const CAST_PREVIEW_LIMIT = 24;
+    const visibleSingers = (mwSingerExpanded || singerQ) ? matchedSingers : matchedSingers.slice(0, SINGER_PREVIEW_LIMIT);
+    const visibleCast = (mwCastExpanded || castQ) ? matchedCast : matchedCast.slice(0, CAST_PREVIEW_LIMIT);
+    if (mwSingerFilter !== "ALL" && !visibleSingers.some(([n]) => n === mwSingerFilter) && singerCounts[mwSingerFilter]) {
+      visibleSingers.unshift([mwSingerFilter, singerCounts[mwSingerFilter]]);
+    }
+    if (mwCastFilter !== "ALL" && !visibleCast.some(([n]) => n === mwCastFilter) && castCounts[mwCastFilter]) {
+      visibleCast.unshift([mwCastFilter, castCounts[mwCastFilter]]);
+    }
 
     const q = mwQuery.trim().toLowerCase();
     const filtered = works.filter((w) => {
@@ -48874,9 +49394,10 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
       if (mwMoodFilter !== "ALL" && !w._moods.includes(mwMoodFilter)) return false;
       if (mwDecadeFilter !== "ALL" && w._decade !== mwDecadeFilter) return false;
       if (mwAssetFilter !== "ALL" && !matchesAssetFilter(w, mwAssetFilter)) return false;
-      if (mwCreatorFilter !== "ALL" && !w._creators.includes(mwCreatorFilter)) return false;
+      if (mwSingerFilter !== "ALL" && !w._singers.includes(mwSingerFilter)) return false;
+      if (mwCastFilter !== "ALL" && !w._cast.includes(mwCastFilter)) return false;
       if (q) {
-        const hay = `${w.title} ${w.alt_titles} ${w.director} ${w.region} ${w.year} ${w.memory_note} ${w.physical_video} ${(w._moods || []).join(" ")}`.toLowerCase();
+        const hay = `${w.title} ${w.alt_titles} ${w.director} ${w.region} ${w.year} ${w.memory_note} ${w.physical_video} ${(w._moods || []).join(" ")} ${(w._singers || []).join(" ")} ${(w._cast || []).join(" ")}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -48898,7 +49419,8 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
       mwMoodFilter !== "ALL",
       mwDecadeFilter !== "ALL",
       mwAssetFilter !== "ALL",
-      mwCreatorFilter !== "ALL",
+      mwSingerFilter !== "ALL",
+      mwCastFilter !== "ALL",
       !!q
     ].filter(Boolean).length;
 
@@ -48920,8 +49442,8 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
         statusCounts[st] = (statusCounts[st] || 0) + 1;
       }
     });
-    const advFilterCount = [mwMoodFilter !== "ALL", mwDecadeFilter !== "ALL", mwCreatorFilter !== "ALL"].filter(Boolean).length;
-    const mobFilterCount = [mwStatusFilter !== "ALL", mwAssetFilter !== "ALL", mwMoodFilter !== "ALL", mwDecadeFilter !== "ALL", mwCreatorFilter !== "ALL", mwSortBy !== "default"].filter(Boolean).length;
+    const advFilterCount = [mwMoodFilter !== "ALL", mwDecadeFilter !== "ALL", mwSingerFilter !== "ALL", mwCastFilter !== "ALL"].filter(Boolean).length;
+    const mobFilterCount = [mwStatusFilter !== "ALL", mwAssetFilter !== "ALL", mwMoodFilter !== "ALL", mwDecadeFilter !== "ALL", mwSingerFilter !== "ALL", mwCastFilter !== "ALL", mwSortBy !== "default"].filter(Boolean).length;
     const isAdvOpen = Boolean(mwFacetDrawer);
     const visibleTypes = MW_TYPES.filter((t) => (typeCounts[t] || 0) > 0 || mwTypeFilter === t);
     const visibleStatuses = MW_STATUSES.filter((s) => (statusCounts[s] || 0) > 0 || mwStatusFilter === s);
@@ -48948,11 +49470,33 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
             ${DECADE_ORDER.filter((d) => decadeCounts[d] || mwDecadeFilter === d).map((d) => `<button type="button" class="mw-chip ${mwDecadeFilter === d ? "active-y" : ""}" onclick="mwSetDecadeFilter('${d}')">${d} <span class="mw-chip-cnt">${decadeCounts[d] || 0}</span></button>`).join("")}
           </div>
         </div>
-        ${topCreators.length ? `
+        ${allSingers.length ? `
           <div class="mw-facet-row">
-            <span class="mw-facet-row-lbl">大师音乐人</span>
-            <div class="mw-chip-row">
-              ${topCreators.map(([name, cnt]) => `<button type="button" class="mw-chip ${mwCreatorFilter === name ? "active-y" : ""}" onclick="mwSetCreatorFilter('${mwEsc(name)}')">${mwEsc(name)} <span class="mw-chip-cnt">${cnt}</span></button>`).join("")}
+            <span class="mw-facet-row-lbl">歌手 / 配乐</span>
+            <div style="flex:1;min-width:0;">
+              <div class="mw-facet-subbar">
+                <input id="mwSingerSearchInp" class="mw-facet-mini-inp" type="text" value="${mwEsc(mwSingerSearch)}" oninput="mwOnFacetSearch('singer', this)" placeholder="筛歌手 (${allSingers.length}位)...">
+                ${mwSingerFilter !== "ALL" ? `<button type="button" class="mw-active-dossier-btn" onclick="mwOpenPersonModal('singer','${mwJsArg(mwSingerFilter)}')">打开「${mwEsc(mwSingerFilter)}」档案 →</button>` : ""}
+              </div>
+              <div class="mw-chip-row">
+                ${visibleSingers.map(([name, cnt]) => `<button type="button" class="mw-chip is-singer ${mwSingerFilter === name ? "active" : ""}" onclick="mwSetSingerFilter('${mwJsArg(name)}')">${mwEsc(name)}${dualRoleSet.has(name) ? `<span class="mw-dual-dot" title="演而优则唱：同时为歌手与主演">双栖</span>` : ""} <span class="mw-chip-cnt">${cnt}</span></button>`).join("")}
+                ${!singerQ && matchedSingers.length > SINGER_PREVIEW_LIMIT ? `<button type="button" class="mw-chip mw-chip-more" onclick="mwToggleFacetExpand('singer')">${mwSingerExpanded ? "收起" : `+ 展开全部 (${matchedSingers.length})`}</button>` : ""}
+              </div>
+            </div>
+          </div>
+        ` : ""}
+        ${allCast.length ? `
+          <div class="mw-facet-row">
+            <span class="mw-facet-row-lbl">主演阵容</span>
+            <div style="flex:1;min-width:0;">
+              <div class="mw-facet-subbar">
+                <input id="mwCastSearchInp" class="mw-facet-mini-inp" type="text" value="${mwEsc(mwCastSearch)}" oninput="mwOnFacetSearch('cast', this)" placeholder="筛主演 (${allCast.length}位)...">
+                ${mwCastFilter !== "ALL" ? `<button type="button" class="mw-active-dossier-btn is-cast" onclick="mwOpenPersonModal('cast','${mwJsArg(mwCastFilter)}')">打开「${mwEsc(mwCastFilter)}」档案 →</button>` : ""}
+              </div>
+              <div class="mw-chip-row">
+                ${visibleCast.map(([name, cnt]) => `<button type="button" class="mw-chip is-cast ${mwCastFilter === name ? "active-y" : ""}" onclick="mwSetCastFilter('${mwJsArg(name)}')">${mwEsc(name)}${dualRoleSet.has(name) ? `<span class="mw-dual-dot" title="演而优则唱：同时为主演与歌手">双栖</span>` : ""} <span class="mw-chip-cnt">${cnt}</span></button>`).join("")}
+                ${!castQ && matchedCast.length > CAST_PREVIEW_LIMIT ? `<button type="button" class="mw-chip mw-chip-more" onclick="mwToggleFacetExpand('cast')">${mwCastExpanded ? "收起" : `+ 展开全部 (${matchedCast.length})`}</button>` : ""}
+              </div>
             </div>
           </div>
         ` : ""}
@@ -49080,7 +49624,8 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
               ${mwAssetFilter !== "ALL" ? `<button type="button" class="mw-active-tag" onclick="mwSetAssetFilter('ALL')"><b>快捷:</b>${mwEsc((ASSET_LABELS.find(([k]) => k === mwAssetFilter) || ["", ""])[1])} <span>×</span></button>` : ""}
               ${mwMoodFilter !== "ALL" ? `<button type="button" class="mw-active-tag" onclick="mwSetMoodFilter('ALL')"><b>氛围:</b>${mwEsc(mwMoodFilter)} <span>×</span></button>` : ""}
               ${mwDecadeFilter !== "ALL" ? `<button type="button" class="mw-active-tag" onclick="mwSetDecadeFilter('ALL')"><b>年代:</b>${mwEsc(mwDecadeFilter)} <span>×</span></button>` : ""}
-              ${mwCreatorFilter !== "ALL" ? `<button type="button" class="mw-active-tag" onclick="mwSetCreatorFilter('ALL')"><b>大师:</b>${mwEsc(mwCreatorFilter)} <span>×</span></button>` : ""}
+              ${mwSingerFilter !== "ALL" ? `<button type="button" class="mw-active-tag" onclick="mwSetSingerFilter('ALL')"><b>歌手:</b>${mwEsc(mwSingerFilter)} <span>×</span></button><button type="button" class="mw-active-dossier-btn" onclick="mwOpenPersonModal('singer','${mwJsArg(mwSingerFilter)}')">档案 / 排轨 →</button>` : ""}
+              ${mwCastFilter !== "ALL" ? `<button type="button" class="mw-active-tag" onclick="mwSetCastFilter('ALL')"><b>主演:</b>${mwEsc(mwCastFilter)} <span>×</span></button><button type="button" class="mw-active-dossier-btn is-cast" onclick="mwOpenPersonModal('cast','${mwJsArg(mwCastFilter)}')">档案 / 排轨 →</button>` : ""}
               <button type="button" class="mw-active-clear" onclick="mwResetAllFilters()">重置全部 (${activeFilterCount})</button>
             </div>
           ` : ""}
@@ -49161,11 +49706,19 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
                   ${DECADE_ORDER.filter((d) => decadeCounts[d] || mwDecadeFilter === d).map((d) => `<button type="button" class="mw-chip ${mwDecadeFilter === d ? "active-y" : ""}" onclick="mwSetDecadeFilter('${d}')">${d} <span class="mw-chip-cnt">${decadeCounts[d] || 0}</span></button>`).join("")}
                 </div>
               </div>
-              ${topCreators.length ? `
+              ${allSingers.length ? `
                 <div class="mw-sheet-sec">
-                  <span class="mw-sheet-lbl">CREATOR // 大师音乐人</span>
+                  <span class="mw-sheet-lbl">SINGER // 歌手 · 配乐 (${allSingers.length})</span>
                   <div class="mw-sheet-chips">
-                    ${topCreators.map(([name, cnt]) => `<button type="button" class="mw-chip ${mwCreatorFilter === name ? "active-y" : ""}" onclick="mwSetCreatorFilter('${mwEsc(name)}')">${mwEsc(name)} <span class="mw-chip-cnt">${cnt}</span></button>`).join("")}
+                    ${allSingers.slice(0, 24).map(([name, cnt]) => `<button type="button" class="mw-chip is-singer ${mwSingerFilter === name ? "active" : ""}" onclick="mwSetSingerFilter('${mwJsArg(name)}')">${mwEsc(name)} <span class="mw-chip-cnt">${cnt}</span></button>`).join("")}
+                  </div>
+                </div>
+              ` : ""}
+              ${allCast.length ? `
+                <div class="mw-sheet-sec">
+                  <span class="mw-sheet-lbl">CAST // 主演阵容 (${allCast.length})</span>
+                  <div class="mw-sheet-chips">
+                    ${allCast.slice(0, 24).map(([name, cnt]) => `<button type="button" class="mw-chip is-cast ${mwCastFilter === name ? "active-y" : ""}" onclick="mwSetCastFilter('${mwJsArg(name)}')">${mwEsc(name)} <span class="mw-chip-cnt">${cnt}</span></button>`).join("")}
                   </div>
                 </div>
               ` : ""}
@@ -49338,6 +49891,12 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
                 ? `<div class="mw-card-note">${mwEsc(w.memory_note)}</div>`
                 : (w.physical_video ? `<div class="mw-card-note">实体影像：${mwEsc(w.physical_video)}</div>` : `<div class="mw-card-note" style="opacity:.6;">点击查看关联曲目与实体原声，或补全策展档案...</div>`)
               }
+              ${((w._cast && w._cast.length) || (w._singers && w._singers.length)) ? `
+                <div class="mw-card-people">
+                  ${(w._cast || []).slice(0, 2).map((a) => `<span class="mw-ptag is-cast" onclick="event.stopPropagation();mwOpenPersonModal('cast','${mwJsArg(a)}')" title="点击查看主演「${mwEsc(a)}」档案"><span class="mw-ptag-k">演</span>${mwEsc(a)}</span>`).join("")}
+                  ${(w._singers || []).slice(0, 2).map((s) => `<span class="mw-ptag is-singer" onclick="event.stopPropagation();mwOpenPersonModal('singer','${mwJsArg(s)}')" title="点击查看歌手「${mwEsc(s)}」档案"><span class="mw-ptag-k">唱</span>${mwEsc(s)}</span>`).join("")}
+                </div>
+              ` : ""}
               <div class="mw-stat-row">
                 <span class="mw-stat-tag ${w._reclist.length ? "has-rl" : ""}">待录 ${w._reclist.length}</span>
                 <span class="mw-stat-tag ${w._music.length ? "has-mu" : ""}">实体原声 ${w._music.length}</span>
@@ -49464,6 +50023,26 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
             ${w.region ? `<span>地区：${mwEsc(w.region)}</span>` : ""}
             ${w.director ? `<span>导演/配乐：${mwEsc(w.director)}</span>` : ""}
           </div>
+          ${((w._cast && w._cast.length) || (w._singers && w._singers.length)) ? `
+            <div class="mw-det-people-rows">
+              ${(w._cast && w._cast.length) ? `
+                <div class="mw-det-people-row">
+                  <span class="mw-det-people-lbl">CAST // 主演</span>
+                  <div class="mw-det-people-chips">
+                    ${w._cast.map((a) => `<button type="button" class="mw-ptag is-cast" onclick="mwOpenPersonModal('cast','${mwJsArg(a)}')">${mwEsc(a)}${(window.__mwDualRoleSet && window.__mwDualRoleSet.has(a)) ? `<span class="mw-dual-dot">×唱</span>` : ""}</button>`).join("")}
+                  </div>
+                </div>
+              ` : ""}
+              ${(w._singers && w._singers.length) ? `
+                <div class="mw-det-people-row">
+                  <span class="mw-det-people-lbl">SINGER // 歌手</span>
+                  <div class="mw-det-people-chips">
+                    ${w._singers.map((s) => `<button type="button" class="mw-ptag is-singer" onclick="mwOpenPersonModal('singer','${mwJsArg(s)}')">${mwEsc(s)}${(window.__mwDualRoleSet && window.__mwDualRoleSet.has(s)) ? `<span class="mw-dual-dot">×演</span>` : ""}</button>`).join("")}
+                  </div>
+                </div>
+              ` : ""}
+            </div>
+          ` : ""}
           ${w.physical_video ? `<div style="font-size:12.5px;color:var(--yellow);">实体影像收藏：${mwEsc(w.physical_video)}</div>` : ""}
           <div style="font-size:13px;color:var(--text);line-height:1.55;background:rgba(255,255,255,0.03);border-left:2px solid var(--cyan);padding:8px 10px;">
             ${w.memory_note ? mwEsc(w.memory_note).replace(/\n/g, "<br>") : "<span style='color:var(--text-dim);'>暂无策展短评，点击右上角「编辑档案」补充这部作品的声音记忆。</span>"}
@@ -49580,7 +50159,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
                       }
                       <div style="min-width:0;">
                         <span style="font-weight:700;color:var(--text);">${mwEsc(t.title)}</span>
-                        ${t.artist ? `<span style="color:var(--text-dim);margin-left:6px;">- ${mwEsc(t.artist)}</span>` : ""}
+                        ${t.artist ? (function(){ const firstS = mwSplitArtistString(t.artist)[0] || t.artist; return `<span class="mw-track-artist-link" onclick="mwOpenPersonModal('singer','${mwJsArg(firstS)}')" title="点击打开歌手「${mwEsc(firstS)}」档案">- ${mwEsc(t.artist)}</span>`; })() : ""}
                         ${t.work_role ? `<span style="margin-left:6px;padding:1px 5px;border:1px solid rgba(0,240,255,0.35);color:var(--cyan);font-size:10.5px;">${mwEsc(t.work_role)}</span>` : ""}
                         ${t.work_edition ? `<span class="mw-ed-tag">${mwEsc(t.work_edition)}</span>` : ""}
                       </div>
@@ -49668,7 +50247,33 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
   window.mwSetMoodFilter = function (m) { mwMoodFilter = (mwMoodFilter === m && m !== "ALL") ? "ALL" : m; window.renderMediaWorksModule(); };
   window.mwSetDecadeFilter = function (d) { mwDecadeFilter = (mwDecadeFilter === d && d !== "ALL") ? "ALL" : d; window.renderMediaWorksModule(); };
   window.mwSetAssetFilter = function (a) { mwAssetFilter = (mwAssetFilter === a && a !== "ALL") ? "ALL" : a; window.renderMediaWorksModule(); };
-  window.mwSetCreatorFilter = function (c) { mwCreatorFilter = (mwCreatorFilter === c && c !== "ALL") ? "ALL" : c; window.renderMediaWorksModule(); };
+  window.mwSetSingerFilter = function (s) {
+    mwSingerFilter = (mwSingerFilter === s && s !== "ALL") ? "ALL" : s;
+    mwCreatorFilter = mwSingerFilter;
+    window.renderMediaWorksModule();
+  };
+  window.mwSetCastFilter = function (c) {
+    mwCastFilter = (mwCastFilter === c && c !== "ALL") ? "ALL" : c;
+    window.renderMediaWorksModule();
+  };
+  window.mwSetCreatorFilter = function (c) { window.mwSetSingerFilter(c); };
+  window.mwToggleFacetExpand = function (kind) {
+    if (kind === "singer") mwSingerExpanded = !mwSingerExpanded;
+    if (kind === "cast") mwCastExpanded = !mwCastExpanded;
+    window.renderMediaWorksModule();
+  };
+  window.mwOnFacetSearch = function (kind, el) {
+    const val = el ? el.value : "";
+    const pos = el ? el.selectionStart : val.length;
+    if (kind === "singer") mwSingerSearch = val;
+    if (kind === "cast") mwCastSearch = val;
+    window.renderMediaWorksModule();
+    const nextInp = document.getElementById(kind === "singer" ? "mwSingerSearchInp" : "mwCastSearchInp");
+    if (nextInp) {
+      nextInp.focus();
+      try { nextInp.setSelectionRange(pos, pos); } catch (e) {}
+    }
+  };
   window.mwSetSortBy = function (s) { mwSortBy = s; window.renderMediaWorksModule(); };
   window.mwToggleFacetDrawer = function (name) { mwFacetDrawer = (mwFacetDrawer === name ? "" : name); window.renderMediaWorksModule(); };
   window.mwToggleMobFilterSheet = function () { mwMobFilterOpen = !mwMobFilterOpen; if (mwMobFilterOpen) mwMobToolsOpen = false; window.renderMediaWorksModule(); };
@@ -49681,6 +50286,10 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     mwDecadeFilter = "ALL";
     mwAssetFilter = "ALL";
     mwCreatorFilter = "ALL";
+    mwSingerFilter = "ALL";
+    mwCastFilter = "ALL";
+    mwSingerSearch = "";
+    mwCastSearch = "";
     mwQuery = "";
     mwSortBy = "default";
     mwFacetDrawer = "";
@@ -49909,8 +50518,10 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
         if (inp) { e.preventDefault(); inp.focus(); inp.select(); }
       } else if (e.key === "Escape") {
         const editM = document.getElementById("mwEditModal");
+        const perM = document.getElementById("mwPersonModal");
         const detM = document.getElementById("mwDetailModal");
         if (editM && editM.classList.contains("open")) { window.mwCloseEditModal(); return; }
+        if (perM && perM.classList.contains("open")) { window.mwClosePersonModal(); return; }
         if (detM && detM.classList.contains("open")) { window.mwCloseDetailModal(); return; }
         if (mwMobFilterOpen) { mwMobFilterOpen = false; window.renderMediaWorksModule(); return; }
         const inp = document.getElementById("mwSearchInput");
@@ -50705,6 +51316,11 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     document.getElementById("mwFYear").value = workObj ? (workObj.year || "") : "";
     document.getElementById("mwFRegion").value = workObj ? (workObj.region || "") : "";
     document.getElementById("mwFDirector").value = workObj ? (workObj.director || "") : "";
+    const castEl = document.getElementById("mwFCast");
+    if (castEl) {
+      const curCast = workObj ? (Array.isArray(workObj.cast) ? workObj.cast.join("、") : (workObj.cast || (workObj._cast || []).join("、"))) : "";
+      castEl.value = curCast;
+    }
     document.getElementById("mwFVideo").value = workObj ? (workObj.physical_video || "") : "";
     document.getElementById("mwFPoster").value = workObj ? (workObj.poster_url || "") : "";
     document.getElementById("mwFAlbumCover").value = workObj ? (workObj.album_cover_url || "") : "";
@@ -50771,6 +51387,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
       year: (document.getElementById("mwFYear")?.value || "").trim(),
       region: (document.getElementById("mwFRegion")?.value || "").trim(),
       director: (document.getElementById("mwFDirector")?.value || "").trim(),
+      cast: (document.getElementById("mwFCast")?.value || "").trim(),
       physical_video: (document.getElementById("mwFVideo")?.value || "").trim(),
       poster_url: (document.getElementById("mwFPoster")?.value || "").trim(),
       album_cover_url: (document.getElementById("mwFAlbumCover")?.value || "").trim(),
@@ -50930,7 +51547,375 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
 
   window.mwJumpToTab = function (tab) {
     window.mwCloseDetailModal();
+    window.mwClosePersonModal();
     if (typeof switchTab === "function") switchTab(tab);
+  };
+
+  window.mwJumpToMusicLibWithQuery = function (kw) {
+    window.mwClosePersonModal();
+    window.mwCloseDetailModal();
+    if (typeof switchTab === "function") switchTab("music");
+    setTimeout(function () {
+      if (typeof window.mlJumpSearch === "function") window.mlJumpSearch(kw);
+    }, 60);
+  };
+
+  window.mwJumpToReclistWithQuery = function (kw) {
+    window.mwClosePersonModal();
+    window.mwCloseDetailModal();
+    if (typeof switchTab === "function") switchTab("reclist");
+    setTimeout(function () {
+      if (typeof window.rlResetFilters === "function") window.rlResetFilters();
+      if (typeof window.rlOnFilter === "function") window.rlOnFilter("search", kw);
+    }, 60);
+  };
+
+  function mwCollectPersonDossier(name) {
+    const works = buildUnifiedWorks();
+    const aliases = mwGetPersonAliases(name);
+    const singerWorks = works.filter((w) => (w._singers || []).includes(name));
+    const castWorks = works.filter((w) => (w._cast || []).includes(name));
+    const workKeyMap = new Map();
+    const mergedWorks = [];
+    castWorks.forEach((w) => {
+      workKeyMap.set(w._key, { work: w, asCast: true, asSinger: false });
+      mergedWorks.push(workKeyMap.get(w._key));
+    });
+    singerWorks.forEach((w) => {
+      if (workKeyMap.has(w._key)) {
+        workKeyMap.get(w._key).asSinger = true;
+      } else {
+        const item = { work: w, asCast: false, asSinger: true };
+        workKeyMap.set(w._key, item);
+        mergedWorks.push(item);
+      }
+    });
+
+    // Tracks sung by this singer
+    const singerTracks = [];
+    const seenTrackIds = new Set();
+    singerWorks.forEach((w) => {
+      (w._reclist || []).forEach((t) => {
+        const artists = mwSplitArtistString(t.artist || "");
+        if (artists.includes(name)) {
+          const tid = t.id || (t.title + "::" + w.title);
+          if (!seenTrackIds.has(tid)) {
+            seenTrackIds.add(tid);
+            singerTracks.push({ track: t, work: w, matchRole: "献唱" });
+          }
+        }
+      });
+    });
+
+    // Tracks from works starred by this cast member
+    const castTracks = [];
+    const seenCastTrackIds = new Set();
+    castWorks.forEach((w) => {
+      (w._reclist || []).forEach((t) => {
+        const tid = t.id || (t.title + "::" + w.title);
+        if (!seenCastTrackIds.has(tid)) {
+          seenCastTrackIds.add(tid);
+          castTracks.push({ track: t, work: w, matchRole: "主演作品原声" });
+        }
+      });
+    });
+
+    // Physical Music Library matches
+    const musicLib = (typeof window.getMusicLibraryList === "function")
+      ? window.getMusicLibraryList()
+      : ((typeof DB !== "undefined" && DB && Array.isArray(DB.music_library)) ? DB.music_library : []);
+    const matchedMusic = musicLib.filter((cd) => {
+      const hay = `${cd.artist || ""} ${cd.album || ""} ${cd.notes || ""} ${cd.source_work || ""}`.toLowerCase();
+      return aliases.some((al) => hay.includes(al));
+    });
+
+    // Recording Sessions matches
+    const recSessions = (typeof DB !== "undefined" && DB && Array.isArray(DB.recording_sessions)) ? DB.recording_sessions : [];
+    const matchedSessions = recSessions.filter((sess) => {
+      const tBlob = Array.isArray(sess.tracks) ? sess.tracks.map((t) => `${t.title || ""} ${t.artist || ""}`).join(" ") : "";
+      const hay = `${sess.title || ""} ${sess.ip_source || ""} ${sess.memory_story || ""} ${tBlob}`.toLowerCase();
+      return aliases.some((al) => hay.includes(al));
+    });
+
+    return {
+      name,
+      isSinger: singerWorks.length > 0,
+      isCast: castWorks.length > 0,
+      isDual: singerWorks.length > 0 && castWorks.length > 0,
+      singerWorks,
+      castWorks,
+      mergedWorks,
+      singerTracks,
+      castTracks,
+      matchedMusic,
+      matchedSessions
+    };
+  }
+
+  function renderPersonModalContent() {
+    if (!mwPersonModalState) return;
+    const body = document.getElementById("mwPersonModalBody");
+    if (!body) return;
+    const { role, name, tab } = mwPersonModalState;
+    const d = mwCollectPersonDossier(name);
+    const activeTab = d.isDual ? (tab || "all") : (d.isSinger ? "singer" : "cast");
+    const showWorks = activeTab === "singer"
+      ? d.mergedWorks.filter((x) => x.asSinger)
+      : (activeTab === "cast" ? d.mergedWorks.filter((x) => x.asCast) : d.mergedWorks);
+    const showTracks = activeTab === "cast"
+      ? d.castTracks
+      : (activeTab === "singer" ? d.singerTracks : (function () {
+          const seen = new Set();
+          const out = [];
+          d.singerTracks.concat(d.castTracks).forEach((item) => {
+            const k = item.track.id || (item.track.title + "::" + item.work.title);
+            if (!seen.has(k)) { seen.add(k); out.push(item); }
+          });
+          return out;
+        })());
+
+    const safeName = mwJsArg(name);
+    const filterRole = (activeTab === "cast" || (!d.isSinger && d.isCast)) ? "cast" : "singer";
+
+    body.innerHTML = `
+      <div class="mw-modal-hd">
+        <div>
+          <div class="mw-modal-title">PERSON_DOSSIER // ${mwEsc(name)}</div>
+          <div class="mw-person-hd-badges">
+            ${d.isSinger ? `<span class="mw-pbadge singer">SINGER // 歌手·配乐</span>` : ""}
+            ${d.isCast ? `<span class="mw-pbadge cast">CAST // 主演</span>` : ""}
+            ${d.isDual ? `<span class="mw-pbadge dual">DUAL-ROLE // 演而优则唱</span>` : ""}
+          </div>
+        </div>
+        <div class="mw-modal-hd-actions">
+          <button type="button" class="btn btn-sm btn-cyan" onclick="mwApplyPersonFilterFromModal('${filterRole}','${safeName}')">在作品库中筛选</button>
+          <button type="button" class="btn btn-sm" onclick="mwClosePersonModal()">ESC 关闭</button>
+        </div>
+      </div>
+
+      <div class="mw-person-kpis">
+        <div class="mw-person-kpi">
+          <div class="mw-person-kpi-k">WORKS // 关联作品</div>
+          <div class="mw-person-kpi-v">${d.mergedWorks.length}</div>
+        </div>
+        <div class="mw-person-kpi y">
+          <div class="mw-person-kpi-k">OST_TRACKS // 关联原声</div>
+          <div class="mw-person-kpi-v">${showTracks.length}</div>
+        </div>
+        <div class="mw-person-kpi">
+          <div class="mw-person-kpi-k">MUSIC_LIB // 实体馆藏</div>
+          <div class="mw-person-kpi-v">${d.matchedMusic.length}</div>
+        </div>
+        <div class="mw-person-kpi y">
+          <div class="mw-person-kpi-k">STUDIO // 录音成品</div>
+          <div class="mw-person-kpi-v">${d.matchedSessions.length}</div>
+        </div>
+      </div>
+
+      ${d.isDual ? `
+        <div class="mw-person-tabs">
+          <button type="button" class="mw-chip ${activeTab === "all" ? "active" : ""}" onclick="mwSwitchPersonTab('all')">全部关联 (${d.mergedWorks.length}部)</button>
+          <button type="button" class="mw-chip is-singer ${activeTab === "singer" ? "active" : ""}" onclick="mwSwitchPersonTab('singer')">献唱原声 (${d.singerWorks.length}部 · ${d.singerTracks.length}首)</button>
+          <button type="button" class="mw-chip is-cast ${activeTab === "cast" ? "active-y" : ""}" onclick="mwSwitchPersonTab('cast')">主演作品 (${d.castWorks.length}部 · ${d.castTracks.length}首)</button>
+        </div>
+      ` : ""}
+
+      <div class="mw-sec-box">
+        <div class="mw-sec-hd">
+          <span>WORKS // 关联影视作品 (${showWorks.length})</span>
+          <span style="font-size:11px;color:var(--text-dim);">点击海报直接进入作品详情</span>
+        </div>
+        <div class="mw-person-works-grid">
+          ${showWorks.map(({ work: w, asCast, asSinger }) => {
+            const rLabel = (asCast && asSinger) ? "主演×献唱" : (asCast ? "主演" : "献唱/配乐");
+            const rCls = (asCast && asSinger) ? "dual" : (asCast ? "cast" : "");
+            return `
+              <button type="button" class="mw-pw-card" onclick="mwJumpWorkFromPerson('${mwJsArg(w._key)}')">
+                <div class="mw-pw-poster">
+                  ${w.poster_url
+                    ? `<img src="${mwEsc(w.poster_url)}" alt="${mwEsc(w.title)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none'">`
+                    : `<div class="mw-pw-poster-ph">${mwEsc(w.title)}</div>`
+                  }
+                  <div class="mw-pw-badges"><span class="mw-pw-role ${rCls}">${rLabel}</span></div>
+                </div>
+                <div class="mw-pw-ft">
+                  <div class="mw-pw-title" title="${mwEsc(w.title)}">${mwEsc(w.title)}</div>
+                  <div class="mw-pw-sub">${mwEsc([w.work_type, w.year].filter(Boolean).join(" · "))} · ${w._reclist.length}首</div>
+                </div>
+              </button>
+            `;
+          }).join("")}
+        </div>
+      </div>
+
+      <div class="mw-sec-box">
+        <div class="mw-sec-hd">
+          <span>SOUNDTRACKS // 关联原声曲库 (${showTracks.length})</span>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            ${showTracks.length ? `<button type="button" class="btn btn-sm btn-yellow" onclick="mwSendPersonToStudio('${activeTab}','${safeName}')">一键送去录音工坊排轨 (${showTracks.length}首)</button>` : ""}
+            <button type="button" class="btn btn-sm btn-cyan" onclick="mwJumpToReclistWithQuery('${safeName}')">去待录清单筛选</button>
+          </div>
+        </div>
+        ${showTracks.length ? showTracks.map(({ track: t, work: w, matchRole }) => {
+          const tCov = t.cover_url || w.album_cover_url || "";
+          const durStr = t.dur_sec ? `${String(Math.floor(t.dur_sec / 60)).padStart(2, "0")}:${String(t.dur_sec % 60).padStart(2, "0")}` : "";
+          return `
+            <div class="mw-link-row mw-track-row">
+              <div class="mw-track-main" style="display:flex;align-items:center;gap:8px;min-width:0;">
+                ${tCov
+                  ? `<img src="${mwEsc(tCov)}" style="width:32px;height:32px;object-fit:cover;border:1px solid rgba(0,240,255,0.4);flex-shrink:0;" onerror="this.style.display='none'">`
+                  : `<div style="width:32px;height:32px;border:1px dashed rgba(0,240,255,0.3);flex-shrink:0;"></div>`
+                }
+                <div style="min-width:0;">
+                  <span style="font-weight:700;color:var(--text);">${mwEsc(t.title)}</span>
+                  ${t.artist ? `<span style="color:var(--text-dim);margin-left:6px;font-size:12px;">- ${mwEsc(t.artist)}</span>` : ""}
+                  <span class="mw-pwork-link" onclick="mwJumpWorkFromPerson('${mwJsArg(w._key)}')">《${mwEsc(w.title)}》</span>
+                  ${t.work_role ? `<span style="margin-left:5px;padding:1px 5px;border:1px solid rgba(0,240,255,0.35);color:var(--cyan);font-size:10px;">${mwEsc(t.work_role)}</span>` : ""}
+                  ${durStr ? `<span style="margin-left:6px;font-family:var(--font-hud);font-size:10.5px;color:var(--text-dim);">${durStr}</span>` : ""}
+                </div>
+              </div>
+              <div class="mw-track-actions" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
+                ${window.mwRenderStreamActions(t)}
+              </div>
+            </div>
+          `;
+        }).join("") : `<div style="font-size:12px;color:var(--text-dim);padding:4px 0;">暂无关联原声曲目。</div>`}
+      </div>
+
+      <div class="mw-sec-box">
+        <div class="mw-sec-hd">
+          <span>MUSIC_LIB // 实体音乐库命中 (${d.matchedMusic.length})</span>
+          <button type="button" class="btn btn-sm" onclick="mwJumpToMusicLibWithQuery('${safeName}')">去实体音乐库检索</button>
+        </div>
+        ${d.matchedMusic.length ? d.matchedMusic.map((cd) => `
+          <div class="mw-link-row">
+            <div>
+              <span style="font-family:var(--font-hud);color:var(--yellow);margin-right:6px;">${mwEsc(cd.id || "")}</span>
+              <span style="font-weight:700;">${mwEsc(cd.album || cd.title || "")}</span>
+              ${cd.artist ? `<span style="color:var(--text-dim);margin-left:6px;">· ${mwEsc(cd.artist)}</span>` : ""}
+            </div>
+            <span style="font-size:11px;color:var(--cyan);font-family:var(--font-hud);">${mwEsc(cd.format || cd.media || "CD")}</span>
+          </div>
+        `).join("") : `<div style="font-size:12px;color:var(--text-dim);padding:4px 0;">实体音乐库暂未命中「${mwEsc(name)}」相关专辑，可点击右上角跨库检索。</div>`}
+      </div>
+
+      ${d.matchedSessions.length ? `
+        <div class="mw-sec-box">
+          <div class="mw-sec-hd">
+            <span>STUDIO // 已有录音成品 (${d.matchedSessions.length})</span>
+            <button type="button" class="btn btn-sm" onclick="mwJumpToTab('recording')">打开录音工坊</button>
+          </div>
+          ${d.matchedSessions.map((s) => `
+            <div class="mw-link-row">
+              <div>
+                <span style="font-family:var(--font-hud);color:var(--green);margin-right:6px;">${mwEsc(s.id || "")}</span>
+                <span style="font-weight:700;">${mwEsc(s.title || "")}</span>
+              </div>
+              <span style="font-size:11px;color:var(--text-dim);">${mwEsc(s.media_sub || s.media_id || "")} · ${(s.tracks || []).length} 首</span>
+            </div>
+          `).join("")}
+        </div>
+      ` : ""}
+    `;
+  }
+
+  window.mwOpenPersonModal = function (role, name) {
+    ensureModals();
+    mwPersonModalState = { role: role || "singer", name: String(name || "").trim(), tab: "all" };
+    renderPersonModalContent();
+    const el = document.getElementById("mwPersonModal");
+    if (el) {
+      const box = el.querySelector(".mw-modal");
+      if (box) box.scrollTop = 0;
+      el.classList.add("open");
+    }
+  };
+
+  window.mwClosePersonModal = function () {
+    document.getElementById("mwPersonModal")?.classList.remove("open");
+  };
+
+  window.mwSwitchPersonTab = function (tab) {
+    if (!mwPersonModalState) return;
+    mwPersonModalState.tab = tab;
+    renderPersonModalContent();
+  };
+
+  window.mwJumpWorkFromPerson = function (workKey) {
+    window.mwClosePersonModal();
+    window.mwOpenDetail(workKey);
+  };
+
+  window.mwApplyPersonFilterFromModal = function (role, name) {
+    window.mwClosePersonModal();
+    window.mwCloseDetailModal();
+    if (role === "cast") {
+      mwCastFilter = name;
+      mwSingerFilter = "ALL";
+      mwCreatorFilter = "ALL";
+    } else {
+      mwSingerFilter = name;
+      mwCreatorFilter = name;
+      mwCastFilter = "ALL";
+    }
+    window.renderMediaWorksModule();
+    mwToast(`已按${role === "cast" ? "主演" : "歌手"}筛选：${name}`);
+  };
+
+  window.mwSendPersonToStudio = function (mode, name) {
+    const d = mwCollectPersonDossier(name);
+    const items = mode === "cast"
+      ? d.castTracks
+      : (mode === "singer" ? d.singerTracks : (function () {
+          const seen = new Set();
+          const out = [];
+          d.singerTracks.concat(d.castTracks).forEach((item) => {
+            const k = item.track.id || (item.track.title + "::" + item.work.title);
+            if (!seen.has(k)) { seen.add(k); out.push(item); }
+          });
+          return out;
+        })());
+    if (!items.length) {
+      mwToast("暂无可送入录音工坊的曲目");
+      return;
+    }
+    if (!Array.isArray(DB.recording_sessions)) DB.recording_sessions = [];
+    let maxN = 0;
+    DB.recording_sessions.forEach((s) => {
+      const m = String(s.id || "").match(/^REC-(\d+)$/i);
+      if (m) maxN = Math.max(maxN, parseInt(m[1], 10));
+    });
+    const newId = "REC-" + String(maxN + 1).padStart(3, "0");
+    const half = Math.ceil(items.length / 2);
+    const tracks = items.map(({ track: t, work: w }, idx) => ({
+      side: idx < half ? "A" : "B",
+      title: t.title,
+      artist: t.artist || "",
+      duration: t.dur_sec ? `${String(Math.floor(t.dur_sec / 60)).padStart(2, "0")}:${String(t.dur_sec % 60).padStart(2, "0")}` : "04:00",
+      note: [`《${w.title}》`, t.work_role, t.source_status].filter(Boolean).join(" · ")
+    }));
+    const roleLabel = mode === "cast" ? "主演作品原声合集" : "影视原声专柜母带";
+    const workNames = Array.from(new Set(items.map((x) => x.work.title))).slice(0, 8).join(" / ");
+    DB.recording_sessions.unshift({
+      id: newId,
+      title: `《${name}》${roleLabel}`,
+      creator: "NOW 主理人",
+      memory_type: mode === "cast" ? "主演影视合集" : "歌手 OST 专柜",
+      ip_source: `${name} · ${workNames}`,
+      genre: "Curated OST Compilation",
+      mood_tags: [name, mode === "cast" ? "主演企划" : "歌手企划", `${items.length}首`].join(", "),
+      memory_story: `从影视作品库「${name}」人物档案一键汇聚的 ${items.length} 首原声排轨方案（涵盖《${workNames}》等）。`,
+      media_id: items.length > 12 ? "MD-74" : "CAS-C60",
+      media_sub: items.length > 12 ? "MD 74min / Type II 铬带" : "Type II 铬带 (CrO2)",
+      nr_mode: "Dolby Off",
+      status: "策划排轨中",
+      is_public_recipe: false,
+      tracks
+    });
+    mwSave(`已将「${name}」(${tracks.length} 首) 送入录音工坊`);
+    window.mwClosePersonModal();
+    window.mwCloseDetailModal();
+    if (typeof switchTab === "function") switchTab("recording");
   };
 })();
 
