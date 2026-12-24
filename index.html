@@ -5485,16 +5485,22 @@ function injectJpTrackStackStyles() {
     .jp-tr-row-title{font-size:12px;font-weight:600;color:var(--ink);line-height:1.32;min-width:0;flex:1;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word;}
     .jp-tr-row-isep{color:var(--cyan);opacity:0.7;font-weight:700;margin:0 2px;}
     .jp-tr-row-cat{display:inline-flex;align-items:center;min-width:0;max-width:100%;}
-    .jp-tr-cat-tag{display:inline-flex;align-items:center;gap:4px;max-width:100%;padding:2px 6px;border:1px solid rgba(255,255,255,0.09);border-left:2px solid var(--cat-c,var(--cyan));border-radius:0;background:rgba(255,255,255,0.025);color:var(--cat-c,var(--ink));font-family:var(--font-mono);font-size:10.5px;font-weight:600;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;transition:background .12s ease,border-color .12s ease,filter .12s ease;}
-    .jp-tr-cat-tag:hover{background:rgba(0,240,255,0.09);border-color:var(--cat-c,var(--cyan));filter:brightness(1.15);}
-    .jp-tr-cat-tag.is-active{background:rgba(0,240,255,0.16);border-color:var(--cat-c,var(--cyan));box-shadow:inset 0 0 0 1px var(--cat-c,var(--cyan));}
+    .jp-tr-cat-tag{position:relative;isolation:isolate;display:inline-block;vertical-align:middle;max-width:100%;padding:2px 10px 2px 7px;border:0;border-radius:0;background:color-mix(in srgb,var(--cat-c,var(--cyan)) 48%,#2E2538);clip-path:polygon(0 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%);color:var(--cat-c,var(--ink));font-family:var(--font-mono);font-size:10.5px;font-weight:600;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;transition:background .12s ease,color .12s ease,filter .12s ease;}
+    .jp-tr-cat-tag::before{content:"";position:absolute;inset:1px;z-index:-1;background:color-mix(in srgb,var(--cat-c,var(--cyan)) 10%,#100E18);clip-path:polygon(0 0,100% 0,100% calc(100% - 5.4px),calc(100% - 5.4px) 100%,0 100%);pointer-events:none;transition:background .12s ease;}
+    .jp-tr-cat-tag:hover{background:var(--cat-c,var(--cyan));filter:brightness(1.1);}
+    .jp-tr-cat-tag:hover::before{background:color-mix(in srgb,var(--cat-c,var(--cyan)) 18%,#100E18);}
+    .jp-tr-cat-tag.is-active{background:var(--cat-c,var(--cyan));color:#0B0A10;font-weight:700;}
+    .jp-tr-cat-tag.is-active::before{background:var(--cat-c,var(--cyan));}
     .jp-tr-group-hd{flex-wrap:wrap;}
     .jp-tr-type-strip{display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap;min-width:0;}
     .jp-tr-type-lbl{font-family:var(--font-mono);font-size:10px;color:var(--muted);letter-spacing:0.04em;margin-right:1px;}
-    .jp-tr-type-chip{appearance:none;display:inline-flex;align-items:center;gap:4px;padding:1px 6px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.1);border-left:2px solid var(--cat-c,var(--cyan));border-radius:0;color:var(--ink);font-family:var(--font-mono);font-size:10.5px;line-height:1.3;cursor:pointer;transition:background .12s ease,border-color .12s ease,filter .12s ease;}
+    .jp-tr-type-chip{appearance:none;position:relative;isolation:isolate;display:inline-flex;align-items:center;gap:4px;padding:2px 10px 2px 7px;background:color-mix(in srgb,var(--cat-c,var(--cyan)) 48%,#2E2538);border:0;border-radius:0;clip-path:polygon(0 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%);color:var(--ink);font-family:var(--font-mono);font-size:10.5px;line-height:1.3;cursor:pointer;transition:background .12s ease,color .12s ease,filter .12s ease;}
+    .jp-tr-type-chip::before{content:"";position:absolute;inset:1px;z-index:-1;background:color-mix(in srgb,var(--cat-c,var(--cyan)) 10%,#100E18);clip-path:polygon(0 0,100% 0,100% calc(100% - 5.4px),calc(100% - 5.4px) 100%,0 100%);pointer-events:none;transition:background .12s ease;}
     .jp-tr-type-chip b{color:var(--cat-c,var(--cyan));font-weight:700;}
-    .jp-tr-type-chip:hover{background:rgba(0,240,255,0.1);border-color:var(--cat-c,var(--cyan));filter:brightness(1.12);}
-    .jp-tr-type-chip.is-active{background:var(--cat-c,var(--cyan));border-color:var(--cat-c,var(--cyan));color:#0B0A10;font-weight:700;}
+    .jp-tr-type-chip:hover{background:var(--cat-c,var(--cyan));filter:brightness(1.1);}
+    .jp-tr-type-chip:hover::before{background:color-mix(in srgb,var(--cat-c,var(--cyan)) 18%,#100E18);}
+    .jp-tr-type-chip.is-active{background:var(--cat-c,var(--cyan));color:#0B0A10;font-weight:700;}
+    .jp-tr-type-chip.is-active::before{background:var(--cat-c,var(--cyan));}
     .jp-tr-type-chip.is-active b{color:#0B0A10;}
     .jp-tr-type-banner{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:5px 10px;margin-bottom:6px;background:rgba(255,255,255,0.025);border:1px solid rgba(255,255,255,0.07);border-left:2px solid var(--cyan);}
     .jp-tr-row-meta{font-family:var(--font-mono);font-size:10px;color:var(--muted);white-space:nowrap;flex-shrink:0;}
@@ -29864,9 +29870,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
   "我推的孩子-ed-1": "https://media.kitsu.app/anime/46170/poster_image/large-0bad1050afcf9e5320ca46bf17ac007a.jpeg",
   "我推的孩子-ed-2": "https://media.kitsu.app/anime/47659/poster_image/large-8881975ead44514c3d76220a7b86e19d.jpeg",
   "pb-tv": "https://static.tvmaze.com/uploads/images/original_untouched/48/122208.jpg",
-  "pb-movie": "https://static.tvmaze.com/uploads/images/original_untouched/268/671993.jpg",
-  "lf-sa": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/e7/54/3d/e7543d55-074c-f686-f44e-2e9733a920bd/jacket_SRXX01532B00Z_550.jpg/600x600bb.jpg",
-  "lf-ws": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/e7/54/3d/e7543d55-074c-f686-f44e-2e9733a920bd/jacket_SRXX01532B00Z_550.jpg/600x600bb.jpg"
+  "pb-movie": "https://static.tvmaze.com/uploads/images/original_untouched/268/671993.jpg"
 };
 
   const EDITION_YEAR_FIXES_V50 = {
@@ -35861,7 +35865,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     "curated_status": "书店常驻",
     "poster_query": "Little Forest 2014",
     "album_query": "FLOWER FLOWER 夏 秋 冬 春",
-    "poster_url": "https://upload.wikimedia.org/wikipedia/en/a/a4/Little_Forest_%28%EB%A6%AC%ED%8B%80_%ED%8F%AC%EB%A0%88%EC%8A%A4%ED%8A%B8%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+    "poster_url": "",
     "album_cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/e7/54/3d/e7543d55-074c-f686-f44e-2e9733a920bd/jacket_SRXX01532B00Z_550.jpg/600x600bb.jpg",
     "scenes": "主题曲 · FLOWER FLOWER《夏》《冬》四季农耕与料理的清透旋律",
     "notes": "2014-2015 日本电影；五十岚大介原作，桥本爱主演；已分夏秋篇 / 冬春篇。",
@@ -47667,6 +47671,41 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
         }
       });
       DB._mw_extra_pack_v50 = true;
+      try {
+        if (typeof saveDbToLocalStorage === "function") saveDbToLocalStorage(DB, { silent: true });
+      } catch (e) {}
+    }
+
+    if (!DB._mw_extra_pack_v51) {
+      DB.media_works.forEach((w) => {
+        if (mwNorm(w.title) === mwNorm("小森林")) {
+          if (/upload\.wikimedia\.org.*Little_Forest/i.test(w.poster_url || "")) {
+            w.poster_url = "";
+          }
+          w.poster_query = "リトル・フォレスト 夏・秋 2014";
+          w.editions = [
+            {
+              id: "lf-sa",
+              format: "剧场版",
+              title: "夏秋篇 (2014)",
+              year: "2014",
+              note: "桥本爱主演 · 小森村的盛夏与金秋农耕料理 · FLOWER FLOWER《夏》《秋》",
+              poster_url: "",
+              poster_query: "リトル・フォレスト 夏・秋 2014"
+            },
+            {
+              id: "lf-ws",
+              format: "剧场版",
+              title: "冬春篇 (2015)",
+              year: "2015",
+              note: "桥本爱主演 · 冰雪隆冬与万物复苏之春 · FLOWER FLOWER《冬》《春》",
+              poster_url: "",
+              poster_query: "リトル・フォレスト 冬・春 2015"
+            }
+          ];
+        }
+      });
+      DB._mw_extra_pack_v51 = true;
       try {
         if (typeof saveDbToLocalStorage === "function") saveDbToLocalStorage(DB, { silent: true });
       } catch (e) {}
