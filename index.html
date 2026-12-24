@@ -49531,7 +49531,21 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
               </div>
             </div>
             <div id="mwEditionPosterPicker" style="display:none;"></div>
-          ` : ""}
+          ` : `
+            <div class="mw-ed-banner">
+              <div style="min-width:0;flex:1;">
+                <span style="font-family:var(--font-hud);color:var(--yellow);font-weight:700;">[ALL] ${mwEsc(w.title)} · 全部版本汇总</span>
+                ${w.year ? `<span style="color:var(--cyan);margin-left:8px;font-family:var(--font-hud);">${mwEsc(w.year)}</span>` : ""}
+                <div style="margin-top:4px;color:var(--text-dim);">作品主封面 · 汇总展示全部 ${editionsArr.length} 个篇章与 ${w._reclist.length} 首关联曲目</div>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;flex-shrink:0;align-items:center;">
+                <button type="button" class="btn btn-sm" style="border-color:var(--yellow);color:var(--yellow);" onclick="mwSearchEditionPosterInline('${mwEsc(w._key)}','__MAIN__')">换主海报 / 贴网址</button>
+                <label class="btn btn-sm" style="border-color:var(--cyan);color:var(--cyan);cursor:pointer;margin:0;" title="从本机或手机相册选择图片并自动压缩为该作品主封面">上传本地图<input type="file" accept="image/*" style="display:none;" onchange="mwUploadEditionPosterFile(event,'${mwEsc(w._key)}','__MAIN__')"></label>
+                <button type="button" class="btn btn-sm btn-cyan" onclick="mwQuickAddTrack('${mwEsc(w._key)}')">+ 为本片加曲</button>
+              </div>
+            </div>
+            <div id="mwEditionPosterPicker" style="display:none;"></div>
+          `}
         </div>
       ` : ""}
 
@@ -50455,10 +50469,14 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
   function mwFindSavedEdition(workKey, edKey) {
     const saved = ensureMediaWorks();
     const w = saved.find((x) => (x.id || mwNorm(x.title)) === workKey);
-    if (!w || !Array.isArray(w.editions)) return null;
+    if (!w) return null;
+    if (edKey === "__MAIN__") {
+      return { w, ed: w, isMain: true };
+    }
+    if (!Array.isArray(w.editions)) return null;
     const ed = w.editions.find((e) => e && (e.id === edKey || e.title === edKey));
     if (!ed) return null;
-    return { w, ed };
+    return { w, ed, isMain: false };
   }
 
   function mwRefreshOpenDetail(workKey) {
@@ -50484,7 +50502,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     }
     const { w, ed } = found;
     const altFirst = String(w.alt_titles || "").split(/[,，/;|]+/).map((s) => s.trim()).filter(Boolean)[0] || "";
-    const defaultQ = ed.poster_query || [altFirst || w.title, ed.title].filter(Boolean).join(" ");
+    const defaultQ = ed.poster_query || (found.isMain ? (altFirst || w.title) : [altFirst || w.title, ed.title].filter(Boolean).join(" "));
     const curUrl = (ed.poster_url && /^https?:\/\//i.test(ed.poster_url)) ? ed.poster_url : "";
     const wkEsc = mwEsc(workKey);
     const ekEsc = mwEsc(edKey);
