@@ -49483,7 +49483,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
           <div class="mw-ed-cards">
             <button type="button" class="mw-ed-card ${!activeEdObj ? "is-active" : ""}" onclick="mwSetDetailEdition('ALL')">
               <div class="mw-ed-poster">
-                ${w.poster_url ? `<img src="${mwEsc(w.poster_url)}" alt="${mwEsc(w.title)}" loading="lazy" onerror="this.style.display='none'">` : `<div class="mw-ed-poster-ph">${mwEsc(w.title)}</div>`}
+                ${w.poster_url ? `<img src="${mwEsc(w.poster_url)}" alt="${mwEsc(w.title)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none'">` : `<div class="mw-ed-poster-ph">${mwEsc(w.title)}</div>`}
                 <div class="mw-ed-p-top"><span class="mw-ed-fmt">ALL</span></div>
                 <div class="mw-ed-p-bot">
                   <span class="mw-ed-yr">${mwEsc(w.year || "全集")}</span>
@@ -49501,7 +49501,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
                 <button type="button" class="mw-ed-card ${isAct ? "is-active" : ""}" onclick="mwSetDetailEdition('${mwEsc(ed.id || ed.title)}')">
                   <div class="mw-ed-poster">
                     ${ed.poster_url
-                      ? `<img src="${mwEsc(ed.poster_url)}" alt="${mwEsc(ed.title)}" loading="lazy" onerror="this.style.display='none'">`
+                      ? `<img src="${mwEsc(ed.poster_url)}" alt="${mwEsc(ed.title)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none'">`
                       : `<div class="mw-ed-poster-ph">${mwEsc(ed.title)}</div>`
                     }
                     <div class="mw-ed-p-top"><span class="mw-ed-fmt">${mwEsc(ed.format || "版本")}</span></div>
@@ -49524,8 +49524,9 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
                 ${activeEdObj.year ? `<span style="color:var(--cyan);margin-left:8px;font-family:var(--font-hud);">${mwEsc(activeEdObj.year)}</span>` : ""}
                 ${activeEdObj.note ? `<div style="margin-top:4px;color:var(--text-dim);">${mwEsc(activeEdObj.note)}</div>` : ""}
               </div>
-              <div style="display:flex;gap:6px;flex-wrap:wrap;flex-shrink:0;">
-                <button type="button" class="btn btn-sm" style="border-color:var(--yellow);color:var(--yellow);" onclick="mwSearchEditionPosterInline('${mwEsc(w._key)}','${mwEsc(activeEdObj.id || activeEdObj.title)}')">换此篇章海报</button>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;flex-shrink:0;align-items:center;">
+                <button type="button" class="btn btn-sm" style="border-color:var(--yellow);color:var(--yellow);" onclick="mwSearchEditionPosterInline('${mwEsc(w._key)}','${mwEsc(activeEdObj.id || activeEdObj.title)}')">换此篇章海报 / 贴网址</button>
+                <label class="btn btn-sm" style="border-color:var(--cyan);color:var(--cyan);cursor:pointer;margin:0;" title="从本机或手机相册选择图片并自动压缩为该篇章封面">上传本地图<input type="file" accept="image/*" style="display:none;" onchange="mwUploadEditionPosterFile(event,'${mwEsc(w._key)}','${mwEsc(activeEdObj.id || activeEdObj.title)}')"></label>
                 <button type="button" class="btn btn-sm btn-cyan" onclick="mwQuickAddTrack('${mwEsc(w._key)}')">+ 给此篇章加曲</button>
               </div>
             </div>
@@ -50451,27 +50452,154 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
     }
   };
 
-  window.mwSearchEditionPosterInline = async function (workKey, edKey) {
-    const picker = document.getElementById("mwEditionPosterPicker");
-    if (!picker) return;
+  function mwFindSavedEdition(workKey, edKey) {
     const saved = ensureMediaWorks();
     const w = saved.find((x) => (x.id || mwNorm(x.title)) === workKey);
-    if (!w || !Array.isArray(w.editions)) return;
+    if (!w || !Array.isArray(w.editions)) return null;
     const ed = w.editions.find((e) => e && (e.id === edKey || e.title === edKey));
-    if (!ed) return;
-    const altFirst = String(w.alt_titles || "").split(/[,，/;|]+/).map((s) => s.trim()).filter(Boolean)[0] || "";
-    const defaultQ = ed.poster_query || [altFirst || w.title, ed.title].filter(Boolean).join(" ");
-    const q = prompt(`输入「${ed.title}」的英文/日文海报检索词（支持直接粘贴图片 URL）：`, defaultQ);
-    if (q == null || !q.trim()) return;
-    const cleanQ = q.trim();
-    if (/^https?:\/\//i.test(cleanQ) || /^data:image\//i.test(cleanQ)) {
-      ed.poster_url = cleanQ;
-      mwSave(`已更新「${ed.title}」篇章海报`);
+    if (!ed) return null;
+    return { w, ed };
+  }
+
+  function mwRefreshOpenDetail(workKey) {
+    if (mwDetailKey && document.getElementById("mwDetailModal")?.classList.contains("open")) {
+      const works = buildUnifiedWorks();
+      const cur = works.find((x) => x._key === (workKey || mwDetailKey));
+      if (cur) renderDetailModalContent(cur);
+    }
+  }
+
+  window.mwSearchEditionPosterInline = function (workKey, edKey) {
+    const picker = document.getElementById("mwEditionPosterPicker");
+    if (!picker) return;
+    if (picker.dataset.openKey === `${workKey}::${edKey}` && picker.style.display === "block") {
+      picker.style.display = "none";
+      picker.dataset.openKey = "";
       return;
     }
-    ed.poster_query = cleanQ;
+    const found = mwFindSavedEdition(workKey, edKey);
+    if (!found) {
+      mwToast("未找到该篇章记录，请先保存作品档案后再编辑篇章封面");
+      return;
+    }
+    const { w, ed } = found;
+    const altFirst = String(w.alt_titles || "").split(/[,，/;|]+/).map((s) => s.trim()).filter(Boolean)[0] || "";
+    const defaultQ = ed.poster_query || [altFirst || w.title, ed.title].filter(Boolean).join(" ");
+    const curUrl = (ed.poster_url && /^https?:\/\//i.test(ed.poster_url)) ? ed.poster_url : "";
+    const wkEsc = mwEsc(workKey);
+    const ekEsc = mwEsc(edKey);
+
+    picker.dataset.openKey = `${workKey}::${edKey}`;
     picker.style.display = "block";
-    picker.innerHTML = `<div style="font-size:12px;color:var(--cyan);padding:6px 0;">正在检索「${mwEsc(cleanQ)}」候选海报...</div>`;
+    picker.innerHTML = `
+      <div style="margin-top:8px;padding:10px 12px;background:#0C0A14;border:1px solid rgba(252,238,10,0.45);border-left:3px solid var(--yellow);display:flex;flex-direction:column;gap:8px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+          <span style="font-family:var(--font-mono);font-size:11px;color:var(--yellow);font-weight:700;">EDITION_COVER // 「${mwEsc(ed.title)}」封面设置</span>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <label class="btn btn-sm" style="border-color:var(--cyan);color:var(--cyan);cursor:pointer;margin:0;height:24px;min-height:24px;padding:0 8px;font-size:11px;">本地上传图片<input type="file" accept="image/*" style="display:none;" onchange="mwUploadEditionPosterFile(event,'${wkEsc}','${ekEsc}')"></label>
+            ${ed.poster_url ? `<button type="button" class="btn btn-sm" style="border-color:rgba(255,59,78,0.5);color:var(--crimson);height:24px;min-height:24px;padding:0 8px;font-size:11px;" onclick="mwClearEditionPoster('${wkEsc}','${ekEsc}')">清空封面</button>` : ""}
+            <button type="button" class="btn btn-sm" style="height:24px;min-height:24px;padding:0 8px;font-size:11px;" onclick="document.getElementById('mwEditionPosterPicker').style.display='none';document.getElementById('mwEditionPosterPicker').dataset.openKey='';">收起</button>
+          </div>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+          <input id="mwEdUrlInput" type="text" value="${mwEsc(curUrl)}" placeholder="直接粘贴图片网址 https://...（按回车或点右侧应用）" style="flex:1;min-width:220px;height:30px;padding:0 9px;background:#08070C;border:1px solid rgba(0,240,255,0.45);color:var(--ink);font-family:var(--font-mono);font-size:11.5px;border-radius:0;" onkeydown="if(event.key==='Enter'){event.preventDefault();mwApplyEditionPosterUrl('${wkEsc}','${ekEsc}');}">
+          <button type="button" class="btn btn-sm btn-primary" style="height:30px;min-height:30px;padding:0 12px;white-space:nowrap;" onclick="mwApplyEditionPosterUrl('${wkEsc}','${ekEsc}')">应用网址</button>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+          <input id="mwEdQueryInput" type="text" value="${mwEsc(defaultQ)}" placeholder="或输入英文/日文片名联网搜海报..." style="flex:1;min-width:220px;height:30px;padding:0 9px;background:#08070C;border:1px solid var(--border);color:var(--ink);font-family:var(--font-mono);font-size:11.5px;border-radius:0;" onkeydown="if(event.key==='Enter'){event.preventDefault();mwRunEditionPosterSearch('${wkEsc}','${ekEsc}');}">
+          <button type="button" class="btn btn-sm btn-cyan" style="height:30px;min-height:30px;padding:0 12px;white-space:nowrap;" onclick="mwRunEditionPosterSearch('${wkEsc}','${ekEsc}')">联网搜海报</button>
+        </div>
+        <div id="mwEdSearchResults"></div>
+      </div>
+    `;
+    setTimeout(() => {
+      const urlInp = document.getElementById("mwEdUrlInput");
+      if (urlInp) urlInp.focus();
+    }, 30);
+  };
+
+  window.mwApplyEditionPosterUrl = function (workKey, edKey) {
+    const inp = document.getElementById("mwEdUrlInput");
+    let raw = String(inp ? inp.value : "").trim().replace(/^["'<>]+|["'<>]+$/g, "");
+    if (!raw) {
+      mwToast("请先粘贴图片网址（https://...）");
+      if (inp) inp.focus();
+      return;
+    }
+    if (raw.startsWith("//")) raw = "https:" + raw;
+    if (!/^https?:\/\//i.test(raw) && !/^data:image\//i.test(raw)) {
+      mwToast("网址格式无效，请粘贴以 https:// 开头的图片直链");
+      if (inp) inp.focus();
+      return;
+    }
+    const found = mwFindSavedEdition(workKey, edKey);
+    if (!found) {
+      mwToast("未找到对应篇章，无法保存");
+      return;
+    }
+    found.ed.poster_url = raw;
+    mwSave(`已应用「${found.ed.title}」篇章封面`);
+    mwRefreshOpenDetail(workKey);
+  };
+
+  window.mwUploadEditionPosterFile = function (ev, workKey, edKey) {
+    const file = ev && ev.target && ev.target.files && ev.target.files[0];
+    if (!file) return;
+    const found = mwFindSavedEdition(workKey, edKey);
+    if (!found) {
+      mwToast("未找到对应篇章，请先保存作品档案");
+      ev.target.value = "";
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = function (e) {
+      const img = new Image();
+      img.onload = function () {
+        const maxW = 420;
+        const scale = img.width > maxW ? maxW / img.width : 1;
+        const c = document.createElement("canvas");
+        c.width = Math.round(img.width * scale);
+        c.height = Math.round(img.height * scale);
+        const ctx = c.getContext("2d");
+        ctx.drawImage(img, 0, 0, c.width, c.height);
+        const dataUrl = c.toDataURL("image/jpeg", 0.82);
+        const latest = mwFindSavedEdition(workKey, edKey);
+        if (latest) {
+          latest.ed.poster_url = dataUrl;
+          mwSave(`已上传「${latest.ed.title}」本地封面`);
+          mwRefreshOpenDetail(workKey);
+        }
+      };
+      img.onerror = function () {
+        mwToast("图片解析失败，请换一张 JPG / PNG / WebP 图片");
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+    ev.target.value = "";
+  };
+
+  window.mwClearEditionPoster = function (workKey, edKey) {
+    const found = mwFindSavedEdition(workKey, edKey);
+    if (!found) return;
+    found.ed.poster_url = "";
+    mwSave(`已清空「${found.ed.title}」篇章封面`);
+    mwRefreshOpenDetail(workKey);
+  };
+
+  window.mwRunEditionPosterSearch = async function (workKey, edKey) {
+    const resBox = document.getElementById("mwEdSearchResults");
+    const qInp = document.getElementById("mwEdQueryInput");
+    const found = mwFindSavedEdition(workKey, edKey);
+    if (!resBox || !found) return;
+    const cleanQ = String(qInp ? qInp.value : "").trim();
+    if (!cleanQ) {
+      mwToast("请输入检索关键词");
+      return;
+    }
+    const { w, ed } = found;
+    ed.poster_query = cleanQ;
+    resBox.innerHTML = `<div style="font-size:12px;color:var(--cyan);padding:4px 0;">正在检索「${mwEsc(cleanQ)}」候选海报...</div>`;
     let opts = [];
     if (mwIsAnimeType(w.work_type)) {
       const a1 = await searchAniListAnimeList(cleanQ, null);
@@ -50487,15 +50615,15 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
       return true;
     }).slice(0, 8);
     if (!opts.length) {
-      picker.innerHTML = `<div style="font-size:12px;color:var(--yellow);padding:6px 0;">未检索到候选海报，可换英文关键词重试或直接粘贴图片 URL。</div>`;
+      resBox.innerHTML = `<div style="font-size:11.5px;color:var(--yellow);padding:4px 0;">未检索到候选海报，可在上方直接粘贴图片网址或点「本地上传图片」。</div>`;
       return;
     }
-    picker.innerHTML = `
+    resBox.innerHTML = `
       <div style="font-size:11px;color:var(--cyan);margin-bottom:6px;">点击选用「${mwEsc(ed.title)}」的独立海报：</div>
       <div class="mw-art-grid">
         ${opts.map((o) => `
           <div class="mw-art-opt" onclick="mwPickEditionPoster('${mwEsc(workKey)}','${mwEsc(edKey)}','${mwEsc(o.url)}')">
-            <img src="${mwEsc(o.url)}" alt="" style="height:120px;object-fit:cover;">
+            <img src="${mwEsc(o.url)}" alt="" referrerpolicy="no-referrer" style="height:120px;object-fit:cover;">
             <span title="${mwEsc(o.label || "")}">${mwEsc(o.label || "官方海报")}</span>
           </div>
         `).join("")}
@@ -50504,13 +50632,11 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
   };
 
   window.mwPickEditionPoster = function (workKey, edKey, url) {
-    const saved = ensureMediaWorks();
-    const w = saved.find((x) => (x.id || mwNorm(x.title)) === workKey);
-    if (!w || !Array.isArray(w.editions)) return;
-    const ed = w.editions.find((e) => e && (e.id === edKey || e.title === edKey));
-    if (!ed) return;
-    ed.poster_url = url;
-    mwSave(`已更新「${ed.title}」篇章海报`);
+    const found = mwFindSavedEdition(workKey, edKey);
+    if (!found) return;
+    found.ed.poster_url = url;
+    mwSave(`已更新「${found.ed.title}」篇章海报`);
+    mwRefreshOpenDetail(workKey);
   };
 
   window.mwSetDetailEdition = function (edKey) {
