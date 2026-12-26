@@ -4350,6 +4350,17 @@ function isTrackableParcelNo(raw) {
   return false;
 }
 
+function openExternalTrackLookup(rawNo, route) {
+  const tn = String(rawNo || "").replace(/\s+/g, "").toUpperCase();
+  if (!tn) return;
+  if (typeof copyText === "function") copyText(tn);
+  const isZtoIntl = /^77\d{10,16}$/.test(tn) || (/竹蜻蜓|含税/.test(route || "") && /^\d{10,20}$/.test(tn));
+  const url = isZtoIntl
+    ? "https://m.kuaidi100.com/all/zhongtongguoji.htm"
+    : "https://m.kuaidi100.com/all/";
+  window.open(url, "_blank", "noopener,noreferrer");
+}
+
 let jpCloudTrackBusy = false;
 let jpCloudTrackTimer = null;
 let jpCloudTrackPollTimer = null;
@@ -8372,6 +8383,7 @@ function renderJpTransitCard(p, idx, pIdx) {
           ${p.tracking_no ? `
             <span class="jp-blade-rtrack" onclick="event.stopPropagation()">
               <button type="button" class="jp-blade-copy" onclick="copyTrackWithFeedback(this,'${esc(p.tracking_no)}')" title="点击一键复制单号"><svg class="hud-ico" style="width:10px;height:10px;opacity:0.75;" viewBox="0 0 16 16"><rect x="5" y="5" width="8.5" height="8.5"/><path d="M3 11V3h8"/></svg><span>${esc(p.tracking_no)}</span></button>
+              ${!isJpPostTrackNo(p.tracking_no) ? `<button type="button" class="jp-track-ext" style="padding:1px 4px;" onclick="openExternalTrackLookup('${esc(p.tracking_no)}','${esc(p.route || "")}')" title="复制单号并打开快递100（中通国际/专线）" aria-label="在快递100查询此单号"><svg class="hud-ico" style="width:11px;height:11px;" viewBox="0 0 16 16"><path d="M9.5 2.5H13.5V6.5"/><path d="M7 9L13.5 2.5"/><path d="M12 9.5V13.5H2.5V4H6.5"/></svg></button>` : ""}
             </span>
           ` : `<button type="button" class="jp-track-empty" style="height:20px;padding:0 6px;font-size:10px;" onclick="event.stopPropagation();openJpParcelModal(${idx},'jpTrack')" title="点击快速录入快递单号">+ 录入单号</button>`}
           <span class="jp-tr-days-pill ${daysCls}" title="${p.status === "DONE" ? (doneDate ? `已签收日期：${esc(doneDate)}` : "暂未记录签收日期，点击编辑可补充") : ""}">${daysTxt}</span>
@@ -8624,7 +8636,7 @@ function renderJpTransitCompactRow(p, idx) {
       </div>`,
     track: `<div class="jp-tr-row-track" onclick="event.stopPropagation()">
         ${p.tracking_no
-          ? `<button type="button" class="jp-blade-copy" style="padding:0;font-size:10.5px;justify-content:flex-start;" onclick="copyTrackWithFeedback(this,'${esc(p.tracking_no)}')" title="点击复制单号"><span>${esc(p.tracking_no)}</span><svg class="hud-ico jp-copy-hint" viewBox="0 0 16 16"><rect x="5" y="5" width="8.5" height="8.5"/><path d="M3 11V3h8"/></svg></button>`
+          ? `<span class="jp-tr-row-tno"><button type="button" class="jp-blade-copy" style="padding:0;font-size:10.5px;justify-content:flex-start;" onclick="copyTrackWithFeedback(this,'${esc(p.tracking_no)}')" title="点击复制单号"><span>${esc(p.tracking_no)}</span><svg class="hud-ico jp-copy-hint" viewBox="0 0 16 16"><rect x="5" y="5" width="8.5" height="8.5"/><path d="M3 11V3h8"/></svg></button>${!isJpPostTrackNo(p.tracking_no) ? `<button type="button" class="jp-track-ext" style="padding:0 3px;opacity:0.85;" onclick="openExternalTrackLookup('${esc(p.tracking_no)}','${esc(p.route || "")}')" title="复制单号并打开快递100（中通国际/专线）" aria-label="在快递100查询此单号"><svg class="hud-ico" style="width:11px;height:11px;" viewBox="0 0 16 16"><path d="M9.5 2.5H13.5V6.5"/><path d="M7 9L13.5 2.5"/><path d="M12 9.5V13.5H2.5V4H6.5"/></svg></button>` : ""}</span>`
           : `<button type="button" class="jp-track-empty" style="height:17px;padding:0 5px;font-size:9.5px;width:fit-content;" onclick="openJpParcelModal(${idx},'jpTrack')">+ 单号</button>`}
         <span class="jp-tr-row-latest" title="${esc(latestOneLine)}">${esc(latestOneLine || (p.notes ? "备注: " + p.notes : "暂无轨迹"))}</span>
       </div>`,
