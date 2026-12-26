@@ -3833,6 +3833,7 @@
     <div class="form-grid">
       <div class="form-group"><label>收货人 / 通道</label><input id="jrWho" readonly></div>
       <div class="form-group"><label>海关风控等级</label><select id="jrRisk"><option>低风险</option><option>相对低风险</option><option>中风险</option><option>高风险</option></select></div>
+      <div class="form-group full"><label>手机号后4位（选填 · 查中通/顺丰/专线物流用）</label><input id="jrPhoneTail" maxlength="11" placeholder="如 1234（仅存私有云，不公开）"></div>
       <div class="form-group full"><label>推荐承接品类</label><input id="jrRec"></div>
       <div class="form-group full"><label>海关红线 / 禁忌</label><textarea id="jrRed" rows="2"></textarea></div>
       <div class="form-group full"><label>调度方案</label><textarea id="jrPlan" rows="2"></textarea></div>
@@ -13143,6 +13144,8 @@ function openJpRecModal(idx) {
   document.getElementById("jpRecModalTitle").textContent = `编辑风控策略 // ${r.who}（${livePol.isLive ? "实时动态计算" : "已手动锁定"}）`;
   document.getElementById("jrWho").value = r.who;
   document.getElementById("jrRisk").value = livePol.riskLevel;
+  const ptEl = document.getElementById("jrPhoneTail");
+  if (ptEl) ptEl.value = r.phone_tail || "";
   document.getElementById("jrRec").value = livePol.recommend;
   document.getElementById("jrRed").value = livePol.redline;
   document.getElementById("jrPlan").value = livePol.plan;
@@ -13160,14 +13163,25 @@ function resetJpRecToLive() {
 function saveJpRec() {
   if (editingJpRecIdx < 0) return;
   const r = DB.jp_receivers[editingJpRecIdx];
-  r.manual_override = true;
-  r.risk_level = document.getElementById("jrRisk").value;
-  r.recommend = document.getElementById("jrRec").value.trim();
-  r.redline = document.getElementById("jrRed").value.trim();
-  r.plan = document.getElementById("jrPlan").value.trim();
-  r.basis = document.getElementById("jrBasis").value.trim();
+  const livePol = computeReceiverLivePolicy(r, DB.jp_parcels, DB.jp_warehouse);
+  const nextRisk = document.getElementById("jrRisk").value;
+  const nextRec = document.getElementById("jrRec").value.trim();
+  const nextRed = document.getElementById("jrRed").value.trim();
+  const nextPlan = document.getElementById("jrPlan").value.trim();
+  const nextBasis = document.getElementById("jrBasis").value.trim();
+  const ptEl = document.getElementById("jrPhoneTail");
+  if (ptEl) r.phone_tail = ptEl.value.replace(/\D+/g, "").slice(-11);
+  const policyChanged = nextRisk !== livePol.riskLevel || nextRec !== livePol.recommend || nextRed !== livePol.redline || nextPlan !== livePol.plan || nextBasis !== livePol.basis;
+  if (policyChanged) {
+    r.manual_override = true;
+    r.risk_level = nextRisk;
+    r.recommend = nextRec;
+    r.redline = nextRed;
+    r.plan = nextPlan;
+    r.basis = nextBasis;
+  }
   closeJpRecModal();
-  persistDB(`${r.who} 风控策略已手动覆盖保存`);
+  persistDB(policyChanged ? `${r.who} 风控策略已手动覆盖保存` : `${r.who} 查件尾号已保存`);
 }
 
 function exportJpCSV() {
@@ -13485,12 +13499,25 @@ function batchNextPkg() {
     return /^[A-Z]{2}\d{9}JP$/.test(s) || /^\d{10,20}$/.test(s) || /^(?:SF|YT|JT|JD|ZTO|STO|YD|DPK|KK|EY|EX)[A-Z0-9]{8,18}$/.test(s);
   }
 
+  function resolveReceiverPhoneTail(who) {
+    const w = String(who || "").trim();
+    if (!w) return "";
+    const list = (typeof DB !== "undefined" && DB && Array.isArray(DB.jp_receivers)) ? DB.jp_receivers : [];
+    const hit = list.find(r => r && r.who === w);
+    if (hit && hit.phone_tail) return String(hit.phone_tail).replace(/\D+/g, "");
+    const emb = (typeof EMBEDDED_JP_DATA !== "undefined" && EMBEDDED_JP_DATA && Array.isArray(EMBEDDED_JP_DATA.jp_receivers)) ? EMBEDDED_JP_DATA.jp_receivers : [];
+    const embHit = emb.find(r => r && r.who === w);
+    return (embHit && embHit.phone_tail) ? String(embHit.phone_tail).replace(/\D+/g, "") : "";
+  }
+
   function buildJpCfParcelPayload(p) {
+    const mobile = String(p.phone_tail || resolveReceiverPhoneTail(p.who) || "").replace(/\D+/g, "");
     return {
       id: p.id || "",
       tracking_no: String(p.tracking_no || "").replace(/\s+/g, "").toUpperCase(),
       route: p.route || "",
       who: p.who || "",
+      mobile,
       status: p.status || "",
       intl_stage: p.intl_stage || "",
       jp_local_stage: p.jp_local_stage || "",
