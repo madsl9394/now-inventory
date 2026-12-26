@@ -11764,6 +11764,7 @@ function renderJpReceivers() {
           <div class="jp-rec-identity">
             <div style="font-family:var(--font-display);font-size:18px;font-weight:700;color:var(--ink);text-transform:uppercase;">${esc(r.who)}</div>
             <span class="jp-risk-tag" style="--risk-c:${riskColor};"><i class="jp-risk-dot"></i><span class="jp-risk-prefix">RISK // </span>${riskShort}</span>
+            <button type="button" class="jp-blade-edit" style="font-family:var(--font-mono);font-size:10.5px;padding:2px 7px;border:1px ${r.phone_tail ? "solid rgba(0,240,255,0.38)" : "dashed rgba(255,255,255,0.22)"};color:${r.phone_tail ? "var(--cyan)" : "var(--muted)"};" onclick="editReceiverPhoneTailQuick(${idx})" title="点击直接填写或修改手机号后4位（查中通/顺丰/专线用）">${r.phone_tail ? `TEL·${esc(String(r.phone_tail).slice(-4))}` : "+ 尾号"}</button>
           </div>
           <div class="jp-rec-head-right">
             <div class="jp-rec-meta-grid">
@@ -13152,6 +13153,22 @@ function openJpRecModal(idx) {
   document.getElementById("jrBasis").value = livePol.basis;
   document.getElementById("jpRecModal").classList.add("open");
 }
+async function editReceiverPhoneTailQuick(idx) {
+  const r = (DB && Array.isArray(DB.jp_receivers)) ? DB.jp_receivers[idx] : null;
+  if (!r) return;
+  if (typeof uiFormSheet !== "function") { openJpRecModal(idx); return; }
+  const res = await uiFormSheet({
+    title: `TEL_TAIL // ${r.who} 查件手机号后4位`,
+    subtitle: "用于中通、顺丰等专线自动查单（仅存私有云，公开页面不展示）",
+    confirmText: "保存尾号",
+    fields: [
+      { name: "phone_tail", label: "手机号后4位（留空则清除）", type: "text", value: r.phone_tail || "", placeholder: "例如 1234" }
+    ]
+  });
+  if (!res) return;
+  r.phone_tail = String(res.phone_tail || "").replace(/\D+/g, "").slice(-11);
+  persistDB(r.phone_tail ? `✓ ${r.who} 查件尾号已设为 ${r.phone_tail.slice(-4)}` : `已清空 ${r.who} 查件尾号`);
+}
 function closeJpRecModal() { document.getElementById("jpRecModal").classList.remove("open"); }
 function resetJpRecToLive() {
   if (editingJpRecIdx < 0) return;
@@ -13590,6 +13607,32 @@ function batchNextPkg() {
       if (applied === 0 && failedCnt > 0) {
         const reason = (dbg && (dbg.cn_msg || dbg.error)) || "阿里云未返回轨迹";
         const extra = dbg && dbg.cn_cp ? ` (${dbg.cn_cp})` : "";
+        if (/手机号|后四位/.test(reason) && typeof uiFormSheet === "function") {
+          const curTail = resolveReceiverPhoneTail(target.who);
+          const ans = await uiFormSheet({
+            title: `TEL_REQUIRED // ${target.who || "收货人"} 需手机号后4位`,
+            subtitle: `${tn} 查件返回「${reason}」，填好后会自动保存并重新查询`,
+            confirmText: "保存并重试",
+            fields: [
+              { name: "phone_tail", label: "收件人手机号后4位", type: "text", value: curTail, placeholder: "例如 1234" }
+            ]
+          });
+          if (ans && String(ans.phone_tail || "").replace(/\D+/g, "")) {
+            const cleanTail = String(ans.phone_tail).replace(/\D+/g, "").slice(-11);
+            const recList = (typeof DB !== "undefined" && DB && Array.isArray(DB.jp_receivers)) ? DB.jp_receivers : [];
+            const recHit = recList.find(r => r && r.who === target.who);
+            if (recHit) recHit.phone_tail = cleanTail;
+            else target.phone_tail = cleanTail;
+            if (typeof persistDB === "function") persistDB(`✓ 已保存 ${target.who || tn} 查件尾号，正在重试...`);
+            jpCloudTrackBusy = false;
+            if (btnEl) {
+              btnEl.disabled = false;
+              if (isIconBtn) btnEl.classList.remove("is-spinning");
+              else btnEl.textContent = origTxt;
+            }
+            return triggerJpSingleParcelTrack(parcelId, btnEl);
+          }
+        }
         showToast(`⚠ 单查 ${tn} 未查到 (${sec}s)：${reason}${extra}`, "warn");
       } else if (typeof persistDB === "function") {
         persistDB(`✓ 单查 ${tn} 完成 (${sec}s)：${applied > 0 ? "已更新" : "无新动态"}${cnCalls > 0 ? " · 国内查1次" : " · 0消耗"}`);
