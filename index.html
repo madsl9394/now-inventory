@@ -13558,7 +13558,13 @@ function batchNextPkg() {
       });
       const sec = ((Date.now() - t0) / 1000).toFixed(1);
       const cnCalls = Number(data.cn_calls || 0);
-      if (typeof persistDB === "function") {
+      const failedCnt = Number(data.failed || 0);
+      const dbg = Array.isArray(data.debug) && data.debug[0] ? data.debug[0] : null;
+      if (applied === 0 && failedCnt > 0) {
+        const reason = (dbg && (dbg.cn_msg || dbg.error)) || "阿里云未返回轨迹";
+        const extra = dbg && dbg.cn_cp ? ` (${dbg.cn_cp})` : "";
+        showToast(`⚠ 单查 ${tn} 未查到 (${sec}s)：${reason}${extra}`, "warn");
+      } else if (typeof persistDB === "function") {
         persistDB(`✓ 单查 ${tn} 完成 (${sec}s)：${applied > 0 ? "已更新" : "无新动态"}${cnCalls > 0 ? " · 国内查1次" : " · 0消耗"}`);
       }
       if (typeof renderJpModule === "function") renderJpModule();
