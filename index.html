@@ -4891,7 +4891,8 @@ function getLiveStorageDays(it) {
 }
 
 function getLiveTransitDays(p) {
-  if (!p || p.transit_days == null || p.transit_days === "") return 0;
+  if (!p || !isParcelShipped(p)) return 0;
+  if (p.transit_days == null || p.transit_days === "") return 0;
   const base = Number(p.transit_days);
   if (isNaN(base)) return 0;
   if (p.status === "DONE" || p.status === "已签收" || p.intl_stage === "已签收 DONE") return base;
@@ -6460,7 +6461,7 @@ function confirmConsolidate() {
     jp_local_stage: track ? "已完成出库" : "平台审核中",
     intl_stage: track ? "离开日本出口互换局" : "待发出",
     latest_progress: track ? `${new Date().toISOString().slice(0, 10)} 已录入单号，等待物流节点更新` : `${new Date().toISOString().slice(0, 10)} 已提交【${plats[0]}】合箱审核 (${selected.length}件)`,
-    transit_days: track ? 1 : 0, days_anchor: getJpLocalDateStr(),
+    transit_days: track ? 1 : null, days_anchor: getJpLocalDateStr(),
     status: track ? "运输中" : "平台审核",
     needs_action: !track,
     notes: [note, ...selected.filter(x => x.battery_rule).map(x => `${x.name}:${x.battery_rule}`)].filter(Boolean).join(" | ")
@@ -6486,7 +6487,7 @@ function quickAdvanceStage(idx, track, stepIdx) {
     if (next === "平台审核中") { p.status = "平台审核"; p.needs_action = true; }
     else if (next === "待付国际运费") { p.needs_action = true; }
     else if (next === "待发货") { p.needs_action = false; }
-    else if (next === "已完成出库" && p.status === "平台审核") { p.status = "运输中"; p.needs_action = isCustomsStage(p.intl_stage); }
+    else if (next === "已完成出库" && p.status === "平台审核") { p.status = "运输中"; p.needs_action = isCustomsStage(p.intl_stage); if (p.transit_days == null || p.transit_days === "" || Number(p.transit_days) <= 0) { p.transit_days = 1; p.days_anchor = getJpLocalDateStr(); } }
     else if (next === "已完成出库" && !isCustomsStage(p.intl_stage) && p.status !== "待付款") { p.needs_action = isParcelAbnormal(p); }
     persistDB(`已更新日本本地进度：${next}`);
     return;
@@ -12497,7 +12498,7 @@ function openJpParcelModal(idx, focusId) {
   document.getElementById("jpName").value = p.name || "";
   document.getElementById("jpLocalStg").value = p.jp_local_stage || "已完成出库";
   document.getElementById("jpIntlStg").value = (p.intl_stage === "已放行/派送中" ? "已放行" : p.intl_stage) || "离开日本出口互换局";
-  const curLiveT = p.transit_days != null && p.transit_days !== "" ? getLiveTransitDays(p) : "";
+  const curLiveT = isParcelShipped(p) && p.transit_days != null && p.transit_days !== "" ? getLiveTransitDays(p) : "";
   document.getElementById("jpDays").value = curLiveT;
   document.getElementById("jpStatus").value = p.status || "运输中";
   const doneDateEl = document.getElementById("jpDoneDate");
@@ -12846,10 +12847,12 @@ function onJpModalTrackInput(val) {
   const intlEl = document.getElementById("jpIntlStg");
   const stEl = document.getElementById("jpStatus");
   const planEl = document.getElementById("jpPlanWin");
+  const daysEl = document.getElementById("jpDays");
   if (locEl) locEl.value = "已完成出库";
   if (intlEl && intlEl.value === "待发出") intlEl.value = "离开日本出口互换局";
   if (stEl && (stEl.value === "平台审核" || stEl.value === "待付款" || stEl.value === "预留")) stEl.value = "运输中";
   if (planEl) planEl.value = "";
+  if (daysEl && (daysEl.value === "" || Number(daysEl.value) <= 0)) daysEl.value = "1";
 }
 
 function inferJpParcelStageFromProgress() {
@@ -12947,7 +12950,7 @@ function saveJpParcel() {
     price_jpy: Math.max(0, Math.round(Number(document.getElementById("jpPriceJpy")?.value) || 0)),
     is_heavy: wLbl.includes("重物"), is_box: existingPkg ? !!existingPkg.is_box : false,
     name, jp_local_stage: document.getElementById("jpLocalStg").value, intl_stage: intlStg,
-    transit_days: daysVal === "" ? null : parseInt(daysVal, 10), days_anchor: getJpLocalDateStr(), status: st, done_at: resolvedDoneDate, needs_action: needsAct,
+    transit_days: !isShippedSave ? null : (daysVal === "" ? ((!existingPkg || !isParcelShipped(existingPkg)) ? 1 : null) : parseInt(daysVal, 10)), days_anchor: getJpLocalDateStr(), status: st, done_at: resolvedDoneDate, needs_action: needsAct,
     plan_window: isShippedSave ? "" : rawPlanWin,
     latest_progress: prog, notes
   };
@@ -13205,7 +13208,7 @@ function exportJpCSV() {
   const csvEsc = v => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
   const rows = [["区块","ID","平台","收货人","品类","物品名称","重量","快递单号","线路","日本本地进度","国际进度","存仓/运输天数","状态","电池/备注"].map(csvEsc).join(",")];
   (DB.jp_warehouse || []).forEach(x => rows.push(["日本仓单品", x.id, x.platform, x.assigned_who, x.category, x.name, formatWeight(x.weight_g, x.weight_label), "", "", x.jp_local_stage, "", getLiveStorageDays(x) != null ? getLiveStorageDays(x) + "天" : "", x.status, [x.battery_rule, x.notes].filter(Boolean).join(" | ")].map(csvEsc).join(",")));
-  (DB.jp_parcels || []).forEach(p => rows.push(["国际包裹", p.id, p.platform, p.who, p.category, p.name, p.weight_label, p.tracking_no, p.route, p.jp_local_stage, p.intl_stage, p.transit_days != null ? getLiveTransitDays(p) + "天" : "", p.status, [p.latest_progress, p.notes].filter(Boolean).join(" | ")].map(csvEsc).join(",")));
+  (DB.jp_parcels || []).forEach(p => rows.push(["国际包裹", p.id, p.platform, p.who, p.category, p.name, p.weight_label, p.tracking_no, p.route, p.jp_local_stage, p.intl_stage, isParcelShipped(p) && p.transit_days != null ? getLiveTransitDays(p) + "天" : "", p.status, [p.latest_progress, p.notes].filter(Boolean).join(" | ")].map(csvEsc).join(",")));
   const blob = new Blob(["\uFEFF" + rows.join("\n")], { type: "text/csv;charset=utf-8" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
