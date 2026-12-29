@@ -15626,6 +15626,10 @@ function closeCloudSyncModal() {
 
 function saveCloudCfgFromModal() {
   const prev = getCloudSyncCfg();
+  const modal = document.getElementById("cloudSyncModal");
+  if (!modal || !modal.classList.contains("open")) {
+    return prev;
+  }
   const cfg = {
     ...prev,
     token: document.getElementById("csToken").value.trim(),
