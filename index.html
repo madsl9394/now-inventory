@@ -5709,6 +5709,8 @@ function injectJpTrackStackStyles() {
       .jp-mob-single-track-btn .jp-refresh-svg{width:14px;height:14px;}
       .jp-tr-row{padding:8px 9px;gap:5px 8px;}
       .jp-tr-row-title{font-size:12px;line-height:1.35;}
+      .jp-tr-row-latest{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.38;font-size:11px;}
+      .jp-tr-row-acts{padding-top:4px;border-top:1px dashed rgba(255,255,255,0.07);width:100%;}
       .jp-tr-card{padding:10px 10px;gap:7px;}
       .jp-tr-step-lbl{font-size:9.5px;}
       .jp-tr-step-tag{display:none;}
@@ -8552,7 +8554,8 @@ function renderJpTransitCompactRow(p, idx) {
   const mobTop = ["who", "route", "prog", "days"].filter(k => colSet.has(k));
   if (hasMeta && !hasItems && !hasCat) mobTop.push("meta");
 
-  const actsInlineRow = hasActs && (hasTrack || (hasItems && !hasMeta && !hasCat));
+  // 移动端将操作按钮错开到独立底行，让单号与最新物流轨迹独享整行宽度
+  const actsInlineRow = hasActs && !hasTrack && hasItems && !hasMeta && !hasCat;
   const hasShortRight = (mobTop.includes("days") || (hasItems && hasMeta) || (hasCat && hasMeta));
   const splitTail = actsInlineRow && hasShortRight;
 
@@ -8607,12 +8610,7 @@ function renderJpTransitCompactRow(p, idx) {
     mobAreas.push(`'${rCat.join(" ")}'`);
   }
   if (hasTrack) {
-    let r3;
-    if (hasActs) {
-      const aSpan = (splitTail && mobN >= 3) ? 2 : 1;
-      r3 = Array(mobN - aSpan).fill("track").concat(Array(aSpan).fill("acts"));
-    } else r3 = Array(mobN).fill("track");
-    mobAreas.push(`'${r3.join(" ")}'`);
+    mobAreas.push(`'${Array(mobN).fill("track").join(" ")}'`);
   }
   if (hasActs && !actsInlineRow) {
     mobAreas.push(`'${Array(mobN).fill("acts").join(" ")}'`);
@@ -54642,6 +54640,7 @@ window.EMBEDDED_MUSIC_LIBRARY = {"updated_at": "", "source": "cloud_shell", "cds
       st.id = "ssInboxStyles";
       st.textContent = `
         .ss-fab {
+          display: none !important;
           position: fixed;
           right: 18px;
           bottom: 18px;
