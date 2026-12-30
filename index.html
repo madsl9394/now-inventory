@@ -9507,8 +9507,8 @@ function computeReceiverSmartGuidesMap(allParcels, listEntriesOpt, filterWhoOpt)
       }
     });
     if (livePkgCnt >= 3) {
-      hasWarnRisk = true;
-      crossTags.push({ cls: "is-dup", text: `未清关偏满 ${livePkgCnt}单` });
+      hasHighRisk = true;
+      crossTags.push({ cls: "is-dup", text: `未清关已满 ${livePkgCnt}单` });
     }
 
     let recRoute = "";
@@ -9536,6 +9536,9 @@ function computeReceiverSmartGuidesMap(allParcels, listEntriesOpt, filterWhoOpt)
     if (abnCnt > 0 || customsCnt > 0) {
       isStopped = true;
       stopReason = abnCnt > 0 ? "有异常件待处理 · 放行后冷却 7 天" : "有海关清关件 · 放行后冷却 7 天";
+    } else if (livePkgCnt >= 3) {
+      isStopped = true;
+      stopReason = `未清关已达 ${livePkgCnt} 单（在途 ${shippedLiveCnt} · 待发 ${preShipCnt}）· 暂缓追加新单`;
     } else if (livePkgCnt === 0) {
       allowChips = ["EMS/海运均可"];
       avoidChips = [...avoidCatChips, "磁带/纸品与贵重主机同箱"];
