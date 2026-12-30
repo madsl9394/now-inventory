@@ -3941,8 +3941,8 @@
     <div class="form-grid">
       <div class="form-group full"><label>GitHub Token（可复用 Web Monitor Lite 同一个 ghp_... Token）</label><input type="password" id="csToken" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx"></div>
       <div class="form-group full"><label>Gist ID（首次留空，点「立即上传」将自动创建私有云库）</label><input id="csGistId" placeholder="留空则自动生成"></div>
-      <div class="form-group"><label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="csAutoPush" style="width:auto;">本地修改后自动上传云端</label></div>
-      <div class="form-group"><label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="csAutoPull" style="width:auto;">打开页面自动拉取云端最新</label></div>
+      <div class="form-group"><label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="csAutoPush" style="width:auto;" checked onchange="saveCloudCfgFromModal()">本地修改后自动上传云端</label></div>
+      <div class="form-group"><label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="csAutoPull" style="width:auto;" checked onchange="saveCloudCfgFromModal()">打开页面自动拉取云端最新</label></div>
       <div class="form-group full" id="csStatusLine" style="font-family:var(--font-mono);font-size:11px;color:var(--muted);background:var(--void);border:1px solid var(--border-soft);padding:8px 10px;"></div>
     </div>
     <div class="modal-footer" style="flex-wrap:wrap;gap:8px;">
@@ -15914,10 +15914,11 @@ async function cloudPullNow(manual = true) {
     const isEmptyShell = !DB || !Array.isArray(DB.inventory) || DB.inventory.length === 0;
     const neverSyncedLocal = localSyncedTs === 0;
     const forcePullFromCloud = manual || isEmptyShell || neverSyncedLocal;
+    const hasLocalUnsynced = Boolean(cfg.pendingPush) || (localTs > 0 && localSyncedTs > 0 && localTs > localSyncedTs + 1500);
 
     // 先做轻量元数据检查：非手动拉取且本地已同步过、远端无更新时，直接结束，零正文下载
     const metaInfo = await fetchRemoteGistMeta(cfg);
-    if (!forcePullFromCloud && !cfg.pendingPush && metaInfo.remoteTs > 0 && metaInfo.remoteTs <= localTs) {
+    if (!forcePullFromCloud && !hasLocalUnsynced && metaInfo.remoteTs > 0 && metaInfo.remoteTs <= localTs) {
       cfg.lastSyncAt = Date.now();
       if (metaInfo.remoteTs > cfg.lastRemoteTs) cfg.lastRemoteTs = metaInfo.remoteTs;
       cfg.lastStatus = "已是最新(轻量校验)";
@@ -15927,10 +15928,11 @@ async function cloudPullNow(manual = true) {
 
     const { remote, remoteDb, remoteTs, remoteMediaHash, mediaDownloaded } = await fetchRemoteGistPayload(cfg, metaInfo.gist);
 
-    // 如果本地有未同步修改且云端也有更新，触发冲突弹窗而不是直接覆盖
-    if (!isEmptyShell && cfg.pendingPush && remoteTs > lastSyncedTs + 1500 && localTs > lastSyncedTs) {
+    // 如果本地有未同步修改且云端也有更新，触发冲突弹窗而不是直接覆盖（双重兜底：pendingPush 或本地修改时间晚于上次同步）
+    if (!isEmptyShell && hasLocalUnsynced && remoteTs > lastSyncedTs + 1500 && localTs > lastSyncedTs) {
       pendingCloudConflict = { remote, remoteDb, remoteTs, remoteMediaHash, cfg };
       cfg.hasConflict = true;
+      cfg.pendingPush = true;
       cfg.lastStatus = "检测到远端冲突";
       saveCloudSyncCfg(cfg);
       cloudSyncBusy = false;
@@ -15985,9 +15987,10 @@ async function cloudPullNow(manual = true) {
 function scheduleCloudAutoPush() {
   const cfg = getCloudSyncCfg();
   if (!cfg.token || !cfg.gistId) return;
-  if (!cfg.autoPush) return;
+  // 无论是否开启自动上传，都必须先标记本地有未同步修改，防止下次自动拉取静默覆盖本地新增数据
   cfg.pendingPush = true;
   saveCloudSyncCfg(cfg);
+  if (!cfg.autoPush) return;
   clearTimeout(cloudPushTimer);
   cloudPushTimer = setTimeout(() => cloudPushNow(false), 2000);
 }
