@@ -14596,6 +14596,20 @@ let undoHistoryStack = [];
 let lastCommittedDbJson = "";
 const sessionMediaCache = new Map();
 
+function getCloudClientId() {
+  const key = "NOW_CLOUD_CLIENT_ID_V1";
+  try {
+    let id = localStorage.getItem(key);
+    if (!id) {
+      id = ((/iPhone|iPad/i.test(navigator.userAgent) ? "ios_" : "mac_") + Math.random().toString(36).slice(2, 10));
+      localStorage.setItem(key, id);
+    }
+    return id;
+  } catch (e) {
+    return "tmp_" + (typeof window !== "undefined" ? String(window.name || "0") : "0");
+  }
+}
+
 function readLsJsonSafe(key, fallback = null) {
   try {
     const raw = localStorage.getItem(key);
@@ -15572,6 +15586,7 @@ async function resolveCloudConflict(action) {
     if (typeof renderAll === "function") renderAll();
     if (typeof showToast === "function") showToast("已拉取云端版本（本地旧版已自动存入快照）");
   } else if (action === "force_push") {
+    clearTimeout(cloudPushTimer);
     pendingCloudConflict = null;
     const cfg = getCloudSyncCfg();
     cfg.hasConflict = false;
@@ -15653,7 +15668,8 @@ async function readGistFileText(fileObj) {
 }
 
 async function fetchRemoteGistObject(cfg) {
-  const resp = await fetch(`https://api.github.com/gists/${cfg.gistId}`, {
+  const resp = await fetch(`https://api.github.com/gists/${cfg.gistId}?_t=${Date.now()}`, {
+    cache: "no-store",
     headers: { Authorization: `token ${cfg.token}`, Accept: "application/vnd.github.v3+json" }
   });
   if (!resp.ok) {
@@ -15784,7 +15800,8 @@ async function cloudPushNow(manual = true, forceOverwrite = false) {
         const metaInfo = await fetchRemoteGistMeta(cfg);
         remoteHasMediaFile = metaInfo.hasMediaFile;
         const knownRemoteTs = Math.max(Number(cfg.lastRemoteTs || 0), Number((DB && DB._cloud_synced_at) || 0));
-        if (metaInfo.remoteTs > 0 && knownRemoteTs > 0 && metaInfo.remoteTs > knownRemoteTs + 1500) {
+        const sameClient = Boolean(metaInfo.meta && metaInfo.meta.clientId && metaInfo.meta.clientId === getCloudClientId());
+        if (!sameClient && metaInfo.remoteTs > 0 && knownRemoteTs > 0 && metaInfo.remoteTs > knownRemoteTs + 1500) {
           // 确认存在远端更新冲突时，才按需拉取完整远端数据用于差异展示与智能合并
           const fullRemote = await fetchRemoteGistPayload(cfg, metaInfo.gist);
           pendingCloudConflict = { ...fullRemote, cfg };
@@ -15804,6 +15821,7 @@ async function cloudPushNow(manual = true, forceOverwrite = false) {
 
     const nowTs = Date.now();
     const deviceLabel = /iPhone|iPad/i.test(navigator.userAgent) ? "iOS" : "Mac";
+    const clientId = getCloudClientId();
     DB._cloud_updated_at = nowTs;
     DB._cloud_synced_at = nowTs;
 
@@ -15817,6 +15835,7 @@ async function cloudPushNow(manual = true, forceOverwrite = false) {
       schema: "NOW_CLOUD_DB_V3",
       updatedAt: nowTs,
       device: deviceLabel,
+      clientId,
       mediaHash,
       db: strippedDb,
       monitor: collectMonitorBundle()
@@ -15825,6 +15844,7 @@ async function cloudPushNow(manual = true, forceOverwrite = false) {
       schema: "NOW_SYNC_META_V1",
       updatedAt: nowTs,
       device: deviceLabel,
+      clientId,
       mediaHash,
       mediaCount,
       counts: summarizeDbCounts(DB)
@@ -15873,6 +15893,7 @@ async function cloudPushNow(manual = true, forceOverwrite = false) {
     cfg.pendingPush = false;
     cfg.hasConflict = false;
     cfg.lastStatus = `已上传 · 核心 ${dbSizeLabel} / ${mediaSizeLabel}`;
+    clearTimeout(cloudPushTimer);
     pendingCloudConflict = null;
     saveDbToLocalStorage(DB);
     syncUndoBaseline();
