@@ -11148,32 +11148,35 @@ function computeReceiverLivePolicy(r, parcels, wh) {
   const allWh = (wh || DB.jp_warehouse || []).filter(x => x.status !== "已合箱发出");
   const myParcels = allParcels.filter(p => p.who === r.who);
   const active = myParcels.filter(p => !isParcelDone(p));
+  const uncleared = active.filter(p => !isReleasedStage(p));
+  const releasedCnt = active.length - uncleared.length;
   const customsActive = active.filter(p => isCustomsStage(p.intl_stage) || isParcelAbnormal(p));
-  const inTransit = active.filter(p => p.status === "运输中");
-  const pendingAudit = active.filter(p => !p.tracking_no || p.status === "平台审核" || p.status === "待付款");
+  const inTransit = uncleared.filter(p => p.status === "运输中");
+  const pendingAudit = uncleared.filter(p => !p.tracking_no || p.status === "平台审核" || p.status === "待付款");
   const doneCnt = myParcels.filter(p => isParcelDone(p)).length;
   const myWh = allWh.filter(x => x.assigned_who === r.who);
   const heavyWh = allWh.filter(isWhItemHeavy);
   const batWh = allWh.filter(x => Boolean(x.battery_rule));
   const emsWh = allWh.filter(x => !x.battery_rule && !isWhItemHeavy(x));
-  const minDays = active.reduce((m, p) => {
+  const minDays = uncleared.reduce((m, p) => {
     const d = getLiveTransitDays(p);
     return d > 0 ? (m === null ? d : Math.min(m, d)) : m;
   }, null);
 
+  // 已放行/派送中的包裹已完成清关，不再占用海关并发风险额度
   let riskLevel = "低风险";
-  if (customsActive.length > 0 || active.length >= 3) riskLevel = "高风险";
-  else if (active.length === 2) riskLevel = "中风险";
+  if (customsActive.length > 0 || uncleared.length >= 3) riskLevel = "高风险";
+  else if (uncleared.length === 2) riskLevel = "中风险";
 
   const recommend = customsActive.length > 0
     ? `暂停新增发货，优先处理当前 ${customsActive.length} 票海关查验/缴税件`
-    : active.length === 0
+    : uncleared.length === 0
       ? (emsWh.length > 0
-          ? `通道空闲，优先承接无电 EMS 急件（待发 ${emsWh.length} 件）或单台重物`
-          : `通道空闲，可承接 1 票轻量合箱（≤4.5kg）或单台卡座重物`)
-      : active.length === 1
-        ? `已有 1 票未结（${active[0].route || "在途"}），若追加发海运建议错开 3–5 天，仅限轻量耗材`
-        : `当前负载已达 ${active.length} 票，建议暂停派单，等待现有包裹放行签收`;
+          ? `通道空闲${releasedCnt > 0 ? `（${releasedCnt} 票已放行派送中）` : ""}，优先承接无电 EMS 急件（待发 ${emsWh.length} 件）或单台重物`
+          : `通道空闲${releasedCnt > 0 ? `（${releasedCnt} 票已放行派送中）` : ""}，可承接 1 票轻量合箱（≤4.5kg）或单台卡座重物`)
+      : uncleared.length === 1
+        ? `已有 1 票未清关（${uncleared[0].route || "在途"}）${releasedCnt > 0 ? `，另 ${releasedCnt} 票已放行` : ""}，若追加发海运建议错开 3–5 天，仅限轻量耗材`
+        : `当前未清关负载已达 ${uncleared.length} 票，建议暂停派单，等待现有包裹放行签收`;
 
   const redParts = [];
   const blockedPlats = RECEIVER_PLATFORM_BLOCK[r.who] || [];
@@ -11185,13 +11188,13 @@ function computeReceiverLivePolicy(r, parcels, wh) {
 
   const plan = customsActive.length > 0
     ? `优先补充申报/缴税放行后，再冷却 7 天恢复派单`
-    : active.length === 0
+    : uncleared.length === 0
       ? (myWh.length > 0 ? `已为本通道预留 ${myWh.length} 件日仓单品，可直接确认生成包裹` : `可直接分配 1 票无电 EMS 或单台重物海运`)
-      : `等待现有在途错峰放行，避免深圳同址并案查验`;
+      : `等待现有未清关包裹错峰放行，避免深圳同址并案查验`;
 
-  const basis = active.length === 0
-    ? `历史 ${doneCnt} 票已全部放行签收，当前 0 在途 / 0 待审，通道冷却完毕、额度完全清空`
-    : `当前 ${active.length} 票未结（在途 ${inTransit.length} · 待审/待付 ${pendingAudit.length} · 海关介入 ${customsActive.length}）${minDays !== null ? `，最近一票已运行 ${minDays} 天` : "，含刚提交未出单号件"}；历史签收 ${doneCnt} 票`;
+  const basis = uncleared.length === 0
+    ? `${releasedCnt > 0 ? `当前 ${releasedCnt} 票已清关放行派送中、` : ""}0 未清关 / 0 待审，历史签收 ${doneCnt} 票，通道额度已释放`
+    : `当前 ${uncleared.length} 票未清关（在途 ${inTransit.length} · 待审/待付 ${pendingAudit.length} · 海关介入 ${customsActive.length}${releasedCnt > 0 ? `；另 ${releasedCnt} 票已放行` : ""}）${minDays !== null ? `，最近一票已运行 ${minDays} 天` : "，含刚提交未出单号件"}；历史签收 ${doneCnt} 票`;
 
   if (r.manual_override) {
     return {
@@ -11743,7 +11746,8 @@ function renderJpReceivers() {
     const riskColor = livePol.riskLevel.includes("低风险") ? "var(--green)" : livePol.riskLevel === "中风险" ? "var(--amber)" : "var(--crimson)";
     const riskShort = livePol.riskLevel.includes("低风险") ? "LOW" : livePol.riskLevel === "中风险" ? "MED" : "HIGH";
     const draft = ensureRecDraft(r, usedAutoIds);
-    const shouldPauseAuto = (livePol.riskLevel === "高风险" || active.length >= 2) && !draft.forceOpen;
+    const unclearedCnt = active.filter(({ p }) => !isReleasedStage(p)).length;
+    const shouldPauseAuto = (livePol.riskLevel === "高风险" || unclearedCnt >= 2) && !draft.forceOpen;
     const draftItems = draft.itemIds.map(id => whAvail.find(x => x.id === id)).filter(Boolean);
     const draftTotalG = draftItems.reduce((s, x) => s + (Number(x.weight_g) || 0), 0);
     const draftPlats = [...new Set(draftItems.map(x => x.platform))];
