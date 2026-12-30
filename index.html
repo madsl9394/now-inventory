@@ -15025,11 +15025,13 @@ window.resolveMediaRefIfCached = resolveMediaRefIfCached;
 /* ================= 本地操作撤销与历史快照 (UNDO / SNAPSHOTS) ================= */
 
 function summarizeDbCounts(dbObj) {
-  if (!dbObj || typeof dbObj !== "object") return { inv: 0, wish: 0, tick: 0 };
+  if (!dbObj || typeof dbObj !== "object") return { inv: 0, wish: 0, tick: 0, jpParcels: 0, jpWh: 0 };
   return {
     inv: Array.isArray(dbObj.inventory) ? dbObj.inventory.length : 0,
     wish: Array.isArray(dbObj.wishlist) ? dbObj.wishlist.length : 0,
-    tick: Array.isArray(dbObj.repair_tickets) ? dbObj.repair_tickets.length : 0
+    tick: Array.isArray(dbObj.repair_tickets) ? dbObj.repair_tickets.length : 0,
+    jpParcels: Array.isArray(dbObj.jp_parcels) ? dbObj.jp_parcels.length : 0,
+    jpWh: Array.isArray(dbObj.jp_warehouse) ? dbObj.jp_warehouse.length : 0
   };
 }
 
@@ -15161,10 +15163,13 @@ async function undoLastChange() {
     return;
   }
   const latest = undoHistoryStack[0];
+  const jpLine = (latest.counts.jpParcels != null || latest.counts.jpWh != null)
+    ? `\n日本包裹：${latest.counts.jpParcels ?? 0} 单 · 日本仓：${latest.counts.jpWh ?? 0} 件`
+    : "";
   const ok = typeof uiConfirm === "function"
     ? await uiConfirm({
         title: "ROLLBACK // 撤销最近一次操作",
-        message: `操作记录：${latest.label}\n快照时间：${new Date(latest.ts).toLocaleString()}\n库存：${latest.counts.inv} 台 · 心愿单：${latest.counts.wish} 条`,
+        message: `操作记录：${latest.label}\n快照时间：${new Date(latest.ts).toLocaleString()}\n库存：${latest.counts.inv} 台 · 心愿单：${latest.counts.wish} 条 · 工单：${latest.counts.tick ?? 0} 条${jpLine}`,
         confirmText: "确认回滚"
       })
     : false;
@@ -15262,7 +15267,7 @@ function renderHistoryModalList() {
           <strong style="font-size:13px;color:var(--ink);">${escHtml(snap.label)}</strong>
         </div>
         <div style="font-family:var(--font-mono);font-size:11px;color:var(--muted);margin-top:4px;">
-          ${new Date(snap.ts).toLocaleString()} · 库存 ${snap.counts.inv} · 心愿单 ${snap.counts.wish} · 工单 ${snap.counts.tick}
+          ${new Date(snap.ts).toLocaleString()} · 库存 ${snap.counts.inv} · 心愿单 ${snap.counts.wish} · 工单 ${snap.counts.tick}${(snap.counts.jpParcels != null || snap.counts.jpWh != null) ? ` · 包裹 ${snap.counts.jpParcels ?? 0} · 日本仓 ${snap.counts.jpWh ?? 0}` : ""}
         </div>
       </div>
       <button class="btn btn-sm btn-cyan" onclick="restoreUndoSnapshot(${idx})">回滚至此</button>
@@ -15539,18 +15544,23 @@ function openCloudConflictModal() {
   const { remote, remoteDb, remoteTs } = pendingCloudConflict;
   const lc = summarizeDbCounts(DB);
   const rc = summarizeDbCounts(remoteDb);
+  const localClientId = getCloudClientId();
+  const remoteClientId = (remote && remote.clientId) ? String(remote.clientId) : "旧版无ID";
+  const fmtMetric = (label, v1, v2) => v1 !== v2 ? `<span style="color:var(--yellow);font-weight:700;">${label} ${v1}</span>` : `${label} ${v1}`;
   const box = document.getElementById("cloudConflictDiffBox");
   if (box) {
     box.innerHTML = `
       <div style="padding:10px 12px;background:var(--void);border:1px solid var(--border-soft);border-left:3px solid var(--cyan);">
-        <div style="font-family:var(--font-mono);font-size:11px;color:var(--cyan);margin-bottom:6px;">LOCAL // 当前设备</div>
+        <div style="font-family:var(--font-mono);font-size:11px;color:var(--cyan);margin-bottom:6px;">LOCAL // 当前设备 (${localClientId})</div>
         <div style="font-size:12px;color:var(--ink);">更新于：${DB._cloud_updated_at ? new Date(DB._cloud_updated_at).toLocaleString() : "刚修改"}</div>
-        <div style="font-family:var(--font-mono);font-size:11.5px;color:var(--muted);margin-top:4px;">库存 ${lc.inv} · 心愿单 ${lc.wish} · 工单 ${lc.tick}</div>
+        <div style="font-family:var(--font-mono);font-size:11.5px;color:var(--muted);margin-top:4px;">${fmtMetric("库存", lc.inv, rc.inv)} · ${fmtMetric("心愿单", lc.wish, rc.wish)} · ${fmtMetric("工单", lc.tick, rc.tick)}</div>
+        <div style="font-family:var(--font-mono);font-size:11.5px;color:var(--muted);margin-top:2px;">${fmtMetric("日本包裹", lc.jpParcels, rc.jpParcels)} · ${fmtMetric("日本仓", lc.jpWh, rc.jpWh)}</div>
       </div>
       <div style="padding:10px 12px;background:var(--void);border:1px solid var(--border-soft);border-left:3px solid var(--crimson);">
-        <div style="font-family:var(--font-mono);font-size:11px;color:var(--crimson);margin-bottom:6px;">REMOTE // ${remote.device || "云端其他设备"}</div>
+        <div style="font-family:var(--font-mono);font-size:11px;color:var(--crimson);margin-bottom:6px;">REMOTE // ${remote.device || "云端其他设备"} (${remoteClientId})</div>
         <div style="font-size:12px;color:var(--ink);">更新于：${remoteTs ? new Date(remoteTs).toLocaleString() : "未知"}</div>
-        <div style="font-family:var(--font-mono);font-size:11.5px;color:var(--muted);margin-top:4px;">库存 ${rc.inv} · 心愿单 ${rc.wish} · 工单 ${rc.tick}</div>
+        <div style="font-family:var(--font-mono);font-size:11.5px;color:var(--muted);margin-top:4px;">${fmtMetric("库存", rc.inv, lc.inv)} · ${fmtMetric("心愿单", rc.wish, lc.wish)} · ${fmtMetric("工单", rc.tick, lc.tick)}</div>
+        <div style="font-family:var(--font-mono);font-size:11.5px;color:var(--muted);margin-top:2px;">${fmtMetric("日本包裹", rc.jpParcels, lc.jpParcels)} · ${fmtMetric("日本仓", rc.jpWh, lc.jpWh)}</div>
       </div>`;
   }
   document.getElementById("cloudConflictModal").classList.add("open");
@@ -15885,10 +15895,13 @@ async function cloudPushNow(manual = true, forceOverwrite = false) {
       throw new Error(err.message || `HTTP ${resp.status}`);
     }
     const data = await resp.json();
+    const serverUpdatedMs = data && data.updated_at ? Date.parse(data.updated_at) : 0;
+    const syncedTs = Math.max(nowTs, serverUpdatedMs || 0);
+    DB._cloud_synced_at = syncedTs;
     const dbSizeLabel = formatByteSizeKb(dbPayload);
     cfg.gistId = data.id || cfg.gistId;
     cfg.lastSyncAt = nowTs;
-    cfg.lastRemoteTs = nowTs;
+    cfg.lastRemoteTs = syncedTs;
     cfg.lastMediaHash = mediaHash;
     cfg.pendingPush = false;
     cfg.hasConflict = false;
